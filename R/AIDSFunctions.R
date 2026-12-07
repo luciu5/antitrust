@@ -9,8 +9,9 @@
 #'
 #' @param shares A length k vector of product revenue shares. All shares must
 #' be between 0 and 1.
-#' @param margins A length k vector of product margins. All margins must
-#' be either be between 0 and 1, or NA.
+#' @param margins Length-k proportional product margins. Use \code{NA}
+#'   for unavailable moments where permitted. Plain PCAIDS uses
+#'   elasticity anchors; nested PCAIDS also uses margins.
 #' @param prices A length k vector product prices. Default is missing, in
 #' which case demand intercepts are not calibrated.
 #' @param knownElast A negative number equal to the pre-merger own-price
@@ -79,13 +80,17 @@
 #' in the market occurs according to revenue share. This assumption may be relaxed
 #' by setting \sQuote{diversions} equal to a k x k matrix of diversion
 #' ratios. The diagonal of this matrix must equal -1, the off-diagonal
-#' elements must be between 0 and 1, and the rows must sum to 1.
+#' elements must be between 0 and 1, and each row, including the
+#' diagonal, must sum to zero. These ratios refer to budget-share
+#' slopes, with the price-changing product in each row and the
+#' recipient in each column.
 #'
 #' \code{pcaids} is almost identical to \code{aids}, but instead of
 #' assuming that at least two margins are known, \code{pcaids} assumes
 #' that the own-price elasticity of any single
 #' product, and the industry-wide own-price elasticity, are
-#' known. Demand intercepts cannot be recovered using \code{pcaids}.
+#' known. \code{pcaids} and \code{pcaids.nests} use shares and
+#' predict proportional price changes without observed price levels.
 #'
 #' \code{pcaids.nests} extends \code{pcaids} by allowing products
 #' to be grouped into nests. Although products within the same nest still
@@ -115,8 +120,9 @@
 #' instance of \code{\linkS4class{PCAIDSNests}}. Both are
 #' children of the \code{\linkS4class{AIDS}} class.
 #'
-#' @seealso \code{\link{linear}} for a demand system based on quantities
-#' rather than revenue shares.
+#' @seealso \code{\link{linear}}, \code{\link{diversion}},
+#'   \code{\link{CV}}, \code{\link{calcPriceDelta}}, \code{\link{calibrate}},
+#'   \code{\link{supportedModels}}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
 #' @references Epstein, Roy and  Rubinfeld, Daniel (2004).
 #' \dQuote{Merger Simulation with Brand-Level Margin Data: Extending PCAIDS
@@ -127,7 +133,8 @@
 #' \dQuote{Effects of Mergers Involving Differentiated Products.}
 #'
 #' @examples
-#' ## The direct constructors remain available for distinct AIDS calibrations.
+#' ## Repeatable starts for the three distinct AIDS calibration routes.
+#' set.seed(19)
 #' shares <- c(.2, .3, .5)
 #' margins <- c(.33, .36, .44)
 #' pre <- c("A", "B", "C")

@@ -1,75 +1,74 @@
-#' @title Methods For Implementing The Hypothetical Monopolist Test
+#' @title Hypothetical monopolist and monopsonist price tests
 #' @name defineMarketTools-methods
 #' @docType methods
-#' @aliases HypoMonTest HypoMonTest,ANY-method HypoMonTest,Bertrand-method calcPricesHypoMon calcPricesHypoMon,ANY-method calcPricesHypoMon,AIDS-method calcPricesHypoMon,Linear-method calcPricesHypoMon,LogLin-method calcPricesHypoMon,Logit-method calcPricesHypoMon,LogitCap-method calcPricesHypoMon,Auction2ndLogit-method calcPricesHypoMon,Cournot-method calcPriceDeltaHypoMon calcPriceDeltaHypoMon,ANY-method calcPriceDeltaHypoMon,AIDS-method calcPriceDeltaHypoMon,Bertrand-method calcPriceDeltaHypoMon,Cournot-method diversionHypoMon diversionHypoMon,ANY-method diversionHypoMon,AIDS-method diversionHypoMon,Bertrand-method
+#' @aliases HypoMonTest HypoMonTest,ANY-method HypoMonTest,Bertrand-method HypoMonTest,Cournot-method calcPricesHypoMon calcPricesHypoMon,ANY-method calcPricesHypoMon,AIDS-method calcPricesHypoMon,Linear-method calcPricesHypoMon,LogLin-method calcPricesHypoMon,Logit-method calcPricesHypoMon,LogitCap-method calcPricesHypoMon,Auction2ndLogit-method calcPricesHypoMon,Cournot-method calcPriceDeltaHypoMon calcPriceDeltaHypoMon,ANY-method calcPriceDeltaHypoMon,AIDS-method calcPriceDeltaHypoMon,Bertrand-method calcPriceDeltaHypoMon,Cournot-method diversionHypoMon diversionHypoMon,ANY-method diversionHypoMon,AIDS-method diversionHypoMon,Bertrand-method
 #'
-#' @description An Implementation of the Hypothetical Monopolist Test described in either the 2023 or 2010 Merger Guidelines.
-#' @description \code{\link{HypoMonTest}} implements the Hypothetical Monopolist Test for a given \sQuote{ssnip}.
-#' @description \code{calcPricesHypoMon} computes prices for a subset of firms under the control of a hypothetical monopolist
-#' under the specified demand function or auction.
-#' @description \code{\link{diversionHypoMon}} calculates the matrix of revenue diversions between all products included in the
-#' merger simulation, \emph{irrespective of whether or not they are also included in \sQuote{prodIndex}}.
-#' @description \code{\link{calcPriceDeltaHypoMon}} computes the proportional difference in product prices between the
-#' prices of products in \sQuote{prodIndex} (i.e. prices set by the
-#' Hypothetical Monopolist) and prices set in the pre-merger equilibrium.
-#' \sQuote{...} may be used to pass arguments to the optimizer.
+#' @description Evaluate the price response of a hypothetical monopolist or
+#'   monopsonist controlling a candidate set of products or plants.
+#' @param object A fitted model with a supported hypothetical-monopolist price method.
+#' @param prodIndex One-based product indices for a Bertrand candidate coalition.
+#'   In the Cournot test, one product index identifies the market whose price
+#'   is tested.
+#' @param plantIndex One-based row indices of plants under common control in a
+#'   general Cournot test.
+#' @param ssnip A scalar proportional threshold with absolute value at most 1.
+#'   Defaults to \code{0.05} for an output-market price increase and
+#'   \code{-0.05} for an input-market price decrease.
+#' @param hmg Either \code{"2023"} (default) or \code{"2010"}. Determines
+#'   which products or plants must meet the coalition or price condition.
+#' @param ... Method-specific arguments passed to the price calculation where supported.
 #'
-#' @param object An instance of one of the classes listed above.
-#' @param prodIndex A vector of product indices that are to be placed under the control of the Hypothetical Monopolist.
-#' @param plantIndex A vector of plant indices that are to be placed under the control of the Hypothetical Monopolist (Cournot).
-#' @param ssnip A number between 0 and 1 that equals the threshold for a \dQuote{Small but Significant and
-#' Non-transitory Increase in Price} (SSNIP). Default is .05, or 5\%.
-#' @param hmg Either the string "2023" (default) or "2010". Implements the Hypothetical Monopolist Test described in either the 2010 or 2023 Merger Guidelines.
-#' @param ... Pass options to the optimizer used to solve for equilibrium prices.
+#' @details The coalition maximizes its combined surplus while holding outside
+#'   prices (Bertrand) or outside plant quantities for the selected product
+#'   (Cournot) at pre-merger levels. The test uses the coalition designated
+#'   by the indices, which can differ from the merger described by the model.
+#'   It checks an optimum's proportional price change rather than the
+#'   profitability of a mandated uniform price change.
 #'
-#' @details
-#' Let k denote the number of products produced by all firms playing the Bertrand pricing game above.
+#'   With \code{hmg = "2023"}, the Bertrand test checks any coalition
+#'   product. With \code{hmg = "2010"}, it checks changed ownership
+#'   rows to identify merging-party products and uses those products'
+#'   price changes. For the 2010 calculation supply a merger result
+#'   and include a merging-party product or plant in the coalition.
+#'   The current code does not reliably reject coalitions consisting
+#'   entirely of nonparties. In general Cournot the test applies to the
+#'   price of the single selected product, and a nonparty plant coalition
+#'   can pass. Match \code{prodIndex} to actual product columns in
+#'   \code{quantityPre}, and \code{plantIndex} to plant rows.
 #'
-#' @details
-#' \code{HypoMonTest} is an implementation of the 2023 Merger Guidelines Hypothetical Monopolist Test
-#' on the products indexed by \sQuote{prodIndex} for a \sQuote{ssnip}. The
-#' Hypothetical Monopolist Test described in the 2023 Merger Guidelines determines whether a profit-maximizing
-#' Hypothetical Monopolist who controls the products indexed by
-#' \sQuote{prodIndex} would increase the price of at least one of the products in \sQuote{prodIndex} by a
-#' small, significant, and non-transitory amount (i.e. impose a SSNIP). Setting \sQuote{hmg} to "2010" implements the
-#' Hypothetical Monopolist Test described in the 2010 Merger Guidelines, which requires the Hypothetical Monopolist to 
-#' increase the price of one of the merging parties' products in \sQuote{prodIndex} by a SSNIP. 
+#'   Both modes compare strictly: the increase must exceed \code{ssnip}
+#'   in an output market and the decrease must be more negative than
+#'   \code{ssnip} in an input market. Equality does not pass, even
+#'   though the Guidelines describe a threshold as an increase of at
+#'   least the specified magnitude. These methods implement price tests;
+#'   the 2023 Guidelines also consider worsening other terms. The Logit
+#'   HMT optimizer bounds prices at zero and proportional changes are
+#'   ill-defined at a zero baseline. Its result should not be used as an
+#'   unrestricted test for signed input rates.
 #'
-#' @details
-#' \code{calcPriceDeltaHypoMon} calculates the price changes relative to (predicted) pre-merger prices that a
-#' Hypothetical Monopolist would impose on the products indexed by \sQuote{prodIndex}, holding the prices of products not
-#' controlled by the Hypothetical Monopolist fixed at pre-merger levels. With the exception of \sQuote{AIDS}, the
-#' \code{calcPriceDeltaHypoMon} for all the classes listed above calls \code{calcPricesHypoMon} to compute price
-#' levels. \code{calcPriceDeltaHypoMon} is in turn called by \code{HypoMonTest}.
-#'
-#' @details
-#' \code{diversionHypoMon} calculates the matrix of revenue diversions between all products included in the merger simulation,
-#' \emph{irrespective} of whether or not they are also included in
-#' \sQuote{prodIndex}. This matrix is useful for diagnosing whether or not a
-#' product not included in \sQuote{prodIndex} may have a higher revenue diversion
-#' either to or from a product included in \sQuote{prodIndex}. Note that the \sQuote{AIDS}
-#' \code{diversionHypoMon} method does not contain the \sQuote{prodIndex}
-#' argument, as AIDS revenue diversions are only a function of demand parameters.
-#'
-#' @return
-#' \code{HypoMonTest} returns TRUE if a profit-maximizing Hypothetical Monopolist who controls the products indexed by
-#' \sQuote{prodIndex} would increase the price of at least one of the merging
-#' parties' products in \sQuote{prodIndex} by a \sQuote{ssnip}, and
-#' FALSE otherwise. \code{HypoMonTest} returns an error if \sQuote{prodIndex}
-#' does not contain at least one of the merging parties products.
-#'
-#' @return
-#' \code{calcPriceDeltaHypoMon} returns a vector of proportional price changes for
-#' all products placed under the control of the Hypothetical
-#' Monopolist (i.e. all products indexed by \sQuote{prodIndex}).
-#' @return \code{calcPricesHypoMon} is identical, but for price levels.
-#' @return \code{diversionHypoMon} returns a k x k matrix of diversions,
-#' where element i,j is the diversion from product i to product j.
-#'
+#'   \code{calcPricesHypoMon()} returns price levels.
+#'   \code{calcPriceDeltaHypoMon()} returns changes relative to the predicted
+#'   baseline; its AIDS method directly solves proportional price changes.
+#'   General Bertrand \code{diversionHypoMon()} evaluates the
+#'   price-weighted quantity diversion matrix at the hypothetical prices of
+#'   coalition members and the original prices of the others. The AIDS
+#'   method takes no \code{prodIndex} and returns baseline quantity
+#'   diversion using \code{diversion(object, revenue = FALSE)}.
+#' @return \code{HypoMonTest()} returns a logical scalar.
+#'   \code{calcPricesHypoMon()} and \code{calcPriceDeltaHypoMon()} return
+#'   coalition prices or proportional changes; for the one-product Cournot
+#'   test the quantity-setting coalition yields one market price.
+#'   \code{diversionHypoMon()} returns a product-by-product matrix with
+#'   origins in rows and destinations in columns.
+#' @seealso \code{\link{diversion}}, \code{\link{calcPriceDelta}},
+#'   \code{\link{hhi}}
 #' @references U.S. Department of Justice and Federal Trade Commission,
-#' \emph{Horizontal Merger Guidelines}. Washington DC: U.S. Department of Justice, 2010.
-#' \url{https://www.justice.gov/atr/horizontal-merger-guidelines-08192010} (accessed May 5, 2021).
+#'   \emph{Horizontal Merger Guidelines}, 2010, section 4.1.1.
+#'   \url{https://www.justice.gov/atr/horizontal-merger-guidelines-08192010}
 #'
+#'   U.S. Department of Justice and Federal Trade Commission,
+#'   \emph{Merger Guidelines}, 2023, section 4.3.A.
+#'   \url{https://www.justice.gov/atr/merger-guidelines/tools/market-definition}
 #' @include PlotMethods.R
 #' @keywords methods
 NULL

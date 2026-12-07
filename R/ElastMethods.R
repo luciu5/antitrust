@@ -10,7 +10,9 @@
 #' FALSE, calculates post-merger price elasticities. Default is TRUE.
 #' @param market If TRUE, calculates the market (aggregate) elasticity. If
 #' FALSE, calculates matrix of own- and cross-price elasticities. Default is FALSE.
-#' @param partial if TRUE returns the partial derivative rather than the elasticity. Default is FALSE
+#' @param partial For \code{LogitBLP}, TRUE returns the integrated
+#'   Jacobian of quantity shares with respect to price. The default FALSE
+#'   returns elasticities. This argument is specific to the BLP method.
 #'
 #' @details When \sQuote{market} is FALSE, this method computes the matrix
 #' of own and cross-price elasticities. Element i,j of this matrix is
@@ -22,8 +24,12 @@
 #' calculated at pre-merger equilibrium prices and shares, and when \sQuote{preMerger} is FALSE, they
 #' are calculated at post-merger equilibrium prices and shares.
 #'
-#' @return returns a k x k matrix of own- and cross-price elasticities,
-#' where k is the number of products in the market.
+#' @return Product-by-product elasticity matrix or a model-specific
+#'   aggregate when \code{market = TRUE}. For general Cournot, the
+#'   disaggregated result is indexed by plant and homogeneous product.
+#'   With BLP \code{partial = TRUE}, rows are quantity share responses
+#'   and columns are price changes. Use \code{\link{diversion}} for
+#'   the origin-by-destination orientation.
 #'
 #' @include DiversionMethods.R
 #' @keywords methods

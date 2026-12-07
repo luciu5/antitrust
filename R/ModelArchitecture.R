@@ -199,30 +199,57 @@ setMethod(
 #'   \code{\link{model_spec}}.
 #' @param conduct A conduct name.  Omit it when `demand` is a model
 #'   specification object.
-#' @param prices A length-k vector of observed product prices.
-#' @param shares A length-k vector of observed product shares. Required by
-#'   demand systems whose calibration uses shares.
-#' @param margins An optional length-k vector of observed product margins;
-#'   required by model families whose calibration uses margins.
+#' @param prices A length-k vector of observed prices. Supply
+#'   \code{prices = NA_real_} of the corresponding length for a
+#'   shares-only AIDS route that accepts missing prices.
+#' @param shares Length-k observed quantity shares for Logit and BLP,
+#'   and revenue shares for CES and AIDS/PCAIDS. Standard models with an
+#'   outside option retain it in the denominator. ALM models take
+#'   inside-normalized shares.
+#' @param margins Observed proportional margins in most routes. Use
+#'   a plant-by-product matrix in general Cournot/Stackelberg.
+#'   Second-score Logit uses conditional level margins; BLP and
+#'   second-score CES use proportional margins. For routes that accept
+#'   missing observations, use \code{NA}. Check the family help for
+#'   moment counts and supply-specific requirements.
 #' @param ownerPre Pre-merger ownership vector or matrix.
 #' @param quantities A length-k vector of observed product quantities for
 #'   Linear or LogLin calibration, or an n-by-k plant-quantity matrix for
 #'   general Cournot/Stackelberg calibration.
-#' @param variant A model-specific calibration variant, such as `"alm"` or
-#'   `"auction2nd"` for second-score auction models.
+#' @param variant A model-specific calibration variant. Defaults to
+#'   \code{"standard"}. Use \code{"alm"} where implemented to infer
+#'   outside share. Second-score auctions use the conduct identifier
+#'   \code{"auction2nd"}.
 #' @param knownElast A known own-price elasticity for PCAIDS calibration.
 #' @param mktElast A known market own-price elasticity for PCAIDS calibration.
 #' @param s0 A known outside-good share for price-only BLP calibration. It
 #'   must lie in \code{[0, 1)} and product shares must sum to \code{1 - s0}.
 #' @param revenueRetentionPre Optional positive seller revenue-retention vector
 #'   at the observed baseline; values above one represent subsidies.
-#' @param ... Additional options accepted by the model-specific legacy
-#'   calibration constructor. For BLP calibration,
+#' @param ... Model-specific baseline inputs and controls. Examples
+#'   include \code{insideSize} (baseline inside quantity for Logit/BLP
+#'   and inside expenditure for CES/AIDS), \code{diversions}, \code{nests},
+#'   \code{capacitiesPre}, \code{bargpowerPre}, and optimizer controls.
+#'   For BLP price-only calibration, pass \code{integration}, \code{nNodes},
+#'   or fixed draws and weights as described in \code{\link{calcBLPintegration}}.
+#'   The flat contraction uses \code{contractionTol = 1e-10} and
+#'   \code{contractionMaxIter = 2000L} by default. For BLP calibration,
 #'   \code{multistart = "adaptive"}
 #'   evaluates a deterministic pilot and escalates to the retained grid when
 #'   convergence diagnostics are inconclusive;
 #'   \code{multistart = "exhaustive"} evaluates all 12 retained starts.
-#' @return An \code{AntitrustFit} object.
+#' @return An \code{\linkS4class{AntitrustFit}} object.
+#' @details Observed-data BLP uses the share inversion and conduct-specific
+#'   margin moments to fit a mean price coefficient and dispersion.
+#'   It requires at least two informative proportional margin moments.
+#'   Use \code{\link{specify}} for models with supplied demographic or
+#'   characteristic heterogeneity, and \code{\link{profileBLP}} to profile
+#'   the price-only objective. For general calibration, scenario fields
+#'   belong in \code{\link{counterfactual}}; the legacy capacity and
+#'   bargaining adapters may accept neutral pre/post defaults as documented.
+#' @seealso \code{\link{supportedModels}}, \code{\link{simulate}},
+#'   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
+#'   \code{\link{calcDiagnostics}}
 #' @examples
 #' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
@@ -509,10 +536,14 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #' @param prices A length-k vector of observed product prices.
 #' @param parameters A named list of structural demand parameters.
 #' @param ownerPre Pre-merger ownership vector or matrix.
-#' @param shares Optional observed shares retained as model metadata.
-#' @param margins Optional observed margins retained as model metadata.
+#' @param shares For BLP, observed quantity shares for mean-utility
+#'   inversion when \code{parameters$meanval} is unavailable. Other
+#'   routes generally derive shares from supplied primitives.
+#' @param margins Optional baseline margins. Capacity models can
+#'   require them for products exactly at capacity. See the family help.
 #' @param quantities Observed quantities for Linear or LogLin demand.
-#' @param insideSize Market size passed to the existing `sim()` constructor.
+#' @param insideSize Baseline inside quantity for Logit/BLP or inside
+#'   expenditure for CES/AIDS on routes using this scale.
 #' @param priceOutside Optional outside-good price.
 #' @param priceStart Optional equilibrium price starting values.
 #' @param labels Product labels.
@@ -1166,9 +1197,10 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   or a `CounterfactualPath` to resume from.
 #' @param ownerPost Post-counterfactual ownership vector or matrix, or a
 #'   `Counterfactual` object.
-#' @param mcDelta A model-specific vector of proportional cost changes, with
-#'   one element per product for most models and one element per plant for
-#'   general Cournot models.
+#' @param mcDelta Model-specific changes, usually proportional marginal
+#'   cost shocks by product (by plant for general Cournot/Stackelberg).
+#'   Second-score Logit uses additive cost levels. The capacity-based
+#'   second-price auction uses proportional changes in capacity.
 #' @param subset A length-k logical vector selecting products in the
 #'   counterfactual equilibrium.
 #' @param priceStart Optional price starting values.
@@ -1203,7 +1235,10 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   solver.
 #' @return For a one-step counterfactual, an existing S4 simulation-result
 #'   object, such as \code{Logit} or \code{LogitCournot}. For a multi-step
-#'   counterfactual, a `CounterfactualPath`.
+#'   counterfactual, a \code{\linkS4class{CounterfactualPath}}.
+#' @seealso \code{\link{calibrate}}, \code{\link{specify}},
+#'   \code{\link{counterfactual}}, \code{\link{add_step}},
+#'   \code{\link{calcPriceDelta}}, \code{\link{supportedModels}}
 #' @examples
 #' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),

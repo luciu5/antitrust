@@ -1,18 +1,18 @@
 
-#' @title A Shiny Interface to the Antitrust Package
-#' @description A Shiny Interface to the Antitrust Package
-#' @details \code{antitrust_shiny} launches a shiny interface for
-#' the antitrust package. The shiny interface provides users with
-#' the ability to calibrate and simulate horizontal mergers using
-#' many of the supply and demand models included in the antitrust package.
+#' @title Deprecated graphical interface
+#' @description \code{antitrust_shiny()} is a deprecated compatibility
+#'   wrapper. Its current replacement is
+#'   \code{competitiontoolbox::ct_shiny()}.
 #' @name antitrust_shiny-deprecated
-#' @seealso \code{\link{antitrust-deprecated}}
+#' @seealso \code{\link{antitrust-deprecated}},
+#'   \url{https://github.com/luciu5/competitiontoolbox}
 #' @keywords internal
 NULL
 
 #' @rdname antitrust-deprecated
 #' @section \code{antitrust_shiny}:
-#' For \code{antitrust_shiny}, use \code{\link[competitiontoolbox]{ct_shiny}}.
+#' Use \code{competitiontoolbox::ct_shiny()} to launch the interface.
+#' See \url{https://github.com/luciu5/competitiontoolbox}.
 #'
 #'
 #' @export

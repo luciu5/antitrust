@@ -3,12 +3,21 @@
 #' @docType methods
 #'
 #' @aliases calcDiagnostics calcDiagnostics,ANY-method calcDiagnostics,Bertrand-method calcDiagnostics,Cournot-method calcDiagnostics,AntitrustFit-method
-#' @description Computes the percentage difference between predicted and observed pre-merger prices, shares,
-#' margins and market elasticities (if supplied) . \sQuote{labels} is used to specify row labels.
+#' @description Compare fitted and observed baseline moments. The Bertrand
+#'   table reports 100 times (1 minus observed divided by fitted) for
+#'   prices, within-inside shares, margins and market elasticity when
+#'   available. These measures are separate from numerical equilibrium
+#'   residuals and statistical uncertainty.
 #' @param object An instance of one of the classes listed above.
 #' @param labels A length-k vector of product labels. Default is object@labels.
 #' @param ... Passed to the underlying model's \code{calcDiagnostics} method.
 #'
+#' @details \code{calcDiagnostics(fit)} dispatches through an
+#'   \code{AntitrustFit} to its economic model. \code{summary(fit)}
+#'   describes stored fit and calibration diagnostics, including
+#'   route-specific checks. Some fitted classes specialize the output.
+#' @seealso \code{\link{calibrate}}, \code{\link{summary-methods}},
+#'   \code{\link{profileBLP}}
 #' @include CVMethods.R
 #' @keywords methods
 NULL

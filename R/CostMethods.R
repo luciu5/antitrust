@@ -5,9 +5,10 @@
 #' @aliases calcMC calcMC,ANY-method calcMC,Bertrand-method calcMC,Auction2ndLogit-method calcMC,Cournot-method calcMC,Auction2ndCap-method calcdMC calcdMC,ANY-method calcdMC,Stackelberg-method calcVC calcVC,ANY-method calcVC,Cournot-method
 #'
 #' @description
-#' For Auction2ndCap, calcMC calculates (constant) marginal cost for each
-#' product. For those classes that do not require prices, returns a
-#' length-k vector of NAs when prices are not supplied.
+#' For \code{Auction2ndCap}, \code{calcMC} reports expected winning
+#' costs by seller, in currency per opportunity with \code{exAnte = TRUE}
+#' or conditional on that seller winning with \code{exAnte = FALSE}.
+#' Without required price levels, methods can return missing costs.
 #'
 #' For Bertrand, calcMC computes either pre- or post-merger marginal costs.
 #' Marginal costs are assumed to be constant. Post-merger marginal costs are
@@ -21,20 +22,16 @@
 #' Logit auction retains its legacy additive physical cost-level
 #' interpretation of \sQuote{mcDelta}.
 #'
-#' For Auction2ndLogit, calcMC computes constant marginal costs impied by the model.
+#' For second-score Logit, \code{calcMC} recovers the cost-level
+#' primitive from expected prices and auction margins under its
+#' normalization. For general Cournot, marginal costs are evaluated
+#' using plant production and cost functions.
 #'
-#' For Cournot, calcMC calculates marginal cost for each product.
-#'
-#' calcdMC computes the derivative of either pre- or post-merger marginal costs. The derivative of Marginal costs
-#' is assumed to be constant. Post-merger marginal costs are equal to
-#' pre-merger marginal costs multiplied by 1+\sQuote{mcDelta}, a length-k
-#' vector of marginal cost changes. \sQuote{mcDelta} will typically be between 0 and 1.
-#'
-#' calcVC computes either pre- or post-merger variable costs. Variable costs
-#' are assumed to be quadratic by default. Post-merger variable costs are equal to
-#' pre-merger variable costs multiplied by 1+\sQuote{mcDelta}, a length-k
-#' vector of marginal cost changes. \sQuote{mcDelta} will typically be between 0
-#' and 1.
+#' For general quantity games, \code{calcVC} evaluates the variable
+#' cost function by plant and \code{calcdMC} evaluates the derivative
+#' of marginal cost in the Stackelberg model. The default quadratic
+#' variable cost implies linear marginal cost. Plant cost shocks can
+#' be negative for efficiencies and must use the model's plant indexing.
 #'
 #' @param object An instance of the respective class (see description for the classes)
 #' @param  preMerger If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
@@ -44,6 +41,8 @@
 #' expected result conditional on each firm winning the auction. Default is FALSE.
 #' @param t The capacity profile of each supplier. Default is \sQuote{preMerger} capacities.
 #'
+#' @seealso \code{\link{calcMargins}}, \code{\link{calcProducerSurplus}},
+#'   \code{\link{setRetention}}, \code{\link{compound_cost_shocks}}
 #' @include PricesMethods.R
 #' @keywords methods
 NULL

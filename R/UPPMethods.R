@@ -1,24 +1,27 @@
-#' @title Methods For Calculating Upwards Pricing Pressure Index (Bertrand)
+#' @title Upward pricing pressure evaluated at baseline prices
 #' @name UPP-Methods
 #' @docType methods
+#' @aliases upp upp-methods upp,ANY-method upp,Bertrand-method upp,AIDS-method upp,Auction2ndLogit-method
 #'
-#' @aliases upp-methods upp,ANY-method upp,Bertrand-method upp,AIDS-method upp,Auction2ndLogit-method
+#' @description Compute a screening measure for a proposed ownership or cost
+#'   change at baseline prices.
+#' @param object A merger result with an applicable model-specific method.
+#' @return For Bertrand and AIDS, a vector indexed by products whose ownership
+#'   rows changed. The second-score Logit method reports an auction-specific
+#'   scalar. The measures have different scales across methods.
 #'
-#' @description Calculate the Upwards Pricing Pressure Index
-#' for the products of merging firms playing a differentiated
-#' products Bertrand pricing game.
-#'
-#' @param object An instance of one of the classes listed above.
-#'
-#' @details \code{upp} uses the results from the merger simulation and
-#' calibration to compute the upwards pricing pressure of the merger on
-#' each merging parties' products.
-#' @return \code{upp} returns a vector of length k equal to the  net UPP for the
-#' merging parties' products and 0 for all other products.
-#'
-#' @seealso \code{\link{upp.bertrand}} calculates net UPP
-#' without the need to first calibrate a demand system and simulate a merger.
-#'
+#' @details The Bertrand method differences the ownership-weighted pricing
+#'   first-order conditions before and after the change. It uses baseline
+#'   shares and elasticities and evaluates both sets of costs at baseline
+#'   prices. A positive value in the ordinary output-market formulation
+#'   indicates incentive to raise price at that point. The result is a
+#'   share-weighted first-order-condition change, rather than a proportional
+#'   price prediction or money per unit. AIDS uses this method when all
+#'   prices are known. The second-score method uses win shares, diversion,
+#'   conditional margins and any additive cost changes in its auction
+#'   screen.
+#' @seealso \code{\link{upp.bertrand}}, \code{\link{upp.cournot}},
+#'   \code{\link{cmcr}}, \code{\link{calcPriceDelta}}
 #' @include HHIMethods.R
 #' @keywords methods
 NULL

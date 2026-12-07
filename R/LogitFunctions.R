@@ -1,170 +1,119 @@
-#' @title (Nested) Logit Demand Calibration and Merger Simulation)
+#' @title Logit, nested Logit and capacity Logit merger models
 #' @name Logit-Functions
 #' @aliases logit logit.nests logit.cournot logit.cournot.alm logit.nests.alm logit.cap logit.alm logit.cap.alm
-#' @description Compatibility and convenience constructors that calibrate
-#' consumer demand using (Nested) Logit
-#' and then simulates the price effect of a merger between two firms
-#' under the assumption that all firms in the market are playing a
-#' either a differentiated products Bertrand pricing game or a differentiated
-#' products Cournot quantity game (logit.cournot).
-#' @description Let k denote the number of products produced by all
-#' firms playing the game below.
 #'
-#' @param prices A length k vector of product prices.
-#' @param shares A length k vector of product (quantity) shares. Values must be
-#'   between 0 and 1.
-#' @param margins A length k vector of product margins, some of which may
-#'   equal NA.
-#' @param diversions A k x k matrix of diversion ratios with diagonal
-#' elements equal to -1. Default is missing.
-#' @param nests A length k vector identifying the nest that each
-#'   product belongs to.
-#' @param capacitiesPre A length k vector of pre-merger product capacities. Capacities
-#'   must be at least as great as shares * insideSize. A value of \code{Inf}
-#'   denotes an unconstrained product.
-#' @param capacitiesPost A length k vector of post-merger product capacities.
-#' @param insideSize An integer equal to total pre-merger units sold.
-#'   If shares sum to one, this also equals the size of the market.
-#' @param normIndex An integer equalling the index (position) of the
-#'   inside product whose mean valuation will be normalized to 0. Default
-#'   is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
-#'   NA and an outside good is assumed to exist.
-#' @param ownerPre EITHER a vector of length k whose values
-#'   indicate which firm produced a product pre-merger OR
-#'   a k x k matrix of pre-merger ownership shares.
-#' @param ownerPost EITHER a vector of length k whose values
-#'   indicate which firm produced a product after the merger OR
-#'   a k x k matrix of post-merger ownership shares.
-#' @param output a length 1 logical vector equal to TRUE if merger simulation performed
-#' on output market, FALSE if simulation performed on input market. Default TRUE.
-#' @param mktElast a negative value indicating market elasticity. Default is NA.
-#' @param mcDelta A vector of length k where each element equals the
-#'   proportional change in a product's marginal costs due to
-#'     the merger. Default is 0, which assumes that the merger does not
-#'     affect any products' marginal cost.
-#' @param subset A vector of length k where each element equals TRUE if
-#' the product indexed by that element should be included in the
-#' post-merger simulation and FALSE if it should be excluded.Default is a
-#' length k vector of TRUE.
-#' @param constraint if TRUE, then the nesting parameters for all
-#' non-singleton nests are assumed equal. If FALSE, then each
-#' non-singleton nest is permitted to have its own value. Default is
-#' TRUE.
-#' @param priceOutside A length 1 vector indicating the price of the
-#' outside good. Default is 0.
-#' @param priceStart A length k vector of starting values used to solve for
-#' equilibrium price. Default is the \sQuote{prices} vector.
-#' @param isMax If TRUE, checks to see whether computed price equilibrium
-#' locally maximizes firm profits and returns a warning if not. Default is FALSE.
-#' @param parmsStart For \code{logit.cap.alm}, a length-2 vector of starting values
-#' used to solve for the price coefficient and outside share (in that order). For
-#' \code{logit.nets}, rhe first element should
-#' always be the price coefficient and the remaining elements should be
-#' the nesting parameters. Theory requires the nesting parameters to be
-#' greater than the price coefficient. If missing then the random
-#' draws with the appropriate restrictions are employed.
-#' @param control.slopes A list of  \code{\link[stats]{optim}}
-#' control parameters passed to the calibration routine
-#' optimizer (typically the \code{calcSlopes} method).
-#' @param weights A length k vector of non-negative product weights used in
-#' minimum-distance calibration. Default is \code{rep(1, length(shares))}.
-#' @param solver A length-1 character vector specifying the solver algorithm used to calculate pre- and post-merger price equilibria. Options are \code{"nleqslv"} (default) or \code{"ag"} (Aggregative Games).
-#' @param control.equ A list of  \code{\link[BB]{BBsolve}} control parameters
-#' passed to the non-linear equation solver (typically the \code{calcPrices} method).
-#' @param labels A k-length vector of labels. Default is "Prod#", where
-#' \sQuote{#} is a number between 1 and the length of \sQuote{prices}.
-#' @param ... Additional options to feed to the \code{\link[BB]{BBsolve}}
-#' optimizer used to solve for equilibrium prices.
+#' @description Calibrate demand and costs from a baseline market and solve
+#'   a specified merger in one call. Use \code{\link{calibrate}} and
+#'   \code{\link{simulate}} for a reusable fit.
+#' @param prices A length-k vector in common price units.
+#' @param shares A length-k vector of quantity shares. In standard models
+#'   these include the outside option in the denominator when there is one.
+#'   For ALM, supply inside-only shares summing to one.
+#' @param margins A length-k vector of proportional price-cost margins in
+#'   output markets, or price-relative markdowns in input markets.
+#'   \code{NA} indicates an unobserved moment. The relevant moments depend
+#'   on the conduct and ownership.
+#' @param diversions Optional k-by-k quantity diversion matrix with
+#'   origins in rows, destinations in columns and diagonal \eqn{-1}.
+#' @param nests A vector of length k assigning products to nests.
+#' @param capacitiesPre Pre-merger product ceilings in units sold.
+#'   The default is \code{rep(Inf, length(prices))}.
+#' @param capacitiesPost Post-merger product ceilings, defaulting to
+#'   \code{capacitiesPre}.
+#' @param insideSize Total baseline inside quantity. The implied potential
+#'   market size is this quantity divided by the total inside share. The
+#'   capacity constructors require this input.
+#' @param normIndex Index of the inside product whose mean utility is set
+#'   to zero in a market with no outside good. The standard defaults
+#'   select product 1 for shares summing to one (flat models use a
+#'   numerical equality test), and \code{NA} for a modeled outside good.
+#' @param ownerPre,ownerPost Length-k vectors of product owner labels or
+#'   k-by-k ownership matrices, one for each state. Element i,j weights
+#'   product j's profit in the choice for product i.
+#' @param output TRUE (default) for an output market, FALSE for an input market.
+#' @param mktElast Optional known market elasticity in supported ALM
+#'   constructors; the default \code{NA_real_} leaves that moment missing.
+#' @param mcDelta Length-k vector of proportional marginal-cost changes
+#'   (zero by default); \code{-.10} is a 10 percent reduction.
+#' @param subset Length-k logical vector of active post-merger products.
+#'   The default includes every product.
+#' @param constraint TRUE (default) estimates a common dissimilarity for
+#'   multi-product nests. FALSE permits separate nest values.
+#' @param priceOutside Outside-good price or payment, zero by default.
+#' @param priceStart Price starting values for equilibrium, defaulting to
+#'   \code{prices}.
+#' @param isMax TRUE requests the applicable local maximum diagnostic.
+#'   The default is FALSE.
+#' @param parmsStart In flat or capacity ALM, the price coefficient then
+#'   outside share. In nested Logit, the price coefficient then the nest
+#'   parameters; nested ALM puts the outside share between them.
+#'   On constrained nested routes use a single common nest parameter.
+#'   Omission uses the constructor's starting rule, which may draw
+#'   random nested starts.
+#' @param control.slopes Calibration optimizer controls, passed to the
+#'   class-specific \code{\link{calcSlopes}} method.
+#' @param weights Nonnegative product weights. The default assigns one to each product.
+#' @param solver In \code{logit}, \code{"nleqslv"} (default) uses the
+#'   primary nonlinear FOC solver and fallback, while \code{"ag"} uses
+#'   the aggregative-games method.
+#' @param control.equ Equilibrium controls. The usual Logit price method
+#'   uses \code{tol} and \code{maxit} for \code{nleqslv}, and the control
+#'   list for the \code{BBsolve} fallback.
+#' @param labels Length-k labels, defaulting to \code{"Prod1"}, etc.
+#' @param ... Method-specific equilibrium solver arguments, commonly
+#'   passed to the \code{BBsolve} fallback.
 #'
-#' @details Using product prices, quantity shares and all of the
-#' product margins from at least one firm, \code{logit} is able to
-#' recover the price coefficient and product mean valuations in a
-#' Logit demand model. \code{logit} then uses these
-#' calibrated parameters to simulate a merger between two firms.
+#' @details For a standard market with an outside option,
+#'   \eqn{s_i=\exp(v_i)/(1+\sum_j \exp(v_j))}, where
+#'   \eqn{v_i=\delta_i+\alpha(p_i-p_0)}. Given the price coefficient,
+#'   baseline shares identify the mean utilities relative to the outside
+#'   option (or to the normalization good). Margin and available
+#'   diversion information identify the slope through the model's conduct
+#'   equations. The flat Cournot constructors use inverse demand and a
+#'   quantity-setting condition. The Bertrand versions use the direct
+#'   demand Jacobian in their price-setting condition.
 #'
-#' \code{logit.alm} is identical to \code{logit} except that it assumes
-#' that an outside product exists and uses additional margin
-#' information to estimate the share of the outside good.
-#' If market elasticity is known, it may be supplied using the
-#' \sQuote{mktElast} argument.
+#'   Nested Logit puts products into groups of closer substitutes. The
+#'   dissimilarity \eqn{\sigma_g} is in \eqn{(0,1]} for a multi-product
+#'   nest, and a value of one gives the flat substitution restriction for
+#'   that nest. Singleton values are unidentified and stored as one.
+#'   The legacy nested constructors require at least one observed margin
+#'   plus the number of non-singleton nests, even with a common parameter.
+#'   Nested ALM requires one additional observed margin. More informative
+#'   and appropriately distributed margins can matter even when this
+#'   count is met.
 #'
-#' \code{logit.nests} is identical to \code{logit} except that it includes the \sQuote{nests}
-#' argument which may be used to assign products to different
-#' nests. Nests are useful because they allow for richer substitution
-#' patterns between products. Products within the same nest are assumed
-#' to be closer substitutes than products in different nests. The degree
-#' of substitutability between products located in different nests is
-#' controlled by the value of the nesting parameter sigma.
-#' The nesting parameters for singleton nests (nests containing
-#'                                             only one product) are not identified and normalized to 1.  The vector of
-#' sigmas is calibrated from the prices, revenue shares, and margins supplied
-#' by the user.
+#'   The ALM variants use inside-only shares and infer the latent outside
+#'   share with additional identifying information. Capacity versions
+#'   require the observed inside sales scale so shares can be converted
+#'   to units and compared with ceilings. Supply a margin for a binding
+#'   product when its price first-order condition cannot recover its cost.
 #'
-#' By default, all non-singleton nests are assumed to have a common value for sigma.
-#' This constraint may be relaxed  by setting \sQuote{constraint} to
-#' FALSE. In this case, at least one product margin must be supplied from
-#' a product within each nest.
+#' @return An S4 model containing fitted parameters, costs and the two
+#'   market states. The base classes are \code{\linkS4class{Logit}},
+#'   \code{\linkS4class{LogitNests}}, \code{\linkS4class{LogitCap}} and
+#'   \code{\linkS4class{LogitCournot}}. ALM versions use the associated
+#'   subclasses.
+#' @seealso \code{\link{ces}}, \code{\link{calcMargins}}, \code{\link{diversion}},
+#'   \code{\link{CV}}, \code{\link{supportedModels}}, \code{\link{counterfactual}}
+#' @references Werden, G. and Froeb, L. (1994). The effects of mergers in
+#'   differentiated products industries: structural merger policy and the
+#'   Logit model. \emph{Journal of Law, Economics, and Organization},
+#'   10, 407--426.
 #'
-#' \code{logit.nests.alm} is identical to \code{logit.nests} except that it assumes
-#' that an outside product exists  and uses additional margin
-#' information to estimate the share of the outside good.
-#'
-#' \code{logit.cap} is identical to  \code{logit}  except that firms are
-#' playing the Bertrand pricing game under exogenously supplied capacity
-#' constraints. Unlike \code{logit},  \code{logit.cap} requires users to
-#' specify capacity constraints via \sQuote{capacities} and  the number of
-#' potential customers in a market via \sQuote{mktSize}. \sQuote{mktSize} is needed to
-#' transform \sQuote{shares} into quantities that must be directly compared to \sQuote{capacities}.
-#'
-#' In \code{logit}, \code{logit.nests} and \code{logit.cap},  if quantity shares sum to 1,
-#' then one product's mean value is not identified and must be normalized
-#' to 0. \sQuote{normIndex} may be used to specify the index (position) of the
-#' product whose mean value is to be normalized. If the sum of revenue shares
-#' is less than 1, both of these functions assume that the exists a k+1st
-#' product in the market whose price and mean value are both normalized
-#' to 0.
-#'
-#' @return \code{logit} returns an instance of class
-#' \code{\linkS4class{Logit}}.
-#' \code{logit.alm} returns an instance of \code{\linkS4class{LogitALM}}, a
-#' child class of \code{\linkS4class{Logit}.}.
-#' \code{logit.nests} returns an instance of \code{\linkS4class{LogitNests}}, a
-#' child class of \code{\linkS4class{Logit}}.
-#' \code{logit.cap} returns an instance of \code{\linkS4class{LogitCap}}, a
-#' child class of \code{\linkS4class{Logit}.}
-#'
-#' @seealso \code{\link{ces}}
-#' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
-#' @references Anderson, Simon, Palma, Andre, and Francois Thisse (1992).
-#' \emph{Discrete Choice Theory of Product Differentiation}.
-#' The MIT Press, Cambridge, Mass.
-#'
-#'
-#' Epstein, Roy and Rubinfeld, Daniel (2004).
-#' \dQuote{Effects of Mergers Involving Differentiated Products.}
-#'
-#' Werden, Gregory and Froeb, Luke (1994).
-#' \dQuote{The Effects of Mergers in
-#'   Differentiated Products Industries: Structural Merger Policy and the
-#'   Logit Model},
-#' \emph{Journal of Law, Economics, and Organization}, \bold{10}, pp. 407-426.
-#'
-#' Froeb, Luke, Tschantz, Steven  and Phillip Crooke (2003).
-#' \dQuote{Bertrand Competition and Capacity Constraints: Mergers Among Parking Lots},
-#' \emph{Journal of Econometrics}, \bold{113}, pp. 49-67.
-#'
-#' Froeb, Luke and Werden, Greg (1996).
-#' \dQuote{Computational Economics and Finance: Modeling and Analysis with Mathematica, Volume 2.}
-#' In Varian H (ed.), chapter Simulating Mergers among Noncooperative Oligopolists, pp. 177-95.
-#' Springer-Verlag, New York.
+#'   Froeb, L., Tschantz, S. and Crooke, P. (2003). Bertrand competition
+#'   and capacity constraints: mergers among parking lots.
+#'   \emph{Journal of Econometrics}, 113, 49--67.
 #'
 #' @examples
-#' ## Direct constructor retained for compatibility; calibrate() returns a
-#' ## reusable AntitrustFit for the structural lifecycle.
-#' result <- logit(c(2, 2.2, 2.5), c(.35, .25, .20),
-#'   c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+#' # Construct shares and margins for a market of independent firms.
+#' p <- c(2, 2.2, 2.5)
+#' s <- c(.25, .30, .20)
+#' m <- -1 / (-2.5 * p * (1 - s))
+#' result <- logit(p, s, m, ownerPre = c("A", "B", "C"),
 #'   ownerPost = c("A", "A", "C"), insideSize = 100)
-#' result@pricePost
+#' calcPriceDelta(result)
+#' diversion(result, revenue = FALSE)
 #'
 #' @include LinearFunctions.R
 NULL

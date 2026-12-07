@@ -4,7 +4,9 @@
 #' @description Calculate the Herfindahl-Hirschman Index with arbitrary
 #' ownership and control.
 #' @description Let k denote the number of products produced by the merging parties below.
-#' @param shares A length-k vector of product quantity shares.
+#' @param shares A length-k vector of product shares on a consistent
+#'   quantity or revenue basis. Supply shares normalized over the
+#'   candidate market if that is the desired denominator.
 #' @param owner EITHER a vector  of length k whose values
 #' indicate which of the merging parties produced a product OR
 #' a k x k matrix of ownership shares. Default is a diagonal matrix,
@@ -22,7 +24,10 @@
 #' commonly owned and 0 otherwise. \sQuote{control} works in a fashion similar
 #' to \sQuote{owner}.
 #'
-#' @return \code{HHI} returns a number between 0 and 10,000
+#' @return A scalar concentration index on the 10,000-point conventional
+#'   HHI scale. A fully owned partition with shares summing to one has
+#'   an index between zero and 10,000. Arbitrary combinations of
+#'   fractional ownership and control can yield values above 10,000.
 #' @references Salop, Steven and O'Brien, Daniel (2000)
 #' \dQuote{Competitive Effects of Partial Ownership: Financial Interest and Corporate Control}
 #' 67 Antitrust L.J. 559, pp. 559-614.

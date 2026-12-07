@@ -1,6 +1,6 @@
 #' @title Bertrand Calibration and Merger Simulation With Logit, CES and AIDS Demand
 #' @name Bertrand-Functions
-#' @aliases Bertrand bertrand bertrand.alm
+#' @aliases Bertrand bertrand.alm
 #'
 #' @description Calibrates consumer demand using either a
 #' Logit, CES, or AIDS demand system and then simulates the
@@ -11,8 +11,7 @@
 #'
 #' @param demand A character vector indicating which demand system to use.
 #' Currently allows logit (default), ces, or aids.
-#' @param prices A length k vector product prices. Default is missing, in
-#' which case demand intercepts are not calibrated.
+#' @param prices A required length-k vector of product prices.
 #' @param quantities A length k vector of product quantities.
 #' @param margins A length k vector of product margins. All margins must
 #' be either be between 0 and 1, or NA.
@@ -41,7 +40,7 @@
 #' @param parmStart \code{aids} only. A vector of length 2 who elements equal to an
 #' initial guess for "known" element of the diagonal of the demand matrix and the market elasticity.
 #' @param priceOutside A postive real number equal to the price of the outside good.
-#' Default either equals 1 for Logit demand or 0 for CES demand.
+#' Defaults to zero for Logit and one for CES.
 #' @param priceStart A vector of length k who elements equal to an
 #' initial guess of the proportional change in price caused by the
 #' merger.  For aids, the default is to draw k random elements from
@@ -59,7 +58,10 @@
 #'
 #' @details
 #' The main purpose of this function is to provide a more convenient front-end
-#' for the \code{aids}, \code{logit.alm} and \code{ces} functions.
+#' for the \code{aids}, \code{logit.alm} and \code{ces.alm} models.
+#' It converts observed quantities to the model's share basis. Choose
+#' \code{logit} or \code{ces} to estimate the unknown outside share;
+#' \code{aids} uses its budget-share calibration instead.
 #'
 #' Using price, and quantity, information for all products
 #' in each market, as well as margin information for at least
@@ -80,6 +82,8 @@
 #' \code{\linkS4class{CESALM}}, or \code{\linkS4class{AIDS}},
 #' depending upon the value of the ``demand'' argument.
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
+#' @seealso \code{\link{logit.alm}}, \code{\link{ces.alm}},
+#'   \code{\link{aids}}, \code{\link{calibrate}}
 #' @include Auction2ndLogitFunctions.R
 NULL
 

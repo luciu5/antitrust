@@ -1,6 +1,6 @@
 #' @title Compensating Marginal Cost Reductions and Upwards Pricing Pressure (Bertrand)
 #' @name CMCRBertrand-Functions
-#' @aliases cmcr.bertrand upp.bertrand upp cmcr
+#' @aliases cmcr.bertrand upp.bertrand
 #'
 #' @description Calculate the marginal cost reductions necessary to restore
 #' premerger prices (CMCR), or the net Upwards Pricing Pressure (UPP) in a
@@ -8,9 +8,10 @@
 #' @description Let k denote the number of products produced by the merging parties below.
 #'
 #' @param prices A length-k vector of product prices.
-#' @param margins A length-k vector of product margins.
-#' @param diversions A k x k matrix of diversion ratios
-#' with diagonal elements equal to -1.
+#' @param margins Length-k proportional margins (output) or proportional
+#'   markdowns (input). Multiply by prices for the corresponding level.
+#' @param diversions A k-by-k quantity diversion matrix with origins
+#'   in rows, destinations in columns and a diagonal of \eqn{-1}.
 #' @param ownerPre EITHER a vector of length k whose values
 #' indicate which of the merging parties produced a product pre-merger OR
 #' a k x k matrix of pre-merger ownership shares.

@@ -1,4 +1,4 @@
-#' @title 2nd Score Procurement Auction Model with (Nested) Logit Demand
+#' @title Differentiated second-score auctions with Logit or CES demand
 #' @name Auction2ndLogit-Functions
 #' @aliases auction2nd.logit auction2nd.logit.nests auction2nd.logit.alm auction2nd.ces auction2nd.ces.alm
 #'
@@ -9,16 +9,20 @@
 #' @description Let k denote the number of products produced by all firms playing the
 #' auction game below.
 #' @param prices A length k vector of product prices.
-#' @param shares A length k vector of product (quantity) shares. Values must be
-#' between 0 and 1.
-#' @param margins A length k vector of product margins (in levels, not percents), some of which may
-#' equal NA.
+#' @param shares A length-k vector of quantity or win shares for Logit
+#'   and expenditure shares for CES. ALM uses inside-only shares.
+#' @param margins For the Logit constructors, length-k expected
+#'   conditional margins in price units. In the CES constructors,
+#'   supply proportional margins. Use \code{NA} for missing moments
+#'   where supported. Observed-data BLP uses proportional margins
+#'   through \code{\link{calibrate}}, a separate interface.
 #' @param nests A length k factor of product nests.
 #' @param diversions A k x k matrix of diversion ratios with diagonal
 #' elements equal to -1. Default is missing, in which case diversion
 #' according to share is assumed.
 #' @param normIndex An integer equalling the index (position) of the
-#' inside product whose mean valuation will be normalized to 1. Default
+#' inside product whose mean value is normalized (zero for Logit,
+#' one for CES). Default
 #' is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
 #' NA and an outside good is assumed to exist.
 #' @param ownerPre EITHER a vector of length k whose values
@@ -30,12 +34,12 @@
 #' @param output a length 1 logical vector equal to TRUE if merger simulation performed
 #' on output market, FALSE if simulation performed on input market. Default TRUE.
 #' @param mktElast a negative value indicating market elasticity. Default is NA.
-#' @param insideSize An integer equal to total pre-merger units sold.
-#' If shares sum to one, this also equals the size of the market.
-#' @param mcDelta A vector of length k where each element equals the
-#' (level) change in a product's marginal costs due to
-#' the merger. Default is 0, which assumes that the merger does not
-#' affect any products' marginal cost.
+#' @param insideSize Baseline inside quantity for Logit or inside
+#'   expenditure for CES. For Logit with an outside option, divide
+#'   by the inside win share to find the total opportunity scale.
+#' @param mcDelta Length-k vector of cost changes, with zero by
+#'   default. Logit second-score uses additive cost levels;
+#'   the CES constructors use proportional changes.
 #' @param subset A vector of length k where each element equals TRUE if
 #' the product indexed by that element should be included in the
 #' post-merger simulation and FALSE if it should be excluded.Default is a
@@ -62,7 +66,15 @@
 #' @param labels A k-length vector of labels. Default is "Prod#", where
 #' \sQuote{#} is a number between 1 and the length of \sQuote{prices}.
 #'
-#' @details Using product prices, quantity shares and all of the
+#' @details The winning supplier offers its best-scoring product.
+#'   The second score is based on the strongest competing supplier or
+#'   outside option; combining portfolios can change that alternative.
+#'   The methods report expected transaction outcomes. In
+#'   \code{\link{calcPrices}}, \code{exAnte = FALSE} conditions on
+#'   that product winning, while \code{exAnte = TRUE} weights by its
+#'   win probability. Request the conditioning explicitly.
+#'
+#' Using product prices, quantity shares and all of the
 #' product margins from at least one firm, \code{auction2nd.logit} is able to
 #' recover the price coefficient and product mean valuations in a
 #' Logit demand model. \code{auction2nd.logit} then uses these
@@ -81,23 +93,23 @@
 #' a child class of \code{\linkS4class{Logit}}. \code{auction2nd.logit.nests} returns an instance of \code{\linkS4class{Auction2ndLogitNests}}.
 #' \code{auction2nd.logit.alm} returns an instance of \code{\linkS4class{Auction2ndLogitALM}}.
 #'
-#' @seealso \code{\link{logit}},\code{\link{logit.nests}} for simulating mergers under a Nash-Bertrand pricing game with Logit demand
+#' @seealso \code{\link{logit}}, \code{\link{ces}},
+#'   \code{\link{auction2nd.cap}}, \code{\link{calcPrices}},
+#'   \code{\link{calcMargins}}, \code{\link{calibrate}}, \code{\link{simulate}}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
 #' @references Miller, Nathan (2014). \dQuote{Modeling the effects of mergers in procurement}
 #' \emph{International Journal of Industrial Organization} , \bold{37}, pp. 201-208.
 #'
 #' @examples
-#' ## Direct second-score constructor (compatibility/convenience interface).
-#' shares <- c(.29, .40, .28, .03)
-#' prices <- c(35.53, 154, 84.08, 53.16) * 1e3
-#' costs <- c(NA, 101, NA, NA) * 1e3
-#' before <- diag(4)
-#' after <- before
-#' after[2, 3] <- after[3, 2] <- 1
-#' result <- auction2nd.logit(prices, shares, margins = prices - costs,
-#'   ownerPre = before, ownerPost = after, normIndex = 2)
-#' summary(result, revenue = FALSE)
-#'
+#' # Baseline firms each sell one product with a win probability below one.
+#' prices <- c(2, 2.2, 2.5)
+#' shares <- c(.35, .25, .20)
+#' # Conditional margin in price units for a known coefficient of -2.5.
+#' margins <- log1p(-shares) / (-2.5 * shares)
+#' result <- auction2nd.logit(prices, shares, margins,
+#'   ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C"))
+#' calcPrices(result, preMerger = FALSE, exAnte = FALSE)
+#' calcPrices(result, preMerger = FALSE, exAnte = TRUE)
 #' @include Auction2ndCapFunctions.R
 NULL
 

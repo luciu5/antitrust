@@ -13,9 +13,9 @@
 #' All quantities must either be positive, or if the product is not produced by a plant, NA.
 #' @param margins An n x k  matrix of product margins. All margins must
 #' be either be between 0 and 1, or NA.
-#' @param demand A length k character vector equal to "linear" if a product's
-#' demand curve is assumed to be linear or "log" if a product's demand curve
-#' is assumed to be log-linear.
+#' @param demand A length-k character vector of inverse-demand types,
+#'   \code{"linear"} or \code{"log"}. Each column is a homogeneous
+#'   product market. Plants choose the quantities in their rows.
 #' @param cost A length n character vector equal to "linear" if a plant's
 #' marginal cost curve is assumed to be linear or "constant" if a plant's marginal curve
 #' is assumed to be constant. Returns an error if a multi-plant firm with constant marginal costs
@@ -60,8 +60,8 @@
 #' proportional change in a firm's marginal costs due to
 #' the merger. Default is 0, which assumes that the merger does not
 #' affect any products' marginal cost.
-#' @param quantityStart A length k vector of quantities used as the initial guess
-#' in the nonlinear equation solver. Default is \sQuote{quantities}.
+#' @param quantityStart Starting quantities in column-major plant-by-product
+#'   order, defaulting to \code{as.vector(quantities)}.
 #' @param control.slopes A list of  \code{\link[stats]{optim}}  control parameters
 #' passed to the calibration routine optimizer
 #' (typically the \code{calcSlopes} method).
@@ -106,12 +106,19 @@
 #'   exists. However, this solution can at times produce negative
 #'   equilibrium quantities. To accommodate this issue, \code{cournot}
 #'   uses \code{\link[BB]{BBsolve}}  to
-#'   find equilibrium quantities subject to a non-negativity constraint. \code{...} may
+#'   solve the quantity first-order conditions. Check for economically
+#'   admissible quantities and binding capacity assumptions. \code{...} may
 #'   be used to change the default options for \code{\link[BB]{BBsolve}}.
 #'
 #' @return \code{cournot} returns an instance of class \code{\linkS4class{Cournot}}.
 #' \code{stackelberg} returns an instance of class \code{\linkS4class{Stackelberg}}.
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
+#' @seealso \code{\link{logit.cournot}}, \code{\link{ces.cournot}},
+#'   \code{\link{calcQuantities}}, \code{\link{calcMC}},
+#'   \code{\link{cmcr.cournot}}, \code{\link{calibrate}}, \code{\link{simulate}}
+#' @references Froeb, L. and Werden, G. (1998). A robust test for
+#'   consumer welfare enhancing mergers among sellers of a homogeneous
+#'   product. \emph{Economics Letters}, 58, 367--369.
 #'
 #' @examples
 #' ## Direct quantity-game constructors remain available for compatibility.

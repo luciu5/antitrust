@@ -10,8 +10,8 @@
 #' @param prices A length k vector of product prices.
 #' @param shares A length k vector of product revenue shares. Values must be
 #' between 0 and 1.
-#' @param margins A length k vector of product margins (in levels, not percents), some of which may
-#' equal NA.
+#' @param margins Length-k proportional margins, including in the
+#'   second-score CES variant. \code{NA} marks an unobserved moment.
 #' @param normIndex An integer equalling the index (position) of the
 #' inside product whose price will be normalized to 1. Default
 #' is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
@@ -32,10 +32,8 @@
 #' though must be calibrated from additional margin and share data. Default is \sQuote{bargpowerPre}.
 #' @param insideSize An integer equal to total pre-merger revenue spent inside market.
 #' If shares sum to one, this also equals the size of the market.
-#' @param mcDelta A vector of length k where each element equals the
-#' (level) change in a product's marginal costs due to
-#' the merger. Default is 0, which assumes that the merger does not
-#' affect any products' marginal cost.
+#' @param mcDelta Length-k vector of proportional marginal cost changes,
+#'   zero by default. A value of \code{-.1} is a 10 percent reduction.
 #' @param mcDeltaOutside A length 1 vector indicating the change in the marginal cost of the
 #' outside good. Default is 0.
 #' @param subset A vector of length k where each element equals TRUE if
@@ -59,7 +57,10 @@
 #' ownership matrices to calibrate a Constant Elasticity of Substitution (CES) demand system and
 #' predict post-merger equilibrium outcomes under Nash Bargaining.
 #'
-#' \code{bargaining2nd.ces} calculates post-merger price effects under a 2nd-score auction Nash bargaining model.
+#' \code{bargaining2nd.ces} uses the second-score auction surplus
+#'   and the supplied buyer bargaining weight to calculate agreed
+#'   payments. The ordinary CES model scales the model-implied
+#'   seller margin by the seller's bargaining share.
 #'
 #' \code{bargaining.ces.alm} estimates the unobserved outside share alongside CES parameters.
 #'
@@ -68,7 +69,9 @@
 #' \code{bargaining.ces.alm} returns an instance of \code{\linkS4class{BargainingCESALM}}.
 #'
 #' @author Charles Taragin
-#' @seealso \code{\link{ces}} for Bertrand pricing under CES demand, and \code{\link{bargaining.logit}} for Nash Bargaining under Logit demand.
+#' @seealso \code{\link{ces}}, \code{\link{bargaining.logit}},
+#'   \code{\link{auction2nd.ces}}, \code{\link{calcMargins}},
+#'   \code{\link{calibrate}}, \code{\link{counterfactual}}
 #' @export
 bargaining.ces <- function(prices, shares, margins,
                            ownerPre, ownerPost,

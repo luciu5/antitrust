@@ -12,7 +12,8 @@
 #' @param shares A length-k vector of quantity shares for Logit or revenue
 #'   shares for CES.
 #' @param margins A length-k vector of observed positive margins. At least one
-#'   margin is required; additional margins are used as precision weights.
+#'   margin is required. Additional observed margins enter the
+#'   product-weighted average that calibrates the common primitive.
 #' @param ownerPre Pre-merger ownership vector or matrix. It is retained as
 #'   model metadata but does not enter the MonCom FOC.
 #' @param ownerPost Post-merger ownership vector or matrix.
@@ -31,7 +32,10 @@
 #' @param control.equ Optional legacy equilibrium-solver controls.
 #' @param labels Product labels.
 #' @param ... Additional legacy model options.
-#' @return A `MonComLogit` or `MonComCES` object.
+#' @return A \code{\linkS4class{MonComLogit}} or \code{\linkS4class{MonComCES}}
+#'   object with fitted and counterfactual states.
+#' @seealso \code{\link{calibrate}}, \code{\link{logit}}, \code{\link{ces}},
+#'   \code{\link{calcDiagnostics}}, \code{\link{simulate}}
 #' @export
 moncom.logit <- function(
     prices, shares, margins, ownerPre, ownerPost,

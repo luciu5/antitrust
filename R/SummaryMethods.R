@@ -7,14 +7,17 @@
 #' @aliases summary,ANY-method summary,AIDS-method summary,Bertrand-method summary,Auction2ndLogit-method summary,Cournot-method summary,Auction2ndCap-method
 #'
 #' @param object an instance of class  \code{Bertrand}, \code{Auction2ndCap}, \code{Cournot}, or \code{Auction2ndLogit}
-#' @param revenue When TRUE, returns revenues, when FALSE returns quantitities. Default is TRUE.
-#' @param shares When TRUE, returns shares, when FALSE returns quantities (when possible). Default is TRUE.
-#' @param levels When TRUE, returns changes in levels rather than percents and quantities rather than shares, when FALSE, returns
-#' changes as a percent and shares rather than quantities. Default is FALSE.
+#' @param revenue TRUE selects the revenue basis and FALSE selects the
+#'   quantity basis. Defaults to TRUE for general Bertrand and FALSE
+#'   for general Cournot.
+#' @param shares TRUE requests shares and FALSE requests levels of output
+#'   where available. Defaults to TRUE for Bertrand and FALSE for Cournot.
+#' @param levels TRUE requests price changes in price units where supported.
+#'   FALSE displays percentage price changes in most summaries.
 #' @param parameters When TRUE, displays all demand parameters. Default is FALSE.
-#' @param market When TRUE, displays aggregate information about the effect of a tariff.
-#' When FALSE displays product-specific (or in the case of Cournot, plant-specific) effects.
-#' Default is FALSE.
+#' @param market TRUE requests market-level comparisons, FALSE requests
+#'   product- or plant-level information. Defaults to TRUE for the
+#'   capacity auction and FALSE for general Bertrand and Cournot.
 #' @param insideOnly When TRUE, rescales shares on inside goods to sum to 1. Default is FALSE.
 #' @param digits Number of significant digits to report. Default is 2.
 #' @param exAnte If \sQuote{exAnte} equals TRUE then the
@@ -22,6 +25,12 @@
 #' expected result conditional on each firm winning the auction. Default is FALSE.
 #' @param ... Allows other objects to be passed to a \code{CV} method.
 #'
+#' @details A result summary uses the reported economic model and its units.
+#'   In contrast, \code{summary(fit)} on a \code{\linkS4class{AntitrustFit}}
+#'   returns the baseline model identity and calibration diagnostics.
+#'   Obtain unrounded results with the dedicated outcome methods.
+#' @seealso \code{\link{calcPriceDelta}}, \code{\link{calcShares}},
+#'   \code{\link{calcMargins}}, \code{\link{calcDiagnostics}}
 #' @keywords methods
 #' @include OwnershipMethods.R
 NULL

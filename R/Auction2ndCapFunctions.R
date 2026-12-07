@@ -9,8 +9,8 @@
 #' @description Let k denote the number of firms bidding in the auction below.
 #'
 #' @param capacities A length k vector of firm capacities OR capacity shares.
-#' @param margins A length k vector of product margins. All margins must
-#' be either be between 0 and 1, or NA.
+#' @param margins Length-k proportional bidder margins, with \code{NA}
+#'   for unavailable moments where permitted.
 #' @param prices A length k vector product prices. Prices may be NA.
 #' @param reserve A length 1 vector equal to the buyer's reserve
 #' price. Default is NA.
@@ -31,7 +31,7 @@
 #' @param constrain.reserve If TRUE, the buyer's post-merger optimal
 #' reserve price is assumed to equal the buyer's pre-merger optimal
 #' reserve price. If FALSE, the buyer re-calculates her optimal reserve
-#' price post-merger.
+#' price post-merger. The default is TRUE.
 #' @param parmsStart A vector of starting values for calibrated parameters. See below
 #' for more details.
 #' @param control.slopes A list of  \code{\link[stats]{optim}}  control parameters passed to
@@ -66,8 +66,8 @@
 #' restricted to be either: Uniform ("punif"), Exponential ("pexp"), Weibull
 #' ("pweibull"), Gumbel ("pgumbel"), or Frechet ("pfrechet"). Note that
 #' the Exponential is a single parameter distribution, the Uniform and
-#' Weibull are two parameter distributions, and the Gumbel and Frechet
-#' are 3 parameter distributions. Accordingly, sufficient price, margin,
+#' Weibull are two-parameter distributions, Gumbel is two-parameter
+#' and Frechet is three-parameter. Sufficient price, margin,
 #' reserve, and outside share information must be supplied in order to
 #' calibrate the parameters of the specified
 #' distribution. \code{auction2nd.cap} returns an error if insufficient
@@ -88,8 +88,7 @@
 #' ## an unknown reservation price and that firm A acquires firm B.
 #'
 #' caps <- c(0.65,0.30,0.05)           # total capacity normalized to 1 in this example
-#' inShare    <- .67                   # probability that buyer does not select
-#' # any bidder
+#' inShare    <- .67                   # probability of purchasing from a bidder
 #' prices     <- c(3.89, 3.79, 3.74)   # average price charged by each firm
 #' margins    <- c(.228, .209, 0.197)  # average margin earned by each firm
 #' ownerPre   <- ownerPost   <-c("A","B","C")
@@ -114,6 +113,9 @@
 #' ## Show all methods attached to the 'Auction2ndCap' Class
 #' showMethods(classes="Auction2ndCap")
 #'
+#' @seealso \code{\link{calcExpectedPrice}}, \code{\link{calcOptimalReserve}},
+#'   \code{\link{calcPrices}}, \code{\link{calcProducerSurplus}},
+#'   \code{\link{auction2nd.logit}}, \code{\link{calibrate}}
 #' @include AIDSFunctions.R
 NULL
 

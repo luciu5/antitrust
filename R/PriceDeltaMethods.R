@@ -14,7 +14,9 @@
 #' equations solver to find a sequence of price changes that satisfy
 #' the Bertrand FOCs.
 #' @param object An instance of one of the classes listed above.
-#' @param levels If TRUE, report results in levels. If FALSE, report results in percents. Default is FALSE.
+#' @param levels TRUE requests a price difference in the original units.
+#'   FALSE (default) requests a proportion, so \code{0.05} means five
+#'   percent. For a nonpositive baseline rate, prefer level changes.
 #' @param market If TRUE, calculates (post-merger) share-weighted average of metric. Default is FALSE.
 #' @param party If TRUE, calculates (post-merger) share-weighted average of metric for merging parties. Default is FALSE.
 #' @param index If "paasche",calculates market-wide price changes using post-merger predicted shares. If  "laspeyres",
@@ -31,6 +33,12 @@
 #' @param ... Additional values that may be used to change the default values of the non-linear
 #' equation solver.
 #'
+#' @return For ordinary product price methods, a vector of product
+#'   changes or an aggregate index. Inactive or unmatched products can
+#'   yield missing values. The ordinary proportional method returns
+#'   missing product changes for nonpositive baseline prices.
+#' @seealso \code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
+#'   \code{\link{summary-methods}}
 #' @include ParamsMethods.R
 #' @keywords methods
 NULL

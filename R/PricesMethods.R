@@ -1,39 +1,37 @@
-#' @title \dQuote{Calculating Prices} Methods
+#' @title Equilibrium and expected transaction prices
 #' @name Prices-Methods
 #' @docType methods
 #' @aliases calcPrices,ANY-method calcPrices,Auction2ndCap-method calcPrices,Cournot-method calcPrices,Linear-method calcPrices,Logit-method calcPrices,LogitBLP-method calcPrices,LogLin-method calcPrices,AIDS-method calcPrices,LogitCap-method calcPrices,Auction2ndLogit-method calcPrices,BargainingBLP-method calcPrices
-#' @param object An instance of the respective class (see description for the classes)
-#' @param  preMerger If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
-#' Default is TRUE.
-#' @param exAnte If \sQuote{exAnte} equals TRUE then the
-#' \emph{ex ante} expected result for each firm is produced, while FALSE produces the
-#' expected result conditional on each firm winning the auction. Default is FALSE.
-#' @param subset A vector of length k where each element equals TRUE if
-#' the product indexed by that element should be included in the
-#' post-merger simulation and FALSE if it should be excluded. Default is a
-#' length k vector of TRUE.
-#' @param isMax If TRUE, a check is run to determine if the calculated equilibrium price vector locally maximizes profits.
-#' Default is FALSE.
 #'
-#' @param ... For Logit, additional values that may be used to change the
-#' default values of \code{\link[BB]{BBsolve}}, the non-linear equation solver.
+#' @description Evaluate price at stored quantities (Cournot), solve price
+#'   equilibrium (price-setting models), or calculate an expected transaction
+#'   payment (auctions).
+#' @param object A fitted demand/conduct model or simulated result. For an
+#'   \code{AntitrustFit}, pass its \code{@model}.
+#' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
+#' @param exAnte For auction methods, TRUE weights transaction prices by
+#'   win probabilities. FALSE gives the expected price conditional on the
+#'   seller or product winning. The default is TRUE for \code{Auction2ndCap}
+#'   and FALSE for differentiated second-score methods.
+#' @param subset Optional logical vector of active products for methods
+#'   accepting it. The baseline and scenario masks are model-specific.
+#' @param isMax If TRUE (default FALSE), applicable methods check whether
+#'   the calculated prices locally maximize profits.
+#' @param ... Arguments forwarded by the specific method. Several
+#'   price-setting methods use these for the \code{\link[BB]{BBsolve}}
+#'   fallback, while primary solver controls are stored in the model.
+#' @return A named vector in the same price units as the model. General
+#'   Cournot/Stackelberg prices are one per product, not per plant. The
+#'   AIDS method returns missing price levels if prices were not supplied.
 #'
-#' For others, additional values that may be used to change the default values of \code{\link[stats]{constrOptim}}, the non-linear
-#' equation solver used to enforce non-negative equilibrium quantities.
-#' @description For Auction2ndCap, the calcPrices method computes the expected price that the buyer pays,
-#' conditional on the buyer purchasing from a particular firm.
-#' @description For Logit, the calcPrices method computes either pre-merger or post-merger equilibrium prices under the assumptions
-#' that consumer demand is Logit and firms play a differentiated product Bertrand Nash pricing game.
-#' @description For LogitCap, the calcPrices method computes either pre-merger or post-merger equilibrium shares under the assumptions that
-#' consumer demand is Logit and firms play a differentiated product Bertrand Nash pricing game with capacity constraints.
-#' @description For Logit, the calcPrices method computes either pre-merger or post-merger equilibrium prices under the assumptions
-#' that consumer demand is Logit and firms play a differentiated product Bertrand Nash pricing game.
-#' @description For LogLin, the calcPrices method computes either pre-merger or post-merger equilibrium prices under the assumptions
-#' that consumer demand is Log-Linear and firms play a differentiated product Bertrand Nash pricing game.
-#' @description For AIDS, the calcPrices method computes either pre-merger or post-merger equilibrium prices under the assumptions
-#' that consumer demand is AIDS and firms play a differentiated product Bertrand Nash pricing game.
-#' It returns a length-k vector of NAs if the user did not supply prices.
-#'
+#' @details For a simulated result, \code{@pricePre} and \code{@pricePost}
+#'   contain the stored prices. \code{calcPrices()} can solve again using the
+#'   model's state and solver settings. An inactive product can have an
+#'   \code{NA} level. For signed input-market rates, price differences in
+#'   levels remain interpretable even when proportional changes cannot be
+#'   calculated.
+#' @seealso \code{\link{calcPriceDelta}}, \code{\link{calcMargins}},
+#'   \code{\link{simulate}}, \code{\link{calcPricesHypoMon}}
 #' @include AuctionCapMethods.R
 #' @include BargainingClasses.R
 #' @keywords methods

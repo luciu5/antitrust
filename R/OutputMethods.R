@@ -1,36 +1,48 @@
-#' @title Output Methods
+#' @title Product shares, quantities and revenues
 #' @name Output-Methods
 #' @docType methods
+#' @aliases calcQuantities calcQuantities,ANY-method calcQuantities,Logit-method calcQuantities,CES-method calcQuantities,Linear-method calcQuantities,LogLin-method calcQuantities,LogitCap-method calcQuantities,Cournot-method calcQuantities,Stackelberg-method calcQuantities,AIDS-method calcShares calcShares,ANY-method calcShares,AIDS-method calcShares,CES-method calcShares,CESNests-method calcShares,Linear-method calcShares,Logit-method calcShares,LogitNests-method calcShares,Auction2ndLogit-method calcShares,Auction2ndLogitNests-method calcShares,Cournot-method calcShares,LogitBLP-method calcShares,Auction2ndBLP-method calcShares,BargainingBLP-method calcRevenues calcRevenues,ANY-method calcRevenues,Bertrand-method calcRevenues,CES-method calcRevenues,AIDS-method calcRevenues,Cournot-method
 #'
-#' @aliases calcQuantities calcQuantities,ANY-method calcQuantities,Logit-method calcQuantities,CES-method calcQuantities,Linear-method calcQuantities,LogLin-method calcQuantities,LogitCap-method calcQuantities,Logit-method calcQuantities,Cournot-method calcQuantities,Stackelberg-method calcQuantities,AIDS-method calcShares calcShares,ANY-method calcShares,AIDS-method calcShares,CES-method calcShares,CESNests-method calcShares,Linear-method calcShares,Logit-method calcShares,LogitNests-method calcShares,Auction2ndLogit-method calcShares,Auction2ndLogitNests-method calcShares,Cournot-method calcShares,LogitBLP-method calcShares,Auction2ndBLP-method calcShares,BargainingBLP-method calcRevenues calcRevenues,ANY-method calcRevenues,Bertrand-method calcRevenues,CES-method calcRevenues,AIDS-method calcRevenues,Cournot-method
+#' @description Extract or calculate output at the baseline or counterfactual
+#'   equilibrium. Methods use each model's share denominator and aggregation.
+#' @param object A fitted model or simulated result with an applicable method.
+#'   For an \code{AntitrustFit}, pass its \code{@model}.
+#' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
+#' @param revenue TRUE for revenue shares, FALSE for quantity shares.
+#'   Supply it explicitly when comparing models. The usual default is FALSE;
+#'   AIDS and PCAIDS default to TRUE. The capacity auction reports supplier
+#'   win shares.
+#' @param aggregate In \code{LogitBLP}, TRUE (default) integrates over draws
+#'   using the stored weights. FALSE returns a matrix of product-by-draw shares.
+#' @param market TRUE for a market-level result, FALSE (default) for resolution
+#'   by product or plant as appropriate to the method.
+#' @param exAnte In \code{Auction2ndCap} shares, TRUE (default) gives
+#'   unconditional win probabilities, including the possibility of no
+#'   trade. FALSE gives win probabilities conditional on trade.
+#' @param ... Additional arguments for the dispatched method where accepted.
+#' @return Shares are proportions. Output levels are in physical units
+#'   (\code{calcQuantities}) or currency units (\code{calcRevenues}) when
+#'   the requisite prices and scale are available. Cournot can return
+#'   plant-by-product matrices. Some unavailable or inactive outcomes can
+#'   be \code{NA}.
 #'
-#' @description This section contains three types of methods: calcShares, calcQuantities, and calcRevenues.
-#'  calcShares computes equilibrium product shares assuming that firms are playing a
-#'  Nash-Bertrand or Cournot  game. \sQuote{revenue} takes
-#'  on a value of TRUE or FALSE, where TRUE calculates revenue shares,
-#'  while FALSE calculates quantity shares.
+#' @details Logit quantity shares can sum to less than one when there is an
+#'   outside option. A known \code{insideSize} scales them to units sold;
+#'   \code{insideSize} is baseline inside quantity, so total potential
+#'   quantity is \code{insideSize / sum(shares)}. For CES and AIDS,
+#'   \code{insideSize} is baseline inside expenditure. Recovering quantity
+#'   from expenditure requires price levels. In a shares-only AIDS model,
+#'   quantity shares and level-based outcomes can therefore be unavailable.
 #'
-#'  calcQuantities computes equilibrium product quantities assuming that firms are playing a
-#'  Nash-Bertrand, 2nd Score Auction, or Cournot game. Setting `market' to TRUE returns total market quantity.
-#'
-#'  calcRevenues computes equilibrium product revenues assuming that firms are playing a
-#'  Nash-Bertrand, 2nd Score Auction, or Cournot game. Setting `market' to TRUE returns total market revenue.
-#'
-#' @param object An instance of one of the classes listed above.
-#' @param preMerger If TRUE, returns pre-merger outcome. If
-#' FALSE, returns post-merger outcome.  Default is TRUE.
-#' @param revenue If TRUE, returns revenues. If FALSE,
-#' returns quantities. Default is TRUE.
-#' @param aggregate If TRUE (default), returns the average product shares across all simulated draws.
-#' If FALSE, returns a matrix of individual shares for each draw (products in rows, draws in columns).
-#' Only used for objects of class \code{LogitBLP}.
-#' @param market If TRUE, reports market-level summary.
-#' Otherwise reports product/plant level summary. Default is FALSE.
-#' @param exAnte If \sQuote{exAnte} equals TRUE then the
-#' \emph{ex ante} expected result for each firm is produced, while FALSE produces the
-#' expected result conditional on each firm winning the auction. Default is FALSE.
-#' @param ... Additional arguments to pass to \code{calcQuantities}.
-#'
+#'   Differentiated second-score Logit calls its probability of a product
+#'   winning \code{calcShares(..., revenue = FALSE)}. This is per opportunity
+#'   and includes the possibility of choosing the outside option where
+#'   modeled. For auction payments use \code{\link{calcPrices}} and request
+#'   the desired conditioning explicitly. Product-level expected auction
+#'   revenues can combine win probabilities with conditional payments and
+#'   require an opportunity scale for market totals.
+#' @seealso \code{\link{calcPrices}}, \code{\link{calcMargins}},
+#'   \code{\link{getParms}}, \code{\linkS4class{AntitrustFit}}
 #' @include PSMethods.R
 #' @keywords methods
 NULL

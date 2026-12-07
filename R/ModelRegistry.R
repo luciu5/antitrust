@@ -5,8 +5,9 @@
 #' @param conduct A human-readable conduct name, such as \code{"bertrand"}
 #'   or \code{"cournot"}.
 #' @param variant A model-specific calibration variant. The default is
-#'   \code{"standard"}; \code{"alm"} selects the existing unknown-market-
-#'   elasticity calibration where supported.
+#'   \code{"standard"}. \code{"alm"} selects a supported calibration
+#'   that infers an unobserved outside share. Second-score auctions
+#'   use the conduct name \code{"auction2nd"}.
 #' @return A small object of class \code{antitrust_model_spec} containing
 #'   normalized model names.
 #' @examples
@@ -67,8 +68,19 @@ model_spec <- function(demand, conduct, variant = "standard") {
 
 #' List demand/conduct combinations supported by antitrust
 #'
-#' @return A data frame with normalized demand names, conduct names, existing
-#'   S4 result classes, and legacy constructor mappings.
+#' @return A data frame with one row per implemented model. Columns
+#'   \code{demand}, \code{conduct} and \code{variant} identify the model.
+#'   \code{class} identifies its S4 result; \code{calibrator} records its
+#'   legacy constructor or calibration adapter. The logical columns
+#'   \code{calibrate}, \code{specify} and \code{simulate} report the
+#'   supported operations. A nonmissing \code{observed_synthetic}
+#'   identifies the model's observed synthetic inversion.
+#' @details Family and conduct names must occur together in an
+#'   implemented row. Method availability and counterfactual fields
+#'   still depend on the model. \code{\link{model_transition}} describes
+#'   which pairs of implemented models support a translation.
+#' @seealso \code{\link{model_spec}}, \code{\link{calibrate}},
+#'   \code{\link{specify}}, \code{\link{synthetic_market}}
 #' @examples
 #' head(supportedModels()[c("demand", "conduct", "calibrate", "specify", "simulate")])
 #' @export
