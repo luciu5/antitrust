@@ -455,10 +455,8 @@ A positive CV denotes harm in the ordinary output-market models. For
 Logit, if $L$ is the log-sum of alternatives including the outside good
 where applicable, per-buyer CV is $(L_{\mathrm{post}}-L_{\mathrm{pre}})/\alpha$.
 Apply the log-sum change within each taste draw for BLP, then integrate
-with its weights. The current `LogitBLP` CV method adds an outside option
-to both log-sums even for fits with `s0 = 0`. For those fits, calculate the
-log-sums over the fitted inside alternatives directly. Nested Logit uses
-the group inclusive values. CES and
+with its weights. When `s0 = 0`, only the inside alternatives enter each
+draw's log-sum. Nested Logit uses the group inclusive values. CES and
 LA-AIDS use their expenditure functions. CV for the second-score Logit
 auction accounts for expected winning surplus and expected supplier
 margin, rather than treating a conditional payment vector as posted prices.
@@ -470,10 +468,13 @@ consumer surplus changes by homogeneous market.
 
 A scale check for a small isolated output price increase is that the
 increase in compensation per unit of price change tends to baseline
-quantity. The current flat and nested CES CV routines can fail this check
-when divided differences are compared with `calcQuantities()` in markets
-that include the outside option. Verify the expenditure normalization before
-using either result in a monetary surplus calculation.
+quantity. For flat and nested CES at posted output prices, compensation is
+$E_0(P_1/P_0-1)$, where $P_t$ is the unit-expenditure index including the
+outside good and $E_0$ is total baseline spending. If inside goods account
+for 80% of spending and inside sales are 100, use $E_0=125$. The share
+of expenditure spent on product $i$, times $E_0/p_i$, gives the baseline
+quantity against which to check the derivative. The input CES and
+second-score CES price indices retain their historical scaling.
 
 Producer surplus is revenue net of variable cost. For ordinary output
 price setting with seller revenue retention $r_i$, profits are
@@ -510,11 +511,10 @@ with a consistent quantity or revenue basis and evaluate the desired
 ownership. The HMT tests a different margin: price optimization by a
 candidate coalition with outside firms' actions held fixed. The 2023 option
 tests all coalition products, whereas the 2010 option uses merging-party
-products. Current HMT methods compare strictly with the supplied positive
-SSNIP in output markets or negative threshold in input markets. Use
-`calcPriceDeltaHypoMon()` to inspect the magnitude. Supply merging-party
-members explicitly for the 2010 calculation and consult the help before
-using signed input rates.
+products. Equality meets the threshold in both versions. Inspect
+`calcPriceDeltaHypoMon()` for the magnitude of the price increase in an
+output market or rate decrease in an input market. With a zero or negative
+baseline rate, compare levels using `calcPricesHypoMon()`.
 [2010 Guidelines, section 4.1.1](https://www.justice.gov/atr/horizontal-merger-guidelines-08192010),
 [2023 Guidelines, section 4.3.A](https://www.justice.gov/atr/merger-guidelines/tools/market-definition).
 

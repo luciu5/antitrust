@@ -4,6 +4,9 @@ This development branch documents the fitted workflow and model capabilities
 being prepared for the next CRAN release. The published 0.99.33 release uses
 the direct constructors and its own help pages.
 
+- Correct compensating variation for BLP fits with no outside alternative and for flat and nested CES demand at posted output prices. Recalculate monetary welfare and expenditure percentages for affected analyses.
+- Enforce merging-party eligibility in the 2010 hypothetical monopolist test, count equality at the threshold, and validate general Cournot plant and product indices separately. Input Logit coalitions can optimize over signed rates. Proportional changes require positive baseline rates.
+- Compute general Cournot concentration with the selected state's plant ownership, counting each fully owned firm once per market. The nested CES singleton warning now reports the fitted zero convention.
 - Expand the installed Workflow, Models, and Architecture guides. Examples cover fitted costs, price and welfare effects, efficiency sensitivity, conduct comparisons, BLP calibration, and migration from direct constructors.
 - Document class-specific conventions for diversion, HMT, auction payments and margins, signed input rates, and output scales. The reference index now groups all help topics by task.
 - Add checked `solver = "zeta"` equilibrium updates for supported differentiated models. Allow signed simulated rates in supported input Logit and BLP models and retain the optional positive price domain.

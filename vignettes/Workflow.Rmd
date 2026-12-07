@@ -145,9 +145,8 @@ The hypothetical monopolist test (HMT) asks a separate question. Give the
 hypothetical monopolist control over products 1 and 2 and hold product 3's
 price at its pre-merger level. The 2023 option checks any product in the
 coalition. The 2010 option checks merging parties' products in that coalition.
-Include one of those products explicitly because the helper does not always
-reject an invalid coalition. This model's default SSNIP test requires a price
-change strictly above 5%.
+At least one eligible product's price must rise by 5% or more to pass
+this market's default test.
 
 ```{r hmt}
 coalition <- 1:2
