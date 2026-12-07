@@ -1,0 +1,51 @@
+
+Attaching package: ‘antitrust’
+
+The following object is masked from ‘package:stats’:
+
+    simulate
+
+Logit elasticity error 2.6436e-11 
+Logit quantity diversion error 3.0919e-12 
+Logit price-weighted diversion error 3.401e-12 
+          quantity     price_weighted revenue_derivative 
+         0.3846154          0.4230769          0.7372762 
+   Prod1    Prod2 
+46.41580 44.23032 
+CMCR maximum absolute profit derivative 4.5058e-10 
+Market CV error 7.1054e-15 
+AIDS share diversion error 5.1329e-12 
+   HMT_minus_share HMT_minus_quantity 
+         0.3843147          0.0000000 
+   outside      alpha 
+ 0.2500013 -1.9999996 
+   Gamma        1        2        3 
+2.300012 4.199990 4.199990 0.000000 
+Nested CES share error 5.5511e-17 
+Nested CES elasticity error 1.19783e-05 
+The 2010 candidate must include a merging-party product or plant.
+The 2010 candidate must include a merging-party product or plant.
+[1] "'prodIndex' must contain one index between 1 and 1"
+reported_post_HHI.P1        by_post_owner 
+            3417.953             3417.953 
+                    Prod1      Prod2
+signed_maximum -0.5544962 -0.9305198
+HMT            -0.5544964 -0.9305193
+  reported_BLP_CV no_outside_logsum 
+        -35.45783         -35.45783 
+reported_uniform_CV  exact_compensation 
+                 10                  10 
+generalized_HHI 
+         275000 
+flat reported CV derivative 21.87499 baseline quantity 21.875 
+nested reported CV derivative 21.87499 baseline quantity 21.875 
+Warning messages:
+1: In .local(object, ...) :
+  Some nests contain only one product; their within-nest elasticities are not identified and are stored as 0.
+2: In validityMethod(as(object, superClass)) :
+  'ownerPost' and 'ownerPre' are the same
+3: In validityMethod(as(object, superClass)) :
+  'ownerPost' and 'ownerPre' are the same
+4: In .local(object, ...) :
+  Some nests contain only one product; their within-nest elasticities are not identified and are stored as 0.
+Threshold equality passes: TRUE 

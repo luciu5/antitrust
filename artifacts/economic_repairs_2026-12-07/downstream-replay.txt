@@ -1,0 +1,4 @@
+event=1 branches=38 s0=0.356338 floor=27 old_min=0.000000 new_min=-1.094925 new_max=0.743125 pass=TRUE->TRUE old_small=1/2/3 new_small=1/2/3 cv=1078364101.426985->3858907499.395402
+event=6 branches=7 s0=0.215023 floor=0 old_min=0.316751 new_min=0.316755 new_max=1.057905 pass=TRUE->TRUE old_small=1/4/6 new_small=1/4/6 cv=221796475.195856->221798976.835790
+event=2 branches=6 s0=0.346514 floor=5 old_min=0.000000 new_min=-0.572374 new_max=-0.066504 pass=TRUE->TRUE old_small=1/4 new_small=1/4 cv=60951476.354560->107831038.723514
+event=5 branches=8 s0=0.233015 floor=3 old_min=0.000000 new_min=-0.168724 new_max=0.556952 pass=TRUE->TRUE old_small=1/2/4 new_small=1/2/4 cv=819007656.310801->870975931.966000

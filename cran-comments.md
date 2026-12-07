@@ -29,3 +29,11 @@ ordinary tests, vignette rebuilding and the PDF manual completed locally.
 Windows and macOS incoming checks remain outstanding. The audit records
 reproduced limitations of selected HMT, HHI and welfare methods for the
 maintainer's release decision.
+
+The economic corrections were subsequently checked at `213eb51` on
+2026-12-07 with R 4.6.2. The ordinary package check returned
+`Status: OK`. The local CRAN-style check returned the same three notes.
+A network-permitted incoming attempt on that tarball still stopped at
+the CRAN index hostname. The source repository records the numerical
+regressions, independent review, and downstream implications in
+`artifacts/economic_repairs_2026-12-07.md`.
