@@ -8,7 +8,9 @@
 HHI(shares, owner = diag(length(shares)), control)
 }
 \arguments{
-\item{shares}{A length-k vector of product quantity shares.}
+\item{shares}{A length-k vector of product shares on a consistent
+quantity or revenue basis. Supply shares normalized over the
+candidate market if that is the desired denominator.}
 
 \item{owner}{EITHER a vector  of length k whose values
 indicate which of the merging parties produced a product OR
@@ -22,7 +24,10 @@ control shares. Default is a k x k matrix equal to 1 if \sQuote{owner} > 0
 and 0 otherwise.}
 }
 \value{
-\code{HHI} returns a number between 0 and 10,000
+A scalar concentration index on the 10,000-point conventional
+  HHI scale. A fully owned partition with shares summing to one has
+  an index between zero and 10,000. Arbitrary combinations of
+  fractional ownership and control can yield values above 10,000.
 }
 \description{
 Calculate the Herfindahl-Hirschman Index with arbitrary

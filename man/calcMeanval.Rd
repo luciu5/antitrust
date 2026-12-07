@@ -26,9 +26,18 @@ The object with updated \code{slopes$meanval} (the delta vector) and
   and inherited by its subclasses.
 }
 \details{
-Implements the BLP contraction mapping
-delta^(t+1) = delta^(t) + sigmaNest * (log(s_observed) - log(s_predicted(delta^(t)))),
-using \code{BB::dfsane} for robust convergence with a fallback to a dampened
-fixed point. Handles nesting (sigmaNest) and demographic interactions
-(piDemog).
+Starting with supplied heterogeneity, recover mean utility by
+  adding the log observed minus log predicted share, scaled by the
+  nesting parameter for a nested model. Unnested price-only states
+  use a direct fixed-point iteration. More general states use
+  \code{BB::dfsane} and a damped fallback. The default tolerance is
+  \code{1e-12}, and the default iteration budget is 1,000.
+  Override via \code{contractionTol} and \code{contractionMaxIter}
+  in \code{object@slopes}. Supplied mean utility is retained.
+  \code{calcSlopes()} has a separate legacy supplied-parameter
+  contraction where \code{contractionMethod = "squarem"} is supported.
+}
+\seealso{
+\code{\link{calcBLPintegration}}, \code{\link{calcSlopes}},
+  \code{\link{calibrate}}, \code{\link{profileBLP}}
 }

@@ -13,11 +13,11 @@ respecify(object, ...)
 \S4method{respecify}{StructuralFit}(object, ...)
 }
 \arguments{
-\item{object}{An `AntitrustFit` returned by `calibrate()` or `specify()`.}
+\item{object}{An \code{AntitrustFit} returned by \code{calibrate()} or \code{specify()}.}
 
 \item{...}{Transition-specific target primitives. Depending on the
-registered transition, these may include `alpha`, `gamma`, `nests`, and
-`sigma`.}
+registered transition, these may include \code{alpha}, \code{gamma}, \code{nests}, and
+\code{sigma}.}
 
 \item{demand}{Optional target demand-system name.}
 
@@ -26,10 +26,10 @@ registered transition, these may include `alpha`, `gamma`, `nests`, and
 \item{variant}{Optional target model variant.}
 }
 \value{
-A newly constructed `AntitrustFit` under the target specification.
+A newly constructed \code{AntitrustFit} under the target specification.
 }
 \description{
-`respecify()` applies an explicitly registered model transition. Same-demand
+\code{respecify()} applies an explicitly registered model transition. Same-demand
 conduct transitions carry portable structural parameters. Demand transitions
 use the taxonomy stored in the transition registry: structural restrictions,
 algebraic or conditional translations, and canonical first-order Linear or
@@ -39,8 +39,8 @@ are required explicitly. No transition calibrates from source margins or
 minimizes an elasticity-distance objective.
 }
 \details{
-`respecify()` is an S4 generic. The `AntitrustFit` method below preserves
-the transition contract exactly; other `StructuralFit` subclasses (e.g.
+\code{respecify()} is an S4 generic. The \code{AntitrustFit} method below preserves
+the transition contract exactly; other \code{StructuralFit} subclasses (e.g.
 from a sibling package) must supply their own method and fail explicitly
 otherwise, rather than silently running antitrust economics.
 }
@@ -53,5 +53,5 @@ cournot_fit <- respecify(fit, conduct = "cournot")
 cournot_fit@spec$id
 }
 \seealso{
-[`specify()`], [`update.AntitrustFit()`]
+[\code{specify()}], [\code{update.AntitrustFit()}]
 }

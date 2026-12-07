@@ -45,10 +45,10 @@ convention.}
 \item{quality}{A named numeric vector of proportional changes to product
 attractiveness, keyed by product label. For Logit demand this is a
 proportional choice-weight change, represented as
-`meanval_new <- meanval_current + log1p(quality)`; CES retains its
+\code{meanval_new <- meanval_current + log1p(quality)}; CES retains its
 multiplicative mean-value convention.}
 
-\item{entry}{An `Entrant` object, or a list of `Entrant` objects, each
+\item{entry}{An \code{Entrant} object, or a list of \code{Entrant} objects, each
 describing a new single-product firm to add to the market.}
 
 \item{core}{Core-firm IDs for downstream native coordination games;
@@ -57,19 +57,22 @@ unsupported by ordinary antitrust fits.}
 \item{...}{Reserved; model specification fields are rejected.}
 }
 \value{
-A `Counterfactual` object with exactly one `CounterfactualStep`.
+A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.
 }
 \description{
-`counterfactual()` stores only supplied changes to the economic
-environment, bundled as the single `CounterfactualStep` of a
-`Counterfactual`. Demand, conduct, and model variants are deliberately
-not counterfactual fields; use `update()` or `respecify()` for those
-changes. Use `add_step()` to append further, sequential steps.
+\code{counterfactual()} stores the supplied economic-environment changes
+as one \code{CounterfactualStep}. Use \code{\link{add_step}} to append
+sequential steps. Use \code{\link{respecify}} for a registered model
+translation or \code{\link{calibrate}} to fit a different specification
+from observations. \code{update()} refits the current specification.
 }
 \examples{
-fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-  shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-  ownerPre = c("A", "B", "C"), insideSize = 100)
-scenario <- counterfactual(ownership = c("A", "A", "C"))
-simulate(fit, scenario)@pricePost
+# Use a synthetic baseline with two multiproduct firms and an anchor firm.
+fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
+  shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
+  reference_margin = .2, seed = 7)
+# Solve the cost saving and quality improvement simultaneously.
+quality <- setNames(.08, fit@model@labels[2])
+scenario <- counterfactual(costs = c(-.05, -.05, 0, 0, 0), quality = quality)
+calcPriceDelta(simulate(fit, scenario), levels = TRUE)
 }

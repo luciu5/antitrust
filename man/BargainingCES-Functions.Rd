@@ -76,8 +76,8 @@ bargaining.ces.alm(
 \item{shares}{A length k vector of product revenue shares. Values must be
 between 0 and 1.}
 
-\item{margins}{A length k vector of product margins (in levels, not percents), some of which may
-equal NA.}
+\item{margins}{Length-k proportional margins, including in the
+second-score CES variant. \code{NA} marks an unobserved moment.}
 
 \item{ownerPre}{EITHER a vector of length k whose values
 indicate which firm produced a product pre-merger OR
@@ -87,13 +87,14 @@ a k x k matrix of pre-merger ownership shares.}
 indicate which firm produced a product after the merger OR
 a k x k matrix of post-merger ownership shares.}
 
-\item{bargpowerPre}{A length k vector of pre-merger bargaining power parameters. Values
-must be between 0 (sellers have the power) and 1 (buyers the power). NA values are allowed,
-though must be calibrated from additional margin and share data. Default is 0.5.}
+\item{bargpowerPre}{Length-k vector of finite buyer bargaining powers
+in \eqn{[0,1]}. The default is 0.5 for each product. All CES
+constructors use supplied powers. Second-score CES requires
+powers below one for products with observed margin moments.}
 
-\item{bargpowerPost}{A length k vector of post-merger bargaining power parameters. Values
-must be between 0 (sellers have the power) and 1 (buyers the power). NA values are allowed,
-though must be calibrated from additional margin and share data. Default is \sQuote{bargpowerPre}.}
+\item{bargpowerPost}{Length-k vector of finite buyer bargaining
+powers in \eqn{[0,1]} for the counterfactual, defaulting to
+\code{bargpowerPre}.}
 
 \item{output}{a length 1 logical vector equal to TRUE if merger simulation performed
 on output market, FALSE if simulation performed on input market. Default TRUE.}
@@ -105,10 +106,8 @@ inside product whose price will be normalized to 1. Default
 is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
 NA and an outside good is assumed to exist.}
 
-\item{mcDelta}{A vector of length k where each element equals the
-(level) change in a product's marginal costs due to
-the merger. Default is 0, which assumes that the merger does not
-affect any products' marginal cost.}
+\item{mcDelta}{Length-k vector of proportional marginal cost changes,
+zero by default. A value of \code{-.1} is a 10 percent reduction.}
 
 \item{subset}{A vector of length k where each element equals TRUE if
 the product indexed by that element should be included in the
@@ -158,12 +157,17 @@ Nash Bargaining game below.
 ownership matrices to calibrate a Constant Elasticity of Substitution (CES) demand system and
 predict post-merger equilibrium outcomes under Nash Bargaining.
 
-\code{bargaining2nd.ces} calculates post-merger price effects under a 2nd-score auction Nash bargaining model.
+\code{bargaining2nd.ces} uses the second-score auction surplus
+  and the supplied buyer bargaining weight to calculate agreed
+  payments. The ordinary CES model scales the model-implied
+  seller margin by the seller's bargaining share.
 
 \code{bargaining.ces.alm} estimates the unobserved outside share alongside CES parameters.
 }
 \seealso{
-\code{\link{ces}} for Bertrand pricing under CES demand, and \code{\link{bargaining.logit}} for Nash Bargaining under Logit demand.
+\code{\link{ces}}, \code{\link{bargaining.logit}},
+  \code{\link{auction2nd.ces}}, \code{\link{calcMargins}},
+  \code{\link{calibrate}}, \code{\link{counterfactual}}
 }
 \author{
 Charles Taragin

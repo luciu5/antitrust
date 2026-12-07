@@ -105,8 +105,8 @@ positive prices. Set \code{price_domain = "positive"} to require positive rates.
 optimizer used to solve for equilibrium prices.}
 }
 \value{
-\code{sim} returns an instance of the class specified by the
-\sQuote{demand} argument.
+A solved S4 result of the class corresponding to the
+  complete demand and conduct combination.
 }
 \description{
 A compatibility and convenience constructor that simulates a
@@ -191,7 +191,15 @@ If \sQuote{demand} equals \sQuote{BLP}, then
   for demographic variables. Default is identity matrix (unit variance, independent).
   Should match the variance structure of demographics in your data. For a single
   demographic with variance sigma^2, use matrix(sigma^2, nrow=1, ncol=1).}
-  \item{nDraws}{Number of draws to use for simulating consumer heterogeneity. Default is 5000.}
+  \item{nDraws}{Number of Monte Carlo draws. The default for
+    ordinary BLP Monte Carlo with no supplied points is 5,000.}
+  \item{draws, integrationWeights}{Optional fixed draws and
+    corresponding normalized weights for the one-factor rule.}
+  \item{contractionTol, contractionMaxIter, contractionMethod}{For the
+    legacy supplied-parameter contraction, tolerance and iteration
+    budget (defaults \code{1e-10} and 1,200), and the default
+    damped method or \code{"squarem"} acceleration with a damped
+    fallback. The direct price-only adapter has separate controls.}
   \item{integration}{Integration rule: \code{"auto"},
   \code{"gauss-hermite"}, \code{"monte-carlo"}, or \code{"provided"}.
   Automatic integration uses Gauss-Hermite for at most two active Gaussian
@@ -205,9 +213,12 @@ If \sQuote{demand} equals \sQuote{BLP}, then
   \item{sigmaChar}{Optional: Length-L vector of random coefficient standard deviations on characteristics.}
   \item{pi}{Optional: nDemog x L matrix of demographic interactions with characteristics.}
 }
-Two-dimensional BLP integration is available for Bertrand, Cournot, and
-MonCom supply. BLP auction and bargaining currently accept price
-random-coefficient heterogeneity only.
+BLP price-only simulation defaults to Monte Carlo when no rule or
+points are provided. To request the same deterministic rule as
+price-only \code{\link{specify}}, set \code{integration = "auto"}.
+Two-dimensional BLP integration is available for Bertrand, Cournot,
+and monopolistic competition. BLP auction and bargaining use
+price random coefficients via the price-only route.
 
 Note: The \sQuote{shares} argument is only used with \sQuote{BLP} demand.
 If supplied for any other demand system, a warning will be issued but the function will proceed

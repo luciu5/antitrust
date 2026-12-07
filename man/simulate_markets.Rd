@@ -2,6 +2,7 @@
 % Please edit documentation in R/SyntheticMarketDesign.R
 \name{simulate_markets}
 \alias{simulate_markets}
+\alias{print.SyntheticMarketBatch}
 \title{Generate deterministic synthetic-market replications}
 \usage{
 simulate_markets(
@@ -16,7 +17,7 @@ simulate_markets(
 \arguments{
 \item{n}{Number of requested replications.}
 
-\item{generator}{A function such as [fake_market].}
+\item{generator}{A function such as \code{\link{fake_market}}.}
 
 \item{seed}{Optional base integer seed.}
 
@@ -24,10 +25,12 @@ simulate_markets(
 
 \item{realizer}{Optional model-specific function applied to each market.}
 
-\item{...}{Arguments passed to `generator`.}
+\item{...}{Arguments passed to \code{generator}.}
 }
 \value{
-A `SyntheticMarketBatch` list with markets, seeds, and diagnostics.
+A \code{SyntheticMarketBatch} list with markets, seeds and
+  diagnostics. Its print method reports the requested, successful and
+  rejected replications and returns the batch invisibly.
 }
 \description{
 Generate deterministic synthetic-market replications

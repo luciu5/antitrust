@@ -24,16 +24,24 @@ calibrate(
 \item{demand}{A demand-system name or an object returned by
 \code{\link{model_spec}}.}
 
-\item{conduct}{A conduct name.  Omit it when `demand` is a model
+\item{conduct}{A conduct name.  Omit it when \code{demand} is a model
 specification object.}
 
-\item{prices}{A length-k vector of observed product prices.}
+\item{prices}{A length-k vector of observed prices. Supply
+\code{prices = NA_real_} of the corresponding length for a
+shares-only AIDS route that accepts missing prices.}
 
-\item{shares}{A length-k vector of observed product shares. Required by
-demand systems whose calibration uses shares.}
+\item{shares}{Length-k observed quantity shares for Logit and BLP,
+and revenue shares for CES and AIDS/PCAIDS. Standard models with an
+outside option retain it in the denominator. ALM models take
+inside-normalized shares.}
 
-\item{margins}{An optional length-k vector of observed product margins;
-required by model families whose calibration uses margins.}
+\item{margins}{Observed proportional margins in most routes. Use
+a plant-by-product matrix in general Cournot/Stackelberg.
+Second-score Logit uses conditional level margins; BLP and
+second-score CES use proportional margins. For routes that accept
+missing observations, use \code{NA}. Check the family help for
+moment counts and supply-specific requirements.}
 
 \item{ownerPre}{Pre-merger ownership vector or matrix.}
 
@@ -41,8 +49,10 @@ required by model families whose calibration uses margins.}
 Linear or LogLin calibration, or an n-by-k plant-quantity matrix for
 general Cournot/Stackelberg calibration.}
 
-\item{variant}{A model-specific calibration variant, such as `"alm"` or
-`"auction2nd"` for second-score auction models.}
+\item{variant}{A model-specific calibration variant. Defaults to
+\code{"standard"}. Use \code{"alm"} where implemented to infer
+outside share. Second-score auctions use the conduct identifier
+\code{"auction2nd"}.}
 
 \item{knownElast}{A known own-price elasticity for PCAIDS calibration.}
 
@@ -54,24 +64,53 @@ must lie in \code{[0, 1)} and product shares must sum to \code{1 - s0}.}
 \item{revenueRetentionPre}{Optional positive seller revenue-retention vector
 at the observed baseline; values above one represent subsidies.}
 
-\item{...}{Additional options accepted by the model-specific legacy
-calibration constructor. For BLP calibration,
+\item{...}{Model-specific baseline inputs and controls. Examples
+include \code{insideSize} (baseline inside quantity for Logit/BLP
+and inside expenditure for CES/AIDS), \code{diversions}, \code{nests},
+\code{capacitiesPre}, \code{bargpowerPre}, and optimizer controls.
+For BLP price-only calibration, pass \code{integration}, \code{nNodes},
+or fixed draws and weights as described in \code{\link{calcBLPintegration}}.
+The flat contraction uses \code{contractionTol = 1e-10} and
+\code{contractionMaxIter = 2000L} by default. For BLP calibration,
 \code{multistart = "adaptive"}
 evaluates a deterministic pilot and escalates to the retained grid when
 convergence diagnostics are inconclusive;
 \code{multistart = "exhaustive"} evaluates all 12 retained starts.}
 }
 \value{
-An \code{AntitrustFit} object.
+An \code{\linkS4class{AntitrustFit}} object.
 }
 \description{
 It delegates calibration to the corresponding model-specific legacy
 constructor, so existing equations, normalizations, solvers, and warnings
 remain the behavioral source of truth.
 }
+\details{
+Observed-data BLP uses the share inversion and conduct-specific
+  margin moments to fit a mean price coefficient and dispersion.
+  It requires at least two informative proportional margin moments.
+  Use \code{\link{specify}} for models with supplied demographic or
+  characteristic heterogeneity, and \code{\link{profileBLP}} to profile
+  the price-only objective. For general calibration, scenario fields
+  belong in \code{\link{counterfactual}}; the legacy capacity and
+  bargaining adapters may accept neutral pre/post defaults as documented.
+  Find the current constructor or adapter in the \code{calibrator}
+  column of \code{\link{supportedModels}}. Its model-specific inputs
+  section links directly to the family help.
+}
 \examples{
-fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-  shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-  ownerPre = c("A", "B", "C"), insideSize = 100)
-summary(fit)[c("spec", "model_class")]
+# Products 1 and 2 share an owner and therefore share a level markup.
+prices <- c(2, 2.4, 2.1, 2.5)
+shares <- c(.24, .16, .23, .17)
+firm_share <- c(.40, .40, .23, .17)
+margins <- 1 / (3 * prices * (1 - firm_share))
+fit <- calibrate("logit", "bertrand", prices = prices, shares = shares,
+  margins = margins, ownerPre = c("A", "A", "B", "C"), insideSize = 80)
+calcMC(fit@model)
+fit@parameters$alpha
+}
+\seealso{
+\code{\link{supportedModels}}, \code{\link{simulate}},
+  \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
+  \code{\link{calcDiagnostics}}
 }

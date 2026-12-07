@@ -7,27 +7,44 @@
 \alias{hhi,ANY-method}
 \alias{hhi,Bertrand-method}
 \alias{hhi,Cournot-method}
-\title{Methods For Calculating the Herfindahl-Hirschman Index}
+\title{Herfindahl-Hirschman index from simulated shares}
 \usage{
 \S4method{hhi}{Bertrand}(object, preMerger = TRUE, revenue = FALSE, insideonly = TRUE)
 
 \S4method{hhi}{Cournot}(object, preMerger = TRUE, revenue = FALSE)
 }
 \arguments{
-\item{object}{An instance of one of the classes listed above.}
+\item{object}{A fitted or simulated \code{Bertrand} or general
+\code{Cournot} model.}
 
-\item{preMerger}{If TRUE, returns pre-merger outcome. If
-FALSE, returns post-merger outcome.  Default is TRUE.}
+\item{preMerger}{TRUE (default) uses baseline shares. FALSE uses
+counterfactual shares.}
 
-\item{revenue}{If TRUE, returns revenues. If FALSE,
-returns quantities. Default is TRUE.}
+\item{revenue}{TRUE for revenue shares, FALSE (default) for quantity shares.}
 
-\item{insideonly}{If TRUE, excludes the share of the outside good from the calculation.
-Default is TRUE.}
+\item{insideonly}{For Bertrand, TRUE (default) renormalizes the inside shares
+to sum to one. FALSE uses the original modeled-product share denominator;
+it does not add a firm representing the outside option.}
+}
+\value{
+A scalar for Bertrand and a vector by product for general Cournot.
 }
 \description{
-Computes the  Herfindahl-Hirschman Index (HHI) using simulated market
-shares and either pre- or post-merger ownership information.
-Outside shares are excluded from the calculation.
+Calculate concentration on the conventional HHI scale
+  using a fitted model's predicted shares.
+}
+\details{
+With conventional ownership, the Bertrand index sums the squares
+  of firm shares stated in percent. Fractional ownership instead uses
+  weights derived from both ownership and control and can exceed the
+  conventional 10,000-point maximum. The current general
+  Cournot method uses baseline ownership in both states, so a
+  counterfactual call does not measure the full effect of changed
+  ownership on concentration. Use \code{\link{HHI}} with explicit
+  counterfactual ownership when that distinction matters.
+}
+\seealso{
+\code{\link{HHI}}, \code{\link{calcShares}},
+  \code{\link{HypoMonTest}}
 }
 \keyword{methods}

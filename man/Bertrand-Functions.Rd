@@ -3,7 +3,6 @@
 \name{Bertrand-Functions}
 \alias{Bertrand-Functions}
 \alias{Bertrand}
-\alias{bertrand}
 \alias{bertrand.alm}
 \title{Bertrand Calibration and Merger Simulation With Logit, CES and AIDS Demand}
 \usage{
@@ -35,8 +34,7 @@ bertrand.alm(
 \item{demand}{A character vector indicating which demand system to use.
 Currently allows logit (default), ces, or aids.}
 
-\item{prices}{A length k vector product prices. Default is missing, in
-which case demand intercepts are not calibrated.}
+\item{prices}{A required length-k vector of product prices.}
 
 \item{quantities}{A length k vector of product quantities.}
 
@@ -73,7 +71,7 @@ post-merger simulation and FALSE if it should be excluded. Default is a
 length k vector of TRUE.}
 
 \item{priceOutside}{A postive real number equal to the price of the outside good.
-Default either equals 1 for Logit demand or 0 for CES demand.}
+Defaults to zero for Logit and one for CES.}
 
 \item{priceStart}{A vector of length k who elements equal to an
 initial guess of the proportional change in price caused by the
@@ -115,7 +113,10 @@ Let k denote the number of products produced by all firms below.
 }
 \details{
 The main purpose of this function is to provide a more convenient front-end
-for the \code{aids}, \code{logit.alm} and \code{ces} functions.
+for the \code{aids}, \code{logit.alm} and \code{ces.alm} models.
+It converts observed quantities to the model's share basis. Choose
+\code{logit} or \code{ces} to estimate the unknown outside share;
+\code{aids} uses its budget-share calibration instead.
 
 Using price, and quantity, information for all products
 in each market, as well as margin information for at least
@@ -131,6 +132,10 @@ simultaneous price setting game.
 (element [i,j] is not commonly owned) or 1 (element [i,j] is commonly
                                             owned), though these matrices may take on any value between 0 and 1 to
 account for partial ownership.
+}
+\seealso{
+\code{\link{logit.alm}}, \code{\link{ces.alm}},
+  \code{\link{aids}}, \code{\link{calibrate}}
 }
 \author{
 Charles Taragin \email{ctaragin+antitrustr@gmail.com}

@@ -26,7 +26,7 @@
 \alias{calcMargins,MonComLogit-method}
 \alias{calcMargins,MonComCES-method}
 \alias{calcMargins,MonComBLP-method}
-\title{Methods for Calculating Margins}
+\title{Equilibrium margins and markdowns}
 \usage{
 \S4method{calcMargins}{Bertrand}(object, preMerger = TRUE, level = FALSE)
 
@@ -67,21 +67,40 @@
 \S4method{calcMargins}{MonComBLP}(object, preMerger = TRUE, level = FALSE)
 }
 \arguments{
-\item{object}{An instance of one of the classes listed above.}
+\item{object}{A fitted model or simulated result. For an
+\code{AntitrustFit}, pass its \code{@model}.}
 
-\item{preMerger}{If TRUE, returns pre-merger outcome. If
-FALSE, returns post-merger outcome.  Default is TRUE.}
+\item{preMerger}{TRUE (default) for baseline state, FALSE for counterfactual state.}
 
-\item{level}{IF TRUE, return margins in dollars. If FALSE, returns
-margins in proportions. Default for most classes is FALSE.}
+\item{level}{TRUE returns margins in money per unit; FALSE scales by
+price. Defaults to FALSE in ordinary price/quantity games, capacity
+auctions, and second-score CES, and TRUE in second-score Logit and
+BLP auction methods. Set it explicitly when comparing models.}
 
-\item{exAnte}{If \sQuote{exAnte} equals TRUE then the
-\emph{ex ante} expected result for each firm is produced, while FALSE produces the
-expected result conditional on each firm winning the auction. Default is FALSE.}
+\item{exAnte}{In applicable auction methods, FALSE requests the expected
+margin conditional on winning and TRUE requests the method's
+probability-weighted result. Defaults to TRUE in \code{Auction2ndCap}
+and FALSE in differentiated second-score auctions.}
+}
+\value{
+Margins by product or, for general Cournot, by plant and product.
 }
 \description{
-Computes equilibrium product margins assuming that firms are playing a
-Nash-Bertrand, Cournot, 2nd Score Auction, or Bargaining game. For "LogitCap", assumes firms are
-playing a Nash-Bertrand or Cournot game with capacity constraints.
+Evaluate the conduct-specific margin or markdown at a
+  model's baseline or counterfactual state.
+}
+\details{
+For ordinary output markets, a level margin is price less
+  marginal cost, and the proportional margin divides by price. For input
+  markets the level markdown has the opposite sign convention
+  (marginal value less the payment rate). With signed or zero rates,
+  request level margins. Some methods use effective costs under revenue
+  retention; see \code{\link{calcMC}}. Calibration can imply margins
+  different from the observed moments. Compare like units when checking
+  the fit.
+}
+\seealso{
+\code{\link{calcMC}}, \code{\link{calcDiagnostics}},
+  \code{\link{calcProducerSurplus}}
 }
 \keyword{methods}

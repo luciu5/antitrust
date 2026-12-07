@@ -4,8 +4,6 @@
 \alias{CMCRBertrand-Functions}
 \alias{cmcr.bertrand}
 \alias{upp.bertrand}
-\alias{upp}
-\alias{cmcr}
 \title{Compensating Marginal Cost Reductions and Upwards Pricing Pressure (Bertrand)}
 \usage{
 cmcr.bertrand(
@@ -33,10 +31,11 @@ upp.bertrand(
 \arguments{
 \item{prices}{A length-k vector of product prices.}
 
-\item{margins}{A length-k vector of product margins.}
+\item{margins}{Length-k proportional margins (output) or proportional
+markdowns (input). Multiply by prices for the corresponding level.}
 
-\item{diversions}{A k x k matrix of diversion ratios
-with diagonal elements equal to -1.}
+\item{diversions}{A k-by-k quantity diversion matrix with origins
+in rows, destinations in columns and a diagonal of \eqn{-1}.}
 
 \item{ownerPre}{EITHER a vector of length k whose values
 indicate which of the merging parties produced a product pre-merger OR

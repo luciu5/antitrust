@@ -32,8 +32,8 @@ simulate(object, ...)
 \S4method{simulate}{StructuralFit}(object, ...)
 }
 \arguments{
-\item{object}{An \code{AntitrustFit} returned by \code{\link{calibrate}},
-or a `CounterfactualPath` to resume from.}
+\item{object}{An \code{AntitrustFit} returned by \code{\link{calibrate}}
+or \code{\link{specify}}, or a \code{CounterfactualPath} to resume from.}
 
 \item{...}{Additional arguments passed to the existing price solver.
 For Stackelberg fits, \code{isLeaderPost}, \code{productsPost},
@@ -42,11 +42,12 @@ structure; the remaining arguments are passed to the existing quantity
 solver.}
 
 \item{ownerPost}{Post-counterfactual ownership vector or matrix, or a
-`Counterfactual` object.}
+\code{Counterfactual} object.}
 
-\item{mcDelta}{A model-specific vector of proportional cost changes, with
-one element per product for most models and one element per plant for
-general Cournot models.}
+\item{mcDelta}{Model-specific changes, usually proportional marginal
+cost shocks by product (by plant for general Cournot/Stackelberg).
+Second-score Logit uses additive cost levels. The capacity-based
+second-price auction uses proportional changes in capacity.}
 
 \item{subset}{A length-k logical vector selecting products in the
 counterfactual equilibrium.}
@@ -77,42 +78,51 @@ the level pricing conditions.}
 and input BLP allow finite zero or negative rates. Other demand systems use
 positive prices. Set \code{price_domain = "positive"} to require positive rates.}
 
-\item{nsim}{For objects that are not an `AntitrustFit` or
-`CounterfactualPath`, the number of simulated response vectors passed on
+\item{nsim}{For objects that are not an \code{AntitrustFit} or
+\code{CounterfactualPath}, the number of simulated response vectors passed on
 to \code{\link[stats]{simulate}}.}
 
-\item{seed}{For objects that are not an `AntitrustFit` or
-`CounterfactualPath`, an optional random seed passed on to
+\item{seed}{For objects that are not an \code{AntitrustFit} or
+\code{CounterfactualPath}, an optional random seed passed on to
 \code{\link[stats]{simulate}}.}
 }
 \value{
 For a one-step counterfactual, an existing S4 simulation-result
   object, such as \code{Logit} or \code{LogitCournot}. For a multi-step
-  counterfactual, a `CounterfactualPath`.
+  counterfactual, a \code{\linkS4class{CounterfactualPath}}.
 }
 \description{
-For a one-step `Counterfactual` (or the equivalent direct legacy scenario
-arguments), `simulate()` returns the existing S4 simulation-result object
-unchanged, exactly as before. For a multi-step `Counterfactual` (built
-with \code{\link{add_step}}), each step is solved in turn, promoting the
-previous step's solved equilibrium into the next step's starting state,
-and a `CounterfactualPath` recording every step's result is returned.
-`object` may also be a `CounterfactualPath`, in which case simulation
-resumes from that path's final solved state and the returned path's
-history includes the earlier steps.
+A one-step \code{Counterfactual} returns the model's S4 result class.
+The direct scenario arguments support the same single-step workflow.
+For a multi-step scenario built with \code{\link{add_step}}, each
+successive step starts from the previous solved equilibrium. A
+\code{CounterfactualPath} stores all step results. To continue a path,
+pass it as \code{object} with the next \code{Counterfactual}.
 }
 \details{
-`simulate()` is an S4 generic that extends \code{\link[stats]{simulate}}.
-Objects that are not an `AntitrustFit` or `CounterfactualPath` (including
-ordinary models such as `lm`) continue to dispatch to
-\code{\link[stats]{simulate}} exactly as before antitrust was attached.
-Other `StructuralFit` subclasses (e.g. from a sibling package) must supply
-their own method and fail explicitly otherwise.
+This S4 generic extends \code{\link[stats]{simulate}}. Models such as
+\code{lm} keep the standard stats dispatch. Extensions supply their own
+methods for additional \code{StructuralFit} subclasses.
+
+The availability of scenario fields and solver options depends
+  on the fitted model. Use \code{\link{supportedModels}} to look up
+  its constructor or adapter and the corresponding family help.
 }
 \examples{
-fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-  shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-  ownerPre = c("A", "B", "C"), insideSize = 100)
+# Buyers in an input market post rates. Allow the new rates to cross zero.
+rates <- c(.2, .1, .3)
+shares <- c(.405, .315, .18)
+alpha <- .8
+fit <- specify("logit", "bertrand", prices = rates,
+  ownerPre = c("A", "B", "C"), output = FALSE, priceOutside = 1,
+  parameters = list(alpha = alpha, meanval = log(shares / .1) -
+                      alpha * (rates - 1)), baseline = "observed")
 result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-result@pricePost
+data.frame(before = rates, after = result@pricePost,
+  change = calcPriceDelta(result, levels = TRUE))
+}
+\seealso{
+\code{\link{calibrate}}, \code{\link{specify}},
+  \code{\link{counterfactual}}, \code{\link{add_step}},
+  \code{\link{calcPriceDelta}}, \code{\link{supportedModels}}
 }

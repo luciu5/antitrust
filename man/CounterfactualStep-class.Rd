@@ -12,10 +12,11 @@
 \item{object}{A `CounterfactualStep` object.}
 }
 \description{
-`CounterfactualStep` stores one bundle of economic-environment changes to
-be applied and solved as a single equilibrium. Demand, conduct, and model
-variants are deliberately not counterfactual fields; use `update()` or
-`respecify()` for those changes.
+\code{CounterfactualStep} stores economic-environment changes applied in
+one equilibrium solve. Use \code{\link{respecify}} to translate to a
+registered model or \code{\link{calibrate}} to fit a different model
+from observations. \code{update()} recalibrates the current specification
+after changes to its observations or calibration options.
 }
 \section{Slots}{
 

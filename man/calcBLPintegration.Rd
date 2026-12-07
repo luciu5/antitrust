@@ -32,3 +32,21 @@ Public entry point that selects the integration points and
   BLP demand system (e.g. price leadership with BLP demand) can call it
   instead of re-implementing integration-rule selection.
 }
+\details{
+The selector's default \code{"auto"} uses one-dimensional
+  Gauss-Hermite (31 nodes) or two-dimensional tensor Gauss-Hermite
+  (15 per axis) for at most two active normal factors. Above two,
+  it uses Monte Carlo with \code{nDraws = 5000L} by default.
+  Supply standardized normal points as a vector in \code{draws}
+  (or \code{consDraws}) or a numeric matrix in
+  \code{integrationPoints} with rows for draws and columns in
+  canonical active-factor order. \code{integration = "provided"}
+  requires points. Without weights supplied points are equally
+  weighted; provided weights must be finite, nonnegative and
+  sum to a positive number. Legacy BLP callers can set their
+  own default rule before invoking the selector.
+}
+\seealso{
+\code{\link{calibrate}}, \code{\link{specify}},
+  \code{\link{sim}}, \code{\link{calcMeanval}}, \code{\link{profileBLP}}
+}

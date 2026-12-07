@@ -9,7 +9,8 @@
 \packageDescription{antitrust}
 }
 \details{
-Choose a complete model with \code{\link{supportedModels}}.
+Choose a complete demand, conduct and variant with
+\code{\link{supportedModels}}.
 Use \code{\link{calibrate}} for observed-market calibration or
 \code{\link{specify}} when structural parameters are supplied, then
 \code{\link{counterfactual}} and \code{\link{simulate}} for a scenario.
@@ -19,8 +20,23 @@ for economic assumptions. Package authors can use
 \code{vignette("Architecture", package = "antitrust")} for fitted objects,
 dispatch, and extension boundaries.
 Direct model constructors remain available as compatibility and convenience
-interfaces. \code{\link{cmcr.bertrand}} and \code{\link{cmcr.cournot}}
-provide screening measures when a complete market fit is unavailable.
+interfaces. \code{\link{sim}} accepts supplied demand parameters.
+Use \code{\link{update.AntitrustFit}} to recalibrate an observed fit,
+\code{\link{respecify}} for a registered translation, and
+\code{\link{add_step}} for sequential changes.
+
+Inspect the fitted model using \code{\link{calcDiagnostics}}.
+Inspect a simulation with \code{\link{calcPriceDelta}},
+\code{\link{calcShares}}, \code{\link{elast}}, \code{\link{diversion}}
+and \code{\link{CV}}. Concentration and unilateral-effects tools include
+\code{\link{HHI}}, \code{\link{HypoMonTest}},
+\code{\link{cmcr.bertrand}} and \code{\link{cmcr.cournot}}.
+
+Companion packages cover vertical bargaining (\pkg{vertical}),
+price leadership and repeated games (\pkg{coordination}), tariffs
+and quotas (\pkg{trade}), financial structure (\pkg{financial}),
+posterior simulation (\pkg{antitrustBayes}), and a graphical
+interface (\pkg{competitiontoolbox}).
 
 \packageDESCRIPTION{antitrust}
 \packageIndices{antitrust}

@@ -7,7 +7,7 @@
 \alias{ces.nests}
 \alias{ces.cournot}
 \alias{ces.cournot.alm}
-\title{(Nested) Constant Elasticity of Substitution Demand Calibration and Merger Simulation}
+\title{CES and nested CES merger models}
 \usage{
 ces(
   prices,
@@ -124,163 +124,127 @@ ces.cournot.alm(
 )
 }
 \arguments{
-\item{prices}{A length k vector of product prices.}
+\item{prices}{A length-k vector of product prices.}
 
-\item{shares}{A length k vector of product revenue shares.}
+\item{shares}{A length-k vector of expenditure shares. Include the
+outside alternative in the denominator for a standard model with
+an outside good. For ALM use inside-only shares summing to one.}
 
-\item{margins}{A length k vector of product margins, some of which may
-equal NA.}
+\item{margins}{Length-k proportional margins for output markets, or
+price-relative markdowns for input markets. Use \code{NA} for
+unobserved margins where supported.}
 
-\item{diversions}{A k x k matrix of diversion ratios with diagonal
-elements equal to -1. Default is missing.}
+\item{diversions}{An optional k-by-k diversion matrix, with origins
+in rows, destinations in columns, and diagonal \eqn{-1}.}
 
-\item{ownerPre}{EITHER a vector of length k whose values
-indicate which firm produced a product pre-merger OR
-a k x k matrix of pre-merger ownership shares.}
+\item{ownerPre, ownerPost}{Length-k vectors of owners or k-by-k ownership
+matrices. Element i,j is the weight on j's profit when choosing for i.}
 
-\item{ownerPost}{EITHER a vector of length k whose values
-indicate which firm produced a product after the merger OR
-a k x k matrix of post-merger ownership shares.}
+\item{output}{TRUE (default) for an output market, FALSE for an input
+market in constructors accepting this flag. Nested CES uses the
+output-market equations.}
 
-\item{output}{a length 1 logical vector equal to TRUE if merger simulation performed
-on output market, FALSE if simulation performed on input market. Default TRUE.}
+\item{weights}{Nonnegative product weights, all one by default.}
 
-\item{weights}{A length k vector of non-negative product weights used in
-minimum-distance calibration. Default is \code{rep(1, length(shares))}.}
+\item{normIndex}{Inside product whose mean value is normalized to one
+when shares sum to one. The default selects product 1 in that case
+and \code{NA} for a modeled outside good.}
 
-\item{normIndex}{An integer specifying the product index against which
-the mean values of all other products are normalized. Default is 1.}
+\item{mktElast}{Optional market elasticity moment; \code{NA} by default
+in constructors accepting it.}
 
-\item{mktElast}{a negative value indicating market elasticity. Default is NA.}
+\item{insideSize}{Total baseline inside expenditure. Supply it for
+market-level monetary and quantity outcomes.}
 
-\item{insideSize}{total revenues included in the market.}
+\item{mcDelta}{Length-k vector of proportional marginal-cost changes.
+The default is zero for every product.}
 
-\item{mcDelta}{A vector of length k where each element equals the
-proportional change in a product's marginal costs due to
-the merger. Default is 0, which assumes that the merger does not
-affect any products' marginal cost.}
+\item{subset}{Length-k logical vector identifying active products in the
+counterfactual. The default includes all products.}
 
-\item{subset}{A vector of length k where each element equals TRUE if
-the product indexed by that element should be included in the
-post-merger simulation and FALSE if it should be excluded.Default is a
-length k vector of TRUE.}
+\item{priceOutside}{Outside-good price, defaulting to one.}
 
-\item{priceOutside}{A length 1 vector indicating the price of the
-outside good. Default is 1.}
+\item{priceStart}{Equilibrium price starting values, defaulting to
+observed prices.}
 
-\item{priceStart}{A length k vector of starting values used to solve for
-equilibrium price. Default is the \sQuote{prices} vector.}
+\item{isMax}{TRUE requests the applicable local profit-maximum check.
+The default is FALSE.}
 
-\item{isMax}{If TRUE, checks to see whether computed price equilibrium
-locally maximizes firm profits and returns a warning if not. Default is FALSE.}
+\item{control.slopes}{Calibration optimizer controls used by the
+applicable \code{\link{calcSlopes}} method.}
 
-\item{control.slopes}{A list of  \code{\link[stats]{optim}}  control parameters passed to the
-calibration routine optimizer (typically the \code{calcSlopes} method).}
+\item{control.equ}{Equilibrium controls for the primary nonlinear
+solver and \code{BBsolve} fallback as dispatched by \code{\link{calcPrices}}.}
 
-\item{control.equ}{A list of  \code{\link[BB]{BBsolve}} control parameters passed
-to the non-linear equation solver (typically the \code{calcPrices} method).}
+\item{labels}{Length-k labels, defaulting to \code{"Prod1"}, etc.}
 
-\item{labels}{A k-length vector of labels. Default is "Prod#", where
-\sQuote{#} is a number between 1 and the length of \sQuote{prices}.}
+\item{solver}{In \code{ces}, \code{"nleqslv"} (default) for the ordinary
+nonlinear solve, or \code{"ag"} for an aggregative-games solve.}
 
-\item{solver}{A length-1 character vector specifying the solver algorithm used to calculate pre- and post-merger price equilibria. Options are \code{"nleqslv"} (default) or \code{"ag"} (Aggregative Games).}
+\item{...}{Additional method-specific solver arguments.}
 
-\item{...}{Additional options to feed to the \code{\link[BB]{BBsolve}}
-optimizer used to solve for equilibrium prices.}
+\item{parmsStart}{In nested CES, start with \code{gamma > 1} followed
+by within-nest elasticities greater than \code{gamma}. Under the
+common-parameter restriction, give one within-nest start. In the
+flat ALM constructors, provide curvature then outside share.}
 
-\item{parmsStart}{A vector of starting values used to solve for
-price coefficient and nest parameters. The first element should
-always be the price coefficient and the remaining elements should be
-nesting parameters. Theory requires the nesting parameters to be
-greater than the price coefficient. If missing then the random
-draws with the appropriate restrictions are employed.}
+\item{nests}{Product group labels, defaulting to a single group.}
 
-\item{nests}{A length k vector identifying the nest that each
-product belongs to.}
-
-\item{constraint}{if TRUE, then the nesting parameters for all
-non-singleton nests are assumed equal. If FALSE, then each
-non-singleton nest is permitted to have its own value. Default is
-TRUE.}
+\item{constraint}{TRUE (default) fits a common within-nest elasticity
+across multi-product nests; FALSE allows separate values.}
 }
 \value{
-\code{ces} returns an instance of class \code{\linkS4class{CES}}.
-\code{ces.alm} returns an instance of class \code{\linkS4class{CESALM}}.
-\code{ces.nests} returns an instance of \code{\linkS4class{CESNests}}, a
-child class of \code{\linkS4class{CES}}.
+\code{ces()}, \code{ces.alm()} and \code{ces.nests()} return
+  \code{\linkS4class{CES}}, \code{\linkS4class{CESALM}} and
+  \code{\linkS4class{CESNests}} results, respectively. The Cournot
+  versions return \code{\linkS4class{CESCournot}} and
+  \code{\linkS4class{CESCournotALM}}. All hold the baseline and solved
+  counterfactual.
 }
 \description{
-Compatibility and convenience constructors that calibrate
-consumer demand using (Nested) Constant Elasticity of
-Substitution (CES) and then simulates the price effect of a merger between two firms
-under the assumption that all firms in the market are playing a
-differentiated products Bertrand pricing game.
-
-Let k denote the number of products produced by all firms playing the
-Bertrand pricing game below.
+Calibrate a constant-elasticity-of-substitution demand
+  system and solve an ownership or cost counterfactual. Use
+  \code{\link{calibrate}} and \code{\link{simulate}} for a reusable fit.
 }
 \details{
-Using product prices, revenue shares and all of the
-product margins from at least one firm, \code{ces} is able to
-recover the substitution curvature and product mean valuations in a
-Constant Elasticity of Substitution demand model. \code{ces} then uses these
-calibrated parameters to simulate the price effects of a merger between two firms under the
-assumption that that all firms in the market are playing a
-differentiated products Bertrand pricing game.
+CES share weights for inside products are proportional to
+  \eqn{a_i(p_i/p_0)^{1-\gamma}} with quality weights \eqn{a_i}.
+  Output-market curvature \code{gamma} exceeds one. For a given
+  curvature, expenditure shares identify relative \code{meanval}
+  weights. Margin observations identify curvature under Bertrand or
+  differentiated Cournot conduct. The standard model normalizes an
+  inside mean value when shares exhaust the market. With positive
+  outside expenditure, it uses an outside mean value of one.
+  \code{priceOutside} specifies its price.
 
-\code{ces.alm} is identical to \code{ces} except that it assumes that an outside product exists and uses additional margin information to estimate the share of the outside good.
-
-\code{ces.nests} is identical to \code{ces} except that it includes the \sQuote{nests}
-argument which may be used to assign products to different
-nests. Nests are useful because they allow for richer substitution
-patterns between products. Products within the same nest are assumed
-to be closer substitutes than products in different nests. The degree
-of substitutability between products located in different nests is
-controlled by the value of the nesting parameter sigma.
-The nesting parameters for singleton nests (nests containing
-                                            only one product) are not identified and normalized to 1.  The vector of
-sigmas is calibrated from the prices, revenue shares, and margins supplied
-by the user.
-
-By default, all non-singleton nests are assumed to have a common value for sigma.
-This constraint may be relaxed  by setting \sQuote{constraint} to
-FALSE. In this case, at least one product margin must be supplied from
-a product within each nest.
-
-In both  \code{ces} and  \code{ces.nests}, if revenue shares sum to 1,
-then one product's mean value is not identified and must be normalized
-to 1. \sQuote{normIndex} may be used to specify the index (position) of the
-product whose mean value is to be normalized. If the sum of revenue shares
-is less than 1, both of these functions assume that the exists a k+1st
-product in the market whose price and mean value are both normalized
-to 1.
+  Nests permit within-group elasticities greater than the
+  between-group \code{gamma}. A singleton has no identified
+  within-group elasticity. \code{CESNests} stores zero for it even
+  though its calibration warning refers to one. More independent
+  margins are needed when additional nest parameters are free.
+  ALM versions infer the latent outside share from additional
+  identifying moments rather than using the observed total inside share.
 }
 \examples{
-## Direct constructor retained for compatibility; use calibrate() when
-## repeated counterfactuals should share one fitted market.
-result <- ces(c(2, 2.2, 2.5), c(.35, .25, .20),
-  c(.40, .35, .30), ownerPre = c("A", "B", "C"),
-  ownerPost = c("A", "A", "C"), insideSize = 100)
-result@pricePost
+# The CES Bertrand FOC gives the baseline margins for single-product firms.
+prices <- c(2.1, 2.5, 2.9)
+shares <- c(.22, .29, .24)
+margins <- 1 / (3 * (1 - shares) + shares)
+result <- ces(prices, shares, margins, ownerPre = c("A", "B", "C"),
+  ownerPost = c("A", "A", "C"), insideSize = 300)
+calcPriceDelta(result)
+calcShares(result, preMerger = FALSE, revenue = TRUE)
 
 }
 \references{
-Anderson, Simon, Palma, Andre, and Francois Thisse (1992).
-\emph{Discrete Choice Theory of Product Differentiation}.
-The MIT Press, Cambridge, Mass.
+Anderson, S., de Palma, A. and Thisse, J.-F. (1992).
+  \emph{Discrete Choice Theory of Product Differentiation}. MIT Press.
 
-
-Epstein, Roy and Rubinfeld, Daniel (2004).
-\dQuote{Effects of Mergers Involving Differentiated Products.}
-
-Sheu G (2011).
-\dQuote{Price, Quality, and Variety: Measuring the Gains From Trade in Differentiated
-  Products.}
-U.S Department of Justice.
+  Sheu, G. (2011). Price, quality, and variety: measuring gains
+  from trade in differentiated products. Working paper.
 }
 \seealso{
-\code{\link{logit}}
-}
-\author{
-Charles Taragin \email{ctaragin+antitrustr@gmail.com}
+\code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},
+  \code{\link{bargaining.ces}}, \code{\link{auction2nd.ces}},
+  \code{\link{supportedModels}}
 }

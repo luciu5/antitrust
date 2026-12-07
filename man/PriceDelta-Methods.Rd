@@ -54,7 +54,9 @@
 \arguments{
 \item{object}{An instance of one of the classes listed above.}
 
-\item{levels}{If TRUE, report results in levels. If FALSE, report results in percents. Default is FALSE.}
+\item{levels}{TRUE requests a price difference in the original units.
+FALSE (default) requests a proportion, so \code{0.05} means five
+percent. For a nonpositive baseline rate, prefer level changes.}
 
 \item{market}{If TRUE, calculates (post-merger) share-weighted average of metric. Default is FALSE.}
 
@@ -78,6 +80,12 @@ length k vector of TRUE.}
 \emph{ex ante} expected result for each firm is produced, while FALSE produces the
 expected result conditional on each firm winning the auction. Default is FALSE, unless \sQuote{market} is TRUE.}
 }
+\value{
+For ordinary product price methods, a vector of product
+  changes or an aggregate index. Inactive or unmatched products can
+  yield missing values. The ordinary proportional method returns
+  missing product changes for nonpositive baseline prices.
+}
 \description{
 For Antitrust, the method computes equilibrium price changes
 due to a merger assuming that firms are playing a
@@ -89,5 +97,9 @@ due to a merger assuming that firms are playing a
 Nash-Bertrand or Cournot game and LA-AIDS. This method calls a non-linear
 equations solver to find a sequence of price changes that satisfy
 the Bertrand FOCs.
+}
+\seealso{
+\code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
+  \code{\link{summary-methods}}
 }
 \keyword{methods}

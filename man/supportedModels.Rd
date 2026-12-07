@@ -7,12 +7,57 @@
 supportedModels()
 }
 \value{
-A data frame with normalized demand names, conduct names, existing
-  S4 result classes, and legacy constructor mappings.
+A data frame with one row per implemented model. Columns
+  \code{demand}, \code{conduct} and \code{variant} identify the model.
+  \code{class} identifies its S4 result; \code{calibrator} records its
+  legacy constructor or calibration adapter. The logical columns
+  \code{calibrate}, \code{specify} and \code{simulate} report the
+  supported operations. \code{observed_synthetic} names the model's
+  observed synthetic inversion when available, and equals
+  \code{"unsupported"} otherwise.
 }
 \description{
 List demand/conduct combinations supported by antitrust
 }
+\details{
+Family and conduct names must occur together in an
+  implemented row. Method availability and counterfactual fields
+  still depend on the model. \code{\link{model_transition}} describes
+  which pairs of implemented models support a translation.
+}
+\section{Model-specific inputs}{
+
+Use the \code{calibrator} column to locate the legacy constructor
+or calibration adapter. Family help describes required moments,
+units, structural parameters and solver controls.
+\itemize{
+  \item \code{\link{logit}}, \code{\link{logit.nests}},
+    \code{\link{logit.cap}}, and \code{\link{ces}} cover quantity or
+    expenditure shares, nesting, capacities and the ALM variants.
+  \item \code{\link{linear}}, \code{\link{loglinear}},
+    \code{\link{aids}} and \code{\link{pcaids}} cover quantities,
+    diversion, and elasticity anchors.
+  \item The BLP adapter uses \code{\link{calibrate}} for price
+    heterogeneity and \code{\link{specify}} for supplied
+    coefficients. See \code{\link{calcBLPintegration}} and
+    \code{\link{profileBLP}} for integration and identification.
+  \item \code{\link{cournot}} and \code{\link{stackelberg}} describe
+    plant quantities, cost functions, capacities and leadership.
+  \item \code{\link{auction2nd.logit}} and \code{\link{auction2nd.cap}}
+    cover sale probabilities, conditional margins and reserves.
+    \code{\link{bargaining.logit}} and \code{\link{bargaining.ces}}
+    document bargaining weights and margin units.
+  \item \code{\link{moncom.logit}} and \code{\link{moncom.ces}}
+    cover atomistic pricing and its observed margin inputs.
+}
+See \code{vignette("Models", package = "antitrust")} for the
+economics and the executable conduct comparison.
+}
+
 \examples{
 head(supportedModels()[c("demand", "conduct", "calibrate", "specify", "simulate")])
+}
+\seealso{
+\code{\link{model_spec}}, \code{\link{calibrate}},
+  \code{\link{specify}}, \code{\link{synthetic_market}}
 }

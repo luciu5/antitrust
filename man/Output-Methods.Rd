@@ -35,7 +35,7 @@
 \alias{calcRevenues,Cournot-method}
 \alias{calcShares,Auction2ndCap-method}
 \alias{calcShares,Auction2ndCES-method}
-\title{Output Methods}
+\title{Product shares, quantities and revenues}
 \usage{
 \S4method{calcQuantities}{Cournot}(object, preMerger = TRUE, market = FALSE, ...)
 
@@ -84,38 +84,58 @@
 \S4method{calcShares}{CESNests}(object, preMerger = TRUE, revenue = FALSE)
 }
 \arguments{
-\item{object}{An instance of one of the classes listed above.}
+\item{object}{A fitted model or simulated result with an applicable method.
+For an \code{AntitrustFit}, pass its \code{@model}.}
 
-\item{preMerger}{If TRUE, returns pre-merger outcome. If
-FALSE, returns post-merger outcome.  Default is TRUE.}
+\item{preMerger}{TRUE (default) for baseline state, FALSE for counterfactual state.}
 
-\item{market}{If TRUE, reports market-level summary.
-Otherwise reports product/plant level summary. Default is FALSE.}
+\item{market}{TRUE for a market-level result, FALSE (default) for resolution
+by product or plant as appropriate to the method.}
 
-\item{...}{Additional arguments to pass to \code{calcQuantities}.}
+\item{...}{Additional arguments for the dispatched method where accepted.}
 
-\item{exAnte}{If \sQuote{exAnte} equals TRUE then the
-\emph{ex ante} expected result for each firm is produced, while FALSE produces the
-expected result conditional on each firm winning the auction. Default is FALSE.}
+\item{exAnte}{In \code{Auction2ndCap} shares, TRUE (default) gives
+unconditional win probabilities, including the possibility of no
+trade. FALSE gives win probabilities conditional on trade.}
 
-\item{revenue}{If TRUE, returns revenues. If FALSE,
-returns quantities. Default is TRUE.}
+\item{revenue}{TRUE for revenue shares, FALSE for quantity shares.
+Supply it explicitly when comparing models. The usual default is FALSE;
+AIDS and PCAIDS default to TRUE. The capacity auction reports supplier
+win shares.}
 
-\item{aggregate}{If TRUE (default), returns the average product shares across all simulated draws.
-If FALSE, returns a matrix of individual shares for each draw (products in rows, draws in columns).
-Only used for objects of class \code{LogitBLP}.}
+\item{aggregate}{In \code{LogitBLP}, TRUE (default) integrates over draws
+using the stored weights. FALSE returns a matrix of product-by-draw shares.}
+}
+\value{
+Shares are proportions. Output levels are in physical units
+  (\code{calcQuantities}) or currency units (\code{calcRevenues}) when
+  the requisite prices and scale are available. Cournot can return
+  plant-by-product matrices. Some unavailable or inactive outcomes can
+  be \code{NA}.
 }
 \description{
-This section contains three types of methods: calcShares, calcQuantities, and calcRevenues.
- calcShares computes equilibrium product shares assuming that firms are playing a
- Nash-Bertrand or Cournot  game. \sQuote{revenue} takes
- on a value of TRUE or FALSE, where TRUE calculates revenue shares,
- while FALSE calculates quantity shares.
+Extract or calculate output at the baseline or counterfactual
+  equilibrium. Methods use each model's share denominator and aggregation.
+}
+\details{
+Logit quantity shares can sum to less than one when there is an
+  outside option. A known \code{insideSize} scales them to units sold;
+  \code{insideSize} is baseline inside quantity, so total potential
+  quantity is \code{insideSize / sum(shares)}. For CES and AIDS,
+  \code{insideSize} is baseline inside expenditure. Recovering quantity
+  from expenditure requires price levels. In a shares-only AIDS model,
+  quantity shares and level-based outcomes can therefore be unavailable.
 
- calcQuantities computes equilibrium product quantities assuming that firms are playing a
- Nash-Bertrand, 2nd Score Auction, or Cournot game. Setting `market' to TRUE returns total market quantity.
-
- calcRevenues computes equilibrium product revenues assuming that firms are playing a
- Nash-Bertrand, 2nd Score Auction, or Cournot game. Setting `market' to TRUE returns total market revenue.
+  Differentiated second-score Logit calls its probability of a product
+  winning \code{calcShares(..., revenue = FALSE)}. This is per opportunity
+  and includes the possibility of choosing the outside option where
+  modeled. For auction payments use \code{\link{calcPrices}} and request
+  the desired conditioning explicitly. Product-level expected auction
+  revenues can combine win probabilities with conditional payments and
+  require an opportunity scale for market totals.
+}
+\seealso{
+\code{\link{calcPrices}}, \code{\link{calcMargins}},
+  \code{\link{getParms}}, \code{\linkS4class{AntitrustFit}}
 }
 \keyword{methods}

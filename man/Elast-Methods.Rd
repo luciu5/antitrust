@@ -46,11 +46,17 @@ FALSE, calculates post-merger price elasticities. Default is TRUE.}
 \item{market}{If TRUE, calculates the market (aggregate) elasticity. If
 FALSE, calculates matrix of own- and cross-price elasticities. Default is FALSE.}
 
-\item{partial}{if TRUE returns the partial derivative rather than the elasticity. Default is FALSE}
+\item{partial}{For \code{LogitBLP}, TRUE returns the integrated
+Jacobian of quantity shares with respect to price. The default FALSE
+returns elasticities. This argument is specific to the BLP method.}
 }
 \value{
-returns a k x k matrix of own- and cross-price elasticities,
-where k is the number of products in the market.
+Product-by-product elasticity matrix or a model-specific
+  aggregate when \code{market = TRUE}. For general Cournot, the
+  disaggregated result is indexed by plant and homogeneous product.
+  With BLP \code{partial = TRUE}, rows are quantity share responses
+  and columns are price changes. Use \code{\link{diversion}} for
+  the origin-by-destination orientation.
 }
 \description{
 Calculate the own and cross-price elasticity between any two products in the market.

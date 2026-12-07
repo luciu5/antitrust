@@ -7,22 +7,22 @@
 \method{update}{AntitrustFit}(object, ..., evaluate = TRUE)
 }
 \arguments{
-\item{object}{An `AntitrustFit` returned by `calibrate()`.}
+\item{object}{An \code{AntitrustFit} returned by \code{calibrate()}.}
 
 \item{...}{Observed baseline data or model-specific calibration options
 to replace. Demand, conduct, and variant cannot be changed here.}
 
-\item{evaluate}{If `FALSE`, return the reconstructed calibration call.}
+\item{evaluate}{If \code{FALSE}, return the reconstructed calibration call.}
 }
 \value{
-A newly calibrated `AntitrustFit`, or a call when `evaluate` is
-  `FALSE`.
+A newly calibrated \code{AntitrustFit}, or a call when \code{evaluate} is
+  \code{FALSE}.
 }
 \description{
-`update()` rebuilds the complete calibration call from the baseline inputs
-stored in an `AntitrustFit`, applies the supplied replacements, and invokes
+\code{update()} rebuilds the complete calibration call from the baseline inputs
+stored in an \code{AntitrustFit}, applies the supplied replacements, and invokes
 the target model's ordinary calibration routine.  It is intentionally not a
-class conversion and is available for fits created by `calibrate()`.
+class conversion and is available for fits created by \code{calibrate()}.
 }
 \examples{
 fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),

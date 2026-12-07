@@ -25,8 +25,24 @@
 \emph{ex ante} expected result for each firm is produced, while FALSE produces the
 expected result conditional on each firm winning the auction. Default is TRUE.}
 }
+\value{
+For price-setting models, a vector by product; for general
+  Cournot, surplus by plant; for the capacity auction, expected
+  surplus by supplier on the selected conditioning basis.
+}
 \description{
 In the following methods, \code{calcProducerSurplus} computes the expected profits of each supplier
 with the game depending on the class. The available classes are: Bertrand, Cournot, and Auction2ndCap.
+}
+\details{
+Producer surplus is sales revenue net of variable cost.
+  Price-setting methods use level margins multiplied by quantity and
+  seller revenue retention when applicable. With no known quantity
+  scale, the Bertrand method warns and uses normalized quantity
+  shares. It then reports a share-scaled measure. General Cournot
+  subtracts modeled plant variable cost from plant revenues.
+}
+\seealso{
+\code{\link{CV}}, \code{\link{calcVC}}, \code{\link{calcRevenues}}
 }
 \keyword{methods}

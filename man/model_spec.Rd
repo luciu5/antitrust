@@ -2,6 +2,7 @@
 % Please edit documentation in R/ModelRegistry.R
 \name{model_spec}
 \alias{model_spec}
+\alias{print.antitrust_model_spec}
 \title{Describe a demand/conduct model combination}
 \usage{
 model_spec(demand, conduct, variant = "standard")
@@ -14,8 +15,9 @@ or \code{"ces"}.}
 or \code{"cournot"}.}
 
 \item{variant}{A model-specific calibration variant. The default is
-\code{"standard"}; \code{"alm"} selects the existing unknown-market-
-elasticity calibration where supported.}
+\code{"standard"}. \code{"alm"} selects a supported calibration
+that infers an unobserved outside share. Second-score auctions
+use the conduct name \code{"auction2nd"}.}
 }
 \value{
 A small object of class \code{antitrust_model_spec} containing
@@ -23,6 +25,10 @@ A small object of class \code{antitrust_model_spec} containing
 }
 \description{
 Describe a demand/conduct model combination
+}
+\details{
+The print method displays the normalized demand, conduct
+  and variant and returns the specification invisibly.
 }
 \examples{
 model_spec("logit", "bertrand")

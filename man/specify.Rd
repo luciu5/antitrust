@@ -28,7 +28,7 @@ specify(
 \item{demand}{A demand-system name or an object returned by
 \code{\link{model_spec}}.}
 
-\item{conduct}{A conduct name.  Omit it when `demand` is a model
+\item{conduct}{A conduct name.  Omit it when \code{demand} is a model
 specification object.}
 
 \item{prices}{A length-k vector of observed product prices.}
@@ -37,13 +37,17 @@ specification object.}
 
 \item{ownerPre}{Pre-merger ownership vector or matrix.}
 
-\item{shares}{Optional observed shares retained as model metadata.}
+\item{shares}{For BLP, observed quantity shares for mean-utility
+inversion when \code{parameters$meanval} is unavailable. Other
+routes generally derive shares from supplied primitives.}
 
-\item{margins}{Optional observed margins retained as model metadata.}
+\item{margins}{Optional baseline margins. Capacity models can
+require them for products exactly at capacity. See the family help.}
 
 \item{quantities}{Observed quantities for Linear or LogLin demand.}
 
-\item{insideSize}{Market size passed to the existing `sim()` constructor.}
+\item{insideSize}{Baseline inside quantity for Logit/BLP or inside
+expenditure for CES/AIDS on routes using this scale.}
 
 \item{priceOutside}{Optional outside-good price.}
 
@@ -51,13 +55,14 @@ specification object.}
 
 \item{labels}{Product labels.}
 
-\item{variant}{A model-specific calibration variant, such as `"alm"`.}
+\item{variant}{Model variant, defaulting to \code{"standard"}. Use
+\code{\link{calibrate}} for registered ALM variants.}
 
-\item{output}{Logical indicator for an output (`TRUE`) or input (`FALSE`)
+\item{output}{Logical indicator for an output (\code{TRUE}) or input (\code{FALSE})
 market when the selected model supports both orientations.}
 
-\item{baseline}{Baseline lifecycle: `"solve"` retains the legacy
-nonlinear solve, while `"observed"` binds supplied observed prices for
+\item{baseline}{Baseline lifecycle: \code{"solve"} retains the legacy
+nonlinear solve, while \code{"observed"} binds supplied observed prices for
 standard flat Logit/CES models.}
 
 \item{revenueRetentionPre}{Optional positive seller revenue-retention vector
@@ -72,10 +77,20 @@ An \code{AntitrustFit} object.
 \description{
 Construct a fitted structural model from supplied parameters
 }
+\details{
+Match the model to a row where \code{specify} is TRUE in
+  \code{\link{supportedModels}}. The model-specific inputs section
+  links to family help for parameters and restrictions.
+}
 \examples{
 fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),
   ownerPre = c("A", "B", "C"),
   parameters = list(alpha = -2, meanval = c(.6, .4, .2)),
   insideSize = 100)
 fit@parameters$alpha
+}
+\seealso{
+\code{\link{supportedModels}}, \code{\link{sim}},
+  \code{\link{calibrate}}, \code{\link{simulate}},
+  \code{\link{calcBLPintegration}}
 }

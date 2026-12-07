@@ -2,17 +2,14 @@
 % Please edit documentation in R/Antitrust_Shiny.R
 \name{antitrust_shiny-deprecated}
 \alias{antitrust_shiny-deprecated}
-\title{A Shiny Interface to the Antitrust Package}
+\title{Deprecated graphical interface}
 \description{
-A Shiny Interface to the Antitrust Package
-}
-\details{
-\code{antitrust_shiny} launches a shiny interface for
-the antitrust package. The shiny interface provides users with
-the ability to calibrate and simulate horizontal mergers using
-many of the supply and demand models included in the antitrust package.
+\code{antitrust_shiny()} is a deprecated compatibility
+  wrapper. Its current replacement is
+  \code{competitiontoolbox::ct_shiny()}.
 }
 \seealso{
-\code{\link{antitrust-deprecated}}
+\code{\link{antitrust-deprecated}},
+  \url{https://github.com/luciu5/competitiontoolbox}
 }
 \keyword{internal}

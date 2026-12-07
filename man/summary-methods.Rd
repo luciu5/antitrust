@@ -48,18 +48,21 @@
 \arguments{
 \item{object}{an instance of class  \code{Bertrand}, \code{Auction2ndCap}, \code{Cournot}, or \code{Auction2ndLogit}}
 
-\item{revenue}{When TRUE, returns revenues, when FALSE returns quantitities. Default is TRUE.}
+\item{revenue}{TRUE selects the revenue basis and FALSE selects the
+quantity basis. Defaults to TRUE for general Bertrand and FALSE
+for general Cournot.}
 
-\item{shares}{When TRUE, returns shares, when FALSE returns quantities (when possible). Default is TRUE.}
+\item{shares}{TRUE requests shares and FALSE requests levels of output
+where available. Defaults to TRUE for Bertrand and FALSE for Cournot.}
 
-\item{levels}{When TRUE, returns changes in levels rather than percents and quantities rather than shares, when FALSE, returns
-changes as a percent and shares rather than quantities. Default is FALSE.}
+\item{levels}{TRUE requests price changes in price units where supported.
+FALSE displays percentage price changes in most summaries.}
 
 \item{parameters}{When TRUE, displays all demand parameters. Default is FALSE.}
 
-\item{market}{When TRUE, displays aggregate information about the effect of a tariff.
-When FALSE displays product-specific (or in the case of Cournot, plant-specific) effects.
-Default is FALSE.}
+\item{market}{TRUE requests market-level comparisons, FALSE requests
+product- or plant-level information. Defaults to TRUE for the
+capacity auction and FALSE for general Bertrand and Cournot.}
 
 \item{insideOnly}{When TRUE, rescales shares on inside goods to sum to 1. Default is FALSE.}
 
@@ -74,5 +77,15 @@ expected result conditional on each firm winning the auction. Default is FALSE.}
 \description{
 Summary methods for the \code{Bertrand}, \code{Auction2ndCap},  \code{Cournot}, and \code{Auction2ndLogit} classes.
 Summarizes the effect of the merger, including price and revenue changes.
+}
+\details{
+A result summary uses the reported economic model and its units.
+  In contrast, \code{summary(fit)} on a \code{\linkS4class{AntitrustFit}}
+  returns the baseline model identity and calibration diagnostics.
+  Obtain unrounded results with the dedicated outcome methods.
+}
+\seealso{
+\code{\link{calcPriceDelta}}, \code{\link{calcShares}},
+  \code{\link{calcMargins}}, \code{\link{calcDiagnostics}}
 }
 \keyword{methods}

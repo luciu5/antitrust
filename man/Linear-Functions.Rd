@@ -49,10 +49,9 @@ be either be between 0 and 1, or NA.}
 elements equal to -1. Default is missing, in which case diversion
 according to quantity share is assumed.}
 
-\item{symmetry}{If TRUE, requires the matrix of demand slope coefficients
-to be symmetric and homogeneous of degree 0 in prices, both of which
-suffice to make demand consistent with utility maximization theory.
-Default is TRUE.}
+\item{symmetry}{In \code{linear()}, TRUE (default) imposes slope
+symmetry during calibration. The symmetric linear slopes enable
+the path-independent \code{\link{CV}} integral.}
 
 \item{ownerPre}{EITHER a vector of length k whose values
 indicate which firm produced a product pre-merger OR
@@ -139,9 +138,11 @@ uses \code{\link[stats]{constrOptim}}  to
 find equilibrium prices with non-negative quantities. \code{...} may
 be used to change the default options for \code{\link[stats]{constrOptim}}.
 
-\code{loglinear} uses the non-linear equation solver
-\code{\link[BB]{BBsolve}} to find equilibrium prices.  \code{...} may
-be used to change the default options for \code{\link[BB]{BBsolve}}.
+\code{loglinear} solves the price FOCs with its nonlinear price
+method, using \code{nleqslv} and a \code{\link[BB]{BBsolve}}
+fallback. It requires a positive price domain. Its constant
+elasticity matrix and log quantity intercepts do not produce
+an implemented CV measure.
 }
 \examples{
 ## Direct Linear constructor (compatibility/convenience interface).
@@ -159,7 +160,8 @@ Incomplete Demand System Models.}
 \doi{10.22004/ag.econ.31118}.
 }
 \seealso{
-\code{\link{aids}} for a demand system based on revenue shares rather than quantities.
+\code{\link{aids}}, \code{\link{calibrate}}, \code{\link{simulate}},
+  \code{\link{specify}}, \code{\link{elast}}, \code{\link{CV}}
 }
 \author{
 Charles Taragin \email{ctaragin+antitrustr@gmail.com}

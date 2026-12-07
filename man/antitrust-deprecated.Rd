@@ -8,14 +8,15 @@
 antitrust_shiny()
 }
 \description{
-The functions listed below are deprecated and will be defunct in
-  the near future. When possible, alternative functions with similar
-  functionality are also mentioned. Help pages for deprecated functions are
-  available at \code{help("-deprecated")}.
+Compatibility and migration notices for retired interfaces.
+  \code{\link{vertical.barg}} raises a migration error.
+  Grim-trigger analysis now uses
+  \code{coordination::calcProducerSurplusGrimTrigger()}.
 }
 \section{\code{antitrust_shiny}}{
 
-For \code{antitrust_shiny}, use \code{\link[competitiontoolbox]{ct_shiny}}.
+Use \code{competitiontoolbox::ct_shiny()} to launch the interface.
+See \url{https://github.com/luciu5/competitiontoolbox}.
 }
 
 \keyword{internal}

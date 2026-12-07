@@ -3,13 +3,14 @@
 \docType{methods}
 \name{CMCR-Methods}
 \alias{CMCR-Methods}
+\alias{cmcr}
 \alias{cmcr-methods}
 \alias{cmcr,ANY-method}
 \alias{cmcr,Bertrand-method}
 \alias{cmcr,Auction2ndLogit-method}
 \alias{cmcr,Cournot-method}
 \alias{cmcr,AIDS-method}
-\title{Methods For Calculating Compensating Marginal Cost Reductions}
+\title{Compensating marginal cost reductions}
 \usage{
 \S4method{cmcr}{Bertrand}(object, market = FALSE, levels = FALSE, rel = c("cost", "price"))
 
@@ -20,36 +21,43 @@
 \S4method{cmcr}{Auction2ndLogit}(object, market = FALSE, levels = FALSE, rel = c("cost", "price"), ...)
 }
 \arguments{
-\item{object}{An instance of one of the classes listed above.}
+\item{object}{A fitted merger result with an applicable method.}
 
-\item{market}{If TRUE, calculates (post-merger) share-weighted average of metric. Default is FALSE.}
+\item{market}{TRUE requests a model-specific aggregate rather than
+product- or plant-level results. Defaults to FALSE for Bertrand,
+AIDS and second-score Logit, TRUE for general Cournot.}
 
-\item{levels}{If TRUE calculates CMCR in levels rather than as a percentage of pre-merger costs. Default is FALSE.}
+\item{levels}{TRUE requests a result in level units where supported.
+FALSE (default) reports percentages, not proportions. The AIDS method
+always reports percentages.}
 
-\item{rel}{A length 1 character vector indicating whether CMCR should be calculated
-relative to pre-merger cost (``cost'') or pre-merger price (``price''), 
-Default is ``cost''. Ignored when levels is TRUE.}
+\item{rel}{Reference for a percentage, \code{"cost"} (default) or
+\code{"price"}, referring to the pre-merger cost or price.}
 
-\item{...}{Additional arguments to pass to \code{cmcr}.}
+\item{...}{Additional arguments for the method where accepted, including
+the second-score Logit numerical solver.}
 }
 \value{
-\code{cmcr} returns a vector of length k equal to CMCR for the
-merging parties' products and 0 for all other products.
+The compensating reduction, with indices and aggregation depending
+  on the method. In ordinary Bertrand, the vector contains products
+  whose ownership changed. Positive output-market values denote cost cuts.
 }
 \description{
-Calculate the marginal cost reductions necessary to restore
-premerger prices in a merger, or the Upwards Pricing Pressure Index
-for the products of merging firms playing a differentiated
-products Bertrand pricing game.
+Calculate a model-specific cost change that offsets the
+  change in pricing incentives from new ownership at baseline prices.
 }
 \details{
-\code{cmcr} uses the results from the merger simulation and calibration
-methods associates with a particular class to compute the compensating
-marginal cost reduction (CMCR) for each of the merging parties' products.
+In ordinary Bertrand, the required increase in proportional
+  margin at unchanged prices is the price-relative CMCR. Divide by the
+  baseline cost-to-price ratio for the cost-relative CMCR. This isolates
+  the ownership change. To use \code{cmcr(result, rel = "cost")} as a
+  proportional shock for that model, negate the percentages and divide by
+  100. The second-score Logit method numerically selects additive cost
+  changes that restore merging products' prices under the merger. General
+  Cournot methods use their own quantity-setting equations.
 }
 \seealso{
-\code{\link{cmcr.bertrand}} is a function that calculates CMCR
-without the need to first calibrate a demand system and simulate a
-merger.
+\code{\link{cmcr.bertrand}}, \code{\link{cmcr.cournot}},
+  \code{\link{upp}}, \code{\link{calcPriceDelta}}
 }
 \keyword{methods}

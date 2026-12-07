@@ -76,8 +76,10 @@ bargaining.logit.alm(
 \item{shares}{A length k vector of product (quantity) shares. Values must be
 between 0 and 1.}
 
-\item{margins}{A length k vector of product margins (in levels, not percents), some of which may
-equal NA.}
+\item{margins}{A length-k vector of proportional margins for
+\code{bargaining.logit()} and \code{bargaining.logit.alm()}.
+\code{bargaining2nd.logit()} takes conditional level margins.
+\code{NA} marks an unobserved margin where permitted.}
 
 \item{ownerPre}{EITHER a vector of length k whose values
 indicate which firm produced a product pre-merger OR
@@ -87,13 +89,18 @@ a k x k matrix of pre-merger ownership shares.}
 indicate which firm produced a product after the merger OR
 a k x k matrix of post-merger ownership shares.}
 
-\item{bargpowerPre}{A length k vector of pre-merger bargaining power parameters. Values
-must be between 0 (sellers have the power) and 1 (buyers the power). NA values are allowed,
-though must be calibrated from additional margin and share data. Default is 0.5.}
+\item{bargpowerPre}{Length-k vector of buyer bargaining powers in
+\eqn{[0,1]}, zero for full seller power and one for full buyer
+power. The default is 0.5 for each product. Ordinary
+\code{bargaining.logit()} fits a common value for missing powers
+when there are enough informative margin and share moments.
+Supply finite values for ALM and second-score routes, and keep
+powers below one wherever a finite buyer-to-seller power ratio is needed.}
 
-\item{bargpowerPost}{A length k vector of post-merger bargaining power parameters. Values
-must be between 0 (sellers have the power) and 1 (buyers the power). NA values are allowed,
-though must be calibrated from additional margin and share data. Default is \sQuote{bargpowerPre}.}
+\item{bargpowerPost}{Length-k vector of buyer powers for the
+counterfactual, defaulting to \code{bargpowerPre}. With ordinary
+\code{bargaining.logit()}, missing post powers can inherit the
+common power estimated from missing baseline powers.}
 
 \item{output}{a length 1 logical vector equal to TRUE if merger simulation performed
 on output market, FALSE if simulation performed on input market. Default TRUE.}
@@ -102,14 +109,13 @@ on output market, FALSE if simulation performed on input market. Default TRUE.}
 minimum-distance calibration. Default is \code{rep(1, length(shares))}.}
 
 \item{normIndex}{An integer equalling the index (position) of the
-inside product whose mean valuation will be normalized to 1. Default
+inside product whose mean valuation will be normalized to zero. Default
 is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
 NA and an outside good is assumed to exist.}
 
-\item{mcDelta}{A vector of length k where each element equals the
-(level) change in a product's marginal costs due to
-the merger. Default is 0, which assumes that the merger does not
-affect any products' marginal cost.}
+\item{mcDelta}{Length-k vector of cost changes, proportional
+for ordinary Logit bargaining and additive in price units for
+second-score Logit bargaining. Defaults to zero.}
 
 \item{subset}{A vector of length k where each element equals TRUE if
 the product indexed by that element should be included in the
@@ -122,8 +128,7 @@ initial guess of equilibrium prices. default is \sQuote{prices}.}
 \item{insideSize}{An integer equal to total pre-merger units sold.
 If shares sum to one, this also equals the size of the market.}
 
-\item{priceOutside}{A positive real number equal to the price of the outside good.
-Default equals 0 for Logit demand.}
+\item{priceOutside}{Outside-good price, defaulting to zero.}
 
 \item{control.slopes}{A list of  \code{\link[stats]{optim}}  control parameters passed
 to the calibration routine optimizer (typically the \code{calcSlopes} method).}
@@ -160,25 +165,25 @@ Let k denote the number of products produced by all firms playing the
 Nash Bargaining game below.
 }
 \details{
-Using product prices, quantity shares and all of the
-product margins from at least one firm, \code{auction2nd.logit} is able to
-recover the price coefficient and product mean valuations in a
-Logit demand model. \code{auction2nd.logit} then uses these
-calibrated parameters to simulate a merger between two firms, under the assumption that firms are participating in a A Nash Bargaining Game
-(bargaining.logit) or splitting the full surplus (bargaining2nd.logit).
+In Nash bargaining, agreement gains relative to
+  disagreement enter the joint objective with weights determined
+  by buyer and seller bargaining powers. The Logit disagreement
+  calculation accounts for substitution within each portfolio.
+  Second-score bargaining uses the corresponding auction
+  surplus with the bargaining power split. The ALM variant
+  infers the outside share from inside-only shares and
+  additional moments.
 }
 \examples{
-## Direct bargaining constructor (compatibility/convenience interface).
-shares <- c(.29, .40, .28, .03)
-prices <- c(35.53, 154, 84.08, 53.16)
-margins <- (prices - c(NA, 101, NA, NA)) / prices
-before <- diag(4)
-after <- before
-after[2, 3] <- after[3, 2] <- 1
-result <- bargaining.logit(prices, shares, margins,
-  bargpowerPre = rep(.6, 4), ownerPre = before,
-  ownerPost = after, normIndex = 2)
-summary(result, revenue = FALSE)
+# Rounded proportional margins for the market before bargaining changes.
+p <- c(2, 2.2, 2.5)
+s <- c(.35, .25, .20)
+result <- bargaining.logit(p, s, c(.184, .149, .125),
+  ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C"),
+  bargpowerPre = rep(.35, 3), bargpowerPost = c(.5, .5, .35),
+  insideSize = 100)
+calcMargins(result, preMerger = FALSE, level = FALSE)
+calcPriceDelta(result)
 
 }
 \references{

@@ -55,7 +55,8 @@ moncom.ces(
 shares for CES.}
 
 \item{margins}{A length-k vector of observed positive margins. At least one
-margin is required; additional margins are used as precision weights.}
+margin is required. Additional observed margins enter the
+product-weighted average that calibrates the common primitive.}
 
 \item{ownerPre}{Pre-merger ownership vector or matrix. It is retained as
 model metadata but does not enter the MonCom FOC.}
@@ -91,7 +92,8 @@ counterfactual market.}
 \item{...}{Additional legacy model options.}
 }
 \value{
-A `MonComLogit` or `MonComCES` object.
+A \code{\linkS4class{MonComLogit}} or \code{\linkS4class{MonComCES}}
+  object with fitted and counterfactual states.
 }
 \description{
 Calibrate flat Logit or CES demand under differentiated-product
@@ -101,4 +103,8 @@ aggregate CES index is held fixed, so the perceived own elasticity is
 `-gamma`, rather than the full share-adjusted CES elasticity.  The BLP
 MonCom model is exposed through the general `calibrate()` and `specify()`
 lifecycle using the validated integration engine.
+}
+\seealso{
+\code{\link{calibrate}}, \code{\link{logit}}, \code{\link{ces}},
+  \code{\link{calcDiagnostics}}, \code{\link{simulate}}
 }

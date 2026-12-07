@@ -2,12 +2,13 @@
 % Please edit documentation in R/realize_market.R
 \name{realize_market}
 \alias{realize_market}
+\alias{realize_market.default}
 \title{Realize a synthetic market under a model-specific specification}
 \usage{
 realize_market(market, spec, ...)
 }
 \arguments{
-\item{market}{A `SyntheticMarket` object.}
+\item{market}{A \code{SyntheticMarket} object.}
 
 \item{spec}{A model-specific specification or lightweight model descriptor.}
 
@@ -15,6 +16,7 @@ realize_market(market, spec, ...)
 }
 \value{
 A model-specific realized market or fit object.
+  The default method raises an error when there is no registered adapter.
 }
 \description{
 The generic is owned by antitrust because synthetic-market realization

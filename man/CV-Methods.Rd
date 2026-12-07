@@ -16,7 +16,7 @@
 \alias{CV,LogitNests-method}
 \alias{CV,Auction2ndLogit-method}
 \alias{CV,Cournot-method}
-\title{Methods For Calculating Compensating Variation (CV)}
+\title{Compensating variation by demand and conduct model}
 \usage{
 CV(object, ...)
 
@@ -41,31 +41,59 @@ CV(object, ...)
 \S4method{CV}{CESNests}(object)
 }
 \arguments{
-\item{object}{An instance of one of the classes listed above.}
+\item{object}{A simulated result with an applicable welfare method.}
 
-\item{...}{Additional arguments to pass to the method.}
+\item{...}{Method-specific arguments.}
 
-\item{subsetPre}{Optional logical pre-market product mask for Logit, CES,
-and standard Logit second-score models. Defaults to the retained pre-market
-mask after a transition, otherwise all products; use it
-when advancing a market with prior exits or newly entering products.}
+\item{subsetPre}{Optional logical baseline product mask for flat Logit,
+CES and standard Logit second-score results. It defaults to the
+stored baseline mask after advancing a market, or to all products
+otherwise.}
 
-\item{lim}{\dQuote{LogitBLP} class only. A length 2 numeric vector equal to the lower and upper quantiles of the price coefficient distribution over which to compute CV. Default c(0,1).}
+\item{lim}{For \code{LogitBLP}, lower and upper weighted quantiles of the
+price-coefficient distribution used in welfare integration, default
+\code{c(0, 1)}. Included draw weights are renormalized.}
+}
+\value{
+Compensation in currency units when the model and baseline
+  inside size permit it. Without scale, Logit methods report per-buyer
+  amounts and the second-score Logit method reports per opportunity.
+  CES and LA-AIDS can return expenditure percentages. General Cournot
+  returns a vector by product market.
 }
 \description{
-Calculate the amount of money a consumer would need to
-be paid to be just as well off as they were before the merger.
+Calculate the compensation a consumer would need after a
+  simulated change to attain baseline well-being; positive values indicate
+  harm in ordinary output markets.
+}
+\details{
+Logit and nested Logit use changes in the inclusive value.
+  BLP integrates money-metric welfare at the draw level. The current
+  \code{LogitBLP} CV method includes an outside alternative in its
+  log-sums even when the fitted model sets \code{s0 = 0}. For those
+  fits the reported value is inconsistent with the fitted choice set.
+  Use an independently calculated log-sum over the fitted alternatives
+  for welfare in a no-outside-good BLP model.
+  Positive CV represents a consumer loss in an ordinary output price
+  game. The second-score Logit auction also
+  accounts for changes in expected payments through supplier margins.
 
-All the information needed to
-compute CV is already available within the Logit, Nested Logit CES and Nested CES classes.
-In CES and Nested CES, CV cannot be calculated if the outside share cannot be inferred.
-
-For AIDS, if the  \sQuote{insideSize}  slot to the \dQuote{AIDS} class equals NA, CV is calculated as a percentage of
-total expenditure (revenues) on products included in the simulation. Otherwise CV is calculated in terms of dollars.
-Pre-merger prices for all products in the market must be supplied in order for CV to be calculated.
-
-For Linear and LogLin, although no additional information is needed to calculate CV for
-either the \dQuote{Linear} or \dQuote{LogLin} classes, The CV method will fail if
-the appropriate restrictions on the demand parameters have not been imposed.
+  CES and nested CES require the outside expenditure share to be
+  identified by the fit. Current flat and nested CES methods can
+  return different expenditure scales. For a small single-price
+  change at the baseline in an output market, the derivative of
+  compensation with respect to price should equal baseline quantity.
+  Verify this identity for the fitted CES model before reporting CV
+  on a market currency scale or adding it to producer surplus.
+  LA-AIDS requires the observed price levels.
+  With missing inside expenditure it reports 100 times the log
+  expenditure-index change. Linear demand requires a symmetric
+  coefficient matrix. The \code{LogLin} method reports that CV is
+  unavailable. Check the scale and availability before combining CV
+  with any other monetary measure.
+}
+\seealso{
+\code{\link{calcProducerSurplus}}, \code{\link{calcPriceDelta}},
+  \code{\link{calcShares}}
 }
 \keyword{methods}
