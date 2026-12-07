@@ -1,14 +1,21 @@
 destination: .scratch/pkgdown
+template:
+  bootstrap: 5
+  math-rendering: mathjax
+home:
+  sidebar: false
+news:
+  cran_dates: false
 navbar:
   structure:
-    left: [intro, reference, articles]
+    left: [intro, reference, articles, news]
     right: [search, github]
   components:
     intro:
       text: Get started
       href: articles/Workflow.html
 articles:
-- title: Get started
+- title: Applied analysis
   navbar: ~
   contents:
   - Workflow
@@ -16,3 +23,109 @@ articles:
   contents:
   - Models
   - Architecture
+reference:
+- title: Package and fitted workflow
+  contents:
+  - antitrust-package
+  - supportedModels
+  - model_spec
+  - calibrate
+  - specify
+  - update.AntitrustFit
+  - respecify
+  - model_transition
+  - AntitrustFit-class
+  - "show,AntitrustFit-method"
+  - "summary,AntitrustFit-method"
+- title: Counterfactuals and paths
+  contents:
+  - counterfactual
+  - simulate
+  - add_step
+  - combine_counterfactuals
+  - entrant
+  - result_at
+  - final_result
+  - advance_market
+  - Counterfactual-class
+  - CounterfactualStep-class
+  - CounterfactualPath-class
+  - Entrant-class
+- title: Demand and conduct constructors
+  contents:
+  - Logit-Functions
+  - CES-Functions
+  - Linear-Functions
+  - AIDS-Functions
+  - Bertrand-Functions
+  - Cournot-Functions
+  - MonCom-Functions
+  - Auction2ndLogit-Functions
+  - Auction2ndCap-Functions
+  - BargainingLogit-Functions
+  - BargainingCES-Functions
+  - Sim-Functions
+- title: Demand parameters and numerical integration
+  contents:
+  - Params-Methods
+  - calcBLPintegration
+  - calcMeanval
+  - profileBLP
+  - MarginsAG-Methods
+- title: Equilibrium quantities, prices and welfare
+  contents:
+  - Prices-Methods
+  - PriceDelta-Methods
+  - Output-Methods
+  - Cost-Methods
+  - Margins-Methods
+  - Elast-Methods
+  - Diversion-Methods
+  - PS-methods
+  - CV-Methods
+  - AuctionCap-Methods
+  - Diagnostics-Methods
+  - summary-methods
+  - Plot-Methods
+  - Show-Methods
+- title: Market definition and merger screens
+  contents:
+  - defineMarketTools-methods
+  - HHI-Functions
+  - HHI-Methods
+  - UPP-Methods
+  - CMCR-Methods
+  - CMCRBertrand-Functions
+  - CMCRCournot-Functions
+- title: Synthetic markets
+  contents:
+  - synthetic_market
+  - fake_market
+  - SyntheticMarket
+  - market_design
+  - realize_market
+  - realize_market.SyntheticMarket
+  - simulate_markets
+  - print.SyntheticMarket
+- title: Model classes and extension contracts
+  contents:
+  - StructuralFit-class
+  - Antitrust-Class
+  - BertrandOther-Classes
+  - BertrandRUM-Classes
+  - Auction-Classes
+  - Bargaining-Classes
+  - Cournot-classes
+  - MonCom-classes
+  - initialize_baseline_state
+  - initialize_cost_state
+  - validate_counterfactual
+  - simulate_steps
+  - compound_cost_shocks
+  - Ownership-methods
+  - setRetention
+- title: Compatibility and relocated interfaces
+  contents:
+  - antitrust-deprecated
+  - antitrust_shiny-deprecated
+  - vertical.barg

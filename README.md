@@ -1,27 +1,46 @@
 # antitrust
 
-`antitrust` calibrates structural demand and cost models from observed market
-data and simulates mergers and other changes to competition. It also accepts
-known structural parameters and provides screening, welfare, and synthetic-market
-tools.
+`antitrust` calibrates structural demand and cost models from market observations
+and simulates mergers and other changes to competition. It also provides
+welfare, market definition, unilateral-effects screens, and synthetic markets.
 
 ## Installation
 
-Run this in a fresh R session. The shared iovrse installer installs `antitrust`
-and its required R dependencies while preserving compatible cohort packages.
+Install the published 0.99.33 release from CRAN. Its help pages and direct model
+constructors are available from R.
+
+```r
+install.packages("antitrust")
+help(package = "antitrust")
+```
+
+The development examples below use `calibrate()`, `counterfactual()`, and
+`simulate()`. Install development version 0.99.43.9000 from the maintained repository
+to use this workflow. For guides rendered and installed with the package,
+install `knitr` and `rmarkdown`, have Pandoc available, and use
+`build_vignettes = TRUE`.
+
+```r
+install.packages("remotes")
+remotes::install_github("luciu5/antitrust")
+```
+
+The [shared iovrse installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)
+installs required dependencies and the selected compatible packages. In a
+fresh R session use the following commands when installing the companion stack.
 
 ```r
 source(url("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R"))
 install_iovrse(packages = "antitrust")
 ```
 
-Use `install_iovrse()` to install the complete iovrse cohort. Model use does not
-require the release-certification workflow or a documentation build.
+Use `install_iovrse()` for the full cohort.
 
-## Calibrate and simulate a merger
+## Simulate a merger
 
-This three-product Logit market has an outside share of 20%. Prices and gross
-margins identify demand and marginal costs under Bertrand competition.
+Three single-product firms sell to consumers with a 20% outside share.
+Under Logit demand and Bertrand competition the observed product prices,
+quantity shares and proportional margins inform demand and cost calibration.
 
 ```r
 fit <- antitrust::calibrate(
@@ -32,51 +51,77 @@ fit <- antitrust::calibrate(
 )
 merger <- antitrust::counterfactual(ownership = c("A", "A", "C"))
 result <- antitrust::simulate(fit, merger)
-data.frame(before = result@pricePre, after = result@pricePost)
-
-# Apply a merger and a 10% cost reduction for product 2 together.
-efficient <- antitrust::simulate(fit, antitrust::counterfactual(
-  ownership = c("A", "A", "C"), costs = c(0, -.10, 0)
-))
-efficient@pricePost
+100 * antitrust::calcPriceDelta(result)
 ```
 
-Each call starts from the fitted market. To solve changes sequentially, use
-`add_step()` and inspect the returned path with `result_at()` or `final_result()`.
+To evaluate efficiencies, pass `costs = c(0, -.10, 0)` with the merger
+ownership in `counterfactual()`. Repeat `simulate(fit, ...)` to solve
+independent proposals from the same fitted baseline. Use `add_step()` for
+successive changes and `result_at()` to inspect their equilibria.
+With CRAN 0.99.33, the corresponding direct call fits the observed market
+and solves the ownership change at once.
 
-## Choose an implemented model
+```r
+result <- antitrust::logit(
+  prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+  margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+  ownerPost = c("A", "A", "C"), insideSize = 100
+)
+100 * antitrust::calcPriceDelta(result)
+```
+
+## Choose a model and inspect results
 
 ```r
 antitrust::supportedModels()[c("demand", "conduct", "variant",
                               "calibrate", "specify", "simulate")]
 ```
 
-The registry lists complete implemented combinations. Demand families include
-Logit, CES, nested and capacity variants, Linear/LogLin, AIDS/PCAIDS, and BLP.
-Conduct includes Bertrand, Cournot, Stackelberg, monopolistic competition,
-auctions, and bargaining where implemented. Model-specific inputs and supported
-counterfactual fields are described in the [models guide](vignettes/Models.Rmd).
-Vertical bargaining belongs to the sibling `vertical` package; specialized
-coordinated and firm-level role games belong to `coordination`.
+The registry lists complete models. Demand includes Logit, CES, their
+nested versions, BLP, Linear, LogLin, and AIDS/PCAIDS. The conduct column
+distinguishes Bertrand, Cournot, Stackelberg, monopolistic competition,
+auctions, and bargaining where implemented.
 
 | Task | Public interface |
 | --- | --- |
-| Recover a model from observed market inputs | `calibrate()` |
-| Supply known structural parameters | `specify()` |
-| Solve a merger, costs, exit, entry, or another supported scenario | `counterfactual()` and `simulate()` |
-| Recalibrate after revising observed inputs | `update()` |
-| Translate to another supported model while retaining compatible primitives | `respecify()` and `model_transition()` |
+| Recover demand and costs from observations | `calibrate()` |
+| Supply identified structural parameters | `specify()` |
+| Refit after changing an observed input | `update()` |
+| Carry portable primitives to a registered target model | `respecify()` and `model_transition()` |
+| Check fitted moments and inspect counterfactual results | `calcDiagnostics()`, `calcShares()`, `elast()`, `diversion()`, `CV()`, `summary()` |
 | Construct and realize a synthetic market | `synthetic_market()`, `fake_market()`, `realize_market()` |
-| Inspect model results | `calcShares()`, `calcMargins()`, `elast()`, `CV()`, `summary()` |
 
-Read the executable [workflow guide](vignettes/Workflow.Rmd) first, then the
-[economic models guide](vignettes/Models.Rmd) to choose assumptions. Package
-authors can continue to [fitted objects, dispatch, and extension boundaries](vignettes/Architecture.Rmd).
-Use `help("antitrust", package = "antitrust")` for the public overview. Source guides are readable without rendering the vignettes.
+## Documentation and migration
 
-## Contributing and verification
+- [Workflow](vignettes/Workflow.Rmd) follows one market from observed margins to
+  prices, diversion, welfare, HMT and efficiency sensitivity. Its migration
+  section maps older constructors, `sim()`, and relocated functions.
+- [Economic models](vignettes/Models.Rmd) explains demand and conduct,
+  identification, BLP integration, and model-specific welfare and screening.
+- [Architecture](vignettes/Architecture.Rmd) describes fitted objects,
+  sequential paths, result dispatch, and the extension interface.
 
-The repository's routine branch is `master`. Contributor tests and the separate
-extended numerical tiers are described in [the test audit](TEST_SUITE_AUDIT.md).
-Exact release revisions and the canonical CI environment serve certification;
-ordinary installation uses the shared installer above.
+Use `help("antitrust", package = "antitrust")` for the package overview and
+`browseVignettes("antitrust")` when the development vignettes were installed.
+The [CRAN package page](https://cran.r-project.org/package=antitrust) describes
+the published release. The current guides and lifecycle help describe the
+development source shown here.
+
+## Companion packages
+
+| Package | Scope |
+| --- | --- |
+| [coordination](https://github.com/luciu5/coordination) | Price leadership, role games and repeated-game incentives, including grim trigger |
+| [vertical](https://github.com/luciu5/vertical) | Linked-market and vertical bargaining |
+| [trade](https://github.com/luciu5/trade) | Tariffs and quotas applied to fitted market models |
+| [financial](https://github.com/luciu5/financial) | Financial structure, limited liability and liquidity |
+| [antitrustBayes](https://github.com/luciu5/antitrustBayes) | Posterior simulation and inference |
+| [competitiontoolbox](https://github.com/luciu5/competitiontoolbox) | Shiny interface and exportable R scripts |
+
+`competitiontoolbox::ct_shiny()` replaces the deprecated
+`antitrust::antitrust_shiny()`. `vertical::vertical.barg()` replaces the
+defunct wrapper in this development version. Use
+`coordination::calcProducerSurplusGrimTrigger()` for grim-trigger analysis.
+
+Contributor tests and extended numerical tiers are described in the
+[test audit](TEST_SUITE_AUDIT.md).
