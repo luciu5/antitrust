@@ -134,18 +134,18 @@
 #'
 #' @examples
 #' ## Repeatable starts for the three distinct AIDS calibration routes.
-#' set.seed(19)
+#' price_start <- rep(0, 3)
 #' shares <- c(.2, .3, .5)
 #' margins <- c(.33, .36, .44)
 #' pre <- c("A", "B", "C")
 #' post <- c("A", "A", "C")
 #' aids_fit <- aids(shares, margins, prices = c(2.9, 3.4, 2.2),
-#'   ownerPre = pre, ownerPost = post)
+#'   ownerPre = pre, ownerPost = post, priceStart = price_start)
 #' pcaids_fit <- pcaids(shares, knownElast = -3, mktElast = -1,
-#'   ownerPre = pre, ownerPost = post)
+#'   ownerPre = pre, ownerPost = post, priceStart = price_start)
 #' nested_fit <- pcaids.nests(shares, margins = margins,
 #'   knownElast = -3, mktElast = -1, nests = c("H", "L", "L"),
-#'   ownerPre = pre, ownerPost = post)
+#'   ownerPre = pre, ownerPost = post, priceStart = price_start, nestsParmStart = .5)
 #' c(aids = class(aids_fit)[1], pcaids = class(pcaids_fit)[1],
 #'   nested = class(nested_fit)[1])
 #'
