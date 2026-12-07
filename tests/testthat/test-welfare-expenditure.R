@@ -31,7 +31,9 @@ test_that("CES compensation purchases baseline utility at new prices", {
     ownerPost = c(1, 1, 3), insideSize = 100, priceOutside = 1.2)
   expect_warning(nested <- ces.nests(p, w, c(.40, .35, .30), ownerPre = 1:3,
     ownerPost = c(1, 1, 3), nests = c(1, 1, 2), parmsStart = c(2, 4),
-    insideSize = 100, priceOutside = 1.2), "only one product")
+    insideSize = 100, priceOutside = 1.2), "stored as 0")
+  expect_equal(unname(nested@slopes$sigma[2]), 0)
+  expect_equal(calcShares(nested, revenue = TRUE), w, tolerance = 1e-7)
   for (fit in list(flat, nested)) {
     # Shephard's lemma is independent of the package's CV formula.
     gradient <- numDeriv::grad(function(prices) {

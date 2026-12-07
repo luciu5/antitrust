@@ -219,8 +219,7 @@ CES share weights for inside products are proportional to
 
   Nests permit within-group elasticities greater than the
   between-group \code{gamma}. A singleton has no identified
-  within-group elasticity. \code{CESNests} stores zero for it even
-  though its calibration warning refers to one. More independent
+  within-group elasticity. \code{CESNests} stores zero for it. More independent
   margins are needed when additional nest parameters are free.
   ALM versions infer the latent outside share from additional
   identifying moments rather than using the observed total inside share.

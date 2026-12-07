@@ -2684,8 +2684,7 @@ setMethod(
     isSingletonNest <- nestCnt == 1
 
     if (any(isSingletonNest)) {
-      warning("Some nests contain only one product; their nesting parameters are not identified.
-              Normalizing these parameters to 1.")
+      warning("Some nests contain only one product; their within-nest elasticities are not identified and are stored as 0.")
     }
 
 
