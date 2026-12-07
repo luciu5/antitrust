@@ -17,11 +17,10 @@
 #' @details With conventional ownership, the Bertrand index sums the squares
 #'   of firm shares stated in percent. Fractional ownership instead uses
 #'   weights derived from both ownership and control and can exceed the
-#'   conventional 10,000-point maximum. The current general
-#'   Cournot method uses baseline ownership in both states, so a
-#'   counterfactual call does not measure the full effect of changed
-#'   ownership on concentration. Use \code{\link{HHI}} with explicit
-#'   counterfactual ownership when that distinction matters.
+#'   conventional 10,000-point maximum. For general Cournot the index
+#'   uses plant shares and ownership from the selected state, separately
+#'   for each product market. Under full ownership each firm's plants
+#'   are aggregated before squaring its share.
 #' @seealso \code{\link{HHI}}, \code{\link{calcShares}},
 #'   \code{\link{HypoMonTest}}
 #' @include HypoMonMethods.R
@@ -82,13 +81,8 @@ setMethod(
 
     shares <- calcShares(object,preMerger=preMerger,revenue=revenue)
     shares[is.na(shares)] <- 0
-    if(preMerger) {owner <- object@ownerPre}
-    else{owner <- object@ownerPre}
-
-    hhi <- colSums((owner %*% (shares*100))^2, na.rm =TRUE)
-
-    return(hhi)
-
+    owner <- if (preMerger) object@ownerPre else object@ownerPost
+    apply(shares, 2L, HHI, owner = owner)
   })
 
 
