@@ -277,7 +277,7 @@ setMethod(
     output <- object@output
     outSign <- ifelse(output,1,-1)
 
-    expenditure_demand <- is(object, "CES") && !is(object, "Auction2ndCES")
+    expenditure_demand <- methods::is(object, "CES") && !methods::is(object, "Auction2ndCES")
     retention <- getRetention(object, TRUE)[prodIndex]
     calcMonopolySurplus <- function(priceCand){
 
@@ -291,7 +291,7 @@ setMethod(
     }
 
 
-    signed <- !output && !is(object, "CES") &&
+    signed <- !output && !methods::is(object, "CES") &&
       !identical(attr(object, "antitrust_price_domain", exact = TRUE), "positive")
     if (signed && !is.na(object@normIndex) &&
         all(which(.cv_pre_subset(object, NULL)) %in% prodIndex)) {

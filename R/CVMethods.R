@@ -375,7 +375,7 @@ setMethod(
 
     # These models use input rates or conditional second-score payments.
     # Retain their historical index separately from Hicksian consumer CV.
-    if (!object@output || is(object, "Auction2ndCES")) {
+    if (!object@output || methods::is(object, "Auction2ndCES")) {
       direction <- if (object@output) 1 else -1
       log_ratio <- direction * log_ratio / (1 + object@slopes$alpha)
     }
