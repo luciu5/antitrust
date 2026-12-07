@@ -1,0 +1,55 @@
+Attaching package: ‘antitrust’
+
+The following object is masked from ‘package:stats’:
+
+    simulate
+
+Logit elasticity error 2.6436e-11
+Logit quantity diversion error 3.0919e-12
+Logit price-weighted diversion error 3.401e-12
+          quantity     price_weighted revenue_derivative
+         0.3846154          0.4230769          0.7372762
+   Prod1    Prod2
+46.41580 44.23032
+CMCR maximum absolute profit derivative 4.5058e-10
+Market CV error 7.1054e-15
+AIDS share diversion error 5.1329e-12
+   HMT_minus_share HMT_minus_quantity
+         0.3843147          0.0000000
+   outside      alpha
+ 0.2500013 -1.9999996
+Warning message:
+In .local(object, ...) :
+  Some nests contain only one product; their nesting parameters are not identified.
+              Normalizing these parameters to 1.
+   Gamma        1        2        3
+2.300012 4.199990 4.199990 0.000000
+Nested CES share error 5.5511e-17
+Nested CES elasticity error 1.19783e-05
+     boundary   at_boundary    just_below nonparty_2010
+     0.150994      0.000000      1.000000      0.000000
+nonparty_plants_2010
+                TRUE
+[1] "subscript out of bounds"
+reported_post_HHI.P1        by_post_owner
+            2600.890             3417.953
+                    Prod1      Prod2
+signed_maximum -0.5544962 -0.9305198
+HMT             0.0000000  0.0000000
+Warning messages:
+1: In validityMethod(as(object, superClass)) :
+  'ownerPost' and 'ownerPre' are the same
+2: In validityMethod(as(object, superClass)) :
+  'ownerPost' and 'ownerPre' are the same
+  reported_BLP_CV no_outside_logsum
+        -4.934033        -35.457832
+reported_uniform_CV  exact_compensation
+           1.023824           10.000000
+generalized_HHI
+         275000
+Warning message:
+In .local(object, ...) :
+  Some nests contain only one product; their nesting parameters are not identified.
+              Normalizing these parameters to 1.
+flat reported CV derivative 17.49999 baseline quantity 21.875
+nested reported CV derivative 27.34374 baseline quantity 21.875

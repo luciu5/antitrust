@@ -1,0 +1,401 @@
+"kind","symbol","signature","lookup","page","formals","arguments_section","value_section","examples","seealso"
+"export","CV","","CV","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"export","HHI","","HHI","HHI-Functions.Rd","as.pairlist(alist(shares = , owner = diag(length(shares)), control = ))",TRUE,TRUE,TRUE,TRUE
+"export","SyntheticMarket","","SyntheticMarket","SyntheticMarket.Rd","as.pairlist(alist(design = , firms = , products = , ownership = , shares = , prices = , observed = list(), truth = list(), diagnostics = list(), metadata = list()))",TRUE,TRUE,FALSE,FALSE
+"export","add_step","","add_step","add_step.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"export","advance_market","","advance_market","advance_market.Rd","as.pairlist(alist(model = , step = NULL))",TRUE,TRUE,FALSE,FALSE
+"export","aids","","aids","AIDS-Functions.Rd","as.pairlist(alist(shares = , margins = , prices = , diversions = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, mcDelta = rep(0, length(shares)), subset = rep(TRUE, length(shares)), parmStart = rep(NA_real_, 2), priceStart = runif(length(shares)), isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(shares), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","antitrust_shiny","","antitrust_shiny","antitrust-deprecated.Rd","",FALSE,FALSE,FALSE,FALSE
+"export","auction2nd.cap","","auction2nd.cap","Auction2ndCap-Functions.Rd","as.pairlist(alist(capacities = , margins = , prices = , reserve = NA, shareInside = NA, sellerCostCDF = c(""punif"", ""pexp"", ""pweibull"", ""pgumbel"", ""pfrechet""), ownerPre = , ownerPost = , mcDelta = rep(0, length(capacities)), constrain.reserve = TRUE, parmsStart = , control.slopes = , labels = as.character(ownerPre), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","auction2nd.ces","","auction2nd.ces","Auction2ndLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, priceOutside = 1, priceStart = prices, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","auction2nd.ces.alm","","auction2nd.ces.alm","Auction2ndLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 1, priceStart = prices, parmsStart = , control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","auction2nd.logit","","auction2nd.logit","Auction2ndLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, mcDeltaOutside = 0, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","auction2nd.logit.alm","","auction2nd.logit.alm","Auction2ndLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), mcDeltaOutside = 0, parmsStart = , output = TRUE, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","auction2nd.logit.nests","","auction2nd.logit.nests","Auction2ndLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , nests = , diversions = , ownerPre = , ownerPost = , weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, mcDeltaOutside = 0, parmsStart = , constraint = TRUE, output = TRUE, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","bargaining.ces","","bargaining.ces","BargainingCES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceStart = prices, insideSize = NA_real_, priceOutside = 1, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), solver = c(""nleqslv"",      ""ag"")))",TRUE,TRUE,FALSE,TRUE
+"export","bargaining.ces.alm","","bargaining.ces.alm","BargainingCES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, output = TRUE, weights = rep(1, length(shares)), parmsStart = c(0.1, 0.5), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceStart = prices, insideSize = NA_real_, priceOutside = 1, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), mktElast = NA_real_))",TRUE,TRUE,FALSE,TRUE
+"export","bargaining.logit","","bargaining.logit","BargainingLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceStart = prices, insideSize = NA_real_, priceOutside = 0, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), solver = c(""nleqslv"",      ""ag"")))",TRUE,TRUE,TRUE,TRUE
+"export","bargaining.logit.alm","","bargaining.logit.alm","BargainingLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceStart = prices, insideSize = NA_real_, priceOutside = 0, parmsStart = c(NA_real_, NA_real_), control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), mktElast = NA_real_))",TRUE,TRUE,TRUE,TRUE
+"export","bargaining2nd.ces","","bargaining2nd.ces","BargainingCES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, mcDeltaOutside = 0, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,FALSE,TRUE
+"export","bargaining2nd.logit","","bargaining2nd.logit","BargainingLogit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, mcDeltaOutside = 0, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","bertrand.alm","","bertrand.alm","Bertrand-Functions.Rd","as.pairlist(alist(demand = c(""logit"", ""ces"", ""aids""), prices = , quantities = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = ifelse(demand == ""logit"", sum(quantities, na.rm = TRUE), sum(prices * quantities, na.rm = TRUE)), diversions = , mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = ifelse(demand == ""logit"", 0, 1), priceStart = prices, isMax = FALSE, output = TRUE, parmStart = , control.slopes = , control.equ = , labels = paste(""Prod"",      1:length(prices), sep = """"), ... = ))",TRUE,TRUE,FALSE,TRUE
+"export","calcBLPintegration","","calcBLPintegration","calcBLPintegration.Rd","as.pairlist(alist(slopes = ))",TRUE,TRUE,FALSE,TRUE
+"export","calcMeanval","","calcMeanval","calcMeanval.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"export","calibrate","","calibrate","calibrate.Rd","as.pairlist(alist(demand = , conduct = NULL, prices = , shares = NULL, margins = NULL, ownerPre = , quantities = NULL, variant = ""standard"", knownElast = NULL, mktElast = NULL, s0 = NULL, revenueRetentionPre = NULL, ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","ces","","ces","CES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , diversions = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(sum(shares) < 1, NA, 1), mktElast = NA_real_, insideSize = NA_real_, mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 1, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), solver = c(""nleqslv"", ""ag""), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","ces.alm","","ces.alm","CES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 1, priceStart = prices, isMax = FALSE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","ces.cournot","","ces.cournot","CES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , diversions = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(sum(shares) < 1, NA, 1), mktElast = NA_real_, insideSize = NA_real_, mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 1, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","ces.cournot.alm","","ces.cournot.alm","CES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 1, priceStart = prices, isMax = FALSE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","ces.nests","","ces.nests","CES-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , nests = rep(1, length(shares)), normIndex = ifelse(sum(shares) < 1, NA, 1), insideSize = NA_real_, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 1, priceStart = prices, isMax = FALSE, constraint = TRUE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","cmcr.bertrand","","cmcr.bertrand","CMCRBertrand-Functions.Rd","as.pairlist(alist(prices = , margins = , diversions = , ownerPre = , ownerPost = matrix(1, ncol = length(prices), nrow = length(prices)), output = TRUE, rel = c(""cost"", ""price""), labels = names(prices)))",TRUE,TRUE,TRUE,TRUE
+"export","cmcr.cournot","","cmcr.cournot","CMCRCournot-Functions.Rd","as.pairlist(alist(shares = , mktElast = , party = FALSE, rel = c(""cost"", ""price""), labels = names(shares)))",TRUE,TRUE,TRUE,TRUE
+"export","cmcr.cournot2","","cmcr.cournot2","CMCRCournot-Functions.Rd","as.pairlist(alist(margins = , rel = c(""cost"", ""price""), party = FALSE, labels = names(margins)))",TRUE,TRUE,TRUE,TRUE
+"export","combine_counterfactuals","","combine_counterfactuals","combine_counterfactuals.Rd","as.pairlist(alist(... = ))",TRUE,TRUE,FALSE,FALSE
+"export","compound_cost_shocks","","compound_cost_shocks","compound_cost_shocks.Rd","as.pairlist(alist(object = , current = NULL, change = NULL))",TRUE,TRUE,FALSE,FALSE
+"export","counterfactual","","counterfactual","counterfactual.Rd","as.pairlist(alist(ownership = NULL, costs = NULL, exit = NULL, capacity = NULL, tariff = NULL, quota = NULL, bargaining = NULL, leader = NULL, products = NULL, quality = NULL, entry = NULL, core = NULL, ... = ))",TRUE,TRUE,TRUE,FALSE
+"export","cournot","","cournot","Cournot-Functions.Rd","as.pairlist(alist(prices = , quantities = , margins = matrix(NA_real_, nrow(quantities), ncol(quantities)), demand = rep(""linear"", length(prices)), cost = rep(""linear"", nrow(quantities)), mcfunPre = list(), mcfunPost = mcfunPre, vcfunPre = list(), vcfunPost = vcfunPre, capacitiesPre = rep(Inf, nrow(quantities)), capacitiesPost = capacitiesPre, productsPre = !is.na(quantities), productsPost = productsPre, ownerPre = , ownerPost = , output = TRUE, mktElast = rep(NA_real_, length(prices)), mcDelta = rep(0,      nrow(quantities)), quantityStart = as.vector(quantities), control.slopes = , control.equ = , labels = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","entrant","","entrant","entrant.Rd","as.pairlist(alist(label = , meanval = , cost = , priceStart = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"export","fake_market","","fake_market","fake_market.Rd","pairlist(mode = ""observed"", n_firms = 3L, n_products = 1L, dirichlet_alpha = NULL, outside_beta = c(2, 8), shares = NULL, costs = NULL, cost_rule = c(""common"", ""uniform""), cost_level = 80, cost_range = c(50, 100), reference_margin = NULL, margin_range = c(0.05, 0.5), passive_outside_share = 0, passive_outside_range = c(0.1, 0.5), prices = NULL, reference_price = NULL, price_rule = c(""common"", ""uniform""), price_level = 100, price_range = c(50, 150), outside_margin = NULL, observed_markup = NULL, reference_markup = NULL, markup_range = c(0,      100), parameters = list(), alpha = NULL, seed = NULL)",TRUE,TRUE,FALSE,FALSE
+"export","final_result","","final_result","final_result.Rd","as.pairlist(alist(path = ))",TRUE,TRUE,FALSE,FALSE
+"export","getRetention","","getRetention","setRetention.Rd","as.pairlist(alist(object = , preMerger = TRUE))",TRUE,TRUE,FALSE,FALSE
+"export","initialize_baseline_state","","initialize_baseline_state","initialize_baseline_state.Rd","as.pairlist(alist(object = , baseline = c(""solve"", ""observed"")))",TRUE,TRUE,FALSE,FALSE
+"export","initialize_cost_state","","initialize_cost_state","initialize_cost_state.Rd","as.pairlist(alist(object = ))",TRUE,TRUE,FALSE,FALSE
+"export","is_SyntheticMarket","","is_SyntheticMarket","SyntheticMarket.Rd","as.pairlist(alist(x = ))",TRUE,TRUE,FALSE,FALSE
+"export","linear","","linear","Linear-Functions.Rd","as.pairlist(alist(prices = , quantities = , margins = , diversions = , symmetry = TRUE, ownerPre = , ownerPost = , mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceStart = prices, control.slopes = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit","","logit","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , diversions = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, priceOutside = 0, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), solver = c(""nleqslv"", ""ag""), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.alm","","logit.alm","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 0, priceStart = prices, isMax = FALSE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.cap","","logit.cap","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , capacitiesPre = rep(Inf, length(prices)), capacitiesPost = capacitiesPre, insideSize = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(sum(shares) < 1, NA, 1), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 0, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.cap.alm","","logit.cap.alm","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , capacitiesPre = rep(Inf, length(prices)), capacitiesPost = capacitiesPre, mktElast = NA_real_, insideSize = , output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 0, priceStart = prices, isMax = FALSE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.cournot","","logit.cournot","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , diversions = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, priceOutside = 0, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.cournot.alm","","logit.cournot.alm","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , mktElast = NA_real_, insideSize = NA_real_, output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 0, priceStart = prices, isMax = FALSE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.nests","","logit.nests","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , diversions = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), nests = rep(1, length(shares)), normIndex = ifelse(sum(shares) < 1, NA, 1), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 0, priceStart = prices, isMax = FALSE, constraint = TRUE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","logit.nests.alm","","logit.nests.alm","Logit-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , nests = rep(1, length(shares)), output = TRUE, weights = rep(1, length(shares)), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceOutside = 0, priceStart = prices, isMax = FALSE, constraint = TRUE, parmsStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","loglinear","","loglinear","Linear-Functions.Rd","as.pairlist(alist(prices = , quantities = , margins = , diversions = , ownerPre = , ownerPost = , mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), priceStart = prices, control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","market_design","","market_design","market_design.Rd","as.pairlist(alist(x = ))",TRUE,TRUE,FALSE,FALSE
+"export","model_spec","","model_spec","model_spec.Rd","as.pairlist(alist(demand = , conduct = , variant = ""standard""))",TRUE,TRUE,TRUE,FALSE
+"export","model_transition","","model_transition","model_transition.Rd","as.pairlist(alist(from = , to = ))",TRUE,TRUE,FALSE,FALSE
+"export","moncom.ces","","moncom.ces","MonCom-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, priceOutside = 1, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,FALSE,TRUE
+"export","moncom.logit","","moncom.logit","MonCom-Functions.Rd","as.pairlist(alist(prices = , shares = , margins = , ownerPre = , ownerPost = , output = TRUE, weights = rep(1, length(shares)), normIndex = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, NA), mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = NA_real_, priceOutside = 0, priceStart = prices, isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(prices), sep = """"), ... = ))",TRUE,TRUE,FALSE,TRUE
+"export","pcaids","","pcaids","AIDS-Functions.Rd","as.pairlist(alist(shares = , knownElast = , mktElast = -1, prices = , diversions = , ownerPre = , ownerPost = , knownElastIndex = 1, insideSize = NA_real_, mcDelta = rep(0, length(shares)), subset = rep(TRUE, length(shares)), priceStart = runif(length(shares)), isMax = FALSE, control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(shares), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","pcaids.nests","","pcaids.nests","AIDS-Functions.Rd","as.pairlist(alist(shares = , margins = , knownElast = , mktElast = -1, prices = , ownerPre = , ownerPost = , nests = rep(1, length(shares)), knownElastIndex = 1, insideSize = NA_real_, mcDelta = rep(0, length(shares)), subset = rep(TRUE, length(shares)), priceStart = runif(length(shares)), isMax = FALSE, nestsParmStart = , control.slopes = , control.equ = , labels = paste(""Prod"", 1:length(shares), sep = """"), ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","profileBLP","","profileBLP","profileBLP.Rd","as.pairlist(alist(fit = , sigma_grid = ))",TRUE,TRUE,FALSE,FALSE
+"export","realize_market","","realize_market","realize_market.Rd","as.pairlist(alist(market = , spec = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"export","respecify","","respecify","respecify.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","result_at","","result_at","result_at.Rd","as.pairlist(alist(path = , i = ))",TRUE,TRUE,FALSE,FALSE
+"export","setRetention","","setRetention","setRetention.Rd","as.pairlist(alist(object = , retentionPre = NULL, retentionPost = NULL))",TRUE,TRUE,FALSE,FALSE
+"export","sim","","sim","Sim-Functions.Rd","as.pairlist(alist(prices = , shares = NULL, margins = NULL, supply = c(""bertrand"", ""moncom"", ""cournot"", ""auction2nd"", ""bargaining"", ""bargaining2nd""), demand = c(""Linear"", ""AIDS"", ""LogLin"", ""Logit"", ""CES"", ""LogitNests"", ""CESNests"", ""LogitCap"", ""BLP"", ""LogitBLP"", ""CournotBLP""), demand.param = , ownerPre = , ownerPost = , nests = , capacities = , mcDelta = rep(0, length(prices)), subset = rep(TRUE, length(prices)), insideSize = 1, priceOutside = , priceStart = , bargpowerPre = rep(0.5, length(prices)), bargpowerPost = bargpowerPre, labels = paste(""Prod"",      1:length(prices), sep = """"), price_domain = NULL, ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","simulate","","simulate","simulate.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","simulate_markets","","simulate_markets","simulate_markets.Rd","as.pairlist(alist(n = , generator = fake_market, seed = NULL, max_attempts = 1L, realizer = NULL, ... = ))",TRUE,TRUE,FALSE,FALSE
+"export","simulate_steps","","simulate_steps","simulate_steps.Rd","as.pairlist(alist(object = , last_result = , steps = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"export","specify","","specify","specify.Rd","as.pairlist(alist(demand = , conduct = NULL, prices = , parameters = , ownerPre = , shares = NULL, margins = NULL, quantities = NULL, insideSize = 1, priceOutside = , priceStart = , labels = paste(""Prod"", 1:length(prices), sep = """"), variant = ""standard"", output = NULL, baseline = c(""solve"", ""observed""), revenueRetentionPre = NULL, ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","stackelberg","","stackelberg","Cournot-Functions.Rd","as.pairlist(alist(prices = , quantities = , margins = , demand = rep(""linear"", length(prices)), cost = rep(""linear"", nrow(quantities)), isLeaderPre = matrix(FALSE, ncol = ncol(quantities), nrow = nrow(quantities)), isLeaderPost = isLeaderPre, mcfunPre = list(), mcfunPost = mcfunPre, vcfunPre = list(), vcfunPost = vcfunPre, dmcfunPre = list(), dmcfunPost = dmcfunPre, capacitiesPre = rep(Inf, nrow(quantities)), capacitiesPost = capacitiesPre, productsPre = !is.na(quantities), productsPost = productsPre, ownerPre = , ownerPost = , output = TRUE, mcDelta = rep(0,      nrow(quantities)), quantityStart = as.vector(quantities), control.slopes = , control.equ = , labels = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"export","supportedModels","","supportedModels","supportedModels.Rd","",FALSE,TRUE,TRUE,TRUE
+"export","synthetic_market","","synthetic_market","synthetic_market.Rd","as.pairlist(alist(demand = ""logit"", supply = ""bertrand"", mode = c(""observed"", ""primitives""), n_firms = 3L, n_products = 1L, dirichlet_alpha = NULL, outside_beta = c(2, 8), shares = NULL, costs = NULL, cost_rule = c(""common"", ""uniform""), cost_level = 80, cost_range = c(50, 100), reference_margin = NULL, passive_outside_share = NULL, passive_outside_range = c(0.1, 0.5), reference_price = 100, prices = NULL, outside_margin = NULL, parameters = NULL, seed = NULL, ... = ))",TRUE,TRUE,FALSE,FALSE
+"export","upp.bertrand","","upp.bertrand","CMCRBertrand-Functions.Rd","as.pairlist(alist(prices = , margins = , diversions = , ownerPre = , ownerPost = matrix(1, ncol = length(prices), nrow = length(prices)), output = TRUE, mcDelta = rep(0, length(prices)), labels = paste(""Prod"", 1:length(prices), sep = """")))",TRUE,TRUE,TRUE,TRUE
+"export","upp.cournot","","upp.cournot","CMCRCournot-Functions.Rd","as.pairlist(alist(prices = , margins = , ownerPre = , ownerPost = matrix(1, ncol = length(prices), nrow = length(prices)), mcDelta = rep(0, length(prices)), labels = names(margins)))",TRUE,TRUE,TRUE,TRUE
+"export","validate_counterfactual","","validate_counterfactual","validate_counterfactual.Rd","as.pairlist(alist(object = , counterfactual = ))",TRUE,TRUE,FALSE,FALSE
+"export","vertical.barg","","vertical.barg","vertical.barg.Rd","as.pairlist(alist(... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 class","StructuralFit","","StructuralFit-class","StructuralFit-class.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","Stackelberg","","Stackelberg-class","Cournot-classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","PCAIDSNests","","PCAIDSNests-class","BertrandOther-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","PCAIDS","","PCAIDS-class","BertrandOther-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","MonComLogit","","MonComLogit-class","MonCom-classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","MonComCES","","MonComCES-class","MonCom-classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","MonComBLP","","MonComBLP-class","MonCom-classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","LogitNestsALM","","LogitNestsALM-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitNests","","LogitNests-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitCournotALM","","LogitCournotALM-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitCournot","","LogitCournot-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitCapALM","","LogitCapALM-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitCap","","LogitCap-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitBLP","","LogitBLP-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogitALM","","LogitALM-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Logit","","Logit-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","LogLin","","LogLin-class","BertrandOther-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Linear","","Linear-class","BertrandOther-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Entrant","","Entrant-class","Entrant-class.Rd","",TRUE,FALSE,FALSE,FALSE
+"S4 class","CournotBLP","","CournotBLP-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Cournot","","Cournot-class","Cournot-classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","CounterfactualStep","","CounterfactualStep-class","CounterfactualStep-class.Rd","",TRUE,FALSE,FALSE,FALSE
+"S4 class","CounterfactualPath","","CounterfactualPath-class","CounterfactualPath-class.Rd","",TRUE,FALSE,FALSE,FALSE
+"S4 class","Counterfactual","","Counterfactual-class","Counterfactual-class.Rd","",TRUE,FALSE,FALSE,FALSE
+"S4 class","CESNests","","CESNests-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","CESCournotALM","","CESCournotALM-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","CESCournot","","CESCournot-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","CESALM","","CESALM-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","CES","","CES-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Bertrand","","Bertrand-class","BertrandOther-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","BargainingLogitALM","","BargainingLogitALM-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","BargainingLogit","","BargainingLogit-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","BargainingCESALM","","BargainingCESALM-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","BargainingCES","","BargainingCES-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","BargainingBLP","","BargainingBLP-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","Bargaining2ndLogit","","Bargaining2ndLogit-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","Bargaining2ndCES","","Bargaining2ndCES-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","Bargaining","","Bargaining-class","Bargaining-Classes.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","Auction2ndLogitNests","","Auction2ndLogitNests-class","Auction-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Auction2ndLogitALM","","Auction2ndLogitALM-class","Auction-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Auction2ndLogit","","Auction2ndLogit-class","Auction-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Auction2ndCap","","Auction2ndCap-class","Auction-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Auction2ndCESALM","","Auction2ndCESALM-class","Auction-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Auction2ndCES","","Auction2ndCES-class","Auction-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","Auction2ndBLP","","Auction2ndBLP-class","BertrandRUM-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","AntitrustFit","","AntitrustFit-class","AntitrustFit-class.Rd","",FALSE,FALSE,FALSE,FALSE
+"S4 class","Antitrust","","Antitrust-class","Antitrust-Class.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 class","AIDS","","AIDS-class","BertrandOther-Classes.Rd","",FALSE,FALSE,TRUE,FALSE
+"S4 generic","validate_counterfactual","","validate_counterfactual","validate_counterfactual.Rd","as.pairlist(alist(object = , counterfactual = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","validate_counterfactual","AntitrustFit","validate_counterfactual,AntitrustFit-method","validate_counterfactual.Rd","as.pairlist(alist(object = , counterfactual = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","validate_counterfactual","StructuralFit","validate_counterfactual,StructuralFit-method","validate_counterfactual.Rd","as.pairlist(alist(object = , counterfactual = ))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","upp","","upp","UPP-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","upp","AIDS","upp,AIDS-method","UPP-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","upp","Auction2ndLogit","upp,Auction2ndLogit-method","UPP-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","upp","Bertrand","upp,Bertrand-method","UPP-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","summary","","summary","::summary","as.pairlist(alist(object = , ... = ))",FALSE,FALSE,FALSE,FALSE
+"S4 method","summary","AntitrustFit","summary,AntitrustFit-method","summary-AntitrustFit-method.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","summary","ANY","summary,ANY-method","summary-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","summary","Auction2ndCap","summary,Auction2ndCap-method","summary-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","summary","Auction2ndLogit","summary,Auction2ndLogit-method","summary-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","summary","Bertrand","summary,Bertrand-method","summary-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","summary","Cournot","summary,Cournot-method","summary-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 generic","simulate_steps","","simulate_steps","simulate_steps.Rd","as.pairlist(alist(object = , last_result = , steps = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","simulate_steps","AntitrustFit","simulate_steps,AntitrustFit-method","simulate_steps.Rd","as.pairlist(alist(object = , last_result = , steps = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","simulate","","simulate","simulate.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 method","simulate","AntitrustFit","simulate,AntitrustFit-method","simulate.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 method","simulate","ANY","simulate,ANY-method","simulate.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 method","simulate","CounterfactualPath","simulate,CounterfactualPath-method","simulate.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 method","simulate","StructuralFit","simulate,StructuralFit-method","simulate.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 generic","show","","show","::show","as.pairlist(alist(object = ))",FALSE,FALSE,FALSE,FALSE
+"S4 method","show","Antitrust","show,Antitrust-method","Show-Methods.Rd","as.pairlist(alist(object = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","show","AntitrustFit","show,AntitrustFit-method","show-AntitrustFit-method.Rd","as.pairlist(alist(object = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","show","Counterfactual","show,Counterfactual-method","Counterfactual-class.Rd","as.pairlist(alist(object = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","show","CounterfactualPath","show,CounterfactualPath-method","CounterfactualPath-class.Rd","as.pairlist(alist(object = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","show","CounterfactualStep","show,CounterfactualStep-method","CounterfactualStep-class.Rd","as.pairlist(alist(object = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","show","Entrant","show,Entrant-method","Entrant-class.Rd","as.pairlist(alist(object = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","result_at","","result_at","result_at.Rd","as.pairlist(alist(path = , i = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","result_at","CounterfactualPath","result_at,CounterfactualPath-method","result_at.Rd","as.pairlist(alist(path = , i = ))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","respecify","","respecify","respecify.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 method","respecify","AntitrustFit","respecify,AntitrustFit-method","respecify.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 method","respecify","StructuralFit","respecify,StructuralFit-method","respecify.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,TRUE,TRUE
+"S4 generic","plot","","plot","::plot","as.pairlist(alist(x = , y = , ... = ))",FALSE,FALSE,FALSE,FALSE
+"S4 method","plot","ANY","plot,ANY-method","::plot","as.pairlist(alist(x = , y = , ... = ))",FALSE,FALSE,FALSE,FALSE
+"S4 method","plot","Bertrand","plot,Bertrand-method","Plot-Methods.Rd","as.pairlist(alist(x = , y = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","ownerToVec","","ownerToVec","Ownership-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","ownerToVec","Antitrust","ownerToVec,Antitrust-method","Ownership-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","ownerToMatrix","","ownerToMatrix","Ownership-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","ownerToMatrix","Antitrust","ownerToMatrix,Antitrust-method","Ownership-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","initialize_baseline_state","","initialize_baseline_state","initialize_baseline_state.Rd","as.pairlist(alist(object = , baseline = c(""solve"", ""observed"")))",TRUE,TRUE,FALSE,FALSE
+"S4 method","initialize_baseline_state","AntitrustFit","initialize_baseline_state,AntitrustFit-method","initialize_baseline_state.Rd","as.pairlist(alist(object = , baseline = c(""solve"", ""observed"")))",TRUE,TRUE,FALSE,FALSE
+"S4 method","initialize_baseline_state","StructuralFit","initialize_baseline_state,StructuralFit-method","initialize_baseline_state.Rd","as.pairlist(alist(object = , baseline = c(""solve"", ""observed"")))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","hhi","","hhi","HHI-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","hhi","Bertrand","hhi,Bertrand-method","HHI-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","hhi","Cournot","hhi,Cournot-method","HHI-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","getParms","","getParms","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","getParms","Bertrand","getParms,Bertrand-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","getNestsParms","","getNestsParms","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","getNestsParms","Auction2ndLogitNests","getNestsParms,Auction2ndLogitNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","getNestsParms","CESNests","getNestsParms,CESNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","getNestsParms","LogitNests","getNestsParms,LogitNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","getNestsParms","PCAIDSNests","getNestsParms,PCAIDSNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","final_result","","final_result","final_result.Rd","as.pairlist(alist(path = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","final_result","CounterfactualPath","final_result,CounterfactualPath-method","final_result.Rd","as.pairlist(alist(path = ))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","elast","","elast","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","AIDS","elast,AIDS-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","Auction2ndBLP","elast,Auction2ndBLP-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","BargainingBLP","elast,BargainingBLP-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","CES","elast,CES-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","CESNests","elast,CESNests-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","Cournot","elast,Cournot-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","Linear","elast,Linear-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","Logit","elast,Logit-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","LogitBLP","elast,LogitBLP-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","LogitNests","elast,LogitNests-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","elast","LogLin","elast,LogLin-method","Elast-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","diversionHypoMon","","diversionHypoMon","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","diversionHypoMon","AIDS","diversionHypoMon,AIDS-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","diversionHypoMon","Bertrand","diversionHypoMon,Bertrand-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","diversion","","diversion","Diversion-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","diversion","AIDS","diversion,AIDS-method","Diversion-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","diversion","Bertrand","diversion,Bertrand-method","Diversion-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","cmcr","","cmcr","CMCR-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","cmcr","AIDS","cmcr,AIDS-method","CMCR-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","cmcr","Auction2ndLogit","cmcr,Auction2ndLogit-method","CMCR-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","cmcr","Bertrand","cmcr,Bertrand-method","CMCR-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","cmcr","Cournot","cmcr,Cournot-method","CMCR-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","cdfG","","cdfG","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","cdfG","Auction2ndCap","cdfG,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","calcdMC","","calcdMC","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcdMC","Stackelberg","calcdMC,Stackelberg-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 generic","calcVC","","calcVC","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcVC","Cournot","calcVC,Cournot-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 generic","calcSlopes","","calcSlopes","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","AIDS","calcSlopes,AIDS-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Auction2ndCES","calcSlopes,Auction2ndCES-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Auction2ndCESALM","calcSlopes,Auction2ndCESALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Auction2ndLogit","calcSlopes,Auction2ndLogit-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Auction2ndLogitALM","calcSlopes,Auction2ndLogitALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Auction2ndLogitNests","calcSlopes,Auction2ndLogitNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Bargaining2ndCES","calcSlopes,Bargaining2ndCES-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Bargaining2ndLogit","calcSlopes,Bargaining2ndLogit-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","BargainingCES","calcSlopes,BargainingCES-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","BargainingCESALM","calcSlopes,BargainingCESALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","BargainingLogit","calcSlopes,BargainingLogit-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","BargainingLogitALM","calcSlopes,BargainingLogitALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","CES","calcSlopes,CES-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","CESALM","calcSlopes,CESALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","CESCournot","calcSlopes,CESCournot-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","CESCournotALM","calcSlopes,CESCournotALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","CESNests","calcSlopes,CESNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Cournot","calcSlopes,Cournot-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Linear","calcSlopes,Linear-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Logit","calcSlopes,Logit-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitALM","calcSlopes,LogitALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitBLP","calcSlopes,LogitBLP-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitCap","calcSlopes,LogitCap-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitCapALM","calcSlopes,LogitCapALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitCournot","calcSlopes,LogitCournot-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitCournotALM","calcSlopes,LogitCournotALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitNests","calcSlopes,LogitNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogitNestsALM","calcSlopes,LogitNestsALM-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","LogLin","calcSlopes,LogLin-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","MonComCES","calcSlopes,MonComCES-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","MonComLogit","calcSlopes,MonComLogit-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","PCAIDS","calcSlopes,PCAIDS-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","PCAIDSNests","calcSlopes,PCAIDSNests-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcSlopes","Stackelberg","calcSlopes,Stackelberg-method","Params-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","calcShares","","calcShares","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","AIDS","calcShares,AIDS-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Auction2ndBLP","calcShares,Auction2ndBLP-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Auction2ndCap","calcShares,Auction2ndCap-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Auction2ndCES","calcShares,Auction2ndCES-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Auction2ndLogit","calcShares,Auction2ndLogit-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Auction2ndLogitNests","calcShares,Auction2ndLogitNests-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","BargainingBLP","calcShares,BargainingBLP-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","CES","calcShares,CES-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","CESNests","calcShares,CESNests-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Cournot","calcShares,Cournot-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Linear","calcShares,Linear-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","Logit","calcShares,Logit-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","LogitBLP","calcShares,LogitBLP-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcShares","LogitNests","calcShares,LogitNests-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcSellerCostParms","","calcSellerCostParms","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","calcSellerCostParms","Auction2ndCap","calcSellerCostParms,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","calcRevenues","","calcRevenues","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcRevenues","Bertrand","calcRevenues,Bertrand-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcRevenues","CES","calcRevenues,CES-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcRevenues","Cournot","calcRevenues,Cournot-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcQuantities","","calcQuantities","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","AIDS","calcQuantities,AIDS-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","CES","calcQuantities,CES-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","Cournot","calcQuantities,Cournot-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","Linear","calcQuantities,Linear-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","Logit","calcQuantities,Logit-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","LogLin","calcQuantities,LogLin-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcQuantities","Stackelberg","calcQuantities,Stackelberg-method","Output-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcProducerSurplus","","calcProducerSurplus","PS-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcProducerSurplus","Auction2ndCap","calcProducerSurplus,Auction2ndCap-method","PS-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcProducerSurplus","Bertrand","calcProducerSurplus,Bertrand-method","PS-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcProducerSurplus","Cournot","calcProducerSurplus,Cournot-method","PS-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcPricesHypoMon","","calcPricesHypoMon","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","AIDS","calcPricesHypoMon,AIDS-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","Auction2ndLogit","calcPricesHypoMon,Auction2ndLogit-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","Cournot","calcPricesHypoMon,Cournot-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","Linear","calcPricesHypoMon,Linear-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","Logit","calcPricesHypoMon,Logit-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","LogitCap","calcPricesHypoMon,LogitCap-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPricesHypoMon","LogLin","calcPricesHypoMon,LogLin-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcPricesAG","","calcPricesAG","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","Auction2ndCES","calcPricesAG,Auction2ndCES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","Auction2ndLogit","calcPricesAG,Auction2ndLogit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","Bargaining2ndCES","calcPricesAG,Bargaining2ndCES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","Bargaining2ndLogit","calcPricesAG,Bargaining2ndLogit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","BargainingCES","calcPricesAG,BargainingCES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","BargainingLogit","calcPricesAG,BargainingLogit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","CES","calcPricesAG,CES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","Cournot","calcPricesAG,Cournot-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcPricesAG","Logit","calcPricesAG,Logit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","calcPrices","","calcPrices","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","AIDS","calcPrices,AIDS-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","Auction2ndCap","calcPrices,Auction2ndCap-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","Auction2ndCES","calcPrices,Auction2ndCES-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","Auction2ndLogit","calcPrices,Auction2ndLogit-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","BargainingBLP","calcPrices,BargainingBLP-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","BargainingLogit","calcPrices,BargainingLogit-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","CESCournot","calcPrices,CESCournot-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","Cournot","calcPrices,Cournot-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","Linear","calcPrices,Linear-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","Logit","calcPrices,Logit-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","LogitBLP","calcPrices,LogitBLP-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","LogitCap","calcPrices,LogitCap-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","LogLin","calcPrices,LogLin-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","MonComCES","calcPrices,MonComCES-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPrices","MonComLogit","calcPrices,MonComLogit-method","Prices-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcPriceDeltaHypoMon","","calcPriceDeltaHypoMon","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDeltaHypoMon","AIDS","calcPriceDeltaHypoMon,AIDS-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDeltaHypoMon","Bertrand","calcPriceDeltaHypoMon,Bertrand-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDeltaHypoMon","Cournot","calcPriceDeltaHypoMon,Cournot-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcPriceDelta","","calcPriceDelta","PriceDelta-Methods.Rd","as.pairlist(alist(object = , levels = FALSE, market = FALSE, party = FALSE, isMax = FALSE, index = c(""paasche"", ""laspeyres""), ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDelta","AIDS","calcPriceDelta,AIDS-method","PriceDelta-Methods.Rd","as.pairlist(alist(object = , levels = FALSE, market = FALSE, party = FALSE, isMax = FALSE, index = c(""paasche"", ""laspeyres""), ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDelta","Antitrust","calcPriceDelta,Antitrust-method","PriceDelta-Methods.Rd","as.pairlist(alist(object = , levels = FALSE, market = FALSE, party = FALSE, isMax = FALSE, index = c(""paasche"", ""laspeyres""), ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDelta","Auction2ndLogit","calcPriceDelta,Auction2ndLogit-method","PriceDelta-Methods.Rd","as.pairlist(alist(object = , levels = TRUE, market = FALSE, party = FALSE, isMax = FALSE, index = c(""paasche"", ""laspeyres""), ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcPriceDelta","Cournot","calcPriceDelta,Cournot-method","PriceDelta-Methods.Rd","as.pairlist(alist(object = , levels = FALSE, market = FALSE, party = FALSE, isMax = FALSE, index = c(""paasche"", ""laspeyres""), ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcOptimalReserve","","calcOptimalReserve","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","calcOptimalReserve","Auction2ndCap","calcOptimalReserve,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","calcMeanval","","calcMeanval","calcMeanval.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMeanval","LogitBLP","calcMeanval,LogitBLP-method","calcMeanval.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcMarginsAG","","calcMarginsAG","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","Auction2ndCES","calcMarginsAG,Auction2ndCES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","Auction2ndLogit","calcMarginsAG,Auction2ndLogit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","Bargaining2ndCES","calcMarginsAG,Bargaining2ndCES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","Bargaining2ndLogit","calcMarginsAG,Bargaining2ndLogit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","BargainingCES","calcMarginsAG,BargainingCES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","BargainingLogit","calcMarginsAG,BargainingLogit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","CES","calcMarginsAG,CES-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","Cournot","calcMarginsAG,Cournot-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 method","calcMarginsAG","Logit","calcMarginsAG,Logit-method","MarginsAG-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S4 generic","calcMargins","","calcMargins","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","AIDS","calcMargins,AIDS-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Auction2ndBLP","calcMargins,Auction2ndBLP-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Auction2ndCap","calcMargins,Auction2ndCap-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Auction2ndCES","calcMargins,Auction2ndCES-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Auction2ndLogit","calcMargins,Auction2ndLogit-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Auction2ndLogitNests","calcMargins,Auction2ndLogitNests-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Bargaining2ndCES","calcMargins,Bargaining2ndCES-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Bargaining2ndLogit","calcMargins,Bargaining2ndLogit-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","BargainingBLP","calcMargins,BargainingBLP-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","BargainingCES","calcMargins,BargainingCES-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","BargainingLogit","calcMargins,BargainingLogit-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Bertrand","calcMargins,Bertrand-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","CES","calcMargins,CES-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","CESCournot","calcMargins,CESCournot-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","Cournot","calcMargins,Cournot-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","CournotBLP","calcMargins,CournotBLP-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","LogitCap","calcMargins,LogitCap-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","LogitCournot","calcMargins,LogitCournot-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","MonComBLP","calcMargins,MonComBLP-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","MonComCES","calcMargins,MonComCES-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","calcMargins","MonComLogit","calcMargins,MonComLogit-method","Margins-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","calcMC","","calcMC","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcMC","Auction2ndCap","calcMC,Auction2ndCap-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcMC","Auction2ndCES","calcMC,Auction2ndCES-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcMC","Auction2ndLogit","calcMC,Auction2ndLogit-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcMC","Bertrand","calcMC,Bertrand-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcMC","Cournot","calcMC,Cournot-method","Cost-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 generic","calcExpectedPrice","","calcExpectedPrice","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","calcExpectedPrice","Auction2ndCap","calcExpectedPrice,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","calcExpectedLowestCost","","calcExpectedLowestCost","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","calcExpectedLowestCost","Auction2ndCap","calcExpectedLowestCost,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","calcDiagnostics","","calcDiagnostics","Diagnostics-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcDiagnostics","AntitrustFit","calcDiagnostics,AntitrustFit-method","Diagnostics-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcDiagnostics","Bertrand","calcDiagnostics,Bertrand-method","Diagnostics-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcDiagnostics","Cournot","calcDiagnostics,Cournot-method","Diagnostics-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcDiagnostics","MonComCES","calcDiagnostics,MonComCES-method","Diagnostics-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 method","calcDiagnostics","MonComLogit","calcDiagnostics,MonComLogit-method","Diagnostics-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,FALSE,TRUE
+"S4 generic","calcBuyerValuation","","calcBuyerValuation","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","calcBuyerValuation","Auction2ndCap","calcBuyerValuation,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","calcBuyerExpectedCost","","calcBuyerExpectedCost","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 method","calcBuyerExpectedCost","Auction2ndCap","calcBuyerExpectedCost,Auction2ndCap-method","AuctionCap-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,FALSE,TRUE,FALSE
+"S4 generic","add_step","","add_step","add_step.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 method","add_step","Counterfactual","add_step,Counterfactual-method","add_step.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S4 generic","HypoMonTest","","HypoMonTest","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","HypoMonTest","Bertrand","HypoMonTest,Bertrand-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","HypoMonTest","Cournot","HypoMonTest,Cournot-method","defineMarketTools-methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","CV","","CV","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","AIDS","CV,AIDS-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","Auction2ndLogit","CV,Auction2ndLogit-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","CES","CV,CES-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","CESNests","CV,CESNests-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","Cournot","CV,Cournot-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","Linear","CV,Linear-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","Logit","CV,Logit-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","LogitBLP","CV,LogitBLP-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","LogitNests","CV,LogitNests-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 method","CV","LogLin","CV,LogLin-method","CV-Methods.Rd","as.pairlist(alist(object = , ... = ))",TRUE,TRUE,FALSE,TRUE
+"S4 generic","advance_market","","advance_market","advance_market.Rd","as.pairlist(alist(model = , step = NULL))",TRUE,TRUE,FALSE,FALSE
+"S4 method","advance_market","Antitrust","advance_market,Antitrust-method","advance_market.Rd","as.pairlist(alist(model = , step = NULL))",TRUE,TRUE,FALSE,FALSE
+"S3 registration","print","SyntheticMarket","print.SyntheticMarket","print.SyntheticMarket.Rd","as.pairlist(alist(x = , ... = ))",TRUE,FALSE,FALSE,FALSE
+"S3 registration","print","SyntheticMarketBatch","print.SyntheticMarketBatch","simulate_markets.Rd","as.pairlist(alist(x = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S3 registration","print","antitrust_model_spec","print.antitrust_model_spec","model_spec.Rd","as.pairlist(alist(x = , ... = ))",TRUE,TRUE,TRUE,FALSE
+"S3 registration","realize_market","SyntheticMarket","realize_market.SyntheticMarket","realize_market.SyntheticMarket.Rd","as.pairlist(alist(market = , spec = , alpha = NULL, allow_negative_costs = FALSE, foc_tolerance = 1e-08, ... = ))",TRUE,TRUE,FALSE,FALSE
+"S3 registration","realize_market","default","realize_market.default","realize_market.Rd","as.pairlist(alist(market = , spec = , ... = ))",TRUE,TRUE,FALSE,FALSE
+"S3 registration","update","AntitrustFit","update.AntitrustFit","update.AntitrustFit.Rd","as.pairlist(alist(object = , ... = , evaluate = TRUE))",TRUE,TRUE,TRUE,FALSE
+"S3 registration","update","AntitrustFit","update.AntitrustFit","update.AntitrustFit.Rd","as.pairlist(alist(object = , ... = , evaluate = TRUE))",TRUE,TRUE,TRUE,FALSE

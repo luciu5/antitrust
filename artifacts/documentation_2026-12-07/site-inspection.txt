@@ -1,0 +1,5 @@
+99 HTML pages inspected; 0 unresolved local links/anchors
+Models.html math 116 tables 4 cited groups 9 references 14 image alt [] warnings ["Warning in validityMethod(as(object, superClass)): 'ownerPost' and 'ownerPre' ", 'Warning in get(".sim_legacy", envir = asNamespace("antitrust"), inherits = ']
+Architecture.html math 0 tables 1 cited groups 0 references 0 image alt [] warnings []
+Workflow.html math 0 tables 2 cited groups 0 references 0 image alt ["Merger price changes as the marginal cost saving for product 2 grows. Product 2's price change falls more quickly than the other products' changes.", 'Consumer compensation falls as the marginal cost saving for product 2 increases.'] warnings ['Warning in get(".sim_legacy", envir = asNamespace("antitrust"), inherits = ', "Warning in validityMethod(as(object, superClass)): 'ownerPost' and 'ownerPre' ", "Warning in validityMethod(as(object, superClass)): 'ownerPost' and 'ownerPre' "]
+151 equations, 0 failed

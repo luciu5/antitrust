@@ -1,0 +1,30 @@
+* using log directory ‘/tmp/antitrust-docs-U0O9MO/release-incoming/antitrust.Rcheck’
+* using R version 4.6.2 (2026-10-29)
+* using platform: x86_64-pc-linux-gnu
+* R was compiled by
+    cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+    GNU Fortran (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+* running under: Ubuntu 22.04.5 LTS
+* using session charset: UTF-8
+* current time: 2026-12-07 21:31:48 UTC
+* using option ‘--as-cran’
+* checking for file ‘antitrust/DESCRIPTION’ ... OK
+* checking extension type ... Package
+* this is package ‘antitrust’ version ‘0.99.43.9000’
+* package encoding: UTF-8
+* checking CRAN incoming feasibility ...Warning: unable to access index for repository https://CRAN.R-project.org/src/contrib:
+  cannot open URL 'https://CRAN.R-project.org/src/contrib/PACKAGES'
+Warning: unable to access index for repository https://bioconductor.org/packages/3.23/bioc/src/contrib:
+  cannot open URL 'https://bioconductor.org/packages/3.23/bioc/src/contrib/PACKAGES'
+Warning: unable to access index for repository https://bioconductor.org/packages/3.23/data/annotation/src/contrib:
+  cannot open URL 'https://bioconductor.org/packages/3.23/data/annotation/src/contrib/PACKAGES'
+Warning: unable to access index for repository https://bioconductor.org/packages/3.23/data/experiment/src/contrib:
+  cannot open URL 'https://bioconductor.org/packages/3.23/data/experiment/src/contrib/PACKAGES'
+Warning in read.dcf(con) :
+  URL 'https://CRAN.R-project.org/src/contrib/PACKAGES.in': status was 'Couldn't resolve host name'
+Error in read.dcf(con) :
+  cannot open the connection to 'https://CRAN.R-project.org/src/contrib/PACKAGES.in'
+Execution halted
+real 1.23
+user 0.93
+sys 0.10

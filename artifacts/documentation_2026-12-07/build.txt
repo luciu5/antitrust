@@ -1,0 +1,13 @@
+* checking for file ‘../release/DESCRIPTION’ ... OK
+* preparing ‘antitrust’:
+* checking DESCRIPTION meta-information ... OK
+* installing the package (it is needed to process help pages)
+* saving partial Rd database
+* creating vignettes ... OK
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building ‘antitrust_0.99.43.9000.tar.gz’
+
+real 40.46
+user 34.28
+sys 0.90

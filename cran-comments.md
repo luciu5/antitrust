@@ -18,3 +18,14 @@ The documentation audit and local verification evidence are recorded in
 Prior coordinated-release checks and the documentation audit cover
 their recorded source revisions. Incoming checks for an actual submission
 belong to its selected release revision.
+
+On 2026-12-07, R 4.6.2 on Ubuntu checked the source tarball built with all
+three vignettes from `ba2de5c`. Ordinary `R CMD check` returned
+`Status: OK`. With remote incoming queries disabled, `R CMD check --as-cran`
+completed with three notes covering the development version and Date, remote
+clock verification, and unavailable HTML Tidy/V8 checks. The full incoming
+run stopped because the CRAN index hostname did not resolve. Examples,
+ordinary tests, vignette rebuilding and the PDF manual completed locally.
+Windows and macOS incoming checks remain outstanding. The audit records
+reproduced limitations of selected HMT, HHI and welfare methods for the
+maintainer's release decision.
