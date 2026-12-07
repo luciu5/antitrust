@@ -22,23 +22,20 @@
 #'   returns a vector by product market.
 #'
 #' @details Logit and nested Logit use changes in the inclusive value.
-#'   BLP integrates money-metric welfare at the draw level. The current
-#'   \code{LogitBLP} CV method includes an outside alternative in its
-#'   log-sums even when the fitted model sets \code{s0 = 0}. For those
-#'   fits the reported value is inconsistent with the fitted choice set.
-#'   Use an independently calculated log-sum over the fitted alternatives
-#'   for welfare in a no-outside-good BLP model.
+#'   BLP integrates each draw's money-metric change over the available
+#'   products. A fit with \code{s0 = 0} has no outside alternative.
 #'   Positive CV represents a consumer loss in an ordinary output price
 #'   game. The second-score Logit auction also
 #'   accounts for changes in expected payments through supplier margins.
 #'
 #'   CES and nested CES require the outside expenditure share to be
-#'   identified by the fit. Current flat and nested CES methods can
-#'   return different expenditure scales. For a small single-price
-#'   change at the baseline in an output market, the derivative of
-#'   compensation with respect to price should equal baseline quantity.
-#'   Verify this identity for the fitted CES model before reporting CV
-#'   on a market currency scale or adding it to producer surplus.
+#'   identified by the fit. For posted output prices, CV equals total
+#'   baseline expenditure times the proportional change in the CES
+#'   unit-expenditure index, including the outside good. With unknown
+#'   expenditure the method returns the percentage change in that index.
+#'   For input CES and second-score CES the inherited flat CES statistic
+#'   retains its historical price-index convention. Conditional auction
+#'   payments are insufficient to interpret that statistic as buyer CV.
 #'   LA-AIDS requires the observed price levels.
 #'   With missing inside expenditure it reports 100 times the log
 #'   expenditure-index change. Linear demand requires a symmetric
@@ -193,31 +190,17 @@ setMethod(
     sigmaNest <- object@slopes$sigmaNest
     if (is.null(sigmaNest)) sigmaNest <- 1
 
-    outVal <- ifelse(is.na(object@normIndex), 1, 0)
+    inclusive <- function(prices, active) {
+      utility <- sweep(outer(alphas, prices - object@priceOutside), 2, meanval, "+")
+      if (!is.null(char_random)) utility <- utility + char_random
+      utility[, !active | is.na(prices)] <- -Inf
+      inside <- .blp_nested_log_inclusive(utility, sigmaNest)
+      if (is.na(object@normIndex)) .blp_log1pexp(inside) else inside
+    }
+
+    VPre <- inclusive(object@pricePre, .cv_pre_subset(object, NULL))
+    VPost <- inclusive(object@pricePost, object@subset)
     output <- ifelse(object@output, 1, -1)
-
-    ## -------- Pre-merger utility --------
-    utilPre <- outer(alphas, (object@pricePre - object@priceOutside))
-    utilPre[is.na(utilPre)] <- -Inf
-    utilPre <- sweep(utilPre, 2, meanval, "+")
-
-    if (!is.null(char_random)) {
-      utilPre <- utilPre + char_random
-    }
-
-    VPre <- .blp_log1pexp(.blp_nested_log_inclusive(utilPre, sigmaNest))
-
-    ## -------- Post-merger utility --------
-    utilPost <- outer(alphas, (object@pricePost - object@priceOutside))
-    utilPost[is.na(utilPost)] <- -Inf
-    utilPost[, !object@subset] <- -Inf
-    utilPost <- sweep(utilPost, 2, meanval, "+")
-
-    if (!is.null(char_random)) {
-      utilPost <- utilPost + char_random
-    }
-
-    VPost <- .blp_log1pexp(.blp_nested_log_inclusive(utilPost, sigmaNest))
 
     ## -------- Compensating Variation --------
     cvInd <- output * (VPost - VPre) / alphas
@@ -364,38 +347,39 @@ setMethod(
 )
 
 
+# Convert a log unit-expenditure ratio to money at baseline utility.
+.ces_cv_amount <- function(log_ratio, expenditure) {
+  change <- unname(expm1(log_ratio))
+  if (is.na(expenditure)) {
+    warning("'insideSize' is NA. Calculating CV as a percentage of (aggregate) expenditure")
+    return(100 * change)
+  }
+  expenditure * change
+}
+
 #' @rdname CV-Methods
 #' @export
 setMethod(
   f = "CV",
   signature = "CES",
   definition = function(object, subsetPre = NULL) {
-    subsetPre <- .cv_pre_subset(object, subsetPre)
-    alpha <- object@slopes$alpha
-    mktSize <- object@mktSize
-
-    if (is.null(alpha)) stop(" Sum of 'shares' must be less than 1  calculate Compensating Variation")
-
-    gamma <- object@slopes$gamma
-    meanval <- object@slopes$meanval
-    output <- ifelse(object@output, 1, -1)
-
-
-    outVal <- ifelse(is.na(object@normIndex), 1, 0)
-
-    VPre <- sum((meanval * (object@pricePre / object@priceOutside)^(1 - gamma))[subsetPre], na.rm = TRUE) + outVal
-    VPost <- sum(meanval * (object@pricePost / object@priceOutside)^(1 - gamma), na.rm = TRUE) + outVal
-
-    result <- output * log(VPost / VPre) / ((1 + alpha) * (1 - gamma))
-
-    result <- exp(result) - 1
-
-    if (is.na(mktSize)) {
-      warning("'insideSize' is NA. Calculating CV as a percentage of (aggregate) expenditure")
-      return(result * 100)
-    } else {
-      return(mktSize * result)
+    if (is.null(object@slopes$alpha)) stop("CES CV requires an identified outside expenditure share")
+    power <- 1 - object@slopes$gamma
+    outside <- if (is.na(object@normIndex)) object@priceOutside^power else 0
+    mass <- function(price, active) {
+      outside + sum(object@slopes$meanval[active] * price[active]^power, na.rm = TRUE)
     }
+    pre <- mass(object@pricePre, .cv_pre_subset(object, subsetPre))
+    post <- mass(object@pricePost, object@subset)
+    log_ratio <- log(post / pre) / power
+
+    # These models use input rates or conditional second-score payments.
+    # Retain their historical index separately from Hicksian consumer CV.
+    if (!object@output || is(object, "Auction2ndCES")) {
+      direction <- if (object@output) 1 else -1
+      log_ratio <- direction * log_ratio / (1 + object@slopes$alpha)
+    }
+    .ces_cv_amount(log_ratio, object@mktSize)
   }
 )
 
@@ -405,38 +389,21 @@ setMethod(
   f = "CV",
   signature = "CESNests",
   definition = function(object) {
-    alpha <- object@slopes$alpha
-    mktSize <- object@mktSize
-
-
-    if (is.null(alpha)) stop("'shareInside' must be between 0 and 1 to  calculate Compensating Variation")
-
+    if (is.null(object@slopes$alpha)) stop("Nested CES CV requires an identified outside expenditure share")
+    power <- 1 - object@slopes$gamma
+    within_power <- 1 - object@slopes$sigma
     nests <- object@nests
-    gamma <- object@slopes$gamma
-    sigma <- object@slopes$sigma
-    meanval <- object@slopes$meanval
-    shareInside <- object@shareInside
+    outside <- if (sum(object@shares) < 1) object@priceOutside^power else 0
 
-
-    VPre <- sum(tapply(meanval * object@pricePre^(1 - sigma[nests]), nests, sum, na.rm = TRUE)^((1 - gamma) / (1 - sigma)))
-    VPost <- sum(tapply(meanval * object@pricePost^(1 - sigma[nests]), nests, sum, na.rm = TRUE)^((1 - gamma) / (1 - sigma)))
-
-    ## tempPre  <- log( sum( tapply(meanval * object@pricePre^(1-sigma[nests]),nests,sum) ^((1-gamma)/(1-sigma)) ) )
-    ## tempPre  <- (gamma/(gamma-1)) * log( sum( tapply( meanval^((1-gamma)/(1-sigma[nests])) * object@pricePre^(-gamma),nests,sum)^((gamma-1)/gamma)) ) - tempPre
-
-    ## tempPost  <- log( sum( tapply(meanval * object@pricePost^(1-sigma[nests]),nests,sum) ^((1-gamma)/(1-sigma)) ) )
-    ## tempPost  <- (gamma/(gamma-1)) * log( sum( tapply( meanval^((1-gamma)/(1-sigma[nests])) * object@pricePost^(-gamma),nests,sum)^((gamma-1)/gamma)) ) - tempPost
-
-
-    result <- log(VPost / VPre) / ((1 + alpha) * (1 - gamma))
-    names(result) <- NULL
-
-    if (is.na(mktSize)) {
-      warning("'insideSize' is NA. Calculating CV as a percentage of (aggregate) expenditure")
-      return(result * 100)
-    } else {
-      totExp <- mktSize * (1 + alpha)
-      return(totExp * (exp(result) - 1))
+    mass <- function(price, active) {
+      active <- active & !is.na(price)
+      weight <- object@slopes$meanval[active] * price[active]^within_power[nests[active]]
+      group <- tapply(weight, nests[active], sum)
+      present <- !is.na(group) & group > 0
+      outside + sum(group[present]^(power / within_power[present]))
     }
+    pre <- mass(object@pricePre, .cv_pre_subset(object, NULL))
+    post <- mass(object@pricePost, object@subset)
+    .ces_cv_amount(log(post / pre) / power, object@mktSize)
   }
 )

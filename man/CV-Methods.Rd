@@ -68,23 +68,20 @@ Calculate the compensation a consumer would need after a
 }
 \details{
 Logit and nested Logit use changes in the inclusive value.
-  BLP integrates money-metric welfare at the draw level. The current
-  \code{LogitBLP} CV method includes an outside alternative in its
-  log-sums even when the fitted model sets \code{s0 = 0}. For those
-  fits the reported value is inconsistent with the fitted choice set.
-  Use an independently calculated log-sum over the fitted alternatives
-  for welfare in a no-outside-good BLP model.
+  BLP integrates each draw's money-metric change over the available
+  products. A fit with \code{s0 = 0} has no outside alternative.
   Positive CV represents a consumer loss in an ordinary output price
   game. The second-score Logit auction also
   accounts for changes in expected payments through supplier margins.
 
   CES and nested CES require the outside expenditure share to be
-  identified by the fit. Current flat and nested CES methods can
-  return different expenditure scales. For a small single-price
-  change at the baseline in an output market, the derivative of
-  compensation with respect to price should equal baseline quantity.
-  Verify this identity for the fitted CES model before reporting CV
-  on a market currency scale or adding it to producer surplus.
+  identified by the fit. For posted output prices, CV equals total
+  baseline expenditure times the proportional change in the CES
+  unit-expenditure index, including the outside good. With unknown
+  expenditure the method returns the percentage change in that index.
+  For input CES and second-score CES the inherited flat CES statistic
+  retains its historical price-index convention. Conditional auction
+  payments are insufficient to interpret that statistic as buyer CV.
   LA-AIDS requires the observed price levels.
   With missing inside expenditure it reports 100 times the log
   expenditure-index change. Linear demand requires a symmetric
