@@ -35,20 +35,24 @@ prices <- c(2, 2.2, 2.5)
 shares <- c(.35, .25, .20)
 margins <- c(.40, .35, .30)
 owners <- c("A", "B", "C")
+products <- c("Prod1", "Prod2", "Prod3")
+merged_owners <- c("A", "A", "C")
 fit <- calibrate(
   "logit", "bertrand", prices = prices, shares = shares,
   margins = margins, ownerPre = owners, insideSize = 100
 )
-merger <- counterfactual(ownership = c("A", "A", "C"))
+merger <- counterfactual(ownership = merged_owners)
 merged <- simulate(fit, merger)
 data.frame(before = merged@pricePre, after = merged@pricePost,
            proportional_change = merged@pricePost / merged@pricePre - 1)
 ```
 
-All three prices rise. The `proportional_change` column uses the original price
-as denominator: `.10` means a 10% increase, not an increase of .10 monetary
-units. A and B now internalize sales diverted between their products, which
-changes their pricing incentives; C also responds.
+The price slots contain the stored equilibrium solutions. Reading them keeps
+the comparison at the equilibria returned by the simulation. Use
+`calcPriceDelta()` to get a model-aware change or price index directly.
+All three prices rise. A proportional change of `.10` means a 10% increase
+relative to the original price. A and B now internalize sales diverted between
+their products, which changes their pricing incentives. C also responds.
 
 ## Check what calibration matched
 
@@ -58,9 +62,12 @@ methods. `summary(fit)` describes stored fitted state; it does not predict a new
 scenario.
 
 ```{r calibration-fit}
-data.frame(supplied_margin = margins,
-           implied_margin = calcMargins(fit@model),
-           difference = calcMargins(fit@model) - margins)
+model <- fit@model
+fitted_margins <- calcMargins(model)
+fit@parameters
+data.frame(product = products, marginal_cost = calcMC(model),
+           observed_margin = margins, fitted_margin = fitted_margins,
+           difference_pp = 100 * (fitted_margins - margins))
 ```
 
 The common Logit price coefficient cannot match all three supplied margins
@@ -70,6 +77,24 @@ solver's equilibrium residual and from sampling uncertainty. Calibration does
 not supply sampling standard errors. Check identifying moments before treating
 scenario results as evidence; `?calcDiagnostics` explains model-specific checks.
 
+An elasticity row is the product whose quantity responds. A diversion row is
+the product whose price changes. Use explicit arguments to report quantity
+diversion and keep the `-1` diagonal out of displays of recaptured sales.
+
+```{r substitution}
+round(elast(model), 2)
+quantity_diversion <- diversion(model, revenue = FALSE)
+round(quantity_diversion, 2)
+cbind(quantity_pre = calcQuantities(merged),
+      quantity_post = calcQuantities(merged, preMerger = FALSE),
+      revenue_pre = calcRevenues(merged),
+      revenue_post = calcRevenues(merged, preMerger = FALSE))
+```
+
+For example, product 2 gains about 38 of every 100 units lost by product 1
+after a small increase in product 1's price, with the other prices held fixed.
+Some of the remaining units go to the outside option.
+
 ## Add a cost saving or change the products
 
 Each call below starts from the **original fitted market**. A proportional cost
@@ -77,7 +102,7 @@ shock of `-.10` lowers product 2's marginal cost by 10%.
 
 ```{r efficiency}
 efficient_merger <- simulate(fit, counterfactual(
-  ownership = c("A", "A", "C"), costs = c(0, -.10, 0)
+  ownership = merged_owners, costs = c(0, -.10, 0)
 ))
 data.frame(merger = merged@pricePost,
            merger_with_efficiency = efficient_merger@pricePost)
@@ -86,6 +111,88 @@ data.frame(merger = merged@pricePost,
 The saving lowers product 2's price relative to the merger alone, but product
 1's price rises slightly. A multiproduct firm's responses need not move every
 price in the same direction. Neither calculation changes `fit`.
+
+## Measure welfare and screen the merger
+
+`CV()` gives the compensation consumers would need after the merger. Positive
+values indicate harm. Producer surplus is product revenue less variable cost
+in this example. Because `insideSize` is known, both results are in monetary
+units for the market. Aggregate producer surplus across products in each state
+before taking the difference.
+
+```{r welfare}
+outcomes <- list(Merger = merged, `Merger with saving` = efficient_merger)
+vapply(outcomes, function(result) {
+  change_ps <- sum(calcProducerSurplus(result, FALSE)) -
+    sum(calcProducerSurplus(result, TRUE))
+  c(consumer_compensation = CV(result), producer_surplus_change = change_ps,
+    total_surplus_change = change_ps - CV(result))
+}, numeric(3))
+```
+
+`upp()` measures the change in the pricing first-order condition at the old
+prices. `cmcr()` measures the marginal cost reduction that would restore those
+prices under expanded ownership. In the call below, the reductions are shown
+in percent of baseline marginal costs. To impose the full CMCR as a proportional
+cost change, use its negative divided by 100 for each merging product.
+
+```{r price-pressure}
+upp(merged)
+cmcr(merged, rel = "cost")
+```
+
+The hypothetical monopolist test (HMT) asks a separate question. Give the
+hypothetical monopolist control over products 1 and 2 and hold product 3's
+price at its pre-merger level. The 2023 option checks any product in the
+coalition. The 2010 option checks merging parties' products in that coalition.
+Include one of those products explicitly because the helper does not always
+reject an invalid coalition. This model's default SSNIP test requires a price
+change strictly above 5%.
+
+```{r hmt}
+coalition <- 1:2
+100 * calcPriceDeltaHypoMon(merged, prodIndex = coalition)
+c(`2023` = HypoMonTest(merged, prodIndex = coalition, hmg = "2023"),
+  `2010` = HypoMonTest(merged, prodIndex = coalition, hmg = "2010"))
+```
+
+Repeat the equilibrium calculation over a range of plausible marginal cost
+savings for product 2. The zero line identifies where a simulated price has
+returned to its original level. The lines also show which products' predicted
+price effects are most sensitive to this particular efficiency assumption.
+
+```{r efficiency-figure, fig.width=6.4, fig.height=3.7, fig.alt="Merger price changes as the marginal cost saving for product 2 grows. Product 2's price change falls more quickly than the other products' changes."}
+savings <- seq(0, .25, by = .025)
+sensitivity <- vapply(savings, function(saving) {
+  result <- simulate(fit, counterfactual(
+    ownership = merged_owners, costs = c(0, -saving, 0)
+  ))
+  c(100 * calcPriceDelta(result), CV(result))
+}, numeric(length(prices) + 1))
+palette <- c("#245b87", "#a43c37", "#437745")
+price_effects <- sensitivity[seq_along(prices), , drop = FALSE]
+matplot(100 * savings, t(price_effects), type = "l", lwd = 2, lty = 1:3,
+        col = palette, xlab = "Product 2 marginal cost saving (%)",
+        ylim = range(0, price_effects),
+        ylab = "Price change from fitted baseline (%)")
+abline(h = 0, col = "grey65")
+legend("bottom", inset = .04, legend = products, col = palette, lty = 1:3, lwd = 2,
+       bty = "n", horiz = TRUE)
+```
+
+The market-wide welfare response also depends on what buyers substitute
+toward when product 2 becomes cheaper. Where the line crosses zero, the
+cost saving offsets modeled consumer harm even if some individual prices
+remain above the pre-merger level.
+
+```{r welfare-figure, fig.width=6.4, fig.height=3.5, fig.alt="Consumer compensation falls as the marginal cost saving for product 2 increases."}
+plot(100 * savings, sensitivity[nrow(sensitivity), ], type = "l", lwd = 2,
+     col = "#245b87", xlab = "Product 2 marginal cost saving (%)",
+     ylab = "Compensation (currency units)")
+abline(h = 0, col = "grey65")
+```
+
+## Change the active product set
 
 Exit and entry ask different questions about the active product set:
 
@@ -203,3 +310,41 @@ outside option in ALM models.
 Not every model supports every scenario. Use `?counterfactual`,
 `?supportedModels` and the [models guide](Models.html) ([source](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd)) for field-specific limits.
 Tariffs and quotas belong to the sibling `trade` package.
+
+
+## Migrate existing scripts
+
+CRAN 0.99.33 provides the direct constructors and `sim()`. This guide
+uses the development 0.99.43.9000 fit and counterfactual interfaces.
+
+| Existing script | Reusable fitted workflow |
+|:--|:--|
+| `logit(..., ownerPre, ownerPost, mcDelta, subset)` or a similar direct constructor | Keep the constructor for a one-off result. For repeated analysis, move observations and `ownerPre` to `calibrate()`. Supply `ownerPost` as `counterfactual(ownership = ...)`, `mcDelta` as `costs`, and the selection of products to remove as `exit`. |
+| `sim(..., supply, demand, demand.param, ownerPre, ownerPost)` | Map `supply` to `conduct` and `demand.param` to `parameters` in `specify()`, then call `simulate()`. Check `supportedModels()` for the supplied-parameter route. |
+| A series of simulations with a common original market | Repeat `simulate(fit, ...)`. To solve changes relative to prior results, use `add_step()` or resume a `CounterfactualPath`. |
+| New observed moments or a new model | Use `update()` to recalibrate the existing specification. Use `calibrate()` to fit a different model from observations or `respecify()` for a registered translation. |
+| `antitrust::vertical.barg()` or grim-trigger calculations | Use `vertical::vertical.barg()` or `coordination::calcProducerSurplusGrimTrigger()`, respectively. |
+| `antitrust::antitrust_shiny()` | Launch the current app with `competitiontoolbox::ct_shiny()`. |
+
+Read the result type before porting downstream code. Direct constructors,
+`sim()` and one-step `simulate()` return simulation results. `calibrate()`
+and `specify()` return a fit, so pass `fit@model` to most model result
+methods. Fit diagnostics remain available through `summary(fit)`.
+The default supplied baseline mode, `baseline = "solve"`, preserves
+the equilibrium solve. With a supported standard flat Logit or CES
+specification, `baseline = "observed"` keeps the supplied prices as the
+baseline. For BLP, make the integration rule explicit when reproducing
+older runs. With input Logit or BLP models that permit signed simulated
+rates, use `calcPriceDelta(..., levels = TRUE)` for changes spanning zero
+and set `price_domain = "positive"` if the application requires positive
+rates.
+
+For structural fits, ownership or cost changes belong in `simulate()`.
+Most `costs` fields are proportional changes. Standard second-score
+Logit uses additive changes in cost levels, and the capacity auction`s
+legacy `mcDelta` changes capacity. Review the appropriate family help
+before carrying a shock vector across models.
+
+[vertical](https://github.com/luciu5/vertical),
+[coordination](https://github.com/luciu5/coordination),
+[competitiontoolbox](https://github.com/luciu5/competitiontoolbox).
