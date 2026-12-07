@@ -30,21 +30,20 @@
 #'   rows to identify merging-party products and uses those products'
 #'   price changes. For the 2010 calculation supply a merger result
 #'   and include a merging-party product or plant in the coalition.
-#'   The current code does not reliably reject coalitions consisting
-#'   entirely of nonparties. In general Cournot the test applies to the
-#'   price of the single selected product, and a nonparty plant coalition
-#'   can pass. Match \code{prodIndex} to actual product columns in
-#'   \code{quantityPre}, and \code{plantIndex} to plant rows.
+#'   Every candidate Cournot plant must produce the selected product at
+#'   baseline. A 2010 candidate with no merging-party member raises an error.
+#'   In general Cournot, the price condition applies to one product market.
 #'
-#'   Both modes compare strictly: the increase must exceed \code{ssnip}
-#'   in an output market and the decrease must be more negative than
-#'   \code{ssnip} in an input market. Equality does not pass, even
-#'   though the Guidelines describe a threshold as an increase of at
-#'   least the specified magnitude. These methods implement price tests;
-#'   the 2023 Guidelines also consider worsening other terms. The Logit
-#'   HMT optimizer bounds prices at zero and proportional changes are
-#'   ill-defined at a zero baseline. Its result should not be used as an
-#'   unrestricted test for signed input rates.
+#'   Equality meets the threshold. A negative input-market change denotes
+#'   a rate decrease from a positive baseline. For zero or negative
+#'   baseline rates the proportional change is missing. If no eligible
+#'   product passes and an eligible change is missing, the test returns NA.
+#'   Compare price levels with \code{calcPricesHypoMon()} in that case.
+#'   Supported input Logit models allow signed rates by default. A simulation
+#'   requiring positive rates retains that restriction for this calculation.
+#'   Capacity-constrained Logit holds rival prices fixed and enforces
+#'   the candidate products' capacities. Rival volumes can change at those
+#'   prices. The 2023 Guidelines also address worsening terms other than price.
 #'
 #'   \code{calcPricesHypoMon()} returns price levels.
 #'   \code{calcPriceDeltaHypoMon()} returns changes relative to the predicted
@@ -96,93 +95,65 @@ setGeneric (
 )
 
 
+.hmt_indices <- function(index, count, name, single = FALSE) {
+  if (missing(index) || !is.numeric(index) || !length(index) ||
+      (single && length(index) != 1L) || any(!is.finite(index)) ||
+      any(index != trunc(index) | index < 1 | index > count) || anyDuplicated(index)) {
+    stop("'", name, "' must contain ", if (single) "one index" else "distinct indices",
+         " between 1 and ", count)
+  }
+}
+
+.hmt_eligible <- function(object, candidate, hmg) {
+  if (hmg == "2023") return(rep(TRUE, length(candidate)))
+  parties <- rowSums(abs(object@ownerPost - object@ownerPre)) > 0
+  eligible <- parties[candidate]
+  if (!any(eligible)) stop("The 2010 candidate must include a merging-party product or plant.")
+  eligible
+}
+
+.hmt_threshold <- function(changes, ssnip, output) {
+  if (!is.numeric(ssnip) || length(ssnip) != 1L || !is.finite(ssnip) || abs(ssnip) > 1) {
+    stop("'ssnip' must be a finite proportional threshold between -1 and 1")
+  }
+  any(if (output) changes >= ssnip else changes <= ssnip)
+}
+
+.hmt_price_change <- function(prices, baseline) {
+  valid <- is.finite(baseline) & baseline > 0
+  changes <- prices
+  changes[] <- NA_real_
+  changes[valid] <- prices[valid] / baseline[valid] - 1
+  if (any(!valid)) warning("Proportional HMT changes require positive baseline prices. Compare levels with calcPricesHypoMon().")
+  changes
+}
+
 #'@rdname defineMarketTools-methods
 #'@export
 setMethod(
-  f= "HypoMonTest",
-  signature= "Bertrand",
-  definition=function(object,prodIndex,ssnip=ifelse(object@output,.05,-.05),hmg=c("2023","2010"),...){
-
-    hmg <- match.arg(hmg)
-    ownerPre <- object@ownerPre
-    nprods   <- ncol(ownerPre)
-    pricesDelta <- rep(0,nprods)
-    output <- object@output
-
-    if(missing(prodIndex) || any(prodIndex>nprods | prodIndex <1 ) ){
-      stop("'prodIndex' must be a vector of product indices between 1 and ",nprods)
-    }
-
-    if(length(ssnip)>1 || abs(ssnip)>1 ){stop("absolute value of 'ssnip' must be less than 1")}
-
-    if(hmg=="2010"){ isParty <- rowSums( abs(object@ownerPost - ownerPre) )>0} #identify which products belong to the merging parties}
-    else if(hmg=="2023"){isParty <- rep(TRUE,nprods)}
-
-    if(identical(length(intersect(which(isParty),prodIndex)),0)){
-      stop("'prodIndex' does not contain any of the merging parties' products. Add at least one of the following indices: ",
-           paste(which(isParty),collapse=","))
-    }
-
-
-
-    pricesDelta[prodIndex] <-  calcPriceDeltaHypoMon(object,prodIndex,...)
-
-
-    
-    result <- ifelse(output,max(pricesDelta[isParty]) > ssnip,
-                     min(pricesDelta[isParty]) < ssnip)
-                     
-
-    return( result)
+  f = "HypoMonTest", signature = "Bertrand",
+  definition = function(object, prodIndex, ssnip = ifelse(object@output, .05, -.05),
+                        hmg = c("2023", "2010"), ...) {
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
+    eligible <- .hmt_eligible(object, prodIndex, match.arg(hmg))
+    changes <- calcPriceDeltaHypoMon(object, prodIndex, ...)
+    .hmt_threshold(changes[eligible], ssnip, object@output)
   }
-
 )
 
 #'@rdname defineMarketTools-methods
 #'@export
 setMethod(
-  f= "HypoMonTest",
-  signature= "Cournot",
-  definition=function(object,plantIndex,prodIndex,ssnip=ifelse(object@output,.05,-.05),hmg=c("2023","2010"),...){
-    
-    hmg <- match.arg(hmg)
-    ownerPre <- object@ownerPre
-    nprods   <- ncol(ownerPre)
-    nplants <- nrow(ownerPre)
-    output <- object@output
-
-    
-    if(missing(plantIndex) || any(plantIndex>nplants | plantIndex <1 ) ){
-      stop("'plantIndex' must be a vector of plant indices between 1 and ",nplants)
-    }
-    
-    if(missing(prodIndex) || length(prodIndex) != 1 || any(prodIndex>nprods | prodIndex <1 ) ){
-      stop("'prodIndex' must be between between 1 and ",nprods)
-    }
-    if(length(ssnip)>1 || abs(ssnip)>1 ){stop("absolute value of 'ssnip' must be a number between 0 and 1")}
-    
-    if(hmg=="2010"){     isParty <- rowSums( abs(object@ownerPost - object@ownerPre) )>0} #identify which plants belong to the merging parties
-    else if(hmg=="2023"){isParty <- rep(TRUE,nplants)}
-    
-    if(identical(length(intersect(which(isParty),plantIndex)),0)){
-      stop("'plantIndex' does not contain any of the merging parties' plants. Add at least one of the following indices: ",
-           paste(which(isParty),collapse=","))
-    }
-    
-    
-    
-    pricesDelta <-  calcPriceDeltaHypoMon(object,prodIndex=prodIndex,plantIndex=plantIndex,...)
-    
-    
-
-    result <- ifelse(output,max(pricesDelta) > ssnip,
-                     min(pricesDelta) < ssnip)
-    
-    return( result)
+  f = "HypoMonTest", signature = "Cournot",
+  definition = function(object, plantIndex, prodIndex, ssnip = ifelse(object@output, .05, -.05),
+                        hmg = c("2023", "2010"), ...) {
+    .hmt_indices(plantIndex, nrow(object@quantityPre), "plantIndex")
+    .hmt_indices(prodIndex, ncol(object@quantityPre), "prodIndex", single = TRUE)
+    .hmt_eligible(object, plantIndex, match.arg(hmg))
+    changes <- calcPriceDeltaHypoMon(object, prodIndex = prodIndex, plantIndex = plantIndex, ...)
+    .hmt_threshold(changes, ssnip, object@output)
   }
-  
 )
-
 
 #'@rdname defineMarketTools-methods
 #'@export
@@ -192,71 +163,35 @@ setMethod(
   definition=function(object,plantIndex,prodIndex){
     
     
-    nhypoplants <- length(plantIndex)
-    
-    nprods <- length(prodIndex)
-    
-    intercept <- object@intercepts[prodIndex]
-    slopes <- object@slopes[prodIndex]
-    quantityPre <- as.vector(object@quantityPre[plantIndex,prodIndex])
-    quantFixed <- colSums(object@quantityPre[-plantIndex,prodIndex,drop=FALSE])
-    demand <- object@demand[prodIndex]
-    
-
-    ## how to deal with multiple products?
-    #stop("A work in progress!! May not properly handle multiple products")
-
-    calcMonopolySurplus <- function(quantCand){
-
-      
-      quantCand <- matrix(quantCand,ncol=nprods, nrow=nhypoplants)
-      object@quantityPre[plantIndex,prodIndex] <- quantCand
-      mktQuant <- quantFixed + colSums(quantCand, na.rm = TRUE)
-
-      priceCand <- ifelse(demand == "linear",
-                          intercept + slopes * mktQuant,
-                          exp(intercept)*mktQuant^slopes)
-
-      vcCand <- calcVC(object, preMerger=TRUE)
-      vcCand <- vcCand[plantIndex]
-
-      revCand <-  colSums(priceCand*t(quantCand), na.rm=TRUE)
-
-
-      surplus <- sum(revCand - vcCand, na.rm =TRUE)
-
-      return(sum(surplus))
+    .hmt_indices(plantIndex, nrow(object@quantityPre), "plantIndex")
+    .hmt_indices(prodIndex, ncol(object@quantityPre), "prodIndex", single = TRUE)
+    if (!all(object@productsPre[plantIndex, prodIndex])) {
+      stop("Each candidate plant must produce the selected product in the baseline market.")
+    }
+    quantities <- object@quantityPre
+    fixed <- sum(quantities[-plantIndex, prodIndex], na.rm = TRUE)
+    price <- function(q) {
+      total <- fixed + sum(q)
+      if (object@demand[prodIndex] == "linear") {
+        object@intercepts[prodIndex] + object@slopes[prodIndex] * total
+      } else {
+        exp(object@intercepts[prodIndex]) * total^object@slopes[prodIndex]
+      }
+    }
+    cost <- function(q) {
+      object@quantityPre[plantIndex, prodIndex] <- q
+      variable_cost <- sum(calcVC(object, preMerger = TRUE)[plantIndex])
+      surplus <- price(q) * sum(q) - variable_cost
+      if (object@output) -surplus else surplus
     }
 
-    if( nhypoplants > 1){
-
-      maxResult <- optim(quantityPre,
-                         calcMonopolySurplus,
-                         method="L-BFGS-B",
-                         lower = rep(0,nhypoplants),
-                         control = list(fnscale=-1)
-      )
-
-      quantitiesHM <- maxResult$par
-    }
-
-
-    else{
-
-      upperB <- sum(quantityPre,na.rm=TRUE)
-      maxResult <- optimize(calcMonopolySurplus,c(0, upperB),maximum = TRUE)
-      quantitiesHM <- maxResult$maximum
-    }
-
-
-    quantitiesHM <- matrix(quantitiesHM, nrow=nhypoplants,ncol=nprods)
-    mktQuant <- quantFixed + colSums(quantitiesHM)
-    priceHM <- ifelse(demand == "linear",
-                        intercept + slopes * mktQuant,
-                        exp(intercept)*mktQuant^slopes)
-    
-    
-    names(priceHM) <- object@labels[[2]][prodIndex]
+    # Other product lines continue to use their baseline quantities.
+    other <- rowSums(quantities[plantIndex, -prodIndex, drop = FALSE], na.rm = TRUE)
+    cap <- pmax(0, object@capacitiesPre[plantIndex] - other)
+    initial <- pmin(quantities[plantIndex, prodIndex], cap)
+    solution <- stats::nlminb(initial, cost, lower = 0, upper = cap)
+    if (solution$convergence != 0) stop("Cournot HMT optimization: ", solution$message)
+    priceHM <- stats::setNames(price(solution$par), object@labels[[2]][prodIndex])
     return(priceHM)
 
 
@@ -269,6 +204,7 @@ setMethod(
   f= "calcPricesHypoMon",
   signature= "Linear",
   definition=function(object,prodIndex){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
     nprods <- length(prodIndex)
     intercept <- object@intercepts
@@ -333,6 +269,7 @@ setMethod(
   f= "calcPricesHypoMon",
   signature= "Logit",
   definition=function(object,prodIndex){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
 
     mc       <- object@mcPre[prodIndex]
@@ -340,22 +277,31 @@ setMethod(
     output <- object@output
     outSign <- ifelse(output,1,-1)
 
+    expenditure_demand <- is(object, "CES") && !is(object, "Auction2ndCES")
+    retention <- getRetention(object, TRUE)[prodIndex]
     calcMonopolySurplus <- function(priceCand){
 
       pricePre[prodIndex] <- priceCand #keep prices of products not included in HM fixed at premerger levels
       object@pricePre     <- pricePre
-      sharesCand          <- calcShares(object,TRUE,revenue=FALSE)
-
-      surplus             <- outSign*(priceCand-mc)*sharesCand[prodIndex]
-
-      return(sum(surplus,na.rm=TRUE))
+      # Unit Logit shares count sales per buyer. CES demand instead
+      # gives units per dollar as expenditure share divided by price.
+      sales <- calcShares(object, TRUE, revenue = expenditure_demand)[prodIndex]
+      if (expenditure_demand) sales <- sales / priceCand
+      sum(outSign * retention * (priceCand - mc) * sales)
     }
 
 
-    maxResult <- optim(object@prices[prodIndex],calcMonopolySurplus,
-                       method = "L-BFGS-B",lower = 0,
+    signed <- !output && !is(object, "CES") &&
+      !identical(attr(object, "antitrust_price_domain", exact = TRUE), "positive")
+    if (signed && !is.na(object@normIndex) &&
+        all(which(.cv_pre_subset(object, NULL)) %in% prodIndex)) {
+      stop("A closed input Logit market with all suppliers in the coalition has no finite unrestricted rate optimum.")
+    }
+    maxResult <- optim(pricePre[prodIndex],calcMonopolySurplus,
+                       method = "L-BFGS-B", lower = if (signed) -Inf else .Machine$double.eps,
                        control=list(fnscale=-1))
 
+    if (maxResult$convergence != 0) stop("HMT price optimization: ", maxResult$message)
     pricesHM <- maxResult$par
 
     #priceDelta <- pricesHM/pricePre[prodIndex] - 1
@@ -373,6 +319,7 @@ setMethod(
   f= "calcPricesHypoMon",
   signature= "LogLin",
   definition=function(object,prodIndex){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
 
     mc <- object@mcPre[prodIndex]
@@ -415,6 +362,7 @@ setMethod(
   f= "calcPricesHypoMon",
   signature= "AIDS",
   definition=function(object,prodIndex,...){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
 
     priceDeltaHM <- calcPriceDeltaHypoMon(object,prodIndex,...)
@@ -427,57 +375,75 @@ setMethod(
   })
 
 
+# Invert Logit in unnormalized choice weights x. With rival rates fixed,
+# coalition shares are x / (rest + sum(x)); capacity constraints are linear.
+.hmt_cap_prices <- function(object, products) {
+  pre <- object@pricePre[products]
+  s0 <- calcShares(object, TRUE, revenue = FALSE)[products]
+  closed <- !is.na(object@normIndex) && all(which(.cv_pre_subset(object, NULL)) %in% products)
+  rest <- if (closed) 0 else 1 - sum(s0)
+  alpha <- object@slopes$alpha
+  mc <- object@mcPre[products]
+  retention <- getRetention(object, TRUE)[products]
+  cap <- object@capacitiesPre[products] / object@mktSize
+  output <- object@output
+  positive <- output || identical(attr(object, "antitrust_price_domain", exact = TRUE), "positive") ||
+    identical(object@control.equ$price_domain, "positive")
+  if (closed && (output || !positive)) {
+    stop("A closed market has no finite unrestricted price optimum for the full coalition.")
+  }
+  if (any(s0 <= 0 | cap <= 0)) stop("A finite Logit price requires positive shares and capacity.")
+  at_zero <- if (positive) s0 * exp(-alpha * pre) else numeric(length(pre))
+  prices <- function(x) pre + log(x / s0) / alpha
+  direction <- if (output) -1 else 1
+  cost <- function(x) direction * sum(retention * x * (prices(x) - mc)) / (rest + sum(x))
+  gradient <- function(x) (direction * retention * (prices(x) - mc + 1 / alpha) -
+                             cost(x)) / (rest + sum(x))
+
+  cap <- pmin(cap, 1)
+  unit <- diag(length(products))
+  finite <- cap < 1
+  ui <- rbind(unit, (cap - unit)[finite, , drop = FALSE])
+  ci <- c(numeric(length(pre)), -cap[finite] * rest)
+  if (output) {
+    # Lower weights raise output prices and reduce all candidate quantities.
+    start <- pmin(s0, cap * rest, at_zero) / 2
+    bounded <- is.finite(at_zero)
+    ui <- rbind(ui, -unit[bounded, , drop = FALSE])
+    ci <- c(ci, -at_zero[bounded])
+  } else {
+    # Choose total weight T with floor_i < x_i < cap_i*T and sum(x) = T-rest.
+    floor <- at_zero
+    ci[seq_along(pre)] <- floor
+    lower <- max(rest + sum(floor), floor / cap)
+    upper <- if (sum(cap) < 1) rest / (1 - sum(cap)) else Inf
+    if (closed && sum(cap) == 1) {
+      rates <- prices(cap * max(floor / cap))
+      return(stats::setNames((rates - min(rates)) + .Machine$double.eps, object@labels[products]))
+    }
+    if (lower >= upper) stop("No interior coalition allocation satisfies the rate and capacity bounds.")
+    total <- if (is.infinite(upper)) lower + max(1, lower) else (lower + upper) / 2
+    room <- cap * total - floor
+    start <- floor + room * ((total - rest - sum(floor)) / sum(room))
+  }
+  optimum <- constrOptim(start, cost, gradient, ui, ci, method = "BFGS",
+                         control = list(reltol = 1e-13))
+  if (optimum$convergence != 0) stop("HMT capacity optimization: ", optimum$message)
+  rates <- prices(optimum$par)
+  if (positive) rates <- pmax(rates, .Machine$double.eps)
+  stats::setNames(rates, object@labels[products])
+}
+
 #'@rdname defineMarketTools-methods
 #'@export
 setMethod(
   f= "calcPricesHypoMon",
   signature= "LogitCap",
   definition=function(object,prodIndex,...){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
 
-    mc       <- object@mcPre[prodIndex]
-    capacities <- object@capacitiesPre[prodIndex]
-    pricePre <- object@pricePre
-
-    FOC <- function(priceCand){
-
-      thisPrice <- pricePre
-      thisPrice[prodIndex] <- priceCand
-
-      object@pricePre <- thisPrice
-
-      output <- object@output
-      outSign <- ifelse(output,1,-1)
-      
-      margins          <- outSign*(1 - mc/priceCand)
-      
-      quantities       <- calcQuantities(object,preMerger=TRUE)[prodIndex]
-      revenues         <- quantities * priceCand
-      elasticities     <- elast(object,preMerger=TRUE)[prodIndex,prodIndex]
-
-      thisFOC <- revenues + as.vector(t(elasticities) %*% (margins * revenues))
-      constraint <- ifelse(!is.finite(capacities),0, quantities - capacities)
-
-      measure <- thisFOC + constraint + sqrt(thisFOC^2 + constraint^2)
-
-      return(measure)
-    }
-
-
-
-    ## Find price changes that set FOCs equal to 0
-    minResult <- BBsolve(object@priceStart[prodIndex],FOC,quiet=TRUE,control=object@control.equ,...)
-
-    if(minResult$convergence != 0){warning("'calcPricesHypoMon' nonlinear solver may not have successfully converged. 'BBSolve' reports: '",minResult$message,"'")}
-
-
-    pricesHM <- minResult$par
-    #priceDelta <- pricesHM/pricePre[prodIndex] - 1
-    #names(priceDelta) <- object@labels[prodIndex]
-    names(priceHM) <- object@labels[prodIndex]
-
-    return(priceHM)
-
+    .hmt_cap_prices(object, prodIndex)
   })
 
 
@@ -487,6 +453,7 @@ setMethod(
   f= "calcPricesHypoMon",
   signature= "Auction2ndLogit",
   definition=function(object,prodIndex){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
 
     ownerMon <- object@ownerPre
@@ -510,6 +477,7 @@ setMethod(
   f= "diversionHypoMon",
   signature= "Bertrand",
   definition=function(object,prodIndex,...){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
     object@pricePre[prodIndex] <- calcPricesHypoMon(object,prodIndex,...)
 
@@ -540,11 +508,12 @@ setMethod(
   f= "calcPriceDeltaHypoMon",
   signature= "Bertrand",
   definition=function(object,prodIndex,...){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
 
     pricesHM <-  calcPricesHypoMon(object,prodIndex,...)
 
-    pricesDelta <- pricesHM/object@pricePre[prodIndex] - 1
+    pricesDelta <- .hmt_price_change(pricesHM, object@pricePre[prodIndex])
 
     return(pricesDelta)
 
@@ -561,7 +530,7 @@ setMethod(
     
     pricesHM <-  calcPricesHypoMon(object,prodIndex=prodIndex,plantIndex=plantIndex,...)
     
-    pricesDelta <- pricesHM/object@pricePre[prodIndex] - 1
+    pricesDelta <- .hmt_price_change(pricesHM, object@pricePre[prodIndex])
     
     return(pricesDelta)
     
@@ -575,8 +544,13 @@ setMethod(
   f= "calcPriceDeltaHypoMon",
   signature= "AIDS",
   definition=function(object,prodIndex,...){
+    .hmt_indices(prodIndex, length(object@shares), "prodIndex")
 
-    priceDeltaOld <- object@priceDelta
+    # Evaluate the candidate at baseline costs, retention and outside prices.
+    priceDeltaOld <- numeric(length(object@shares))
+    object@mcDelta[] <- 0
+    retention <- getRetention(object, TRUE)
+    object <- setRetention(object, retentionPost = retention)
 
     ##Define system of FOC as a function of priceDelta
     FOC <- function(priceDelta){
@@ -589,11 +563,11 @@ setMethod(
       elastCand <-  elast(object,FALSE)
       marginCand <- calcMargins(object,FALSE)
 
-      elastCand <-   elastCand[prodIndex,prodIndex]
+      elastCand <-   elastCand[prodIndex,prodIndex,drop=FALSE]
       shareCand <-   shareCand[prodIndex]
       marginCand <-  marginCand[prodIndex]
 
-      thisFOC <- shareCand + as.vector(t(elastCand) %*% (shareCand*marginCand))
+      thisFOC <- shareCand * retention[prodIndex] + as.vector(t(elastCand) %*% (retention[prodIndex]*shareCand*marginCand))
       return(thisFOC)
 
     }
@@ -610,6 +584,6 @@ setMethod(
 
     names(deltaPrice) <- object@labels[prodIndex]
 
-    return(deltaPrice[prodIndex])
+    return(deltaPrice)
 
   })

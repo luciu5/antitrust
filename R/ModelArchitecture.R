@@ -1376,6 +1376,10 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
     }
     price_domain <- .antitrust_simulation_price_domain(base_fit, price_domain)
     last_result <- final_result(resume_path)
+    if (own_domain && isFALSE(last_result@output) && is(last_result, "Logit")) {
+        attr(last_result, "antitrust_price_domain") <- price_domain
+        attr(base_fit@model, "antitrust_price_domain") <- price_domain
+    }
     if (capacity_logit) {
         base_fit@model@control.equ$price_domain <- price_domain
         last_result@control.equ$price_domain <- price_domain
@@ -1409,6 +1413,9 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
                      price_domain = NULL, ...) {
     dots <- list(...)
     price_domain <- .antitrust_simulation_price_domain(fit, price_domain)
+    if (is(fit@model, "Logit") && isFALSE(fit@model@output)) {
+        attr(fit@model, "antitrust_price_domain") <- price_domain
+    }
     if (identical(fit@spec$demand, "logit_cap")) {
         fit@model@control.equ$price_domain <- price_domain
     }

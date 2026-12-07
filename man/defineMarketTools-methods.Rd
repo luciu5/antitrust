@@ -112,21 +112,20 @@ The coalition maximizes its combined surplus while holding outside
   rows to identify merging-party products and uses those products'
   price changes. For the 2010 calculation supply a merger result
   and include a merging-party product or plant in the coalition.
-  The current code does not reliably reject coalitions consisting
-  entirely of nonparties. In general Cournot the test applies to the
-  price of the single selected product, and a nonparty plant coalition
-  can pass. Match \code{prodIndex} to actual product columns in
-  \code{quantityPre}, and \code{plantIndex} to plant rows.
+  Every candidate Cournot plant must produce the selected product at
+  baseline. A 2010 candidate with no merging-party member raises an error.
+  In general Cournot, the price condition applies to one product market.
 
-  Both modes compare strictly: the increase must exceed \code{ssnip}
-  in an output market and the decrease must be more negative than
-  \code{ssnip} in an input market. Equality does not pass, even
-  though the Guidelines describe a threshold as an increase of at
-  least the specified magnitude. These methods implement price tests;
-  the 2023 Guidelines also consider worsening other terms. The Logit
-  HMT optimizer bounds prices at zero and proportional changes are
-  ill-defined at a zero baseline. Its result should not be used as an
-  unrestricted test for signed input rates.
+  Equality meets the threshold. A negative input-market change denotes
+  a rate decrease from a positive baseline. For zero or negative
+  baseline rates the proportional change is missing. If no eligible
+  product passes and an eligible change is missing, the test returns NA.
+  Compare price levels with \code{calcPricesHypoMon()} in that case.
+  Supported input Logit models allow signed rates by default. A simulation
+  requiring positive rates retains that restriction for this calculation.
+  Capacity-constrained Logit holds rival prices fixed and enforces
+  the candidate products' capacities. Rival volumes can change at those
+  prices. The 2023 Guidelines also address worsening terms other than price.
 
   \code{calcPricesHypoMon()} returns price levels.
   \code{calcPriceDeltaHypoMon()} returns changes relative to the predicted
