@@ -197,7 +197,7 @@ setMethod(
 #'
 #' @param demand A demand-system name or an object returned by
 #'   \code{\link{model_spec}}.
-#' @param conduct A conduct name.  Omit it when `demand` is a model
+#' @param conduct A conduct name.  Omit it when \code{demand} is a model
 #'   specification object.
 #' @param prices A length-k vector of observed prices. Supply
 #'   \code{prices = NA_real_} of the corresponding length for a
@@ -247,6 +247,9 @@ setMethod(
 #'   the price-only objective. For general calibration, scenario fields
 #'   belong in \code{\link{counterfactual}}; the legacy capacity and
 #'   bargaining adapters may accept neutral pre/post defaults as documented.
+#'   Find the current constructor or adapter in the \code{calibrator}
+#'   column of \code{\link{supportedModels}}. Its model-specific inputs
+#'   section links directly to the family help.
 #' @seealso \code{\link{supportedModels}}, \code{\link{simulate}},
 #'   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
 #'   \code{\link{calcDiagnostics}}
@@ -530,14 +533,14 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #'
 #' @param demand A demand-system name or an object returned by
 #'   \code{\link{model_spec}}.
-#' @param conduct A conduct name.  Omit it when `demand` is a model
+#' @param conduct A conduct name.  Omit it when \code{demand} is a model
 #'   specification object.
-#' @param variant Model variant, defaulting to `"standard"`. Use
+#' @param variant Model variant, defaulting to \code{"standard"}. Use
 #'   \code{\link{calibrate}} for registered ALM variants.
-#' @param output Logical indicator for an output (`TRUE`) or input (`FALSE`)
+#' @param output Logical indicator for an output (\code{TRUE}) or input (\code{FALSE})
 #'   market when the selected model supports both orientations.
-#' @param baseline Baseline lifecycle: `"solve"` retains the legacy
-#'   nonlinear solve, while `"observed"` binds supplied observed prices for
+#' @param baseline Baseline lifecycle: \code{"solve"} retains the legacy
+#'   nonlinear solve, while \code{"observed"} binds supplied observed prices for
 #'   standard flat Logit/CES models.
 #' @param prices A length-k vector of observed product prices.
 #' @param parameters A named list of structural demand parameters.
@@ -558,6 +561,12 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #' @param ... Additional options accepted by the legacy parameterized
 #'   constructor.
 #' @return An \code{AntitrustFit} object.
+#' @details Match the model to a row where \code{specify} is TRUE in
+#'   \code{\link{supportedModels}}. The model-specific inputs section
+#'   links to family help for parameters and restrictions.
+#' @seealso \code{\link{supportedModels}}, \code{\link{sim}},
+#'   \code{\link{calibrate}}, \code{\link{simulate}},
+#'   \code{\link{calcBLPintegration}}
 #' @examples
 #' fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   ownerPre = c("A", "B", "C"),
@@ -1182,27 +1191,21 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 
 #' Simulate a counterfactual from a calibrated structural model
 #'
-#' For a one-step `Counterfactual` (or the equivalent direct legacy scenario
-#' arguments), `simulate()` returns the existing S4 simulation-result object
-#' unchanged, exactly as before. For a multi-step `Counterfactual` (built
-#' with \code{\link{add_step}}), each step is solved in turn, promoting the
-#' previous step's solved equilibrium into the next step's starting state,
-#' and a `CounterfactualPath` recording every step's result is returned.
-#' `object` may also be a `CounterfactualPath`, in which case simulation
-#' resumes from that path's final solved state and the returned path's
-#' history includes the earlier steps.
+#' A one-step \code{Counterfactual} returns the model's S4 result class.
+#' The direct scenario arguments support the same single-step workflow.
+#' For a multi-step scenario built with \code{\link{add_step}}, each
+#' successive step starts from the previous solved equilibrium. A
+#' \code{CounterfactualPath} stores all step results. To continue a path,
+#' pass it as \code{object} with the next \code{Counterfactual}.
 #'
-#' `simulate()` is an S4 generic that extends \code{\link[stats]{simulate}}.
-#' Objects that are not an `AntitrustFit` or `CounterfactualPath` (including
-#' ordinary models such as `lm`) continue to dispatch to
-#' \code{\link[stats]{simulate}} exactly as before antitrust was attached.
-#' Other `StructuralFit` subclasses (e.g. from a sibling package) must supply
-#' their own method and fail explicitly otherwise.
+#' This S4 generic extends \code{\link[stats]{simulate}}. Models such as
+#' \code{lm} keep the standard stats dispatch. Extensions supply their own
+#' methods for additional \code{StructuralFit} subclasses.
 #'
 #' @param object An \code{AntitrustFit} returned by \code{\link{calibrate}}
-#'   or \code{\link{specify}}, or a `CounterfactualPath` to resume from.
+#'   or \code{\link{specify}}, or a \code{CounterfactualPath} to resume from.
 #' @param ownerPost Post-counterfactual ownership vector or matrix, or a
-#'   `Counterfactual` object.
+#'   \code{Counterfactual} object.
 #' @param mcDelta Model-specific changes, usually proportional marginal
 #'   cost shocks by product (by plant for general Cournot/Stackelberg).
 #'   Second-score Logit uses additive cost levels. The capacity-based
@@ -1228,11 +1231,11 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #' @param price_domain Counterfactual price domain. By default, input flat, nested, and capacity Logit
 #'   and input BLP allow finite zero or negative rates. Other demand systems use
 #'   positive prices. Set \code{price_domain = "positive"} to require positive rates.
-#' @param nsim For objects that are not an `AntitrustFit` or
-#'   `CounterfactualPath`, the number of simulated response vectors passed on
+#' @param nsim For objects that are not an \code{AntitrustFit} or
+#'   \code{CounterfactualPath}, the number of simulated response vectors passed on
 #'   to \code{\link[stats]{simulate}}.
-#' @param seed For objects that are not an `AntitrustFit` or
-#'   `CounterfactualPath`, an optional random seed passed on to
+#' @param seed For objects that are not an \code{AntitrustFit} or
+#'   \code{CounterfactualPath}, an optional random seed passed on to
 #'   \code{\link[stats]{simulate}}.
 #' @param ... Additional arguments passed to the existing price solver.
 #'   For Stackelberg fits, \code{isLeaderPost}, \code{productsPost},
@@ -1242,6 +1245,9 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #' @return For a one-step counterfactual, an existing S4 simulation-result
 #'   object, such as \code{Logit} or \code{LogitCournot}. For a multi-step
 #'   counterfactual, a \code{\linkS4class{CounterfactualPath}}.
+#' @details The availability of scenario fields and solver options depends
+#'   on the fitted model. Use \code{\link{supportedModels}} to look up
+#'   its constructor or adapter and the corresponding family help.
 #' @seealso \code{\link{calibrate}}, \code{\link{specify}},
 #'   \code{\link{counterfactual}}, \code{\link{add_step}},
 #'   \code{\link{calcPriceDelta}}, \code{\link{supportedModels}}
@@ -1493,17 +1499,17 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
 
 #' Recalibrate a fitted antitrust model
 #'
-#' `update()` rebuilds the complete calibration call from the baseline inputs
-#' stored in an `AntitrustFit`, applies the supplied replacements, and invokes
+#' \code{update()} rebuilds the complete calibration call from the baseline inputs
+#' stored in an \code{AntitrustFit}, applies the supplied replacements, and invokes
 #' the target model's ordinary calibration routine.  It is intentionally not a
-#' class conversion and is available for fits created by `calibrate()`.
+#' class conversion and is available for fits created by \code{calibrate()}.
 #'
-#' @param object An `AntitrustFit` returned by `calibrate()`.
+#' @param object An \code{AntitrustFit} returned by \code{calibrate()}.
 #' @param ... Observed baseline data or model-specific calibration options
 #'   to replace. Demand, conduct, and variant cannot be changed here.
-#' @param evaluate If `FALSE`, return the reconstructed calibration call.
-#' @return A newly calibrated `AntitrustFit`, or a call when `evaluate` is
-#'   `FALSE`.
+#' @param evaluate If \code{FALSE}, return the reconstructed calibration call.
+#' @return A newly calibrated \code{AntitrustFit}, or a call when \code{evaluate} is
+#'   \code{FALSE}.
 #' @examples
 #' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
@@ -1547,7 +1553,7 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
 
 #' Respecify a fitted antitrust model
 #'
-#' `respecify()` applies an explicitly registered model transition. Same-demand
+#' \code{respecify()} applies an explicitly registered model transition. Same-demand
 #' conduct transitions carry portable structural parameters. Demand transitions
 #' use the taxonomy stored in the transition registry: structural restrictions,
 #' algebraic or conditional translations, and canonical first-order Linear or
@@ -1556,20 +1562,20 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
 #' are required explicitly. No transition calibrates from source margins or
 #' minimizes an elasticity-distance objective.
 #'
-#' `respecify()` is an S4 generic. The `AntitrustFit` method below preserves
-#' the transition contract exactly; other `StructuralFit` subclasses (e.g.
+#' \code{respecify()} is an S4 generic. The \code{AntitrustFit} method below preserves
+#' the transition contract exactly; other \code{StructuralFit} subclasses (e.g.
 #' from a sibling package) must supply their own method and fail explicitly
 #' otherwise, rather than silently running antitrust economics.
 #'
-#' @param object An `AntitrustFit` returned by `calibrate()` or `specify()`.
+#' @param object An \code{AntitrustFit} returned by \code{calibrate()} or \code{specify()}.
 #' @param demand Optional target demand-system name.
 #' @param conduct Optional target conduct name.
 #' @param variant Optional target model variant.
 #' @param ... Transition-specific target primitives. Depending on the
-#'   registered transition, these may include `alpha`, `gamma`, `nests`, and
-#'   `sigma`.
-#' @return A newly constructed `AntitrustFit` under the target specification.
-#' @seealso [`specify()`], [`update.AntitrustFit()`]
+#'   registered transition, these may include \code{alpha}, \code{gamma}, \code{nests}, and
+#'   \code{sigma}.
+#' @return A newly constructed \code{AntitrustFit} under the target specification.
+#' @seealso [\code{specify()}], [\code{update.AntitrustFit()}]
 #' @examples
 #' fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   ownerPre = c("A", "B", "C"),

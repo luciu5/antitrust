@@ -152,11 +152,11 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 
 #' Define a post-calibration economic counterfactual
 #'
-#' `counterfactual()` stores only supplied changes to the economic
-#' environment, bundled as the single `CounterfactualStep` of a
-#' `Counterfactual`. Demand, conduct, and model variants are deliberately
-#' not counterfactual fields; use `update()` or `respecify()` for those
-#' changes. Use `add_step()` to append further, sequential steps.
+#' \code{counterfactual()} stores only supplied changes to the economic
+#' environment, bundled as the single \code{CounterfactualStep} of a
+#' \code{Counterfactual}. Demand, conduct, and model variants are deliberately
+#' not counterfactual fields; use \code{update()} or \code{respecify()} for those
+#' changes. Use \code{add_step()} to append further, sequential steps.
 #'
 #' @param ownership Post-counterfactual ownership.
 #' @param costs Post-counterfactual marginal-cost changes. Constant-cost
@@ -173,14 +173,14 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #' @param quality A named numeric vector of proportional changes to product
 #'   attractiveness, keyed by product label. For Logit demand this is a
 #'   proportional choice-weight change, represented as
-#'   `meanval_new <- meanval_current + log1p(quality)`; CES retains its
+#'   \code{meanval_new <- meanval_current + log1p(quality)}; CES retains its
 #'   multiplicative mean-value convention.
-#' @param entry An `Entrant` object, or a list of `Entrant` objects, each
+#' @param entry An \code{Entrant} object, or a list of \code{Entrant} objects, each
 #'   describing a new single-product firm to add to the market.
 #' @param core Core-firm IDs for downstream native coordination games;
 #'   unsupported by ordinary antitrust fits.
 #' @param ... Reserved; model specification fields are rejected.
-#' @return A `Counterfactual` object with exactly one `CounterfactualStep`.
+#' @return A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.
 #' @examples
 #' # Use a synthetic baseline with two multiproduct firms and an anchor firm.
 #' fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
