@@ -429,13 +429,16 @@ fake_market <- function(
 
 #' Generate deterministic synthetic-market replications
 #'
+#' @aliases print.SyntheticMarketBatch
 #' @param n Number of requested replications.
-#' @param generator A function such as [fake_market].
+#' @param generator A function such as \code{\link{fake_market}}.
 #' @param seed Optional base integer seed.
 #' @param max_attempts Maximum attempts per requested replication.
 #' @param realizer Optional model-specific function applied to each market.
-#' @param ... Arguments passed to `generator`.
-#' @return A `SyntheticMarketBatch` list with markets, seeds, and diagnostics.
+#' @param ... Arguments passed to \code{generator}.
+#' @return A \code{SyntheticMarketBatch} list with markets, seeds and
+#'   diagnostics. Its print method reports the requested, successful and
+#'   rejected replications and returns the batch invisibly.
 #' @export
 simulate_markets <- function(n, generator = fake_market, seed = NULL,
                              max_attempts = 1L, realizer = NULL, ...) {

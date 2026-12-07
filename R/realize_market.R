@@ -4,10 +4,12 @@
 #' requires an antitrust model specification. Model-specific methods own all
 #' equations, parameter inversion, cost recovery, and equilibrium diagnostics.
 #'
-#' @param market A `SyntheticMarket` object.
+#' @aliases realize_market.default
+#' @param market A \code{SyntheticMarket} object.
 #' @param spec A model-specific specification or lightweight model descriptor.
 #' @param ... Additional model-specific arguments.
 #' @return A model-specific realized market or fit object.
+#'   The default method raises an error when there is no registered adapter.
 #' @export
 realize_market <- function(market, spec, ...) UseMethod("realize_market")
 

@@ -1,9 +1,10 @@
 #' A single simultaneous set of counterfactual changes
 #'
-#' `CounterfactualStep` stores one bundle of economic-environment changes to
-#' be applied and solved as a single equilibrium. Demand, conduct, and model
-#' variants are deliberately not counterfactual fields; use `update()` or
-#' `respecify()` for those changes.
+#' \code{CounterfactualStep} stores economic-environment changes applied in
+#' one equilibrium solve. Use \code{\link{respecify}} to translate to a
+#' registered model or \code{\link{calibrate}} to fit a different model
+#' from observations. \code{update()} recalibrates the current specification
+#' after changes to its observations or calibration options.
 #'
 #' @slot changes A named list of supplied change fields.
 #' @export
@@ -152,11 +153,11 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 
 #' Define a post-calibration economic counterfactual
 #'
-#' \code{counterfactual()} stores only supplied changes to the economic
-#' environment, bundled as the single \code{CounterfactualStep} of a
-#' \code{Counterfactual}. Demand, conduct, and model variants are deliberately
-#' not counterfactual fields; use \code{update()} or \code{respecify()} for those
-#' changes. Use \code{add_step()} to append further, sequential steps.
+#' \code{counterfactual()} stores the supplied economic-environment changes
+#' as one \code{CounterfactualStep}. Use \code{\link{add_step}} to append
+#' sequential steps. Use \code{\link{respecify}} for a registered model
+#' translation or \code{\link{calibrate}} to fit a different specification
+#' from observations. \code{update()} refits the current specification.
 #'
 #' @param ownership Post-counterfactual ownership.
 #' @param costs Post-counterfactual marginal-cost changes. Constant-cost

@@ -1,5 +1,6 @@
 #' Describe a demand/conduct model combination
 #'
+#' @aliases print.antitrust_model_spec
 #' @param demand A human-readable demand-system name, such as \code{"logit"}
 #'   or \code{"ces"}.
 #' @param conduct A human-readable conduct name, such as \code{"bertrand"}
@@ -10,6 +11,8 @@
 #'   use the conduct name \code{"auction2nd"}.
 #' @return A small object of class \code{antitrust_model_spec} containing
 #'   normalized model names.
+#' @details The print method displays the normalized demand, conduct
+#'   and variant and returns the specification invisibly.
 #' @examples
 #' model_spec("logit", "bertrand")
 #' @export
