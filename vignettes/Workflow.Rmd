@@ -173,21 +173,23 @@ palette <- c("#245b87", "#a43c37", "#437745")
 price_effects <- sensitivity[seq_along(prices), , drop = FALSE]
 matplot(100 * savings, t(price_effects), type = "l", lwd = 2, lty = 1:3,
         col = palette, xlab = "Product 2 marginal cost saving (%)",
-        ylim = range(0, price_effects),
+        ylim = c(min(0, price_effects), 1.27 * max(price_effects)),
         ylab = "Price change from fitted baseline (%)")
 abline(h = 0, col = "grey65")
-legend("bottom", inset = .04, legend = products, col = palette, lty = 1:3, lwd = 2,
+legend("top", inset = .01, legend = products, col = palette, lty = 1:3, lwd = 2,
        bty = "n", horiz = TRUE)
 ```
 
 The market-wide welfare response also depends on what buyers substitute
-toward when product 2 becomes cheaper. Where the line crosses zero, the
-cost saving offsets modeled consumer harm even if some individual prices
-remain above the pre-merger level.
+toward when product 2 becomes cheaper. The compensation falls throughout
+the range but remains positive even at a 25% cost saving for product 2.
+The saving mitigates the modeled consumer harm over this range.
 
 ```{r welfare-figure, fig.width=6.4, fig.height=3.5, fig.alt="Consumer compensation falls as the marginal cost saving for product 2 increases."}
-plot(100 * savings, sensitivity[nrow(sensitivity), ], type = "l", lwd = 2,
+compensation <- sensitivity[nrow(sensitivity), ]
+plot(100 * savings, compensation, type = "l", lwd = 2,
      col = "#245b87", xlab = "Product 2 marginal cost saving (%)",
+     ylim = range(0, compensation),
      ylab = "Compensation (currency units)")
 abline(h = 0, col = "grey65")
 ```

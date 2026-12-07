@@ -182,11 +182,14 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #' @param ... Reserved; model specification fields are rejected.
 #' @return A `Counterfactual` object with exactly one `CounterfactualStep`.
 #' @examples
-#' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-#'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-#'   ownerPre = c("A", "B", "C"), insideSize = 100)
-#' scenario <- counterfactual(ownership = c("A", "A", "C"))
-#' simulate(fit, scenario)@pricePost
+#' # Use a synthetic baseline with two multiproduct firms and an anchor firm.
+#' fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
+#'   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
+#'   reference_margin = .2, seed = 7)
+#' # Solve the cost saving and quality improvement simultaneously.
+#' quality <- setNames(.08, fit@model@labels[2])
+#' scenario <- counterfactual(costs = c(-.05, -.05, 0, 0, 0), quality = quality)
+#' calcPriceDelta(simulate(fit, scenario), levels = TRUE)
 #' @export
 counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
                            capacity = NULL, tariff = NULL, quota = NULL,

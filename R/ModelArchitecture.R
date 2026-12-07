@@ -251,10 +251,15 @@ setMethod(
 #'   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
 #'   \code{\link{calcDiagnostics}}
 #' @examples
-#' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-#'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-#'   ownerPre = c("A", "B", "C"), insideSize = 100)
-#' summary(fit)[c("spec", "model_class")]
+#' # Products 1 and 2 share an owner and therefore share a level markup.
+#' prices <- c(2, 2.4, 2.1, 2.5)
+#' shares <- c(.24, .16, .23, .17)
+#' firm_share <- c(.40, .40, .23, .17)
+#' margins <- 1 / (3 * prices * (1 - firm_share))
+#' fit <- calibrate("logit", "bertrand", prices = prices, shares = shares,
+#'   margins = margins, ownerPre = c("A", "A", "B", "C"), insideSize = 80)
+#' calcMC(fit@model)
+#' fit@parameters$alpha
 #' @export
 calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
                       margins = NULL,
@@ -527,7 +532,8 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #'   \code{\link{model_spec}}.
 #' @param conduct A conduct name.  Omit it when `demand` is a model
 #'   specification object.
-#' @param variant A model-specific calibration variant, such as `"alm"`.
+#' @param variant Model variant, defaulting to `"standard"`. Use
+#'   \code{\link{calibrate}} for registered ALM variants.
 #' @param output Logical indicator for an output (`TRUE`) or input (`FALSE`)
 #'   market when the selected model supports both orientations.
 #' @param baseline Baseline lifecycle: `"solve"` retains the legacy
@@ -1193,8 +1199,8 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #' Other `StructuralFit` subclasses (e.g. from a sibling package) must supply
 #' their own method and fail explicitly otherwise.
 #'
-#' @param object An \code{AntitrustFit} returned by \code{\link{calibrate}},
-#'   or a `CounterfactualPath` to resume from.
+#' @param object An \code{AntitrustFit} returned by \code{\link{calibrate}}
+#'   or \code{\link{specify}}, or a `CounterfactualPath` to resume from.
 #' @param ownerPost Post-counterfactual ownership vector or matrix, or a
 #'   `Counterfactual` object.
 #' @param mcDelta Model-specific changes, usually proportional marginal
@@ -1240,11 +1246,17 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   \code{\link{counterfactual}}, \code{\link{add_step}},
 #'   \code{\link{calcPriceDelta}}, \code{\link{supportedModels}}
 #' @examples
-#' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-#'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-#'   ownerPre = c("A", "B", "C"), insideSize = 100)
+#' # Buyers in an input market post rates. Allow the new rates to cross zero.
+#' rates <- c(.2, .1, .3)
+#' shares <- c(.405, .315, .18)
+#' alpha <- .8
+#' fit <- specify("logit", "bertrand", prices = rates,
+#'   ownerPre = c("A", "B", "C"), output = FALSE, priceOutside = 1,
+#'   parameters = list(alpha = alpha, meanval = log(shares / .1) -
+#'                       alpha * (rates - 1)), baseline = "observed")
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-#' result@pricePost
+#' data.frame(before = rates, after = result@pricePost,
+#'   change = calcPriceDelta(result, levels = TRUE))
 #' @importFrom stats simulate
 #' @export
 setGeneric("simulate", function(object, ...) standardGeneric("simulate"))

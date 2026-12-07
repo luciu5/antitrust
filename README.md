@@ -93,12 +93,12 @@ auctions, and bargaining where implemented.
 
 ## Documentation and migration
 
-- [Workflow](vignettes/Workflow.Rmd) follows one market from observed margins to
+- [Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd) follows one market from observed margins to
   prices, diversion, welfare, HMT and efficiency sensitivity. Its migration
   section maps older constructors, `sim()`, and relocated functions.
-- [Economic models](vignettes/Models.Rmd) explains demand and conduct,
+- [Economic models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd) explains demand and conduct,
   identification, BLP integration, and model-specific welfare and screening.
-- [Architecture](vignettes/Architecture.Rmd) describes fitted objects,
+- [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd) describes fitted objects,
   sequential paths, result dispatch, and the extension interface.
 
 Use `help("antitrust", package = "antitrust")` for the package overview and

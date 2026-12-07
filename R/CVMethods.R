@@ -22,13 +22,24 @@
 #'   returns a vector by product market.
 #'
 #' @details Logit and nested Logit use changes in the inclusive value.
-#'   BLP integrates money-metric welfare at the draw level. In an
-#'   ordinary output price game with fixed market size, positive CV
-#'   means consumer surplus fell. The second-score Logit auction also
+#'   BLP integrates money-metric welfare at the draw level. The current
+#'   \code{LogitBLP} CV method includes an outside alternative in its
+#'   log-sums even when the fitted model sets \code{s0 = 0}. For those
+#'   fits the reported value is inconsistent with the fitted choice set.
+#'   Use an independently calculated log-sum over the fitted alternatives
+#'   for welfare in a no-outside-good BLP model.
+#'   Positive CV represents a consumer loss in an ordinary output price
+#'   game. The second-score Logit auction also
 #'   accounts for changes in expected payments through supplier margins.
 #'
 #'   CES and nested CES require the outside expenditure share to be
-#'   identified by the fit. LA-AIDS requires the observed price levels.
+#'   identified by the fit. Current flat and nested CES methods can
+#'   return different expenditure scales. For a small single-price
+#'   change at the baseline in an output market, the derivative of
+#'   compensation with respect to price should equal baseline quantity.
+#'   Verify this identity for the fitted CES model before reporting CV
+#'   on a market currency scale or adding it to producer surplus.
+#'   LA-AIDS requires the observed price levels.
 #'   With missing inside expenditure it reports 100 times the log
 #'   expenditure-index change. Linear demand requires a symmetric
 #'   coefficient matrix. The \code{LogLin} method reports that CV is

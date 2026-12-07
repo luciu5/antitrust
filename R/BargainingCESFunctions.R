@@ -24,12 +24,13 @@
 #' a k x k matrix of post-merger ownership shares.
 #' @param output a length 1 logical vector equal to TRUE if merger simulation performed
 #' on output market, FALSE if simulation performed on input market. Default TRUE.
-#' @param bargpowerPre A length k vector of pre-merger bargaining power parameters. Values
-#' must be between 0 (sellers have the power) and 1 (buyers the power). NA values are allowed,
-#' though must be calibrated from additional margin and share data. Default is 0.5.
-#' @param bargpowerPost A length k vector of post-merger bargaining power parameters. Values
-#' must be between 0 (sellers have the power) and 1 (buyers the power). NA values are allowed,
-#' though must be calibrated from additional margin and share data. Default is \sQuote{bargpowerPre}.
+#' @param bargpowerPre Length-k vector of finite buyer bargaining powers
+#'   in \eqn{[0,1]}. The default is 0.5 for each product. All CES
+#'   constructors use supplied powers. Second-score CES requires
+#'   powers below one for products with observed margin moments.
+#' @param bargpowerPost Length-k vector of finite buyer bargaining
+#'   powers in \eqn{[0,1]} for the counterfactual, defaulting to
+#'   \code{bargpowerPre}.
 #' @param insideSize An integer equal to total pre-merger revenue spent inside market.
 #' If shares sum to one, this also equals the size of the market.
 #' @param mcDelta Length-k vector of proportional marginal cost changes,

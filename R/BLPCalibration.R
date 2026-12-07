@@ -1328,8 +1328,11 @@ setMethod(
 #'
 #' For a calibrated price-random-coefficient BLP fit, evaluate the minimum
 #' margin-distance objective at each supplied value of \code{sigma},
-#' re-optimizing \code{alphaMean}. This is an identification diagnostic, not
-#' an econometric standard-error calculation.
+#' re-optimizing the location coefficient \code{alphaMean}. With
+#' price coefficients \eqn{\alpha_r=\bar{\alpha}+\sigma z_r}, this location
+#' is the integrated mean only if the weighted draws \eqn{z_r} are
+#' centered at zero. The profile diagnoses identification from margin
+#' moments and does not calculate econometric standard errors.
 #'
 #' @param fit An \code{AntitrustFit} produced by BLP calibration.
 #' @param sigma_grid A finite, non-negative numeric vector of values at which

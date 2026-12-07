@@ -73,8 +73,9 @@ model_spec <- function(demand, conduct, variant = "standard") {
 #'   \code{class} identifies its S4 result; \code{calibrator} records its
 #'   legacy constructor or calibration adapter. The logical columns
 #'   \code{calibrate}, \code{specify} and \code{simulate} report the
-#'   supported operations. A nonmissing \code{observed_synthetic}
-#'   identifies the model's observed synthetic inversion.
+#'   supported operations. \code{observed_synthetic} names the model's
+#'   observed synthetic inversion when available, and equals
+#'   \code{"unsupported"} otherwise.
 #' @details Family and conduct names must occur together in an
 #'   implemented row. Method availability and counterfactual fields
 #'   still depend on the model. \code{\link{model_transition}} describes

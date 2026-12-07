@@ -194,6 +194,14 @@ ownership patterns can make that separation unstable. Some ALM constructors
 also take a known market elasticity. Review the inferred share and any
 boundary warning. An ALM fit belongs to its own registry row.
 
+Holding the observed inside mix fixed, raising the outside share lowers
+inside recapture. For $i\ne j$, the flat Logit diversion is
+$D^q_{ij}=(1-s_0)\tilde s_j/[1-(1-s_0)\tilde s_i]$. As $s_0$ rises,
+the numerator falls and the denominator grows, so a merging partner
+recaptures fewer of the departing units. The two calibrations may also
+recover different price coefficients and costs. Simulation combines all of
+these changes.
+
 For `logit_cap`, capacities are quantity ceilings. If $M$ is the size of
 the potential market, an unconstrained product would sell $M s_i(p)$.
 Observed inside quantity supplies the scale $M=\mathrm{insideSize}/\sum_i
@@ -216,6 +224,11 @@ mean coefficient. With supplied random characteristics, utility also
 includes the draw-specific interaction between product characteristics and
 tastes. With supplied nesting, the within- and between-nest shares are
 formed at each draw before averaging. [@BerryLP1995]
+
+The name `alphaMean` denotes the location $\bar\alpha$. It is the
+weighted mean of the draw-level coefficients when the weighted draws are
+centered at zero. For supplied points with a nonzero weighted mean, the
+integrated coefficient is $\bar\alpha+\sigma\sum_r w_r z_r$.
 
 Given candidate price coefficients and an observed outside share, the share
 inversion updates $\delta$ by the difference between log observed and log
@@ -277,8 +290,10 @@ unlist(blp@parameters[c("alphaMean", "sigma")])
 profileBLP(blp, c(0, .4, .8, 1.2))
 ```
 
-The profile minimizes margin distance over the mean coefficient for each
-fixed $\sigma$. A flat profile near zero or nearly collinear columns in
+The supplied draws have weighted mean .5, so the data-generating location
+of −5 and dispersion of .8 imply an integrated coefficient of −4.6.
+The profile minimizes margin distance over the location for each fixed
+$\sigma$. A flat profile near zero or nearly collinear columns in
 the margin Jacobian indicates limited information about heterogeneity.
 Inspect `blp@diagnostics$identification` and compare the objective at
 $\sigma=0$ to nearby positive values. Check that the weighted mixture
@@ -440,7 +455,10 @@ A positive CV denotes harm in the ordinary output-market models. For
 Logit, if $L$ is the log-sum of alternatives including the outside good
 where applicable, per-buyer CV is $(L_{\mathrm{post}}-L_{\mathrm{pre}})/\alpha$.
 Apply the log-sum change within each taste draw for BLP, then integrate
-with its weights. Nested Logit uses the group inclusive values. CES and
+with its weights. The current `LogitBLP` CV method adds an outside option
+to both log-sums even for fits with `s0 = 0`. For those fits, calculate the
+log-sums over the fitted inside alternatives directly. Nested Logit uses
+the group inclusive values. CES and
 LA-AIDS use their expenditure functions. CV for the second-score Logit
 auction accounts for expected winning surplus and expected supplier
 margin, rather than treating a conditional payment vector as posted prices.
@@ -450,8 +468,15 @@ where the inputs needed for welfare are unavailable. Symmetric Linear
 demand admits path-independent integration. General Cournot reports
 consumer surplus changes by homogeneous market.
 
-Producer surplus is revenue net of variable cost. With effective costs from
-seller revenue retention $r_i$, price-setting profits are
+A scale check for a small isolated output price increase is that the
+increase in compensation per unit of price change tends to baseline
+quantity. The current flat and nested CES CV routines can fail this check
+when divided differences are compared with `calcQuantities()` in markets
+that include the outside option. Verify the expenditure normalization before
+using either result in a monetary surplus calculation.
+
+Producer surplus is revenue net of variable cost. For ordinary output
+price setting with seller revenue retention $r_i$, profits are
 $r_i(p_i-\kappa_i)q_i$, with effective cost $\kappa_i=c_i/r_i$.
 For general Cournot, apply the plant variable cost function to its outputs.
 For a capacity auction, distinguish conditional surplus from expected
@@ -500,8 +525,9 @@ its own required inputs, solver controls and supported counterfactual
 fields. Legacy constructors can include paths absent from the registry.
 `model_transition()` enumerates translations, separately from calibration.
 An observed synthetic experiment is a third route: it starts with known
-costs, shares and an anchor margin and solves prices. Its documented
-inversions cover specific registry entries.
+costs, shares and an anchor margin and solves prices. Check the registry's
+`observed_synthetic` column. It names the inversion when available and
+reports `"unsupported"` otherwise.
 
 ```{r registry, echo=FALSE}
 models <- supportedModels()
