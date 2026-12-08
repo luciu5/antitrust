@@ -37,3 +37,12 @@ A network-permitted incoming attempt on that tarball still stopped at
 the CRAN index hostname. The source repository records the numerical
 regressions, independent review, and downstream implications in
 `artifacts/economic_repairs_2026-12-07.md`.
+
+The December 7 screening and calibration repairs at `e72ae78` passed
+ordinary tarball checks, the fast and extended suites, examples and all
+three vignette rebuilds on Ubuntu with R 4.6.2. With incoming disabled,
+the CRAN-style check reported two notes for remote time verification and
+unavailable HTML Tidy/R V8. The incoming index hostname failed to resolve
+on both local attempts. The independent economic checks, downstream
+findings and remaining platform checks are recorded in
+`artifacts/screening_repairs_2026-12-07.md`.

@@ -1,0 +1,35 @@
+
+Attaching package: ‘antitrust’
+
+The following object is masked from ‘package:stats’:
+
+    simulate
+
+         screen gradient_change
+     0.07746667      0.07746667
+     purchase unconditional   conditional
+    0.7142632     0.7142632     1.0000000
+                 A  B        C
+original  3.984337 NA 3.700557
+reordered 3.984337 NA 3.700557
+unchanged_cost_relative.P1   merger_price_relative.P1
+                   0.00000                   57.77570
+   expected_price_relative
+                  57.77778
+Warning message:
+In validityMethod(as(object, superClass)) :
+  'ownerPost' and 'ownerPre' are the same
+                     [,1]     [,2]
+standalone_price 34.21053 2.631579
+expected_price   34.21053 2.631579
+        true_alpha fitted_alpha.alpha
+        -0.5000000         -0.5000181
+       observed   implied
+Prod1 0.4121212 0.4121063
+Prod2 0.2727273 0.2727174
+Prod3 0.2217295 0.2217215
+Prod4 0.2677376 0.2677279
+               Prod1    Prod2    Prod3    Prod4
+fitted      10.84641 12.50784 12.65573 9.124908
+independent 10.84644 12.50786 12.65579 9.124913
+[1] 5.491024e-13
