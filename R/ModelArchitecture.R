@@ -464,13 +464,14 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
     if (length(duplicate_core)) {
         stop("argument(s) supplied more than once: ", paste(duplicate_core, collapse = ", "))
     }
+    if (identical(entry$calibrator, "logit")) constructor_args$revenueRetentionPre <- revenueRetentionPre
     constructor_args <- c(constructor_args, dots)
 
     captured <- .capture_architecture_conditions(
         do.call(.legacy_constructor(entry$calibrator), constructor_args)
     )
     model <- captured$value
-    if (!is.null(revenueRetentionPre)) {
+    if (!is.null(revenueRetentionPre) && !identical(entry$calibrator, "logit")) {
         model <- setRetention(model, revenueRetentionPre)
         if (!methods::is(model, "Cournot")) {
             model@mcPre <- calcMC(model, TRUE)

@@ -602,6 +602,15 @@ setMethod(
     avgPrice <- .weighted_avg_price(object, prices, shares)
 
 
+    # J/alpha is fixed at the observed shares. Scale the portfolio FOCs
+    # once; each trial coefficient then simply rescales their level margins.
+    retainedOwner <- .retention_owner_bertrand(ownerPre, getRetention(object, TRUE))
+    # Divide each Logit FOC by its own share before solving. This avoids
+    # an ill-conditioned diagonal scale for very small observed shares.
+    modelShares <- shares / (sum(shares) + if (is.na(idx)) idxShare else 0)
+    kernel <- diag(nprods) - matrix(modelShares, nprods, nprods, byrow = TRUE)
+    marginFactor <- drop(solve(kernel * retainedOwner, diag(ownerPre)))
+
     ## CONCENTRATED OPTIMIZATION: Minimize over alpha only
     ## For any alpha, analytically compute meanval to match shares exactly
     minD <- function(alpha) {
@@ -618,7 +627,7 @@ setMethod(
       diag(preddiversion) <- -1
 
       # Compute predicted margins using Bertrand FOC
-      marginsCand <- outSign / (alpha * (1 - as.numeric(crossprod(ownerPre, predshares))))
+      marginsCand <- outSign * marginFactor / alpha
 
       # Objective: minimize distance between observed and predicted margins & diversions
       m1 <- prod_weights * ((marginsCand - margins) / prices)

@@ -253,7 +253,7 @@ setMethod(
       
       try(thispsPre <- calcProducerSurplus(object,TRUE),silent=TRUE)
       try(thispsPost <- calcProducerSurplus(object,FALSE),silent=TRUE)
-      thispsdelta  <- sum(thispsPost - thispsPre,na.rm=TRUE)
+      thispsdelta  <- sum(thispsPost, na.rm=TRUE) - sum(thispsPre, na.rm=TRUE)
       
       
       results <- with(results,

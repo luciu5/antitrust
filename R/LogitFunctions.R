@@ -13,6 +13,10 @@
 #'   output markets, or price-relative markdowns in input markets.
 #'   \code{NA} indicates an unobserved moment. The relevant moments depend
 #'   on the conduct and ownership.
+#' @param revenueRetentionPre For \code{logit}, an optional positive seller revenue
+#'   retention per product, or a common scalar. Named values match product labels.
+#'   Margins are measured relative to retained revenue. The price coefficient
+#'   uses retained-profit portfolio conditions at the observed prices.
 #' @param diversions Optional k-by-k quantity diversion matrix with
 #'   origins in rows, destinations in columns and diagonal \eqn{-1}.
 #' @param nests A vector of length k assigning products to nests.
@@ -135,7 +139,7 @@ logit <- function(prices, shares, margins, diversions,
                   control.equ,
                   labels = paste("Prod", 1:length(prices), sep = ""),
                   solver = c("nleqslv", "ag"),
-                  ...) {
+                  ..., revenueRetentionPre = NULL) {
   solver <- match.arg(solver)
 
   if (missing(diversions)) {
@@ -172,6 +176,7 @@ logit <- function(prices, shares, margins, diversions,
   result@ownerPost <- ownerToMatrix(result, FALSE)
 
   ## Calculate Demand Slope Coefficients
+  if (!is.null(revenueRetentionPre)) result <- setRetention(result, revenueRetentionPre)
   result <- calcSlopes(result)
 
   ## Calculate marginal cost

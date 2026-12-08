@@ -15,9 +15,15 @@
 #'   shares and elasticities and evaluates both sets of costs at baseline
 #'   prices. A positive value in the ordinary output-market formulation
 #'   indicates incentive to raise price at that point. The result is a
-#'   share-weighted first-order-condition change, rather than a proportional
-#'   price prediction or money per unit. AIDS uses this method when all
-#'   prices are known. The second-score method uses win shares, diversion,
+#'   profit derivative with respect to a product's price, divided by the
+#'   baseline quantity denominator used by its quantity shares. Both states
+#'   use that same denominator. Each product's level margin is weighted by
+#'   its seller's revenue retention and its quantity response to the price.
+#'   On input markets a positive result favors raising the payment.
+#'   AIDS requires all prices. Differentiated Cournot fits that inherit this
+#'   method report the same price-perturbation screen. Their simulated
+#'   equilibrium instead uses quantity first-order conditions. Interpret the
+#'   derivative for a fixed product assortment. The second-score method uses win shares, diversion,
 #'   conditional margins and any additive cost changes in its auction
 #'   screen.
 #' @seealso \code{\link{upp.bertrand}}, \code{\link{upp.cournot}},
@@ -40,39 +46,35 @@ setMethod(
   signature= "Bertrand",
   definition=function(object){
 
-    isParty     <- rowSums( abs(object@ownerPost  - object@ownerPre) ) > 0
-    
-    output <- object@output
-
-    ownerPre    <- object@ownerPre
-    ownerPost   <- object@ownerPost
-
-
-    elastPre       <- elast(object,preMerger=TRUE)
-    pricesPre       <- object@pricePre
-    sharesPre      <- calcShares(object,preMerger=TRUE)
-
-    mcPre       <- object@mcPre
-    mcPost      <- object@mcPost
-
-
-    if(output){
-     marginsPre      <-  1 - mcPre/pricesPre
-      marginsPost      <- 1 - mcPost/pricesPre
+    ownerPre <- object@ownerPre
+    ownerPost <- object@ownerPost
+    isParty <- rowSums(abs(ownerPost - ownerPre)) > 0
+    p <- object@pricePre
+    shares <- calcShares(object, preMerger = TRUE, revenue = FALSE)
+    # Scale quantities and their derivatives by the same baseline market size.
+    if (methods::is(object, "LogitBLP")) {
+      derivative <- elast(object, TRUE, partial = TRUE)
+    } else if (any(p == 0, na.rm = TRUE) && methods::is(object, "Logit") && !methods::is(object, "CES")) {
+      derivative <- numDeriv::jacobian(function(price) {
+        changed <- object
+        changed@pricePre <- price
+        calcShares(changed, TRUE, revenue = FALSE)
+      }, p)
+    } else if (any(p == 0, na.rm = TRUE) && methods::is(object, "Linear") &&
+               !methods::is(object, "LogLin") && !methods::is(object, "AIDS")) {
+      derivative <- object@slopes / sum(calcQuantities(object, TRUE))
+    } else {
+      derivative <- sweep(elast(object, TRUE) * shares, 2L, p, "/")
     }
-    else{
-      marginsPre      <-  mcPre/pricesPre  - 1
-      marginsPost      <- mcPost/pricesPre - 1
-      
+
+    gradient <- function(owner, cost, retention) {
+      shares * diag(owner) * retention +
+        drop((t(derivative) * owner) %*% (retention * (p - cost)))
     }
-    focPre  <-  sharesPre*diag(ownerPre) +(t(elastPre)*ownerPre)  %*% (sharesPre*marginsPre)
-    focPost <-  sharesPre*diag(ownerPost)+(t(elastPre)*ownerPost) %*% (sharesPre*marginsPost)
-
-
-    result <- as.vector(focPost-focPre) #Generalized Pricing Pressure
-
+    direction <- if (object@output) 1 else -1
+    result <- direction * (gradient(ownerPost, object@mcPost, getRetention(object, FALSE)) -
+                           gradient(ownerPre, object@mcPre, getRetention(object, TRUE)))
     names(result) <- object@labels
-
     return(result[isParty])
 
   }

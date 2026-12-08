@@ -70,7 +70,12 @@
 #' and Frechet is three-parameter. Sufficient price, margin,
 #' reserve, and outside share information must be supplied in order to
 #' calibrate the parameters of the specified
-#' distribution. \code{auction2nd.cap} returns an error if insufficient
+#' distribution. Post-merger capacities are summed by bidder ID. Each surviving bidder must
+#' have a unique original row retaining its ID. Acquired bidders have missing
+#' outcomes. Conditional win probabilities are proportional to the adjusted
+#' capacities; multiplying by the purchase probability gives ex ante win shares.
+#' A zero-capacity bidder cannot win and has no conditional payment.
+#' \code{auction2nd.cap} returns an error if insufficient
 #' information is supplied.
 #'
 #' @return \code{auction2nd.cap} returns an instance of class

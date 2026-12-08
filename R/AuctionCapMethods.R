@@ -41,6 +41,27 @@
 NULL
 
 
+# Original bidder rows are the reporting index. Absorbed bidders have no
+# post-merger outcome; surviving bidders keep their own row and label.
+.auction_capacities <- function(object, preMerger) {
+  capacity <- object@capacities
+  if (!preMerger) {
+    pre <- as.character(object@ownerPre)
+    post <- as.character(object@ownerPost)
+    if (anyNA(pre) || anyNA(post) || anyDuplicated(pre) ||
+        !all(unique(post) %in% pre[pre == post]))
+      stop("Each post-merger bidder needs a unique surviving pre-merger bidder row")
+    capacity <- capacity * (1 + object@mcDelta)
+    if (any(!is.finite(capacity) | capacity < 0))
+      stop("Adjusted bidder capacities must be finite and nonnegative")
+    byOwner <- tapply(capacity, post, sum)
+    capacity <- unname(byOwner[match(pre, names(byOwner))])
+  }
+  if (!is.finite(sum(capacity, na.rm = TRUE)) || sum(capacity, na.rm = TRUE) <= 0)
+    stop("Total bidder capacity must be finite and positive")
+  stats::setNames(as.numeric(capacity), object@labels)
+}
+
 setGeneric (
   name= "calcOptimalReserve",
   def=function(object,...){standardGeneric("calcOptimalReserve")}
@@ -256,27 +277,11 @@ setMethod(
   signature= "Auction2ndCap",
   definition=function(object,c,preMerger=TRUE){
 
-    if(missing(c)){
-      if(preMerger){
-        c <- object@reservePre
-        capacities <- sum(object@capacities)
-      }
-      else{
-        c <- object@reservePost
-        capacities <- sum(object@capacities*(1+object@mcDelta))
-      }
-
-
+    capacities <- .auction_capacities(object, preMerger)
+    if (missing(c)) {
+      c <- if (preMerger) object@reservePre else object@reservePost
+      capacities <- sum(capacities, na.rm = TRUE)
     }
-
-    else{
-
-      if(preMerger){capacities <- object@capacities}
-      else{capacities <- tapply(object@capacities*(1+object@mcDelta),object@ownerPost,sum)}
-
-
-    }
-
 
     cdfF = match.fun(object@sellerCostCDF)
     sellerCostParms <- c(list(c),as.list(object@sellerCostParms),
@@ -284,14 +289,8 @@ setMethod(
 
     Fc = do.call(cdfF,sellerCostParms)
     retval = 1-(1-Fc)^capacities
+    if (anyNA(capacities)) retval[is.na(capacities)] <- NA_real_
 
-    if(!preMerger && length(capacities)>1){
-
-      temp <- rep(NA, length(object@ownerPre))
-      temp[object@ownerPre == object@ownerPost] <- retval
-      retval <- temp
-
-    }
     return(retval)
 
   }

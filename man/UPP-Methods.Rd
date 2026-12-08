@@ -35,9 +35,15 @@ The Bertrand method differences the ownership-weighted pricing
   shares and elasticities and evaluates both sets of costs at baseline
   prices. A positive value in the ordinary output-market formulation
   indicates incentive to raise price at that point. The result is a
-  share-weighted first-order-condition change, rather than a proportional
-  price prediction or money per unit. AIDS uses this method when all
-  prices are known. The second-score method uses win shares, diversion,
+  profit derivative with respect to a product's price, divided by the
+  baseline quantity denominator used by its quantity shares. Both states
+  use that same denominator. Each product's level margin is weighted by
+  its seller's revenue retention and its quantity response to the price.
+  On input markets a positive result favors raising the payment.
+  AIDS requires all prices. Differentiated Cournot fits that inherit this
+  method report the same price-perturbation screen. Their simulated
+  equilibrium instead uses quantity first-order conditions. Interpret the
+  derivative for a fixed product assortment. The second-score method uses win shares, diversion,
   conditional margins and any additive cost changes in its auction
   screen.
 }

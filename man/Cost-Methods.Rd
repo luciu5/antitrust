@@ -38,11 +38,15 @@
 \item{preMerger}{If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
 Default is TRUE.}
 
-\item{t}{The capacity profile of each supplier. Default is \sQuote{preMerger} capacities.}
+\item{t}{Capacity auction exposure. By default use the selected ownership
+state's bidder capacities. A scalar gives the cost contribution at that
+exposure. A vector follows original rows or just surviving rows in their
+original order. Conditional costs divide by the corresponding win probability.}
 
 \item{exAnte}{If \sQuote{exAnte} equals TRUE then the
 \emph{ex ante} expected result for each firm is produced, while FALSE produces the
-expected result conditional on each firm winning the auction. Default is FALSE.}
+expected result conditional on each firm winning the auction. The default is
+TRUE for capacity auctions and FALSE for second-score Logit.}
 }
 \description{
 For \code{Auction2ndCap}, \code{calcMC} reports expected winning

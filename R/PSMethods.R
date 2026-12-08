@@ -73,11 +73,8 @@ setMethod(
     else{r    <- object@reservePost}
 
 
-    if(preMerger) { capacities = object@capacities }
-    else {          capacities = tapply(object@capacities*(1+object@mcDelta),object@ownerPost,sum) }
-
-    totCap = sum(capacities)
-
+    capacities <- .auction_capacities(object, preMerger)
+    totCap <- sum(capacities, na.rm = TRUE)
     espIntegrand = function(c,t){
       sellerCostParms <- c(list(c),as.list(object@sellerCostParms),
                            lower.tail=as.list(object@sellerCostCDFLowerTail))
@@ -89,6 +86,7 @@ setMethod(
     retval <- sapply(
       capacities,
       function(t.i) {
+        if (is.na(t.i)) return(NA_real_)
 
         if( r < sellerCostBounds[2]) {
           retval <- integrate(espIntegrand,lower=sellerCostBounds[1],upper=r,
@@ -102,16 +100,10 @@ setMethod(
         return(retval)
       })
 
-    if(!preMerger){
-
-      temp <- rep(NA, length(object@ownerPre))
-      temp[object@ownerPre == object@ownerPost] <- retval
-      retval <- temp
-
+    if (!exAnte) {
+      win <- calcShares(object, preMerger = preMerger, exAnte = TRUE)
+      retval <- ifelse(win > 0, retval / win, NA_real_)
     }
-
-    if(!exAnte){retval <- retval/calcShares(object,preMerger=preMerger,exAnte=TRUE)}
-
     return(retval)
   })
 

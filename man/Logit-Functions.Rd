@@ -32,7 +32,8 @@ logit(
   control.equ,
   labels = paste("Prod", 1:length(prices), sep = ""),
   solver = c("nleqslv", "ag"),
-  ...
+  ...,
+  revenueRetentionPre = NULL
 )
 
 logit.cournot(
@@ -255,6 +256,11 @@ the aggregative-games method.}
 
 \item{...}{Method-specific equilibrium solver arguments, commonly
 passed to the \code{BBsolve} fallback.}
+
+\item{revenueRetentionPre}{For \code{logit}, an optional positive seller revenue
+retention per product, or a common scalar. Named values match product labels.
+Margins are measured relative to retained revenue. The price coefficient
+uses retained-profit portfolio conditions at the observed prices.}
 
 \item{mktElast}{Optional known market elasticity in supported ALM
 constructors; the default \code{NA_real_} leaves that moment missing.}

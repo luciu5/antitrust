@@ -54,7 +54,13 @@ In ordinary Bertrand, the required increase in proportional
   proportional shock for that model, negate the percentages and divide by
   100. The second-score Logit method numerically selects additive cost
   changes that restore merging products' prices under the merger. General
-  Cournot methods use their own quantity-setting equations.
+  Cournot evaluates the change in marginal revenue at baseline plant
+  quantities for each market. The plant-by-market result gives signed cost
+  reductions on affected plants. The market result uses their baseline
+  quantity weights. A cost-relative aggregate divides total required savings
+  by the corresponding baseline cost of those units. Unchanged ownership
+  gives a zero aggregate and an empty plant table. Sequential leader
+  responses require a different screen.
 }
 \seealso{
 \code{\link{cmcr.bertrand}}, \code{\link{cmcr.cournot}},

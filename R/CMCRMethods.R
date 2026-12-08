@@ -26,7 +26,13 @@
 #'   proportional shock for that model, negate the percentages and divide by
 #'   100. The second-score Logit method numerically selects additive cost
 #'   changes that restore merging products' prices under the merger. General
-#'   Cournot methods use their own quantity-setting equations.
+#'   Cournot evaluates the change in marginal revenue at baseline plant
+#'   quantities for each market. The plant-by-market result gives signed cost
+#'   reductions on affected plants. The market result uses their baseline
+#'   quantity weights. A cost-relative aggregate divides total required savings
+#'   by the corresponding baseline cost of those units. Unchanged ownership
+#'   gives a zero aggregate and an empty plant table. Sequential leader
+#'   responses require a different screen.
 #' @seealso \code{\link{cmcr.bertrand}}, \code{\link{cmcr.cournot}},
 #'   \code{\link{upp}}, \code{\link{calcPriceDelta}}
 #' @include ElastMethods.R
@@ -100,49 +106,38 @@ setMethod(
   definition=function(object,market=TRUE,levels=FALSE,rel=c("cost","price")){
 
     rel <- match.arg(rel)
-    owner <- object@ownerPre
-    isParty <- rowSums( abs(object@ownerPost - object@ownerPre) ) > 0
+    if (methods::is(object, "Stackelberg") && (any(object@isLeaderPre) || any(object@isLeaderPost)))
+      stop("The simultaneous Cournot CMCR does not cover sequential leader responses")
 
-    if(market){
-      shares <- calcShares(object,preMerger=TRUE,revenue=FALSE)
-    shares[is.na(shares)] <- 0
-    shares <- owner %*% shares
-    if(any(isParty)) shares <- unique(shares[isParty,,drop=FALSE])
-    if(nrow(shares) == 1 ){shares <- rbind(shares,shares)}
-    mktElast <- elast(object, preMerger= TRUE,market=TRUE)
-
-    denom <--mktElast * colSums(shares)
-    if(rel=="cost" && !levels){ denom <-  denom -  colSums(shares^2)}
-    cmcr <- 2 * apply(shares,2,prod) / denom
-
-    if(levels){
-      
-      cmcr <- cmcr*object@pricePre
-      
+    # The plant FOC contains P'(Q) times the quantities internalized by
+    # its ownership column. Evaluate both ownership states at baseline Q.
+    change <- object@ownerPost - object@ownerPre
+    party <- colSums(abs(change)) > 0
+    q <- object@quantityPre
+    q[!object@productsPre] <- 0
+    totals <- colSums(q)
+    slope <- ifelse(object@demand == "linear", object@slopes,
+                    exp(object@intercepts) * object@slopes * totals^(object@slopes - 1))
+    reduction <- sweep(crossprod(change, q), 2L, -slope, "*")
+    dimnames(reduction) <- dimnames(q)
+    reduction[!object@productsPre] <- NA_real_
+    reduction <- reduction[party, , drop = FALSE]
+    quantity <- q[party, , drop = FALSE]
+    reference <- if (rel == "cost") {
+      matrix(calcMC(object, TRUE)[party], nrow = sum(party), ncol = ncol(q))
+    } else {
+      matrix(rep(object@pricePre, each = sum(party)), nrow = sum(party), ncol = ncol(q))
     }
-    
-   
+    if (market) {
+      affected <- colSums(quantity) > 0
+      total <- colSums(replace(reduction, quantity == 0, 0) * quantity)
+      divisor <- if (levels) colSums(quantity) else colSums(reference * quantity)
+      result <- stats::setNames(numeric(ncol(q)), colnames(q))
+      result[affected] <- total[affected] / divisor[affected]
+    } else {
+      result <- if (levels) reduction else reduction / reference
     }
-    
-    else{ margins<- calcMargins(object,preMerger=TRUE,level=FALSE)
-          if(any(isParty)) margins <- unique(margins[isParty,,drop=FALSE])
-          cmcr <- apply(margins,2,rev)
-          if(rel=="cost" && !levels) {cmcr <- cmcr/(1-margins)}
-          
-          if(levels){
-            
-            cmcr <- t(t(cmcr)*object@pricePre)
-            
-          }
-          
-    }
-    
-    
-    
-    
-    if(!levels){cmcr <- cmcr * 100}
-    
-    return(cmcr)
+    if (levels) result else 100 * result
   })
 
 

@@ -483,31 +483,10 @@ setMethod(
   f = "calcShares",
   signature = "Auction2ndCap",
   definition = function(object, preMerger = TRUE, exAnte = TRUE, revenue = FALSE) {
-    ownerPre <- object@ownerPre
-    ownerPost <- object@ownerPost
-
-    shareInside <- cdfG(object, preMerger = preMerger)
-
-    if (preMerger) {
-      capacities <- object@capacities / sum(object@capacities)
-      names(capacities) <- object@labels
-      if (exAnte) {
-        return((shareInside * capacities))
-      } else {
-        return(capacities)
-      }
-    } else {
-      capacities <- object@capacities * (1 + object@mcDelta)
-      result <- rep(NA, length(object@ownerPre))
-      names(result) <- object@labels
-      result[object@ownerPre == ownerPost] <- tapply(capacities, ownerPost, sum)
-
-      if (exAnte) {
-        return((shareInside * result))
-      } else {
-        return(result)
-      }
-    }
+    capacity <- .auction_capacities(object, preMerger)
+    shares <- capacity / sum(capacity, na.rm = TRUE)
+    if (exAnte) shares <- shares * cdfG(object, preMerger = preMerger)
+    shares
   }
 )
 

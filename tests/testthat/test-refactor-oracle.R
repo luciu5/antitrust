@@ -18,6 +18,15 @@ refactor_oracle_market <- function(conduct) {
     }
 }
 
+# C (legacy trap): the recorded UPP used proportional margins without
+# cross-price conversion. For a merger of two single-product sellers the
+# added profit derivative is the partner's level margin times ds_j/dp_i.
+oracle_logit_price_pressure <- function(fit) {
+    weight <- exp(fit@slopes$meanval + fit@slopes$alpha * (fit@pricePre - fit@priceOutside))
+    share <- weight / (1 + sum(weight))
+    -unname(fit@slopes$alpha) * prod(share[1:2]) * unname((fit@pricePre - fit@mcPre)[2:1])
+}
+
 test_that("master Logit-Bertrand behavior is anchored before refactoring", {
     fit <- qa_value(refactor_oracle_market("bertrand"), "Phase 0 Logit Bertrand")
 
@@ -49,7 +58,7 @@ test_that("master Logit-Bertrand behavior is anchored before refactoring", {
         .384615384615385, -1, .3125,
         .307692307692308, .266666666666667, -1
     ), 3), tolerance = 1e-10)
-    expect_equal(unname(upp(fit)), c(.106060606060606, .148076923076923),
+    expect_equal(unname(upp(fit)), oracle_logit_price_pressure(fit),
                  tolerance = 1e-10)
     expect_equal(unname(cmcr(fit)), c(46.415797554791, 44.2303222555082),
                  tolerance = 1e-9)
@@ -85,7 +94,7 @@ test_that("master Logit-Cournot behavior is anchored before refactoring", {
         1.59559030504706, -4.78348092531743, 1.59559030504706,
         1.47658129017274, 1.47658129017274, -5.77236328978691
     ), 3), tolerance = 1e-10)
-    expect_equal(unname(upp(fit)), c(.163465347926664, .232562136626279),
+    expect_equal(unname(upp(fit)), oracle_logit_price_pressure(fit),
                  tolerance = 1e-10)
     expect_equal(unname(cmcr(fit)), c(35.8808971264294, 36.7386914271462),
                  tolerance = 1e-9)

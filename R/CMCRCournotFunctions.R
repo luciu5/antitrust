@@ -73,7 +73,8 @@ cmcr.cournot <- function(shares,mktElast,
   if(any(mktElast < 0,na.rm=TRUE)) { stop("'mktElast'  must be positive")}
   
   if(party){
-  mcDelta <- rev(shares)/(mktElast-shares)  
+  denom <- if (rel == "cost") mktElast - shares else mktElast
+  mcDelta <- rev(shares) / denom
   names(mcDelta) <- labels
   }
   
