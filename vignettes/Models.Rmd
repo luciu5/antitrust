@@ -354,7 +354,10 @@ $t_i$ and a minimum-cost distribution induced by capacity draws,
 $G_i(c)=1-[1-F(c)]^{t_i}$ when each capacity draw has cost distribution
 $F$. The buyer can set a reserve and use self-supply. The reserve and
 winning price depend on the order statistics and the chance of no trade.
-Capacity changes the distribution as well as the available alternatives.
+After combining capacities by owner and applying any capacity changes, the
+probability of winning conditional on a purchase is $t_i/\sum_j t_j$.
+Multiply by the purchase probability to obtain the supplier's ex ante share.
+Capacities in the cost distribution keep their original scale.
 Use reserve and self-supply information when needed to identify the chosen
 cost family. Higher-dimensional cost distributions generally require
 additional moments. [@WaehrP2003]
@@ -479,6 +482,10 @@ second-score CES price indices retain their historical scaling.
 Producer surplus is revenue net of variable cost. For ordinary output
 price setting with seller revenue retention $r_i$, profits are
 $r_i(p_i-\kappa_i)q_i$, with effective cost $\kappa_i=c_i/r_i$.
+Ordinary Logit-Bertrand calibration uses these retained-profit conditions:
+a sale diverted between two products of one firm can earn a different
+retained margin on each. Supply the baseline retention when fitting observed
+margins.
 For general Cournot, apply the plant variable cost function to its outputs.
 For a capacity auction, distinguish conditional surplus from expected
 surplus per opportunity. Combine producer-surplus change with the negative
@@ -502,7 +509,10 @@ scales by baseline cost and multiplies by 100. For homogeneous
 single-product Cournot firms with baseline shares $s_A,s_B$ and
 absolute market elasticity $|\eta|$, the price-relative firm A reduction
 needed to keep its output unchanged under merger is $s_B/|\eta|$.
-The standalone Cournot tools include share-weighted reductions.
+With several merging firms, replace $s_B$ by the sum of the other parties'
+shares. The fitted Cournot screen applies the ownership change to baseline
+plant quantities in each product market. Its cost-relative aggregate divides
+total savings by the baseline cost of the affected units.
 These are counterfactual break-even cost calculations, separate from
 any observed or claimed efficiencies. [@Farrell2010a; @Jaffe2012; @Werden1996; @Froeb1998]
 

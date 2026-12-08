@@ -131,7 +131,10 @@ vapply(outcomes, function(result) {
 ```
 
 `upp()` measures the change in the pricing first-order condition at the old
-prices. `cmcr()` measures the marginal cost reduction that would restore those
+prices. For an output product, a positive result favors a price increase.
+The calculation values the quantities diverted to each newly owned product
+at that product's retained level margin. A cost saving can reverse the sign.
+`cmcr()` measures the marginal cost reduction that would restore those
 prices under expanded ownership. In the call below, the reductions are shown
 in percent of baseline marginal costs. To impose the full CMCR as a proportional
 cost change, use its negative divided by 100 for each merging product.

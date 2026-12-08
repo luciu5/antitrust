@@ -4,6 +4,10 @@ This development branch documents the fitted workflow and model capabilities
 being prepared for the next CRAN release. The published 0.99.33 release uses
 the direct constructors and its own help pages.
 
+- Recompute fitted Bertrand UPP for unequal product prices, changes in seller retention and input rates. The corrected profit gradient can reverse the direction of pricing pressure.
+- Recompute capacity-auction bidder probabilities and conditional outcomes following capacity changes or reordering of supplier rows. Post-merger capacities are normalized only for the conditional winning shares.
+- Recompute Cournot CMCR for multiple merging firms, unchanged ownership or party-specific price-relative standalone screens. Market cost percentages use the baseline cost of the affected units.
+- Refit observed-margin Logit-Bertrand markets with heterogeneous retention within a portfolio. Demand calibration now uses retained margins before recovering costs and simulating mergers.
 - Correct compensating variation for BLP fits with no outside alternative and for flat and nested CES demand at posted output prices. Recalculate monetary welfare and expenditure percentages for affected analyses.
 - Enforce merging-party eligibility in the 2010 hypothetical monopolist test, count equality at the threshold, and validate general Cournot plant and product indices separately. Input Logit coalitions can optimize over signed rates. Proportional changes require positive baseline rates.
 - Compute general Cournot concentration with the selected state's plant ownership, counting each fully owned firm once per market. The nested CES singleton warning now reports the fitted zero convention.
