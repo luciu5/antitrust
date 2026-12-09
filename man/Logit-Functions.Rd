@@ -326,6 +326,42 @@ Each buyer chooses at most one product. With an outside option,
   to units and compared with ceilings. Supply a margin for a binding
   product when its price first-order condition cannot recover its cost.
 }
+\section{Calibration equations}{
+
+For \code{logit.nests()}, let \eqn{g(i)} be product i's nest,
+\eqn{S_g} its total quantity share, and \eqn{r_i=s_i/S_{g(i)}} the
+within-nest share. With \eqn{u_i=\delta_i+\alpha p_i}, the nest index
+and the two probabilities are
+\deqn{H_g=\sum_{j\in g}\exp(u_j/\sigma_g),\qquad
+r_i=\frac{\exp(u_i/\sigma_{g(i)})}{H_{g(i)}},\qquad
+S_g=\frac{H_g^{\sigma_g}}{O+\sum_h H_h^{\sigma_h}}.}
+The outside weight \eqn{O} is \eqn{\exp(\alpha p_0)} when the outside
+good is present and zero otherwise. At given \eqn{\alpha} and
+\eqn{\sigma}, the exact share inversion relative to a reference good k
+in nest h is
+\deqn{\delta_i=\log(S_{g(i)}/S_h)+\sigma_{g(i)}\log r_i
+-\sigma_h\log r_k-\alpha(p_i-p_k).}
+With an outside good use \eqn{S_h=s_0}, \eqn{r_k=1} and
+\eqn{p_k=p_0}. Otherwise k is \code{normIndex}. In either case its
+mean value is zero.
+
+The inversion is an identity for exactly matched shares.
+\code{logit.nests()} instead fits \eqn{\alpha}, the free mean values,
+and the dissimilarities jointly to shares, margins and any supplied
+diversion ratios. For candidate shares, the quantity elasticity of
+product i with respect to the price of j is
+\deqn{E_{ij}=\alpha p_j\left[\frac{\mathbf{1}_{i=j}}{\sigma_{g(i)}}
+-\mathbf{1}_{g(i)=g(j)}(1/\sigma_{g(i)}-1)r_j-s_j\right].}
+With revenues \eqn{R_i=p_i s_i} and ownership weights
+\eqn{\Omega_{ij}}, the predicted proportional margins \eqn{\hat m_i}
+solve \eqn{R_i\Omega_{ii}+\sum_j \Omega_{ij}E_{ji}R_j\hat m_j=0}.
+Predicted diversion from i to j is
+\eqn{-E_{ji}s_j/(E_{ii}s_i)} for distinct products. The fit restricts
+multi-product dissimilarities to \eqn{[10^{-3},1]}, with the same
+value across those nests when \code{constraint = TRUE}. Singleton
+dissimilarities are one.
+}
+
 \examples{
 # Construct shares and margins for a market of independent firms.
 p <- c(2, 2.2, 2.5)

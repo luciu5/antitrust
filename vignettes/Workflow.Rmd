@@ -202,29 +202,27 @@ The hypothetical monopolist raises the two prices by approximately 10.9% and
 are smaller than the equilibrium merger effects above because the test holds
 C's price fixed.
 
-We can now return to the original efficiency question without committing to
-one estimate of the saving. The figure traces the merger price changes as the
-saving on B's product increases from zero to 25%. A curve crossing the zero
-line would mean that the corresponding product had returned to its original
-price.
+Compare the merger with no saving, a 10% saving and a 25% saving on B's
+product. Each point shows the price change at one of those three savings.
+A point on the zero line means the product has returned to its original price.
 
 ```{r efficiency-figure, fig.width=6.4, fig.height=3.7, fig.alt="Merger price changes as the marginal cost saving for product 2 grows. Product 2's price change falls more quickly than the other products' changes."}
-savings <- seq(0, .25, by = .025)
-sensitivity <- vapply(savings, function(saving) {
-  result <- simulate(fit, counterfactual(
-    ownership = merged_owners, costs = c(0, -saving, 0)
-  ))
-  c(100 * calcPriceDelta(result), CV(result))
-}, numeric(length(prices) + 1))
+savings <- c(0, 10, 25)
+larger_saving <- simulate(fit, counterfactual(
+  ownership = merged_owners, costs = c(Prod2 = -.25)
+))
+price_effects <- 100 * rbind(calcPriceDelta(merged),
+                             calcPriceDelta(efficient_merger),
+                             calcPriceDelta(larger_saving))
 palette <- c("#245b87", "#a43c37", "#437745")
-price_effects <- sensitivity[seq_along(prices), , drop = FALSE]
-matplot(100 * savings, t(price_effects), type = "l", lwd = 2, lty = 1:3,
+matplot(savings, price_effects, type = "b", pch = c(16, 17, 15), lwd = 2, lty = 1:3,
         col = palette, xlab = "Product 2 marginal cost saving (%)",
         ylim = c(min(0, price_effects), 1.27 * max(price_effects)),
-        ylab = "Price change from fitted baseline (%)")
+        ylab = "Price change from fitted baseline (%)", xaxt = "n")
+axis(1, at = savings)
 abline(h = 0, col = "grey65")
 legend("top", inset = .01, legend = products, col = palette, lty = 1:3, lwd = 2,
-       bty = "n", horiz = TRUE)
+       pch = c(16, 17, 15), bty = "n", horiz = TRUE)
 ```
 
 Even at a saving of 25%, B's price remains 2.6% above its original level.
@@ -235,15 +233,16 @@ joint cost reductions required to restore *all* the original prices.
 
 Consumers also buy A and C, so B's price alone cannot tell us whether
 consumers are better off. The second figure shows the compensation they
-would require across the same range of savings. It falls as the saving grows
-but remains positive throughout the plotted range.
+would require in the same three scenarios. Compensation falls as the saving
+grows and remains positive at 25%.
 
 ```{r welfare-figure, fig.width=6.4, fig.height=3.5, fig.alt="Consumer compensation falls as the marginal cost saving for product 2 increases."}
-compensation <- sensitivity[nrow(sensitivity), ]
-plot(100 * savings, compensation, type = "l", lwd = 2,
+compensation <- c(CV(merged), CV(efficient_merger), CV(larger_saving))
+plot(savings, compensation, type = "b", pch = 16, lwd = 2,
      col = "#245b87", xlab = "Product 2 marginal cost saving (%)",
      ylim = range(0, compensation),
-     ylab = "Compensation (currency units)")
+     ylab = "Compensation (currency units)", xaxt = "n")
+axis(1, at = savings)
 abline(h = 0, col = "grey65")
 ```
 

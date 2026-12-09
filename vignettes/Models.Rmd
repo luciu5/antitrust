@@ -139,7 +139,11 @@ $\log q_i=a_i+\sum_j B_{ij}\log p_j$, each $B_{ij}$ is an elasticity. Thus a giv
 quantity along the curve. At the observed market the corresponding diversion
 is $D^q_{ij}=-B_{ji}q_j/(B_{ii}q_i)$. Quantity remains positive at positive
 prices, although the assumption of constant elasticities may be consequential
-for a large merger. The package does not compute CV for log-linear demand.
+for a large merger. With constant marginal cost and a fixed own-price
+elasticity $B_{ii}$, a single-product rival outside the merger keeps its
+optimal price unchanged. Its output expands if the merging firms raise the
+prices of products that are substitutes for its own. The package does not
+compute CV for log-linear demand.
 [@Haefen2002]
 
 ### LA-AIDS, PCAIDS and nested PCAIDS
@@ -154,13 +158,16 @@ Zero row sums make the shares invariant to a common rescaling of prices.
 Budget-share diversion from $i$ to $j$ is therefore $-B_{ji}/B_{ii}$.
 
 To translate a change in spending share into a change in units, we also need
-the response of spending on the market as a whole. With market demand
-elasticity $\eta$, the quantity elasticity used in the pricing equations is
-$E_{ij}=B_{ij}/w_i+w_j(1+\eta)-\mathbf{1}\{i=j\}$. The `aids()`
-constructor uses margins and diversion restrictions to fit the scale of $B$
-and the market elasticity. With observed prices the intercepts follow as
-$w-B\log p$. A custom diversion matrix should respect adding up, price
-homogeneity and any symmetry the application assumes.
+the response of spending on the market as a whole. The `aids()` constructor
+uses margins and diversion restrictions to fit the scale of $B$ and the
+market elasticity $\eta$. When observed margins come from products with
+similar shares, the pricing equations can be nearly collinear and yield
+an implausibly large absolute market elasticity, which can dampen predicted
+price effects. Margins from products with disparate shares or a supplied
+`mktElast` moment can help anchor the estimate. Observed prices identify the
+intercepts. A custom diversion matrix should respect adding up, price
+homogeneity and any symmetry the application assumes. See `?aids` for the
+calibration equations.
 
 Proportionally calibrated AIDS (PCAIDS) instead takes the own-price elasticity
 of one product and the industry elasticity as inputs. It assumes that spending
@@ -672,8 +679,11 @@ Concentration and market definition answer two further questions. The
 Herfindahl–Hirschman Index (HHI) summarizes how sales in a proposed market
 are distributed across owners. Choose the market first, then use a common
 basis for all shares, whether units or revenue. The hypothetical monopolist
-test (HMT) asks whether common control of a *candidate* set would make a
-specified price increase profitable with outsiders' actions held fixed.
+test (`HypoMonTest()`) asks whether common control of a *candidate* set
+would make a specified price increase profitable with outsiders' actions
+held fixed.
+Because the test evaluates a fitted demand system, the candidate set can
+include only products represented in the market being tested.
 The package's 2023 option looks for a qualifying increase on any candidate
 product. Its 2010 option looks among the merging parties' products in that
 set. An increase equal to the threshold qualifies. In an input market the

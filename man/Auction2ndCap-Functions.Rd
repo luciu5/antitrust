@@ -108,6 +108,62 @@ payment. Results retain the original row order. Each surviving bidder
 must keep its ID on one original row, and acquired rows have missing
 outcomes.
 }
+\section{Calibration equations}{
+
+Let \eqn{F_\theta(c)} be the cost probability evaluated by the
+selected distribution and \eqn{f_\theta(c)} its density function.
+Bidder i has capacity \eqn{t_i}, total capacity is
+\eqn{T=\sum_i t_i}, and the buyer's reserve is r. The distribution
+of a bidder's lowest cost, the purchase probability and the
+unconditional probability of winning are
+\deqn{G_i(c)=1-[1-F_\theta(c)]^{t_i},\qquad
+Q(r)=1-[1-F_\theta(r)]^T,\qquad W_i(r)=\frac{t_i}{T}Q(r).}
+
+Write \eqn{S(c)=1-F_\theta(c)} and let L and U be the
+distribution bounds. With \eqn{u=\min(r,U)}, the expected cost and
+profit contributions per procurement opportunity are
+\deqn{C_i(r)=\int_L^u c\,t_i f_\theta(c)S(c)^{T-1}\,dc,\qquad
+\Pi_i(r)=\int_L^u \left[S(c)^{T-t_i}-S(c)^T\right]dc.}
+Dividing their sum by the win probability gives the fitted price
+conditional on winning. The fitted proportional margin is the
+conditional profit divided by that price.
+\deqn{\hat p_i=\frac{C_i(r)+\Pi_i(r)}{W_i(r)},\qquad
+\hat m_i=\frac{\Pi_i(r)}{C_i(r)+\Pi_i(r)}.}
+The same moments apply to all cost families. For observed margins
+\eqn{m_i}, conditional prices \eqn{p_i}, and purchase frequency
+\eqn{Q_{\mathrm{obs}}}, the fit minimizes
+\deqn{\sum_i(m_i-\hat m_i)^2+\sum_i(1-\hat p_i/p_i)^2+
+(Q_{\mathrm{obs}}-Q(r))^2.}
+Missing residuals are omitted. The fit holds a supplied reserve fixed
+and otherwise estimates it together with \eqn{\theta}.
+
+The parameter order and probability calls for the five choices are
+\describe{
+  \item{\code{punif}}{Lower and upper cost bounds. Its probability on
+    that interval is \eqn{(c-L)/(U-L)}.}
+  \item{\code{pexp}}{Rate \eqn{\lambda}. On nonnegative costs its
+    probability is \eqn{1-\exp(-\lambda c)}.}
+  \item{\code{pweibull}}{Shape k and scale \eqn{\lambda}. On
+    nonnegative costs its probability is
+    \eqn{1-\exp[-(c/\lambda)^k]}.}
+  \item{\code{pgumbel}}{Location and scale, with bounds
+    \eqn{(-\infty,\infty)}. The call uses \code{lower.tail = FALSE}.}
+  \item{\code{pfrechet}}{Location, scale and shape, with the
+    fitted location as the lower bound. The call uses
+    \code{lower.tail = FALSE}.}
+}
+The first three calls use \code{lower.tail = TRUE}. For Gumbel and
+Frechet, the probability and density functions must be available to
+the caller because the constructor looks them up by name.
+
+At an interior reserve with positive density, the buyer's implied
+self-supply value v is recovered from
+\deqn{v=r+\frac{\sum_i[S(r)^{T-t_i}-S(r)^T]}
+{T f_\theta(r)S(r)^{T-1}}.}
+Reserve reoptimization minimizes expected buyer cost,
+\eqn{v[1-Q(r)]+\sum_i[C_i(r)+\Pi_i(r)]}, using the fitted value v.
+}
+
 \examples{
 # A acquires B. The reserve and the bounds of the uniform costs are unknown.
 result <- auction2nd.cap(

@@ -208,6 +208,37 @@ to check whether the nesting parameters are between 0 and 1. The value
 of the nesting parameters may be obtained from calling either the \sQuote{summary} or
 \sQuote{getNestsParms} functions.
 }
+\section{Calibration equations}{
+
+Let \eqn{w_i} be product i's budget share and \eqn{B_{ij}} its
+share slope with respect to the log price of j. With industry price
+elasticity \eqn{\eta}, the quantity elasticity matrix used in
+Bertrand pricing is
+\deqn{E_{ij}=\frac{B_{ij}}{w_i}+(1+\eta)w_j-\mathbf{1}_{i=j}.}
+At observed prices, the share intercept vector is
+\eqn{w-B\log p}. Predicted proportional margins \eqn{\hat m_j} solve
+\eqn{\Omega_{ii}w_i+\sum_j\Omega_{ij}E_{ji}w_j\hat m_j=0},
+where \eqn{\Omega_{ij}} weights j's profit in i's pricing decision.
+
+In \code{aids()}, write \eqn{D_{ij}} for budget-share diversion from i
+to j and \eqn{b_i=B_{ii}}. For the reference product k with nonzero
+diversion links, the candidate slopes are
+\deqn{b_i=b_k D_{ki}/D_{ik},\qquad B_{ji}=-b_iD_{ij}.}
+The fit chooses \eqn{b_k} and \eqn{\eta} using relative margin
+residuals, pairwise symmetry residuals and the supplied
+\code{mktElast} moment, when available.
+
+Adding up requires zero column sums of \eqn{B}, homogeneity requires
+zero row sums, and Slutsky symmetry requires \eqn{B=B^\top}.
+For the conditional budget-share system, the expenditure-normalized
+compensated substitution matrix is
+\deqn{K_{ij}=B_{ij}+w_iw_j-\mathbf{1}_{i=j}w_i.}
+Its symmetry follows from that of \eqn{B}. Demand curvature requires
+\eqn{K} to be negative semidefinite at the shares being evaluated.
+The calibration penalizes departures from symmetry for custom
+diversion and does not impose the full curvature restriction.
+}
+
 \examples{
 ## Repeatable starts for the three distinct AIDS calibration routes.
 price_start <- rep(0, 3)

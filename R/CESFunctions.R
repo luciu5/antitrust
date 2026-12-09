@@ -73,6 +73,38 @@
 #'   margins that distinguish substitution within and across groups.
 #'   For a singleton there is no within-group substitution to measure,
 #'   and \code{CESNests} stores zero for that parameter.
+#'
+#' @section Calibration equations:
+#' For \code{ces.nests()}, let \eqn{w_i} be the expenditure share of
+#' product i, \eqn{S_g=\sum_{i\in g}w_i} the nest share, and
+#' \eqn{r_i=w_i/S_{g(i)}} the within-nest share. The candidate quantity
+#' elasticities and the Bertrand pricing residual for product i are
+#' \deqn{E_{ij}=(\sigma_{g(i)}-\gamma)\mathbf{1}_{g(i)=g(j)}r_j
+#' +(\gamma-1)w_j-\sigma_{g(i)}\mathbf{1}_{i=j},\qquad
+#' \Omega_{ii}w_i+\sum_j\Omega_{ij}E_{ji}w_jm_j.}
+#' Here \eqn{\Omega_{ij}} is the ownership weight on j's profit in i's
+#' pricing decision and \eqn{m_j} is j's observed proportional margin.
+#' The optimizer minimizes squared product-weighted residuals on the
+#' products with margins for their ownership-weighted pricing equations.
+#' It imposes \eqn{\sigma_g>\gamma>1} for multi-product nests and by
+#' default fits a common \eqn{\sigma_g} across them. Singleton parameters
+#' are stored as zero.
+#'
+#' To invert the shares, let \eqn{a_i} be the quality weight and set
+#' \eqn{H_g=\sum_{i\in g}a_i p_i^{1-\sigma_g}} and
+#' \eqn{\kappa_g=(1-\gamma)/(1-\sigma_g)}. The within-nest share
+#' and the nest share relative to a reference nest h obey
+#' \deqn{r_i=\frac{a_i p_i^{1-\sigma_{g(i)}}}{H_{g(i)}},\qquad
+#' \frac{S_g}{S_h}=\frac{H_g^{\kappa_g}}{H_h^{\kappa_h}}.}
+#' After fitting the elasticities, these equations give
+#' \deqn{a_i=r_i p_i^{\sigma_{g(i)}-1}
+#' \left(H_h^{\kappa_h}\frac{S_{g(i)}}{S_h}\right)^{1/\kappa_{g(i)}}.}
+#' With an outside good the reference nest is the outside singleton,
+#' with share \eqn{S_h=1-\sum_i w_i} and weight
+#' \eqn{H_h^{\kappa_h}=p_0^{1-\gamma}}. Otherwise use product k at
+#' \code{normIndex} in nest h, set \eqn{a_k=1}, and evaluate
+#' \eqn{H_h=p_k^{1-\sigma_h}/r_k}.
+#'
 #' @return \code{ces()}, \code{ces.alm()} and \code{ces.nests()} return
 #'   \code{\linkS4class{CES}}, \code{\linkS4class{CESALM}} and
 #'   \code{\linkS4class{CESNests}} results, respectively. The Cournot

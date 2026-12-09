@@ -9,6 +9,14 @@ data are too limited for a full simulation, measures of diversion, pricing
 pressure and compensating marginal cost reductions can still help evaluate
 the likely effects of common ownership.
 
+## Where to start
+
+Run your first merger in [Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd),
+compare theory and conduct in [Models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd),
+or learn to extend the package in [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd).
+The [R-universe package page](https://luciu5.r-universe.dev/antitrust) has the
+rendered guides and the source revision used to build them.
+
 ## Installation
 
 Install the published 0.99.33 release from CRAN. Its help pages and direct model
@@ -27,10 +35,6 @@ Pandoc available, and request the vignettes when installing from GitHub.
 install.packages("remotes")
 remotes::install_github("luciu5/antitrust", build_vignettes = TRUE)
 ```
-
-The [R-universe development build](https://luciu5.r-universe.dev/antitrust) lists
-the rendered guides and the source revision used to build them. You can read
-the guides there without installing R or Pandoc.
 
 If you are installing several companion packages together, the
 [shared installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)

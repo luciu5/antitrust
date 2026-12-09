@@ -122,6 +122,6 @@ reference:
   - setRetention
 - title: Compatibility and relocated interfaces
   contents:
-  - antitrust-deprecated
+  - antitrust_shiny
   - antitrust_shiny-deprecated
   - vertical.barg
