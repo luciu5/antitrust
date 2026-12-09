@@ -95,7 +95,7 @@
 #' result <- linear(c(2.9, 3.4, 2.2), c(650, 998, 1801),
 #'   c(.435, .417, .370), ownerPre = c("A", "B", "C"),
 #'   ownerPost = c("A", "A", "C"))
-#' result@pricePost
+#' calcPrices(result, preMerger = FALSE)
 #'
 #' @include HHIFunctions.R
 NULL

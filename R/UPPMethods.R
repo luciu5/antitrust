@@ -36,6 +36,8 @@
 #' merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
 #' # Positive pressure at the original prices favors a price increase.
 #' upp(merged)
+#' @details This comparison requires a solved proposal. With a fitted
+#'   market, first call \code{\link{simulate}} on the fit and the counterfactual.
 #' @include HHIMethods.R
 #' @keywords methods
 NULL

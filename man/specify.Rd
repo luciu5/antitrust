@@ -92,7 +92,7 @@ fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),
   ownerPre = c("A", "B", "C"),
   parameters = list(alpha = -2, meanval = c(.6, .4, .2)),
   insideSize = 100)
-fit@parameters$alpha
+coef(fit)$alpha
 }
 \seealso{
 \code{\link{supportedModels}}, \code{\link{sim}},

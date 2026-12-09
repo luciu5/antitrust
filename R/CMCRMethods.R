@@ -45,6 +45,8 @@
 #' merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
 #' # Required cost saving for each merging product, in percent of its baseline cost.
 #' cmcr(merged, rel = "cost")
+#' @details This comparison requires a solved proposal. With a fitted
+#'   market, first call \code{\link{simulate}} on the fit and the counterfactual.
 #' @include ElastMethods.R
 #' @keywords methods
 NULL

@@ -21,6 +21,9 @@
 #'   shares. It then reports a share-scaled measure. General Cournot
 #'   subtracts modeled plant variable cost from plant revenues.
 #' @seealso \code{\link{CV}}, \code{\link{calcVC}}, \code{\link{calcRevenues}}
+#' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
+#'   baseline with the underlying model's usual options. For post-merger
+#'   outcomes, use the model returned by \code{\link{simulate}}.
 #' @include PriceDeltaMethods.R
 #' @keywords methods
 NULL

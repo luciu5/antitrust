@@ -101,6 +101,13 @@ methods::extends("CES", "Logit")
 methods::showMethods("simulate", classes = "AntitrustFit")
 ```
 
+An `AntitrustFit` contains its economic model in the `@model` slot. The
+baseline methods delegate to that model with `preMerger = TRUE`, so
+`calcMargins(fit)` uses the same economic calculation as
+`calcMargins(fit@model, preMerger = TRUE)`. The slot is available to
+extensions that need the model object itself. A different `StructuralFit`
+subclass can have its own state, units and methods.
+
 For result objects, `calcPrices()` and `calcMargins()` are the public price
 and margin interfaces. Other important generics include `calcShares()`,
 `calcQuantities()`, `elast()`, `diversion()`, `upp()`, `cmcr()`, `CV()`,

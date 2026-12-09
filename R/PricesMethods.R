@@ -9,8 +9,8 @@
 #'   competition the market price follows from total output. In an auction
 #'   the reported price is an expected payment, whose interpretation depends
 #'   on whether it is conditional on winning.
-#' @param object A fitted demand/conduct model or simulated result. For an
-#'   \code{AntitrustFit}, pass its \code{@model}.
+#' @param object An \code{AntitrustFit} for the baseline market, or a
+#'   model result for the selected pre- or post-merger state.
 #' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
 #' @param exAnte For auction methods, TRUE weights transaction prices by
 #'   win probabilities. FALSE gives the expected price conditional on the
@@ -27,14 +27,17 @@
 #'   Cournot/Stackelberg prices are one per product, not per plant. The
 #'   AIDS method returns missing price levels if prices were not supplied.
 #'
-#' @details For a simulated result, \code{@pricePre} and \code{@pricePost}
-#'   contain the stored prices. \code{calcPrices()} can solve again using the
-#'   model's state and solver settings. An inactive product can have an
+#' @details \code{calcPrices()} can solve again using the model's state and
+#'   solver settings, including on a fit specified with an observed baseline.
+#'   \code{\link{calcPriceDelta}} compares the stored prices of a simulation. An inactive product can have an
 #'   \code{NA} level. For signed input-market rates, price differences in
 #'   levels remain interpretable even when proportional changes cannot be
 #'   calculated.
 #' @seealso \code{\link{calcPriceDelta}}, \code{\link{calcMargins}},
 #'   \code{\link{simulate}}, \code{\link{calcPricesHypoMon}}
+#' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
+#'   baseline with the underlying model's usual options. For post-merger
+#'   outcomes, use the model returned by \code{\link{simulate}}.
 #' @include AuctionCapMethods.R
 #' @include BargainingClasses.R
 #' @keywords methods

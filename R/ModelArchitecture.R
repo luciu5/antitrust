@@ -65,9 +65,11 @@ setMethod(
 #'
 #' An \code{AntitrustFit} keeps the demand and conduct assumptions, observed
 #' market and structural parameters together so that several proposals can
-#' be evaluated from the same starting point. Its \code{model} slot holds
-#' the economic model used by the result methods. A one-step simulation
-#' returns an instance of that model's result class, such as \code{Logit}.
+#' be evaluated from the same starting point. Pass the fit directly to
+#' baseline methods such as \code{\link{calcMC}} and \code{\link{diversion}}.
+#' Use \code{coef(fit)} to retrieve its stored structural parameters.
+#' For price changes and welfare comparisons, pass the proposal to
+#' \code{\link{simulate}} and apply the result methods to the solved market.
 #' @slot spec An \code{antitrust_model_spec} object.
 #' @slot model The calibrated existing S4 model state.
 #' @slot parameters Structural parameters recovered by calibration.
@@ -85,6 +87,17 @@ setClass(
         diagnostics = list()
     )
 )
+
+#' @rdname AntitrustFit-class
+#' @param object An \code{AntitrustFit}.
+#' @param ... Reserved for the \code{coef()} generic.
+#' @return \code{coef()} returns the stored list of structural parameters,
+#'   with the elements and dimensions used by this demand and conduct model.
+#' @importFrom stats coef
+#' @export
+coef.AntitrustFit <- function(object, ...) {
+    object@parameters
+}
 
 #' @rdname initialize_baseline_state
 #' @export
@@ -266,8 +279,8 @@ setMethod(
 #' margins <- 1 / (3 * prices * (1 - firm_share))
 #' fit <- calibrate("logit", "bertrand", prices = prices, shares = shares,
 #'   margins = margins, ownerPre = c("A", "A", "B", "C"), insideSize = 80)
-#' calcMC(fit@model)
-#' fit@parameters$alpha
+#' calcMC(fit)
+#' coef(fit)$alpha
 #' @export
 calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
                       margins = NULL,
@@ -584,7 +597,7 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #'   ownerPre = c("A", "B", "C"),
 #'   parameters = list(alpha = -2, meanval = c(.6, .4, .2)),
 #'   insideSize = 100)
-#' fit@parameters$alpha
+#' coef(fit)$alpha
 #' @export
 specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
                     shares = NULL, margins = NULL, quantities = NULL,
@@ -1276,7 +1289,7 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   parameters = list(alpha = alpha, meanval = log(shares / .1) -
 #'                       alpha * (rates - 1)), baseline = "observed")
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-#' data.frame(before = rates, after = result@pricePost,
+#' data.frame(before = rates, after = rates + calcPriceDelta(result, levels = TRUE),
 #'   change = calcPriceDelta(result, levels = TRUE))
 #' @importFrom stats simulate
 #' @export
@@ -1537,7 +1550,7 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
 #'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
 #'   ownerPre = c("A", "B", "C"), insideSize = 100)
 #' revised <- update(fit, margins = c(.38, .35, .30))
-#' revised@parameters$alpha
+#' coef(revised)$alpha
 #' @export
 #' @exportS3Method stats::update AntitrustFit
 update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
@@ -1603,7 +1616,7 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
 #'   parameters = list(alpha = -2, meanval = c(.6, .4, .2)),
 #'   insideSize = 100)
 #' cournot_fit <- respecify(fit, conduct = "cournot")
-#' cournot_fit@spec$id
+#' summary(cournot_fit)$spec$id
 #' @export
 setGeneric("respecify", function(object, ...) standardGeneric("respecify"))
 

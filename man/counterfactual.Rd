@@ -107,7 +107,7 @@ fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
   reference_margin = .2, seed = 7)
 saving <- counterfactual(costs = c(-.05, -.05, 0, 0, 0))
-quality <- setNames(.08, fit@model@labels[2])
+quality <- setNames(.08, names(calcMargins(fit))[2])
 together <- combine_counterfactuals(saving, counterfactual(quality = quality))
 calcPriceDelta(simulate(fit, together), levels = TRUE)
 # Let firms adjust to the saving before product 2 improves.

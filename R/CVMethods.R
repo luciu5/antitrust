@@ -54,6 +54,8 @@
 #' merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
 #' # Compensation across the whole market, in the same currency as prices.
 #' CV(merged)
+#' @details This comparison requires a solved proposal. With a fitted
+#'   market, first call \code{\link{simulate}} on the fit and the counterfactual.
 #' @include CMCRMethods.R
 #' @keywords methods
 NULL

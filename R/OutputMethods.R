@@ -8,8 +8,8 @@
 #'   follow units and revenue shares to follow expenditure. For auctions,
 #'   the denominator can include opportunities on which the buyer made
 #'   no purchase.
-#' @param object A fitted model or simulated result with an applicable method.
-#'   For an \code{AntitrustFit}, pass its \code{@model}.
+#' @param object An \code{AntitrustFit} for the baseline market, or a
+#'   model result for the selected pre- or post-merger state.
 #' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
 #' @param revenue TRUE for revenue shares, FALSE for quantity shares.
 #'   Supply it explicitly when comparing models. The usual default is FALSE;
@@ -46,6 +46,9 @@
 #'   require an opportunity scale for market totals.
 #' @seealso \code{\link{calcPrices}}, \code{\link{calcMargins}},
 #'   \code{\link{getParms}}, \code{\linkS4class{AntitrustFit}}
+#' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
+#'   baseline with the underlying model's usual options. For post-merger
+#'   outcomes, use the model returned by \code{\link{simulate}}.
 #' @include PSMethods.R
 #' @keywords methods
 NULL

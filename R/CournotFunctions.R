@@ -121,13 +121,13 @@
 #' result <- cournot(price, matrix(quantities, ncol = 1),
 #'   margins = matrix(margins, ncol = 1), ownerPre = before,
 #'   ownerPost = after)
-#' result@pricePost
+#' calcPrices(result, preMerger = FALSE)
 #' leader <- matrix(c(FALSE, FALSE, TRUE), ncol = 1)
 #' result_leader <- stackelberg(price, matrix(quantities, ncol = 1),
 #'   margins = matrix(margins, ncol = 1), ownerPre = before,
 #'   ownerPost = after, isLeaderPre = leader,
 #'   isLeaderPost = matrix(TRUE, nrow = n, ncol = 1))
-#' result_leader@pricePost
+#' calcPrices(result_leader, preMerger = FALSE)
 #'
 #' @include CMCRCournotFunctions.R
 

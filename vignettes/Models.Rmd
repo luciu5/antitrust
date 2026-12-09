@@ -385,7 +385,7 @@ bm <- drop(solve(ownership * t(J), -bs)) / bp
 blp <- calibrate("blp", "bertrand", prices = bp, shares = bs, margins = bm,
                  ownerPre = bo, s0 = 1 - sum(bs), integration = "provided",
                  draws = draws, integrationWeights = weights)
-unlist(blp@parameters[c("alphaMean", "sigma")])
+unlist(coef(blp)[c("alphaMean", "sigma")])
 profileBLP(blp, c(0, .4, .8, 1.2))
 ```
 
@@ -394,7 +394,7 @@ dispersion of .8 used to generate the market therefore imply an average
 price coefficient of −4.6. The margin objective is smallest near the
 generating dispersion. If the profile were almost flat between zero and .8,
 the same shares and margins would give little reason to prefer heterogeneous
-over homogeneous demand. Inspect `blp@diagnostics$identification` for the
+over homogeneous demand. Inspect `summary(blp)$diagnostics$identification` for the
 sensitivity of the margin equations and check how much weight the fitted
 distribution puts on positive price coefficients in an output market.
 An identical-ownership warning at calibration refers to the unchanged
@@ -520,18 +520,17 @@ price_games <- list(
   Atomistic = calibrate_conduct("moncom", cm)
 )
 baseline_check <- function(fit) {
-  c(margin_1_pct = 100 * unname(calcMargins(fit@model)[1]),
-    max_share_error_pp = 100 * max(abs(calcShares(fit@model) - cs)))
+  c(margin_1_pct = 100 * unname(calcMargins(fit)[1]),
+    max_share_error_pp = 100 * max(abs(calcShares(fit) - cs)))
 }
 knitr::kable(round(t(vapply(price_games, baseline_check, numeric(2))), 4))
 
 compare <- function(fit) {
   result <- simulate(fit, proposal)
-  c(alpha = unname(fit@parameters$alpha),
-    cost_2 = unname(calcMC(result)[2]),
+  c(alpha = unname(coef(fit)$alpha),
+    cost_2 = unname(calcMC(fit)[2]),
     price_1_change_pct = 100 * unname(calcPriceDelta(result)[1]),
-    basket_change_pct = 100 * (sum(cs * result@pricePost) /
-                                 sum(cs * result@pricePre) - 1))
+    basket_change_pct = 100 * calcPriceDelta(result, market = TRUE, index = "laspeyres"))
 }
 knitr::kable(round(t(vapply(price_games, compare, numeric(4))), 3))
 ```

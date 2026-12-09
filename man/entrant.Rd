@@ -10,7 +10,7 @@ entrant(label, meanval, cost, priceStart, ...)
 \item{label}{A product label distinct from those of the incumbents.}
 
 \item{meanval}{The entrant's demand parameter on the same scale as the
-incumbents' \code{fit@parameters$meanval}. For standard flat Logit this
+incumbents' \code{coef(fit)$meanval}. For standard flat Logit this
 is the product's utility intercept. For CES it is a positive demand
 weight.}
 
@@ -35,6 +35,6 @@ equilibrium with the new firm.
 \examples{
 fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
-new_product <- entrant("C", meanval = fit@parameters$meanval[2], cost = 1, priceStart = 2.2)
+new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1, priceStart = 2.2)
 calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
 }

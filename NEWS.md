@@ -1,5 +1,7 @@
 # antitrust 0.99.43.9000
 
+- Baseline prices, margins, marginal costs, shares, quantities, revenues, producer surplus, elasticities and diversion can be calculated directly on an `AntitrustFit`. `coef(fit)` retrieves its structural parameters. Requests for post-merger outcomes, price changes, compensating variation, UPP or CMCR on a fit now direct the caller to simulate a proposal.
+
 This development branch documents the fitted workflow and model capabilities
 being prepared for the next CRAN release. The published 0.99.33 release uses
 the direct constructors and its own help pages.

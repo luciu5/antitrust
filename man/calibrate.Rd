@@ -115,8 +115,8 @@ firm_share <- c(.40, .40, .23, .17)
 margins <- 1 / (3 * prices * (1 - firm_share))
 fit <- calibrate("logit", "bertrand", prices = prices, shares = shares,
   margins = margins, ownerPre = c("A", "A", "B", "C"), insideSize = 80)
-calcMC(fit@model)
-fit@parameters$alpha
+calcMC(fit)
+coef(fit)$alpha
 }
 \seealso{
 \code{\link{supportedModels}}, \code{\link{simulate}},

@@ -5,8 +5,8 @@
 #'
 #' @description Evaluate the conduct-specific margin or markdown at a
 #'   model's baseline or counterfactual state.
-#' @param object A fitted model or simulated result. For an
-#'   \code{AntitrustFit}, pass its \code{@model}.
+#' @param object An \code{AntitrustFit} for the baseline market, or a
+#'   model result for the selected pre- or post-merger state.
 #' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
 #' @param level TRUE returns margins in money per unit; FALSE scales by
 #'   price. Defaults to FALSE in ordinary price/quantity games, capacity
@@ -28,6 +28,9 @@
 #'   the fit.
 #' @seealso \code{\link{calcMC}}, \code{\link{calcDiagnostics}},
 #'   \code{\link{calcProducerSurplus}}
+#' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
+#'   baseline with the underlying model's usual options. For post-merger
+#'   outcomes, use the model returned by \code{\link{simulate}}.
 #' @include CostMethods.R
 #' @keywords methods
 NULL

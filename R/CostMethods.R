@@ -40,7 +40,9 @@
 #' \emph{ex ante} expected result for each firm is produced, while FALSE produces the
 #' expected result conditional on each firm winning the auction. The default is
 #' TRUE for capacity auctions and FALSE for second-score Logit.
-#' @param t Capacity auction exposure. By default use the selected ownership
+#' @param t Capacity auction exposure. On an \code{AntitrustFit}, supply
+#'   it by name, as in \code{calcMC(fit, t = 0.2)}. The second positional
+#'   argument on a fit is \code{preMerger}. By default use the selected ownership
 #'   state's bidder capacities. A scalar gives the cost contribution at that
 #'   exposure. A vector follows original rows or just surviving rows in their
 #'   original order. Conditional costs divide by the corresponding win probability.
@@ -56,6 +58,9 @@
 #'   additional unit of output.
 #' @seealso \code{\link{calcMargins}}, \code{\link{calcProducerSurplus}},
 #'   \code{\link{setRetention}}, \code{\link{compound_cost_shocks}}
+#' @details On an \code{\linkS4class{AntitrustFit}}, \code{calcMC()} uses
+#'   the model's pre-merger cost calculation. To evaluate a cost change,
+#'   call it on the relevant \code{\link{simulate}} result.
 #' @include PricesMethods.R
 #' @keywords methods
 NULL

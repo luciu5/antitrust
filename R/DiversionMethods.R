@@ -41,7 +41,10 @@
 #'   margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
 #'   insideSize = 100)
 #' # Of every 100 units A loses after a small price increase, how many go to B?
-#' 100 * diversion(fit@model, revenue = FALSE)[1, 2]
+#' 100 * diversion(fit, revenue = FALSE)[1, 2]
+#' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
+#'   baseline with the underlying model's usual options. For post-merger
+#'   outcomes, use the model returned by \code{\link{simulate}}.
 #' @include UPPMethods.R
 #' @keywords methods
 NULL

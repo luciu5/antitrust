@@ -3,13 +3,28 @@
 \docType{class}
 \name{AntitrustFit-class}
 \alias{AntitrustFit-class}
+\alias{coef.AntitrustFit}
 \title{A calibrated structural model}
+\usage{
+\method{coef}{AntitrustFit}(object, ...)
+}
+\arguments{
+\item{object}{An \code{AntitrustFit}.}
+
+\item{...}{Reserved for the \code{coef()} generic.}
+}
+\value{
+\code{coef()} returns the stored list of structural parameters,
+  with the elements and dimensions used by this demand and conduct model.
+}
 \description{
 An \code{AntitrustFit} keeps the demand and conduct assumptions, observed
 market and structural parameters together so that several proposals can
-be evaluated from the same starting point. Its \code{model} slot holds
-the economic model used by the result methods. A one-step simulation
-returns an instance of that model's result class, such as \code{Logit}.
+be evaluated from the same starting point. Pass the fit directly to
+baseline methods such as \code{\link{calcMC}} and \code{\link{diversion}}.
+Use \code{coef(fit)} to retrieve its stored structural parameters.
+For price changes and welfare comparisons, pass the proposal to
+\code{\link{simulate}} and apply the result methods to the solved market.
 }
 \section{Slots}{
 

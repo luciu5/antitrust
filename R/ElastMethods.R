@@ -37,7 +37,10 @@
 #'   margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
 #'   insideSize = 100)
 #' # A 1% increase in the price of A changes demand for B by about this percent.
-#' elast(fit@model)[2, 1]
+#' elast(fit)[2, 1]
+#' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
+#'   baseline with the underlying model's usual options. For post-merger
+#'   outcomes, use the model returned by \code{\link{simulate}}.
 #' @include DiversionMethods.R
 #' @keywords methods
 NULL

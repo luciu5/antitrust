@@ -39,6 +39,8 @@
 #'   missing product changes for nonpositive baseline prices.
 #' @seealso \code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
 #'   \code{\link{summary-methods}}
+#' @details This comparison requires a solved proposal. With a fitted
+#'   market, first call \code{\link{simulate}} on the fit and the counterfactual.
 #' @include ParamsMethods.R
 #' @keywords methods
 NULL

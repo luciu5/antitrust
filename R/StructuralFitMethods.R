@@ -61,3 +61,110 @@ setMethod("simulate", "StructuralFit", function(object, ...) {
 setMethod("calcDiagnostics", "AntitrustFit", function(object, ...) {
     calcDiagnostics(object@model, ...)
 })
+
+.require_fit_baseline <- function(preMerger) {
+    if (!isTRUE(preMerger)) {
+        stop("An AntitrustFit describes the baseline market (preMerger = TRUE). ",
+             "For a post-merger result, call simulate(fit, counterfactual(...)) ",
+             "and use the solved model.", call. = FALSE)
+    }
+}
+
+#' @rdname Prices-Methods
+#' @export
+setMethod("calcPrices", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcPrices(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Margins-Methods
+#' @param ... Arguments passed to the fitted market's model-specific method.
+#' @export
+setMethod("calcMargins", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcMargins(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Cost-Methods
+#' @param ... Arguments passed to the fitted market's model-specific method.
+#' @export
+setMethod("calcMC", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcMC(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Output-Methods
+#' @export
+setMethod("calcShares", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcShares(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Output-Methods
+#' @export
+setMethod("calcQuantities", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcQuantities(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Output-Methods
+#' @export
+setMethod("calcRevenues", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcRevenues(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname PS-methods
+#' @param ... Arguments passed to the fitted market's model-specific method.
+#' @export
+setMethod("calcProducerSurplus", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    calcProducerSurplus(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Elast-Methods
+#' @param ... Arguments passed to the fitted market's model-specific method.
+#' @export
+setMethod("elast", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    elast(object@model, preMerger = TRUE, ...)
+})
+
+#' @rdname Diversion-Methods
+#' @param ... Arguments passed to the fitted market's model-specific method.
+#' @export
+setMethod("diversion", "AntitrustFit", function(object, preMerger = TRUE, ...) {
+    .require_fit_baseline(preMerger)
+    diversion(object@model, preMerger = TRUE, ...)
+})
+
+.fit_requires_counterfactual <- function(method) {
+    stop(method, "() requires a counterfactual. ",
+         "Call simulate(fit, counterfactual(...)) and use the solved model.",
+         call. = FALSE)
+}
+
+#' @rdname PriceDelta-Methods
+#' @export
+setMethod("calcPriceDelta", "AntitrustFit", function(object, ...) {
+    .fit_requires_counterfactual("calcPriceDelta")
+})
+
+#' @rdname CV-Methods
+#' @export
+setMethod("CV", "AntitrustFit", function(object, ...) {
+    .fit_requires_counterfactual("CV")
+})
+
+#' @rdname UPP-Methods
+#' @param ... Additional arguments supplied to the generic.
+#' @export
+setMethod("upp", "AntitrustFit", function(object, ...) {
+    .fit_requires_counterfactual("upp")
+})
+
+#' @rdname CMCR-Methods
+#' @export
+setMethod("cmcr", "AntitrustFit", function(object, ...) {
+    .fit_requires_counterfactual("cmcr")
+})

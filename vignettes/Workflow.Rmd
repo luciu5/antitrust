@@ -49,15 +49,15 @@ fit <- calibrate(
 )
 merger <- counterfactual(ownership = merged_owners)
 merged <- simulate(fit, merger)
-data.frame(before = calcPrices(merged, preMerger = TRUE),
+data.frame(before = calcPrices(fit),
            after = calcPrices(merged, preMerger = FALSE),
            proportional_change = calcPriceDelta(merged))
 ```
 
 `calibrate()` and `specify()` return a fitted market (`fit`), and a
 single-step `simulate()` returns the solved model for that proposal (`merged`).
-Use `summary(fit)` or `calcDiagnostics(fit)` to inspect calibration and pass
-`fit@model` or `merged` to economic methods such as `elast()` and `calcMargins()`.
+Use the fit to examine baseline margins, substitution and calibration. Use
+the simulation result to measure the change under the proposed ownership.
 
 Before the merger, a customer who switched from A to B after a price
 increase by A represented a lost sale for A. Under common ownership some of
@@ -66,24 +66,18 @@ profitable. The same reasoning applies to B. Their prices rise by about
 11% and 16%, respectively. As their products become more expensive, demand
 shifts toward C, whose profit-maximizing price rises by about 2%.
 
-`calcPrices()` solves the selected Logit equilibrium. For repeated comparisons
-later in this guide, `merged@pricePre` and `merged@pricePost` give the prices
-already computed by the simulation.
-
 ## Check what calibration matched
 
 How much confidence should we place in those predictions? Start by asking
 whether the model can account for the firms' margins *before* the merger.
-The fit keeps the observations and demand parameters together with the
-underlying Logit model in `fit@model`. Comparing the margins implied by
-that model with the margins used to fit it reveals which products the
-calibration describes most closely.
+The fitted price coefficient determines how many customers a product loses
+when its price rises. Compare the margins that follow from that substitution
+pattern with the margins used in calibration.
 
 ```{r calibration-fit}
-model <- fit@model
-fitted_margins <- calcMargins(model)
-fit@parameters
-data.frame(product = products, marginal_cost = calcMC(model),
+fitted_margins <- calcMargins(fit)
+coef(fit)
+data.frame(product = products, marginal_cost = calcMC(fit),
            observed_margin = margins, fitted_margin = fitted_margins,
            difference_pp = 100 * (fitted_margins - margins))
 ```
@@ -96,7 +90,7 @@ Product A's margin is about 2.6 percentage points above its observed value.
 That discrepancy measures the fit of a particular economic restriction.
 Tightening the equilibrium solver tolerance would not make three independent
 observations agree on one coefficient. Nor does the discrepancy provide a
-standard error. `summary(fit)` and `calcDiagnostics(model)` let you inspect
+standard error. `summary(fit)` and `calcDiagnostics(fit)` let you inspect
 the fit before using it for another scenario.
 
 To understand why the ownership change matters, look at where A's customers
@@ -107,9 +101,9 @@ quantity diversion matrix follows the departing buyers from each product
 
 ```{r substitution}
 # Elasticities: rows are quantities that respond, columns are prices that change.
-round(elast(model), 2)
+round(elast(fit), 2)
 # Diversion: rows are the products losing sales, columns are their destinations.
-quantity_diversion <- diversion(model, revenue = FALSE)
+quantity_diversion <- diversion(fit, revenue = FALSE)
 round(quantity_diversion, 2)
 cbind(quantity_pre = calcQuantities(merged),
       quantity_post = calcQuantities(merged, preMerger = FALSE),
@@ -136,8 +130,8 @@ only the cost of product 2.
 efficient_merger <- simulate(fit, counterfactual(
   ownership = merged_owners, costs = c(0, -.10, 0)
 ))
-data.frame(merger = merged@pricePost,
-           merger_with_efficiency = efficient_merger@pricePost)
+data.frame(merger = calcPrices(merged, preMerger = FALSE),
+           merger_with_efficiency = calcPrices(efficient_merger, preMerger = FALSE))
 ```
 
 B's price falls from 2.54 under the merger alone to 2.42 with the saving,
@@ -259,7 +253,7 @@ instead that C withdraws its product, or that a new single-product firm
 enters. The following calls treat these as two separate changes to the
 original market, each without the merger. The outside option has utility
 zero here, so `meanval = 0` gives the entrant the same utility intercept
-before its price enters demand. Compare it with `fit@parameters$meanval` for
+before its price enters demand. Compare it with `coef(fit)$meanval` for
 the incumbent products.
 
 ```{r products}
@@ -267,11 +261,11 @@ exit_result <- simulate(fit, counterfactual(exit = "Prod3"))
 entrant_result <- simulate(fit, counterfactual(
   entry = entrant("New", meanval = 0, cost = 1, priceStart = 2)
 ))
-exit_result@pricePost
-entrant_result@pricePost
+calcPrices(exit_result, preMerger = FALSE)
+calcPrices(entrant_result, preMerger = FALSE)
 ```
 
-Exit leaves an `NA` in product 3's original price slot. The entrant supplies its
+Product 3 retains its place in the price vector after exit, with a value of `NA`. The entrant supplies its
 own label, mean value, marginal cost and starting price, and shares the fitted
 Logit price coefficient. Entry requires a model with an entry implementation;
 `?entrant` describes its inputs. A named `quality = c(Prod1 = .05)` shock would
@@ -290,7 +284,7 @@ combined <- combine_counterfactuals(
   merger, counterfactual(costs = c(0, -.10, 0))
 )
 combined_result <- simulate(fit, combined)
-combined_result@pricePost
+calcPrices(combined_result, preMerger = FALSE)
 ```
 
 For a merger followed by a cost saving, `add_step()` requests a second solve
@@ -298,8 +292,8 @@ starting from the first result. The `CounterfactualPath` retains both equilibria
 
 ```{r staged}
 path <- simulate(fit, add_step(merger, costs = c(0, -.10, 0)))
-data.frame(after_merger = result_at(path, 1)@pricePost,
-           after_efficiency = final_result(path)@pricePost)
+data.frame(after_merger = calcPrices(result_at(path, 1), preMerger = FALSE),
+           after_efficiency = calcPrices(final_result(path), preMerger = FALSE))
 ```
 
 Costs, ownership and product state carry forward according to the fitted
@@ -325,10 +319,10 @@ whenever the same market is used in more than one analysis.
 ```{r calibration-routes}
 revised <- update(fit, margins = c(.38, .35, .30))
 known <- specify("logit", "bertrand", prices = prices,
-                 ownerPre = owners, parameters = fit@parameters,
+                 ownerPre = owners, parameters = coef(fit),
                  insideSize = 100)
-c(revised_alpha = revised@parameters$alpha,
-  supplied_alpha = known@parameters$alpha)
+c(revised_alpha = coef(revised)$alpha,
+  supplied_alpha = coef(known)$alpha)
 ```
 
 `update()` cannot change the fit's demand, conduct or variant. To identify a
@@ -342,13 +336,13 @@ weights.
 
 ```{r translation}
 ces_fit <- respecify(fit, demand = "ces", gamma = 2)
-ces_fit@spec$id
+summary(ces_fit)$spec$id
 ```
 
 The translation takes the original prices, sales, ownership and active
 products as its starting point and recovers costs consistent with CES demand.
 The two demand curves can thus pass through the same market while predicting
-different responses to a merger. `ces_fit@diagnostics$translation` records
+different responses to a merger. `summary(ces_fit)$diagnostics$translation` records
 what was carried across.
 
 To find out whether the *observed margins* support CES, fit CES to those
@@ -374,7 +368,7 @@ potential_buyers <- 1000
 retail <- with(mkt_df, calibrate("logit", "bertrand", prices = price,
   shares = units / potential_buyers, margins = margin, ownerPre = firm,
   labels = product, insideSize = sum(units)))
-calcMargins(retail@model)
+calcMargins(retail)
 ```
 
 The rival's reported margin is implied by demand and its pricing decision.
@@ -416,8 +410,8 @@ intuition <- synthetic_market(
   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
   reference_margin = .2, seed = 7
 )
-intuition@diagnostics$synthetic$solved_prices[5]
-intuition@diagnostics$synthetic[c("share_residual", "foc_residual")]
+calcPrices(intuition)[5]
+summary(intuition)$diagnostics$synthetic[c("share_residual", "foc_residual")]
 ```
 
 The reference price is `80/(1-.2) = 100`. Other prices satisfy the
@@ -446,8 +440,9 @@ uses the development 0.99.43.9000 fit and counterfactual interfaces.
 
 Read the result type before porting downstream code. Direct constructors,
 `sim()` and one-step `simulate()` return simulation results. `calibrate()`
-and `specify()` return a fit, so pass `fit@model` to most model result
-methods. Fit diagnostics remain available through `summary(fit)`.
+and `specify()` return a baseline fit. Pass it directly to `calcMargins()`
+or `elast()` to inspect the fitted market. For a merger's price or welfare
+effect, pass its simulation result to `calcPriceDelta()` or `CV()`.
 The default supplied baseline mode, `baseline = "solve"`, preserves
 the equilibrium solve. With a supported standard flat Logit or CES
 specification, `baseline = "observed"` keeps the supplied prices as the

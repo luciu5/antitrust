@@ -92,7 +92,7 @@ setClass(
 #' equilibrium with the new firm.
 #' @param label A product label distinct from those of the incumbents.
 #' @param meanval The entrant's demand parameter on the same scale as the
-#'   incumbents' \code{fit@parameters$meanval}. For standard flat Logit this
+#'   incumbents' \code{coef(fit)$meanval}. For standard flat Logit this
 #'   is the product's utility intercept. For CES it is a positive demand
 #'   weight.
 #' @param cost The entrant's constant marginal cost.
@@ -105,7 +105,7 @@ setClass(
 #' @examples
 #' fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
 #'   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
-#' new_product <- entrant("C", meanval = fit@parameters$meanval[2], cost = 1, priceStart = 2.2)
+#' new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1, priceStart = 2.2)
 #' calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
 #' @export
 entrant <- function(label, meanval, cost, priceStart, ...) {
@@ -213,7 +213,7 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #'   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
 #'   reference_margin = .2, seed = 7)
 #' saving <- counterfactual(costs = c(-.05, -.05, 0, 0, 0))
-#' quality <- setNames(.08, fit@model@labels[2])
+#' quality <- setNames(.08, names(calcMargins(fit))[2])
 #' together <- combine_counterfactuals(saving, counterfactual(quality = quality))
 #' calcPriceDelta(simulate(fit, together), levels = TRUE)
 #' # Let firms adjust to the saving before product 2 improves.
