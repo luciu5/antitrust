@@ -1,0 +1,88 @@
+Current topic,Historical topic (filename or shared alias),Title,Disposition since 580d56f
+AIDS-Functions.Rd,AIDS-Functions.Rd,(Nested) AIDS Calibration and Merger Simulation,"Edited arguments, details"
+Antitrust-Class.Rd,Antitrust-Class.Rd,\dQuote{Antitrust} Classes,Retained existing reference text
+AntitrustFit-class.Rd,No direct topic in v0.99.33,A calibrated structural model,Edited description
+Auction-Classes.Rd,Auction-Classes.Rd,Class \dQuote{Auction},"Edited description, section"
+Auction2ndCap-Functions.Rd,Auction2ndCap-Functions.Rd,(Capacity Constrained) 2nd Price Auction Model,"Edited arguments, description, details"
+Auction2ndLogit-Functions.Rd,Auction2ndLogit-Functions.Rd,Differentiated second-score auctions with Logit or CES demand,"Edited arguments, description, details"
+AuctionCap-Methods.Rd,AuctionCap-Methods.Rd,Auction Cap Methods,Retained existing reference text
+Bargaining-Classes.Rd,Bargaining-Classes.Rd,\dQuote{Bargaining} Classes,"Edited description, section"
+BargainingCES-Functions.Rd,No direct topic in v0.99.33,Nash Bargaining Model with CES Demand,"Edited arguments, description"
+BargainingLogit-Functions.Rd,BargainingLogit-Functions.Rd,Nash Bargaining Model with Logit Demand,"Edited arguments, description, details, seealso"
+Bertrand-Functions.Rd,Bertrand-Functions.Rd,"Bertrand Calibration and Merger Simulation With Logit, CES and AIDS Demand","Edited arguments, value, description, details"
+BertrandOther-Classes.Rd,BertrandOther-Classes.Rd,\dQuote{Bertrand} Classes,Edited section
+BertrandRUM-Classes.Rd,BertrandRUM-Classes.Rd,\dQuote{Bertrand RUM} Classes,Edited description
+CES-Functions.Rd,CES-Functions.Rd,CES and nested CES merger models,Edited details
+CMCR-Methods.Rd,CMCR-Methods.Rd,Compensating marginal cost reductions,Edited description
+CMCRBertrand-Functions.Rd,CMCRBertrand-Functions.Rd,Compensating Marginal Cost Reductions and Upwards Pricing Pressure (Bertrand),Edited argument wording or cross-references
+CMCRCournot-Functions.Rd,CMCRCournot-Functions.Rd,Compensating Marginal Cost Reductions and Upwards Pricing Pressure (Cournot),"Edited arguments, value, description, details"
+CV-Methods.Rd,CV-Methods.Rd,Compensating variation by demand and conduct model,Edited description
+Cost-Methods.Rd,Cost-Methods.Rd,Methods for Calculating marginal and Variable Costs,Retained existing reference text
+Counterfactual-class.Rd,No direct topic in v0.99.33,An ordered sequence of counterfactual steps,"Edited arguments, description, section"
+CounterfactualPath-class.Rd,No direct topic in v0.99.33,The realized sequence of states from a multi-step Counterfactual,"Edited arguments, description, section"
+CounterfactualStep-class.Rd,No direct topic in v0.99.33,A single simultaneous set of counterfactual changes,Edited argument wording or cross-references
+Cournot-Functions.Rd,Cournot-Functions.Rd,Multi-product Cournot/Stackelberg Calibration and Merger Simulation With Linear or Log-Linear Demand,"Edited arguments, description, details"
+Cournot-classes.Rd,Cournot-classes.Rd,\dQuote{Cournot} Classes,Retained existing reference text
+Diagnostics-Methods.Rd,Diagnostics-Methods.Rd,Methods for Calculating Diagnostics,Edited description
+Diversion-Methods.Rd,Diversion-Methods.Rd,Quantity and revenue diversion,Retained existing reference text
+Elast-Methods.Rd,Elast-Methods.Rd,Methods For Calculating Own and Cross-Price Elasticities,Retained existing reference text
+Entrant-class.Rd,No direct topic in v0.99.33,A new single-product entrant firm,"Edited arguments, description, section"
+HHI-Functions.Rd,HHI-Functions.Rd,Herfindahl-Hirschman Index,"Edited arguments, description, details"
+HHI-Methods.Rd,HHI-Methods.Rd,Herfindahl-Hirschman index from simulated shares,Retained existing reference text
+Linear-Functions.Rd,Linear-Functions.Rd,Linear and Log-Linear Demand Calibration and Merger Simulation,"Edited arguments, description, details"
+Logit-Functions.Rd,Logit-Functions.Rd,"Logit, nested Logit and capacity Logit merger models","Edited description, details"
+Margins-Methods.Rd,Margins-Methods.Rd,Equilibrium margins and markdowns,Retained existing reference text
+MarginsAG-Methods.Rd,MarginsAG-Methods.Rd,Methods for Calculating Prices and Margins Using Aggregative Games,Retained existing reference text
+MonCom-Functions.Rd,No direct topic in v0.99.33,Monopolistic-competition calibration,"Edited arguments, description"
+MonCom-classes.Rd,No direct topic in v0.99.33,Monopolistic-competition classes,"Edited description, section"
+Output-Methods.Rd,Output-Methods.Rd,"Product shares, quantities and revenues",Edited description
+Ownership-methods.Rd,Ownership-methods.Rd,Methods for Manipulating Ownership Matrices,Retained existing reference text
+PS-methods.Rd,PS-methods.Rd,Producer Surplus Methods,Retained existing reference text
+Params-Methods.Rd,Params-Methods.Rd,Methods for Calculating Demand Parameters,"Edited arguments, description"
+Plot-Methods.Rd,Plot-Methods.Rd,Methods For Calculating Upwards Pricing Pressure Index (Bertrand),Retained existing reference text
+PriceDelta-Methods.Rd,PriceDelta-Methods.Rd,Methods For Calculating Price Delta,Edited argument wording or cross-references
+Prices-Methods.Rd,Prices-Methods.Rd,Equilibrium and expected transaction prices,Edited description
+Show-Methods.Rd,Show-Methods.Rd,Show Method,Retained existing reference text
+Sim-Functions.Rd,Sim-Functions.Rd,Merger Simulation With User-Supplied Demand Parameters,"Edited arguments, details"
+StructuralFit-class.Rd,No direct topic in v0.99.33,A shared structural fit contract,Edited description
+SyntheticMarket.Rd,No direct topic in v0.99.33,A model-independent synthetic market design,"Edited arguments, value, description"
+UPP-Methods.Rd,UPP-Methods.Rd,Upward pricing pressure evaluated at baseline prices,Edited details
+add_step.Rd,No direct topic in v0.99.33,Append a sequential counterfactual step,"Edited arguments, value, description"
+advance_market.Rd,No direct topic in v0.99.33,Advance a solved market without estimating or solving it,Edited argument wording or cross-references
+antitrust-deprecated.Rd,antitrust-deprecated.Rd,Deprecated functions in package \pkg{antitrust}.,Retained existing reference text
+antitrust-package.Rd,R/AntitrustPackage.R (package-level roxygen),Tools for Antitrust Practitioners,Edited details
+antitrust_shiny-deprecated.Rd,antitrust_shiny-deprecated.Rd,Deprecated graphical interface,Retained existing reference text
+calcBLPintegration.Rd,No direct topic in v0.99.33,Select BLP Integration Points and Weights,Edited description
+calcMeanval.Rd,No direct topic in v0.99.33,Calculate BLP Mean Utilities via Contraction Mapping,Retained existing reference text
+calibrate.Rd,No direct topic in v0.99.33,Calibrate a structural antitrust model,"Edited description, details"
+combine_counterfactuals.Rd,No direct topic in v0.99.33,Combine non-conflicting counterfactual changes into one simultaneous step,"Edited arguments, value, description"
+compound_cost_shocks.Rd,No direct topic in v0.99.33,Compound structural marginal-cost shocks,"Edited arguments, value, description"
+counterfactual.Rd,No direct topic in v0.99.33,Define a post-calibration economic counterfactual,Edited description
+defineMarketTools-methods.Rd,defineMarketTools-methods.Rd,Hypothetical monopolist and monopsonist price tests,Retained existing reference text
+entrant.Rd,No direct topic in v0.99.33,Define a new single-product entrant firm,"Edited arguments, value"
+fake_market.Rd,No direct topic in v0.99.33,Generate a reproducible synthetic antitrust market design,"Edited arguments, value, details"
+final_result.Rd,No direct topic in v0.99.33,The final solved legacy S4 result of a CounterfactualPath,Edited argument wording or cross-references
+initialize_baseline_state.Rd,No direct topic in v0.99.33,Initialize a fitted model's observed baseline state,"Edited arguments, description"
+initialize_cost_state.Rd,No direct topic in v0.99.33,Initialize persistent structural cost state,Retained existing reference text
+market_design.Rd,No direct topic in v0.99.33,Return synthetic market design metadata,Edited argument wording or cross-references
+model_spec.Rd,No direct topic in v0.99.33,Describe a demand/conduct model combination,Retained existing reference text
+model_transition.Rd,No direct topic in v0.99.33,Look up a registered structural model transition,Retained existing reference text
+print.SyntheticMarket.Rd,No direct topic in v0.99.33,Print a synthetic market,Edited argument wording or cross-references
+profileBLP.Rd,No direct topic in v0.99.33,Profile the BLP calibration objective over random-coefficient scale,Retained existing reference text
+realize_market.Rd,No direct topic in v0.99.33,Realize a synthetic market under a model-specific specification,Edited description
+realize_market.SyntheticMarket.Rd,No direct topic in v0.99.33,Realize a SyntheticMarket under multi-product Bertrand Logit,"Edited arguments, value, description, details"
+respecify.Rd,No direct topic in v0.99.33,Respecify a fitted antitrust model,"Edited description, details"
+result_at.Rd,No direct topic in v0.99.33,The legacy S4 result at a given step of a CounterfactualPath,"Edited arguments, value"
+setRetention.Rd,No direct topic in v0.99.33,Product revenue retention,"Edited value, description, details"
+show-AntitrustFit-method.Rd,No direct topic in v0.99.33,Print a calibrated structural model,"Edited arguments, value, description"
+simulate.Rd,No direct topic in v0.99.33,Simulate a counterfactual from a calibrated structural model,"Edited description, details"
+simulate_markets.Rd,No direct topic in v0.99.33,Generate deterministic synthetic-market replications,Retained existing reference text
+simulate_steps.Rd,No direct topic in v0.99.33,Resolve a sequence of counterfactual steps for a fitted structural model,"Edited arguments, value, description, details"
+specify.Rd,No direct topic in v0.99.33,Construct a fitted structural model from supplied parameters,Edited description
+summary-AntitrustFit-method.Rd,No direct topic in v0.99.33,Summarize a calibrated structural model,"Edited arguments, value, description"
+summary-methods.Rd,summary-methods.Rd,Summary Methods,Retained existing reference text
+supportedModels.Rd,No direct topic in v0.99.33,List demand/conduct combinations supported by antitrust,Edited details
+synthetic_market.Rd,No direct topic in v0.99.33,Generate a model-consistent synthetic antitrust market,"Edited arguments, value, description, details"
+update.AntitrustFit.Rd,No direct topic in v0.99.33,Recalibrate a fitted antitrust model,Retained existing reference text
+validate_counterfactual.Rd,No direct topic in v0.99.33,Validate a counterfactual against a fitted model,Edited argument wording or cross-references
+vertical.barg.Rd,SupplyChain-Functions.Rd,Vertical bargaining moved to the vertical package,Retained existing reference text

@@ -1,0 +1,42 @@
+Attaching package: ‘antitrust’
+
+The following object is masked from ‘package:stats’:
+
+    simulate
+
+
+         export S3 registration        S4 class      S4 generic       S4 method
+             76               7              48              48             221
+[1] kind      symbol    signature
+<0 rows> (or 0-length row.names)
+87 pages; 469 unique aliases
+65 parsed R files identical to 580d56f
+TOPIC AIDS-Functions
+TOPIC Antitrust-Class
+TOPIC antitrust-package
+TOPIC Auction-Classes
+TOPIC Auction2ndCap-Functions
+TOPIC Auction2ndLogit-Functions
+TOPIC AuctionCap-Methods
+TOPIC BargainingLogit-Functions
+TOPIC BertrandOther-Classes
+TOPIC BertrandRUM-Classes
+TOPIC calibrate
+TOPIC CES-Functions
+TOPIC CMCRBertrand-Functions
+TOPIC CMCRCournot-Functions
+TOPIC counterfactual
+TOPIC Cournot-classes
+TOPIC Cournot-Functions
+TOPIC HHI-Functions
+TOPIC Linear-Functions
+TOPIC Logit-Functions
+TOPIC model_spec
+TOPIC Ownership-methods
+TOPIC respecify
+TOPIC Sim-Functions
+TOPIC simulate
+TOPIC specify
+TOPIC supportedModels
+TOPIC update.AntitrustFit
+Executed 28 example topics in 5.065 seconds

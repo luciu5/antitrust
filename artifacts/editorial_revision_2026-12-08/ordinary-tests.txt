@@ -1,0 +1,97 @@
+R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> library(testthat)
+> library(antitrust)
+
+Attaching package: 'antitrust'
+
+The following object is masked from 'package:stats':
+
+    simulate
+
+>
+> test_check("antitrust")
+Using provided meanval (delta) for LogitBLP - skipping contraction mapping
+Using provided meanval (delta) for BLP - skipping contraction mapping
+Using provided meanval (delta) for BLP - skipping contraction mapping
+Using provided meanval (delta) for BLP - skipping contraction mapping
+Using provided meanval (delta) for BLP - skipping contraction mapping
+[ FAIL 0 | WARN 131 | SKIP 78 | PASS 1742 ]
+
+══ Skipped tests (78) ══════════════════════════════════════════════════════════
+• extended-tier test; rerun with ANTITRUST_TEST_TIER=extended (33):
+  'test-audit-regressions.R:55:3', 'test-audit-regressions.R:94:3',
+  'test-audit-regressions.R:110:3', 'test-blp-calibration-recovery.R:157:5',
+  'test-blp-calibration-recovery.R:180:5',
+  'test-blp-conduct-regressions.R:195:5',
+  'test-blp-conduct-regressions.R:213:5',
+  'test-blp-integration-regressions.R:392:5',
+  'test-blp-integration-regressions.R:422:5',
+  'test-blp-integration-regressions.R:450:5',
+  'test-legacy-model-parity.R:31:5', 'test-legacy-model-parity.R:61:5',
+  'test-legacy-model-parity.R:97:5', 'test-legacy-model-parity.R:327:5',
+  'test-legacy-model-parity.R:357:5', 'test-missing-data-alm.R:2:3',
+  'test-missing-data-alm.R:22:3', 'test-missing-data-alm.R:40:3',
+  'test-missing-data-alm.R:64:3', 'test-model-combinations.R:109:5',
+  'test-moncom-blp.R:49:5', 'test-public-output-methods.R:37:5',
+  'test-public-output-methods.R:76:5',
+  'test-sequential-counterfactuals.R:219:5',
+  'test-sequential-counterfactuals.R:330:5',
+  'test-sequential-counterfactuals.R:391:5',
+  'test-sequential-counterfactuals.R:465:5',
+  'test-sequential-counterfactuals.R:803:5', 'test-solver-parity.R:4:5',
+  'test-solver-parity.R:28:5', 'test-solver-parity.R:47:5',
+  'test-solver-parity.R:70:5', 'test-stochastic-reproducibility.R:24:5'
+• nightly-tier test; rerun with ANTITRUST_TEST_TIER=nightly (45):
+  'test-blp-calibration-recovery.R:124:5',
+  'test-blp-calibration-recovery.R:201:5',
+  'test-blp-calibration-recovery.R:273:5', 'test-legacy-model-parity.R:120:5',
+  'test-legacy-model-parity.R:157:5', 'test-legacy-model-parity.R:179:5',
+  'test-legacy-model-parity.R:199:5', 'test-legacy-model-parity.R:241:5',
+  'test-legacy-model-parity.R:275:5', 'test-legacy-model-parity.R:381:5',
+  'test-legacy-model-parity.R:493:5', 'test-legacy-model-parity.R:546:5',
+  'test-legacy-model-parity.R:587:5', 'test-legacy-model-parity.R:677:5',
+  'test-legacy-model-parity.R:703:5', 'test-legacy-model-parity.R:748:5',
+  'test-legacy-model-parity.R:818:5', 'test-legacy-model-parity.R:960:5',
+  'test-legacy-model-parity.R:1014:5', 'test-legacy-model-parity.R:1066:5',
+  'test-legacy-model-parity.R:1144:5', 'test-legacy-model-parity.R:1234:5',
+  'test-legacy-model-parity.R:1295:5', 'test-model-combinations.R:2:5',
+  'test-moncom-blp.R:73:5', 'test-sequential-counterfactuals.R:350:5',
+  'test-sequential-counterfactuals.R:489:5',
+  'test-sequential-counterfactuals.R:535:5',
+  'test-sequential-counterfactuals.R:558:5',
+  'test-sequential-counterfactuals.R:579:5',
+  'test-sequential-counterfactuals.R:601:5',
+  'test-sequential-counterfactuals.R:616:5',
+  'test-sequential-counterfactuals.R:656:5',
+  'test-sequential-counterfactuals.R:684:5',
+  'test-sequential-counterfactuals.R:713:5',
+  'test-sequential-counterfactuals.R:727:5',
+  'test-sequential-counterfactuals.R:746:5',
+  'test-sequential-counterfactuals.R:770:5',
+  'test-sequential-counterfactuals.R:789:5',
+  'test-sequential-counterfactuals.R:826:5',
+  'test-sequential-counterfactuals.R:855:5',
+  'test-sequential-counterfactuals.R:880:5',
+  'test-sequential-counterfactuals.R:913:5', 'test-solver-parity.R:90:5',
+  'test-solver-parity.R:109:5'
+
+[ FAIL 0 | WARN 131 | SKIP 78 | PASS 1742 ]
+>
+> proc.time()
+   user  system elapsed
+ 40.627   0.841  43.964
