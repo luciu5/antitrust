@@ -92,14 +92,17 @@ For a one-step counterfactual, an existing S4 simulation-result
   counterfactual, a \code{\linkS4class{CounterfactualPath}}.
 }
 \description{
-A one-step \code{Counterfactual} returns the model's S4 result class.
-The direct scenario arguments support the same single-step workflow.
-For a multi-step scenario built with \code{\link{add_step}}, each
-successive step starts from the previous solved equilibrium. A
-\code{CounterfactualPath} stores all step results. To continue a path,
-pass it as \code{object} with the next \code{Counterfactual}.
+Starting from a fitted market, solve for the prices or quantities that
+would prevail under a proposed change. Supply the changes directly or
+group them in a \code{\link{counterfactual}}. Changes within one step
+take effect together and return the model's usual S4 result.
 }
 \details{
+Use \code{\link{add_step}} when the timing matters. For example, firms
+may merge first and realize a cost saving later. The second step starts
+from the ownership and costs in force after the first. A
+\code{CounterfactualPath} retains both equilibria. To study a further
+change from the last equilibrium, pass the path to \code{simulate}.
 This S4 generic extends \code{\link[stats]{simulate}}. Models such as
 \code{lm} keep the standard stats dispatch. Extensions supply their own
 methods for additional \code{StructuralFit} subclasses.

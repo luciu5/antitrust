@@ -25,7 +25,7 @@ add_step(object, ...)
 )
 }
 \arguments{
-\item{object}{A `Counterfactual` object.}
+\item{object}{A \code{Counterfactual} object.}
 
 \item{...}{Reserved; model specification fields are rejected.}
 
@@ -52,20 +52,19 @@ convention.}
 
 \item{quality}{A named numeric vector of proportional changes to product
 attractiveness, keyed by product label. Logit applies an additive
-`log1p(quality)` utility shift; CES applies a multiplicative change.}
+\code{log1p(quality)} utility shift; CES applies a multiplicative change.}
 
-\item{entry}{An `Entrant` object, or a list of `Entrant` objects.}
+\item{entry}{An \code{Entrant} object, or a list of \code{Entrant} objects.}
 
 \item{core}{Core-firm IDs for downstream native coordination games;
 unsupported by ordinary antitrust fits.}
 }
 \value{
-A `Counterfactual` object with the new step appended.
+A \code{Counterfactual} object with the new step appended.
 }
 \description{
-`add_step()` appends one new, simultaneous `CounterfactualStep` to a
-`Counterfactual`. The appended step is solved starting from the
-equilibrium produced by the immediately preceding step (or, for the
-first appended step, the fitted baseline); it never replaces or
-recalibrates prior steps.
+Append changes that will take effect after the existing steps have been
+solved. For example, add a cost saving to a merger proposal when prices
+should adjust first under the new ownership and then under the lower
+cost. All changes supplied in one call take effect together.
 }

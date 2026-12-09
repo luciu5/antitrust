@@ -62,9 +62,11 @@ Compensation in currency units when the model and baseline
   returns a vector by product market.
 }
 \description{
-Calculate the compensation a consumer would need after a
-  simulated change to attain baseline well-being; positive values indicate
-  harm in ordinary output markets.
+Calculate the amount of money consumers would need to be
+  as well off after the merger as they were before it. A positive value
+  indicates consumer harm in the ordinary output-market models. The
+  method's units depend on the demand model and on whether the analyst
+  has supplied the size of the market.
 }
 \details{
 Logit and nested Logit use changes in the inclusive value.

@@ -1,16 +1,16 @@
 #' @title Linear and Log-Linear Demand Calibration and Merger Simulation
 #' @name Linear-Functions
 #' @aliases linear loglinear
-#' @description Calibrates consumer demand using either a
-#' linear or log-linear demand system and then simulates
-#' the prices effect of a merger between two firms
-#' under the assumption that all firms in the market
-#' are playing a differentiated products Bertrand game.
-#' @description Let k denote the number of products produced by all firms.
-#' @param prices A length k vector product prices.
+#' @description Calibrate a linear or log-linear demand system and simulate
+#'   a merger among firms that set prices for differentiated products.
+#'   Linear demand holds the change in units per dollar constant. Log-linear
+#'   demand holds the percentage response to a percentage price change
+#'   constant. Here k is the number of products.
+#' @param prices A length-k vector of product prices.
 #' @param quantities A length k vector of product quantities.
-#' @param margins A length k vector of product margins. All margins must
-#' be either be between 0 and 1, or NA.
+#' @param margins Proportional margins, one entry per product. Symmetric
+#' linear demand allows missing margins. Supply all product margins for
+#' \code{linear(symmetry = FALSE)} and for \code{loglinear()}.
 #' @param diversions A k x k matrix of diversion ratios with diagonal
 #' elements equal to -1. Default is missing, in which case diversion
 #' according to quantity share is assumed.
@@ -29,7 +29,7 @@
 #' affect any products' marginal cost.
 #' @param subset A vector of length k where each element equals TRUE if
 #' the product indexed by that element should be included in the
-#' post-merger simulation and FALSE if it should be excluded.Default is a
+#' post-merger simulation and FALSE if it should be excluded. Default is a
 #' length k vector of TRUE.
 #' @param priceStart A length k vector of prices used as the initial guess
 #' in the nonlinear equation solver. Default is \sQuote{prices}.
@@ -42,36 +42,29 @@
 #' @param ... Additional options to feed to the optimizer used to solve for
 #'   equilibrium prices.
 #'
-#' @details Using price, quantity, and diversion information for all products
-#' in a market, as well as margin information for (at least) all the
-#' products of any firm, \code{linear} is able to
-#' recover the slopes and intercepts in a Linear demand
-#' system and then uses these demand parameters to simulate the price
-#' effects of a merger between
-#' two firms under the assumption that the firms are playing a
-#' differentiated Bertrand pricing game.
+#' @details In both models the observed prices and quantities locate the
+#' market on the demand curves. Diversion ratios indicate how buyers would
+#' redistribute purchases after a small price increase. The Bertrand pricing
+#' conditions then connect the magnitude of the demand response to observed
+#' margins, taking account of the products each firm owns.
 #'
-#' \code{loglinear} uses the same information as \code{linear} to uncover the
-#' slopes and intercepts in a Log-Linear demand system, and then uses these
-#' demand parameters to simulate the price effects of a merger of two firms under the
-#' assumption that the firms are playing a
-#' differentiated Bertrand pricing game.
+#' By default, \code{linear()} assumes that the change in demand for product
+#' i per dollar increase in the price of j equals the change in demand for j
+#' per dollar increase in the price of i. This restriction links the slopes
+#' across products, so margins on every product need not be observed. Supply
+#' margins for at least one firm's full portfolio and diversion information
+#' linking the products whose slopes are to be recovered. Without symmetry,
+#' or under log-linear demand, the calibration requires a margin for each
+#' product.
 #'
+#' Row i of \code{diversions} records where the sales lost by i go. Its
+#' diagonal is -1. The remaining entries are nonnegative and sum to one if
+#' all lost sales stay in the market. A shortfall is diversion to the
+#' outside good. If diversions are omitted, sales divert to the remaining
+#' products in proportion to their observed quantities.
 #'
-#' \sQuote{diversions} must be a square matrix whose off-diagonal elements [i,j] estimate the diversion ratio from product i to product j
-#' (i.e. the estimated fraction of i's sales that go to j due to a small
-#'   increase in i's price). Off-diagonal elements are restricted to be
-#' non-negative (products are assumed to be substitutes), diagonal elements
-#' must equal -1, and rows must sum to 0 (negative if you wish to include an outside good) . If \sQuote{diversions} is missing, then diversion according to quantity share is assumed.
-#'
-#'
-#'
-#' \sQuote{ownerPre} and \sQuote{ownerPost} values will typically be equal to either 0
-#' (element [i,j] is not commonly owned) or 1 (element [i,j] is commonly
-#'                                             owned), though these matrices may take on any value between 0 and 1 to
-#' account for partial ownership.
-#'
-#'
+#' Firm labels specify full common ownership. Alternatively, the pre- and
+#' post-merger matrices can describe fractional interests in product profits.
 #' Under linear demand, an analytic solution to the Bertrand pricing game
 #' exists. However, this solution can at times produce negative
 #' equilibrium quantities. To accommodate this issue, \code{linear}

@@ -43,13 +43,13 @@ product.}
 
 \item{metadata}{A list of non-economic object metadata.}
 
-\item{x}{A `SyntheticMarket` object.}
+\item{x}{A \code{SyntheticMarket} object.}
 }
 \value{
-An object with class `SyntheticMarket`.
+An object with class \code{SyntheticMarket}.
 }
 \description{
-`SyntheticMarket` is a lightweight S3 representation of a generated market
+\code{SyntheticMarket} is a lightweight S3 representation of a generated market
 design. It stores observables and experimental-design metadata without
 imposing a demand system or conduct model.
 }

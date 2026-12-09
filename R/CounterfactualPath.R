@@ -1,15 +1,13 @@
 #' The realized sequence of states from a multi-step Counterfactual
 #'
-#' `CounterfactualPath` records the legacy S4 result produced by every step
-#' of a multi-step `Counterfactual`, together with the ordered
-#' `CounterfactualStep` objects that produced them and the originally
-#' calibrated legacy S4 state the path began from. The state history is the
-#' actual legacy S4 result objects; constant-cost models additionally carry internal
-#' structural cost metadata so promotion preserves calibrated cost primitives
-#' while public result slots record each step.
-#'
+#' A \code{CounterfactualPath} keeps the initial market, the changes
+#' applied at each step and the resulting equilibria. For example, a merger
+#' followed by a cost saving produces two results. Use \code{\link{result_at}}
+#' to inspect prices immediately after the merger and \code{\link{final_result}}
+#' to inspect prices after both changes. The stored state also allows another
+#' step to be simulated from the last equilibrium.
 #' @slot initial The originally calibrated legacy S4 model state.
-#' @slot steps The ordered `CounterfactualStep` objects that were solved.
+#' @slot steps The ordered \code{CounterfactualStep} objects that were solved.
 #' @slot results The legacy S4 result after each step, in order.
 #' @slot diagnostics Bookkeeping needed to resume simulation from this path.
 #' @export
@@ -27,7 +25,7 @@ setClass(
 
 #' The final solved legacy S4 result of a CounterfactualPath
 #'
-#' @param path A `CounterfactualPath` object.
+#' @param path A \code{CounterfactualPath} object.
 #' @return The legacy S4 result after the last step.
 #' @export
 setGeneric("final_result", function(path) standardGeneric("final_result"))
@@ -42,9 +40,9 @@ setMethod("final_result", "CounterfactualPath", function(path) {
 
 #' The legacy S4 result at a given step of a CounterfactualPath
 #'
-#' @param path A `CounterfactualPath` object.
+#' @param path A \code{CounterfactualPath} object.
 #' @param i A single step index.
-#' @return The legacy S4 result after step `i`.
+#' @return The legacy S4 result after step \code{i}.
 #' @export
 setGeneric("result_at", function(path, i) standardGeneric("result_at"))
 
@@ -59,7 +57,7 @@ setMethod("result_at", "CounterfactualPath", function(path, i) {
 })
 
 #' @rdname CounterfactualPath-class
-#' @param object A `CounterfactualPath` object.
+#' @param object A \code{CounterfactualPath} object.
 #' @export
 setMethod("show", "CounterfactualPath", function(object) {
     cat("CounterfactualPath\n")

@@ -1,13 +1,10 @@
 #' @title Nash Bargaining Model with Logit Demand
 #' @name BargainingLogit-Functions
 #' @aliases bargaining.logit bargaining2nd.logit bargaining.logit.alm
-#' @description Calibrates consumer demand using  Logit and then
-#' simulates the price effect of a merger between two firms
-#' under the assumption that firms and customers in the market are playing a
-#' differentiated products Nash Bargaining game.
-#' @include Auction2ndLogitFunctions.R
-#' @description Let k denote the number of products produced by all firms playing the
-#' Nash Bargaining game below.
+#' @description Calibrate Logit demand and simulate a merger when buyers
+#'   and sellers negotiate the prices of k differentiated products. The
+#'   terms a seller can obtain depend in part on which alternatives the
+#'   buyer would choose if their negotiation failed.
 #' @param prices A length k vector of product prices.
 #' @param shares A length k vector of product (quantity) shares. Values must be
 #' between 0 and 1.
@@ -19,10 +16,9 @@
 # @param diversions A k x k matrix of diversion ratios with diagonal
 # elements equal to -1. Default is missing, in which case diversion
 # according to share is assumed.
-#' @param normIndex An integer equalling the index (position) of the
-#' inside product whose mean valuation will be normalized to zero. Default
-#' is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
-#' NA and an outside good is assumed to exist.
+#' @param normIndex Index of the inside product whose mean utility is set to zero
+#'   in a closed market. By default the standard constructor uses product 1
+#'   when shares sum to one, and \code{NA} for a market with an outside good.
 #' @param ownerPre EITHER a vector of length k whose values
 #' indicate which firm produced a product pre-merger OR
 #' a k x k matrix of pre-merger ownership shares.
@@ -51,10 +47,10 @@
 #' outside good. Default is 0.
 #' @param subset A vector of length k where each element equals TRUE if
 #' the product indexed by that element should be included in the
-#' post-merger simulation and FALSE if it should be excluded.Default is a
+#' post-merger simulation and FALSE if it should be excluded. Default is a
 #' length k vector of TRUE.
 #' @param priceOutside Outside-good price, defaulting to zero.
-#' @param priceStart A vector of length k who elements equal to an
+#' @param priceStart A vector of length k whose elements give an
 #' initial guess of equilibrium prices. default is \sQuote{prices}.
 #' @param control.slopes A list of  \code{\link[stats]{optim}}  control parameters passed
 #' to the calibration routine optimizer (typically the \code{calcSlopes} method).
@@ -65,24 +61,28 @@
 #' to the non-linear equation solver (typically the \code{calcPrices} method).
 #' @param parmsStart A vector of length 2 of starting values for the non-linear equation solver.
 #' @param mktElast Optional aggregate market elasticity used by the ALM
-#'   calibration; the default `NA` keeps legacy calibration behavior.
+#'   calibration; the default \code{NA} keeps legacy calibration behavior.
 #' @param labels A k-length vector of labels. Default is "Prod#", where
 #' \sQuote{#} is a number between 1 and the length of \sQuote{prices}.
 #'
-#' @details In Nash bargaining, agreement gains relative to
-#'   disagreement enter the joint objective with weights determined
-#'   by buyer and seller bargaining powers. The Logit disagreement
-#'   calculation accounts for substitution within each portfolio.
-#'   Second-score bargaining uses the corresponding auction
-#'   surplus with the bargaining power split. The ALM variant
-#'   infers the outside share from inside-only shares and
-#'   additional moments.
+#' @details Buyers and sellers negotiate prices for individual products.
+#'   If negotiations fail, the buyer can turn to another product and the
+#'   seller may still earn a margin on that sale. Thus the price a seller
+#'   can negotiate depends on who owns the buyer's alternatives. A merger
+#'   changes these disagreement payoffs even if the parties' bargaining
+#'   powers stay the same.
 #'
+#'   \code{bargaining.logit} uses the Logit substitution probabilities
+#'   to value the buyer's and seller's alternatives. The supplied buyer
+#'   bargaining power determines how the gains from agreement are divided.
+#'   \code{bargaining2nd.logit} applies the bargaining split to the gains
+#'   over the next-best auction alternative. The ALM variant uses additional
+#'   information to infer the outside share from shares among inside goods.
 #' @return \code{bargaining.logit} returns an instance of \code{\linkS4class{BargainingLogit}},
 #' a child class of \code{\linkS4class{Logit}}.
 #' \code{bargaining2nd.logit} returns an instance of \code{\linkS4class{Bargaining2ndLogit}},
 #' a child class of \code{\linkS4class{Auction2ndLogit}}.
-#' @seealso \code{\link{logit}} for simulating mergers under a Nash-Bertrand pricing game with Logit demand, and ,\code{\link{auction2nd.logit}}
+#' @seealso \code{\link{logit}} for simulating mergers under a Nash-Bertrand pricing game with Logit demand, and \code{\link{auction2nd.logit}}
 #' for simulating mergers under a 2nd score auction with Logit demand.
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
 #' @references Miller, Nathan (2014). \dQuote{Modeling the effects of mergers in procurement}

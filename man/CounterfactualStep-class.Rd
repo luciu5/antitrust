@@ -9,7 +9,7 @@
 \S4method{show}{CounterfactualStep}(object)
 }
 \arguments{
-\item{object}{A `CounterfactualStep` object.}
+\item{object}{A \code{CounterfactualStep} object.}
 }
 \description{
 \code{CounterfactualStep} stores economic-environment changes applied in

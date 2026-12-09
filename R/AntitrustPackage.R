@@ -4,34 +4,37 @@
 #' @title \packageTitle{antitrust}
 #' @description \packageDescription{antitrust}
 #'
-#' @details Choose a complete demand, conduct and variant with
-#' \code{\link{supportedModels}}.
-#' Use \code{\link{calibrate}} for observed-market calibration or
-#' \code{\link{specify}} when structural parameters are supplied, then
-#' \code{\link{counterfactual}} and \code{\link{simulate}} for a scenario.
-#' Start with \code{vignette("Workflow", package = "antitrust")} for a
-#' merger workflow, then \code{vignette("Models", package = "antitrust")}
-#' for economic assumptions. Package authors can use
-#' \code{vignette("Architecture", package = "antitrust")} for fitted objects,
-#' dispatch, and extension boundaries.
-#' Direct model constructors remain available as compatibility and convenience
-#' interfaces. \code{\link{sim}} accepts supplied demand parameters.
-#' Use \code{\link{update.AntitrustFit}} to recalibrate an observed fit,
-#' \code{\link{respecify}} for a registered translation, and
-#' \code{\link{add_step}} for sequential changes.
+#' @details Suppose two suppliers propose a merger. To predict what buyers
+#' will pay afterwards, the analyst needs to know both how buyers substitute
+#' between products and how suppliers set prices, choose quantities or bid
+#' for sales. \code{\link{supportedModels}} lists the combinations of demand
+#' and conduct implemented in the fitted workflow.
 #'
-#' Inspect the fitted model using \code{\link{calcDiagnostics}}.
-#' Inspect a simulation with \code{\link{calcPriceDelta}},
-#' \code{\link{calcShares}}, \code{\link{elast}}, \code{\link{diversion}}
-#' and \code{\link{CV}}. Concentration and unilateral-effects tools include
-#' \code{\link{HHI}}, \code{\link{HypoMonTest}},
-#' \code{\link{cmcr.bertrand}} and \code{\link{cmcr.cournot}}.
+#' With observed prices, shares and margins, use \code{\link{calibrate}} to
+#' fit the baseline market. With demand parameters from another source, use
+#' \code{\link{specify}}. The resulting fit can be used to compare a merger
+#' with and without marginal cost savings. Describe each proposal with
+#' \code{\link{counterfactual}} and solve it with \code{\link{simulate}}.
+#' The direct constructors, such as \code{\link{logit}}, also fit and
+#' simulate a merger in one call, and \code{\link{sim}} takes supplied
+#' demand parameters.
 #'
-#' Companion packages cover vertical bargaining (\pkg{vertical}),
-#' price leadership and repeated games (\pkg{coordination}), tariffs
-#' and quotas (\pkg{trade}), financial structure (\pkg{financial}),
-#' posterior simulation (\pkg{antitrustBayes}), and a graphical
-#' interface (\pkg{competitiontoolbox}).
+#' The worked example in \code{vignette("Workflow", package = "antitrust")}
+#' follows a retail merger from observed margins through simulated prices
+#' and consumer welfare. It also shows how to migrate an existing script.
+#' \code{vignette("Models", package = "antitrust")} explains the
+#' economic assumptions, and \code{vignette("Architecture", package = "antitrust")}
+#' describes the fitted objects and the methods an extension must supply.
+#'
+#' If the available evidence does not support a full simulation, the package
+#' can still help assess the incentive to raise prices. See
+#' \code{\link{cmcr.bertrand}} and \code{\link{cmcr.cournot}} for the cost
+#' reductions that would offset a merger, \code{\link{HHI}} for concentration
+#' and \code{\link{HypoMonTest}} for market definition. Companion packages
+#' cover vertical bargaining (\pkg{vertical}), coordinated effects
+#' (\pkg{coordination}), tariffs and quotas (\pkg{trade}), financial structure
+#' (\pkg{financial}), Bayesian analysis (\pkg{antitrustBayes}) and the
+#' graphical interface (\pkg{competitiontoolbox}).
 #'
 #' \packageDESCRIPTION{antitrust}
 #' \packageIndices{antitrust}

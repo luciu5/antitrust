@@ -45,7 +45,7 @@ post-merger simulation and FALSE if it should be excluded.}
 
 \item{\code{intercepts}}{A length k vector of demand intercepts. (Linear only)}
 
-\item{\code{prices}}{A length k vector product prices. (Linear only)}
+\item{\code{prices}}{A length-k vector of product prices. (Linear only)}
 
 \item{\code{quantities}}{A length k vector of product quantities. (Linear only)}
 
@@ -62,7 +62,7 @@ Default is false. (Linear and LogLin only)}
 
 \item{\code{mktElast}}{A negative number equal to the industry pre-merger price elasticity. (AIDS only)}
 
-\item{\code{parmStart}}{A length 2 vector who elements equal to an initial of a single diagonal element of the matrix of slope coefficients,
+\item{\code{parmStart}}{Starting values for a diagonal element of the demand slope matrix
 as well as the market elasticity. (AIDS only)}
 
 \item{\code{priceDelta}}{A length k vector containing the simulated price effects from the merger. (AIDS only)}

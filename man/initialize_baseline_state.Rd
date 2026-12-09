@@ -13,22 +13,18 @@ initialize_baseline_state(object, baseline = c("solve", "observed"))
 \S4method{initialize_baseline_state}{AntitrustFit}(object, baseline = c("solve", "observed"))
 }
 \arguments{
-\item{object}{A fitted `StructuralFit` object.}
+\item{object}{A fitted \code{StructuralFit} object.}
 
-\item{baseline}{Either `"solve"` or `"observed"`.}
+\item{baseline}{Either \code{"solve"} or \code{"observed"}.}
 }
 \value{
 The fitted object with baseline lifecycle diagnostics updated.
 }
 \description{
-`initialize_baseline_state()` records which baseline lifecycle was used by
-a parameterized constructor.  The default `"solve"` path retains the
-legacy constructor behavior.  The `"observed"` path is an opt-in for
-parameterized flat Logit/CES models whose observed prices and structural
-cost state are already supplied; its implementation must validate and bind
-those stored values without running a nonlinear baseline solve.
-}
-\details{
-Concrete packages may define methods for their `StructuralFit` subclasses
-when the model has additional policy state, such as trade tariffs.
+When structural parameters are supplied, the usual baseline is the
+equilibrium obtained by solving the model. Supported flat Logit and CES
+specifications can instead take observed prices as the baseline after
+validating prices and costs. The method records which choice was made.
+An extension can implement the same operation for a market with
+additional policy information, such as tariffs.
 }

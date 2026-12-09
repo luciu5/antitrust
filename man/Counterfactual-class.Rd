@@ -9,17 +9,17 @@
 \S4method{show}{Counterfactual}(object)
 }
 \arguments{
-\item{object}{A `Counterfactual` object.}
+\item{object}{A \code{Counterfactual} object.}
 }
 \description{
-`Counterfactual` stores an ordered sequence of `CounterfactualStep`
-objects. A `Counterfactual` returned by `counterfactual()` has exactly one
-step; `add_step()` appends additional steps to be solved sequentially,
+\code{Counterfactual} stores an ordered sequence of \code{CounterfactualStep}
+objects. A \code{Counterfactual} returned by \code{counterfactual()} has exactly one
+step; \code{add_step()} appends additional steps to be solved sequentially,
 each starting from the equilibrium produced by the previous step.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{steps}}{A list of `CounterfactualStep` objects.}
+\item{\code{steps}}{A list of \code{CounterfactualStep} objects.}
 }}
 

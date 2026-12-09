@@ -10,12 +10,12 @@ result_at(path, i)
 \S4method{result_at}{CounterfactualPath}(path, i)
 }
 \arguments{
-\item{path}{A `CounterfactualPath` object.}
+\item{path}{A \code{CounterfactualPath} object.}
 
 \item{i}{A single step index.}
 }
 \value{
-The legacy S4 result after step `i`.
+The legacy S4 result after step \code{i}.
 }
 \description{
 The legacy S4 result at a given step of a CounterfactualPath

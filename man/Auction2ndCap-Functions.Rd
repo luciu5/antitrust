@@ -29,7 +29,7 @@ auction2nd.cap(
 \item{margins}{Length-k proportional bidder margins, with \code{NA}
 for unavailable moments where permitted.}
 
-\item{prices}{A length k vector product prices. Prices may be NA.}
+\item{prices}{A length-k vector of product prices. Prices may be NA.}
 
 \item{reserve}{A length 1 vector equal to the buyer's reserve
 price. Default is NA.}
@@ -74,51 +74,39 @@ the calibration routine optimizer (typically the \code{calcSlopes} method).}
 \code{\linkS4class{Auction2ndCap}}.
 }
 \description{
-Calibrates the parameters of bidder cost distributions and
-then simulates the price effect of a merger between two firms
-under the assumption that firms are competing in a (Capacity
-Constrained) 2nd price auction.
-
-Let k denote the number of firms bidding in the auction below.
+Suppose a buyer can either purchase a unit from one of k
+  suppliers or supply it herself. The lowest bid below the reserve wins,
+  but the payment depends on the next lowest bid and the reserve. This
+  function uses seller margins and available price or purchase information
+  to calibrate the bidder cost distribution. It then predicts payments
+  and purchase probabilities after a merger or change in capacity.
 }
 \details{
-\code{auction2nd.cap} examines how a merger affects equilbrium bidding
-behavior when a single buyer is running a 2nd price procurement
-auction with bidders whose marginal cost of supplying a homogenous product is
-private information. This version of the model assumes that
-bidders are differentiated by their capacities in the sense that firms
-with greater capacity are more likely to have lower costs than firms
-with smaller capacities.
+Each bidder privately observes the cost at which it can supply
+the buyer. If F is the common distribution for one unit of capacity, a
+bidder with capacity K draws its lowest available cost from the
+distribution \eqn{1-(1-F(c))^K}. Greater capacity therefore increases
+the chance of making the lowest bid. The buyer's reserve caps the payment
+it will make. When no bid meets the reserve, the buyer supplies itself.
 
-Using firm prices, shares, and margins, as well as information
-on the auction reserve price as well as the proportion of buyers who
-choose not to purchase from any bidder,  \code{auction2nd.cap}
-calibrates the parameters of the common distribution from which
-bidder's costs are drawn (and, if
-not supplied, the implied reserve price) and then uses these calibrated
-parameters to calibrate the value to the buyer of selecting the
-outside option. Once these parameters have been calibrated,
-\code{auction2nd.cap} computes the buyer's optimal pre-merger reservation
-price, and if \sQuote{constrain.reserve} is FALSE, computes the buyer's
-optimal post-merger reservation price (setting \sQuote{constrain.reserve} to
-TRUE sets the buyer's post-merger optimal reserve equal to the buyer's
-pre-merger optimal reserve). The pre- and post-merger expected price, conditional on a particular bidder winning, are then calculated.
+Prices conditional on winning, seller margins, the reserve and the
+probability of purchase provide information about the cost distribution.
+The exponential distribution requires one parameter, the uniform, Weibull
+and Gumbel distributions two, and the Frechet distribution three.
+Sufficient independent information is needed for the distribution chosen
+and for the reserve if it is unknown. The fitted reserve also reveals the
+value of self-supply under the assumption that the buyer chose it
+optimally. By default the same reserve applies after the merger. With
+\code{constrain.reserve = FALSE}, the buyer may choose a new one.
 
-Currently, the common distribution from which costs may be drawn is
-restricted to be either: Uniform ("punif"), Exponential ("pexp"), Weibull
-("pweibull"), Gumbel ("pgumbel"), or Frechet ("pfrechet"). Note that
-the Exponential is a single parameter distribution, the Uniform and
-Weibull are two-parameter distributions, Gumbel is two-parameter
-and Frechet is three-parameter. Sufficient price, margin,
-reserve, and outside share information must be supplied in order to
-calibrate the parameters of the specified
-distribution. Post-merger capacities are summed by bidder ID. Each surviving bidder must
-have a unique original row retaining its ID. Acquired bidders have missing
-outcomes. Conditional win probabilities are proportional to the adjusted
-capacities; multiplying by the purchase probability gives ex ante win shares.
-A zero-capacity bidder cannot win and has no conditional payment.
-\code{auction2nd.cap} returns an error if insufficient
-information is supplied.
+The merged bidder pools the capacities assigned to its ID. Conditional
+on a purchase, its win probability is its share of adjusted capacity.
+Multiplying by the probability of purchase gives its unconditional win
+probability. The expected payment reported for each bidder is conditional
+on that bidder winning, so a bidder with zero capacity has no such
+payment. Results retain the original row order. Each surviving bidder
+must keep its ID on one original row, and acquired rows have missing
+outcomes.
 }
 \examples{
 ##Suppose there are 3 firms (A,B,C) participating in a procurement auction with

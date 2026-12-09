@@ -3,8 +3,10 @@
 #' @docType methods
 #' @aliases cmcr cmcr-methods cmcr,ANY-method cmcr,Bertrand-method cmcr,Auction2ndLogit-method cmcr,Cournot-method cmcr,AIDS-method
 #'
-#' @description Calculate a model-specific cost change that offsets the
-#'   change in pricing incentives from new ownership at baseline prices.
+#' @description Calculate how far marginal costs would have to fall to
+#'   offset the change in incentives created by a merger. The resulting
+#'   break-even reductions can be compared with independent evidence
+#'   on the marginal cost savings the firms expect to achieve.
 #' @param object A fitted merger result with an applicable method.
 #' @param market TRUE requests a model-specific aggregate rather than
 #'   product- or plant-level results. Defaults to FALSE for Bertrand,

@@ -9,11 +9,11 @@
 \S4method{show}{Entrant}(object)
 }
 \arguments{
-\item{object}{An `Entrant` object.}
+\item{object}{An \code{Entrant} object.}
 }
 \description{
-`Entrant` describes a new single-product firm that may be added to a
-calibrated Logit- or CES-family market via the `entry` counterfactual
+\code{Entrant} describes a new single-product firm that may be added to a
+calibrated Logit- or CES-family market via the \code{entry} counterfactual
 field. Market-level structural parameters (e.g. the demand price
 coefficient) are inherited from the current model; only product-level
 primitives are supplied here.
@@ -24,13 +24,13 @@ primitives are supplied here.
 \item{\code{label}}{A unique product label for the entrant.}
 
 \item{\code{meanval}}{The entrant's mean valuation, on the same scale as the
-fitted model's calibrated `meanval` values.}
+fitted model's calibrated \code{meanval} values.}
 
 \item{\code{cost}}{The entrant's constant marginal cost.}
 
 \item{\code{priceStart}}{A starting price used to initialize the equilibrium
 solver and to compute the entrant's implied share.}
 
-\item{\code{extras}}{Reserved for model-specific primitives not yet supported.}
+\item{\code{extras}}{Additional product characteristics such as nest membership, capacity or buyer bargaining power.}
 }}
 

@@ -1,16 +1,16 @@
 #' @title Compensating Marginal Cost Reductions and Upwards Pricing Pressure (Cournot)
 #' @name CMCRCournot-Functions
 #' @aliases cmcr.cournot cmcr.cournot2 upp.cournot
-#' @description Calculate the marginal cost reductions necessary to restore
-#' premerger prices (CMCR), or the net Upwards Pricing Pressure (UPP) in a
-#' merger involving firms playing a 
-#' homogeneous product Cournot pricing game.
-#'
+#' @description Screen a merger between two suppliers of a homogeneous
+#' product. CMCR measures the cost savings needed to offset the merger's
+#' incentive to restrict output. UPP measures the pricing pressure that
+#' remains after any specified cost changes.
 #' @param shares A length-2 vector containing merging party quantity shares.
-#' @param mktElast A length-1 containing the industry elasticity.
-#' @param prices A length-2 vector of product prices.
-#' @param margins A length-2 vector of product margins.
-#' @param party If TRUE calculate a length-2 vector of individial party CMCRs. 
+#' @param mktElast Absolute value of the industry price elasticity of demand,
+#' a positive scalar.
+#' @param prices The common price of the homogeneous product, a single number.
+#' @param margins The merging parties' proportional pre-merger margins.
+#' @param party If TRUE calculate a length-2 vector of individual party CMCRs.
 #' If FALSE calculate share-weighted CMCR relative to share-weighted pre-merger
 #' marginal costs. Default is FALSE
 #' @param ownerPre EITHER a vector of length 2 whose values
@@ -23,18 +23,24 @@
 #' the merger. Default is 0, which assumes that the merger does not
 #' affect any products' marginal cost.
 #' @param rel A length 1 character vector indicating whether CMCR should be calculated
-#' relative to pre-merger cost (``cost'') or pre-merger price (``price''), 
-#' Default is ``cost''.
+#' relative to pre-merger cost (\code{"cost"}) or pre-merger price (\code{"price"}),
+#' Default is \code{"cost"}.
 #' @param labels A length-2 vector of product labels.
 #'
-#' @details The \sQuote{shares} (or \sQuote{margins}) vector must have 2 elements, 
-#' and all \sQuote{shares} and \sQuote{margins}
-#' elements must be between 0 and 1. The \sQuote{mktElast} vector must
-#' have 1 non-negative  element.
-#' @return when \sQuote{party} is FALSE (default), \code{cmcr.cournot}, \code{cmcr.cournot2} return a vector with 1 element whose value equals the percentage change
-#' in the products' average marginal costs that the merged firms
-#' must achieve in order to offset a price increase. When \sQuote{party} is TRUE,  \code{cmcr.cournot}, \code{cmcr.cournot2} return a vector with 2 element whose value equals the percentage change
-#' in \emph{each} parties' marginal costs necessary to offset a price increase. When \sQuote{rel} equals "cost" (default) results are in terms of per-merger marginal costs. Otherwise, results are in terms of pre-merger price.
+#' @details For two independently owned firms choosing quantities in the
+#' same market, the Cournot first-order condition gives each firm's
+#' proportional margin as its quantity share divided by the absolute
+#' industry elasticity. Thus \code{cmcr.cournot()} can use shares and
+#' elasticity, while \code{cmcr.cournot2()} can use observed margins to
+#' answer the same question. The parties' shares are fractions of total
+#' market output, including output from rivals.
+#'
+#' @return The CMCR functions return required reductions in percent of
+#' pre-merger marginal cost (\code{rel = "cost"}) or price
+#' (\code{rel = "price"}). The default combines the two plants using their
+#' output shares. With \code{party = TRUE}, the result gives the reduction
+#' for each party. \code{upp.cournot()} returns net pricing pressure for
+#' each party in percent of the common price.
 #' @references  Froeb, Luke and Werden, Gregory (1998).
 #' \dQuote{A robust test for consumer welfare enhancing mergers among sellers
 #' of a homogeneous product.}

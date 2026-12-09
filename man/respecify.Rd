@@ -29,20 +29,19 @@ registered transition, these may include \code{alpha}, \code{gamma}, \code{nests
 A newly constructed \code{AntitrustFit} under the target specification.
 }
 \description{
-\code{respecify()} applies an explicitly registered model transition. Same-demand
-conduct transitions carry portable structural parameters. Demand transitions
-use the taxonomy stored in the transition registry: structural restrictions,
-algebraic or conditional translations, and canonical first-order Linear or
-LogLin representations. Target mean values, intercepts, and slopes are
-solved analytically from the fitted baseline, or target structural primitives
-are required explicitly. No transition calibrates from source margins or
-minimizes an elasticity-distance objective.
+Translate a fitted market under an economically defined relationship
+between the source and target models. For example, moving from Logit
+Bertrand to Logit Cournot can keep the fitted demand parameters and
+recover the costs consistent with quantity competition. The original
+margin observations need not agree with the target model.
 }
 \details{
-\code{respecify()} is an S4 generic. The \code{AntitrustFit} method below preserves
-the transition contract exactly; other \code{StructuralFit} subclasses (e.g.
-from a sibling package) must supply their own method and fail explicitly
-otherwise, rather than silently running antitrust economics.
+\code{\link{model_transition}} describes what each translation preserves.
+A change in demand may require the analyst to supply a curvature
+parameter, or may match the original demand and its derivatives only at
+the baseline. To fit the target model to observed margins, use
+\code{\link{calibrate}}. Package authors can define a \code{respecify}
+method for their own \code{StructuralFit} subclass.
 }
 \examples{
 fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),

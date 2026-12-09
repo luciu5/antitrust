@@ -19,7 +19,8 @@ A model-specific realized market or fit object.
   The default method raises an error when there is no registered adapter.
 }
 \description{
-The generic is owned by antitrust because synthetic-market realization
-requires an antitrust model specification. Model-specific methods own all
-equations, parameter inversion, cost recovery, and equilibrium diagnostics.
+Apply a model's demand and conduct assumptions to a synthetic market
+design. The method determines which primitives can be recovered from the
+design and reports how closely the resulting market satisfies the
+equilibrium equations.
 }

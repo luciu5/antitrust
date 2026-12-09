@@ -34,7 +34,7 @@
 #' @slot subset A vector of length k where each element equals TRUE if the product indexed by that element should be included in the
 #' post-merger simulation and FALSE if it should be excluded.
 #' @slot intercepts A length k vector of demand intercepts. (Linear only)
-#' @slot prices A length k vector product prices. (Linear only)
+#' @slot prices A length-k vector of product prices. (Linear only)
 #' @slot quantities A length k vector of product quantities. (Linear only)
 #' @slot margins A length k vector of product margins. All margins must be between 0 and 1. (Linear only)
 #' @slot diversion A k x k matrix of diversion ratios with diagonal elements equal to -1.
@@ -43,7 +43,7 @@
 #' Default is false. (Linear and LogLin only)
 #' @slot insideSize A positive number equal to total pre-merger revenues for all products included in the simulation. (AIDS only)
 #' @slot mktElast A negative number equal to the industry pre-merger price elasticity. (AIDS only)
-#' @slot parmStart A length 2 vector who elements equal to an initial of a single diagonal element of the matrix of slope coefficients,
+#' @slot parmStart Starting values for a diagonal element of the demand slope matrix
 #' as well as the market elasticity. (AIDS only)
 #' @slot priceDelta A length k vector containing the simulated price effects from the merger. (AIDS only)
 #' @slot knownElast A negative number equal to the pre-merger own-price elasticity for any of the k products. (PCAIDS only)

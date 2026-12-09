@@ -63,7 +63,7 @@ model metadata but does not enter the MonCom FOC.}
 
 \item{ownerPost}{Post-merger ownership vector or matrix.}
 
-\item{output}{`TRUE` for an output market and `FALSE` for an input market.}
+\item{output}{\code{TRUE} for an output market and \code{FALSE} for an input market.}
 
 \item{weights}{A length-k vector of non-negative product weights used in
 calibration.}
@@ -81,7 +81,7 @@ counterfactual market.}
 
 \item{priceStart}{Starting values for the post-counterfactual price solver.}
 
-\item{isMax}{If `TRUE`, request the legacy local-profit maximum diagnostic.}
+\item{isMax}{If \code{TRUE}, request the legacy local-profit maximum diagnostic.}
 
 \item{control.slopes}{Optional legacy calibration controls.}
 
@@ -100,8 +100,8 @@ Calibrate flat Logit or CES demand under differentiated-product
 monopolistic competition.  Each product uses its own perceived demand
 derivative and does not internalize cross-product effects.  For CES, the
 aggregate CES index is held fixed, so the perceived own elasticity is
-`-gamma`, rather than the full share-adjusted CES elasticity.  The BLP
-MonCom model is exposed through the general `calibrate()` and `specify()`
+\code{-gamma}, rather than the full share-adjusted CES elasticity.  The BLP
+MonCom model is exposed through the general \code{calibrate()} and \code{specify()}
 lifecycle using the validated integration engine.
 }
 \seealso{

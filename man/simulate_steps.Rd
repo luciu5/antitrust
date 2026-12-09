@@ -18,33 +18,35 @@ simulate_steps(object, last_result, steps, ...)
 )
 }
 \arguments{
-\item{object}{A fitted structural model, such as an `AntitrustFit`.}
+\item{object}{A fitted structural model, such as an \code{AntitrustFit}.}
 
 \item{last_result}{The legacy S4 result the path last landed on.}
 
-\item{steps}{The ordered `CounterfactualStep` objects to solve next.}
+\item{steps}{The ordered \code{CounterfactualStep} objects to solve next.}
 
 \item{...}{Additional family-specific resume state.}
 
-\item{cumulative_costs}{For `AntitrustFit`, the compounded cost shock
+\item{cumulative_costs}{For \code{AntitrustFit}, the compounded cost shock
 carried over from the path's previous steps.}
 
 \item{solver, isMax}{Solver selection and maximum check carried forward
 when resuming an \code{AntitrustFit} path. See \code{\link{simulate}}.}
 }
 \value{
-A list whose `results` element is a list of legacy S4 results,
+A list whose \code{results} element is a list of legacy S4 results,
   one per step, in order. Additional elements are family-specific.
 }
 \description{
-`simulate_steps()` is the extension point a `CounterfactualPath` resume
-uses to solve newly appended steps: given a fitted `object`, the legacy
-S4 result the path last landed on, and the new `steps` to solve, it
-returns a `list(results = <list of per-step legacy S4 results>)`. Each
-fit family owns how state persists between steps (antitrust promotes
-every `*Post` slot into `*Pre` and compounds cost shocks; other families
-may use a different, equally valid convention) and may attach whatever
-extra bookkeeping its own resume needs as additional list elements
-alongside `results` -- `simulate(CounterfactualPath, ...)` only inspects
-`results` and forwards the rest into `diagnostics` unchanged.
+Continue a sequence of counterfactuals from its last solved market.
+An extension implements this method when its users need to resume a
+\code{CounterfactualPath}. For each additional step, carry forward the
+previous outcome, apply the new changes and solve the equilibrium.
+For example, a previously acquired product keeps its new owner, and an
+additional efficiency applies to the cost already in force. The model's
+cost convention determines how successive changes combine.
+}
+\details{
+Return the ordered model results in the list element named \code{results}.
+Additional list elements are carried in the path's diagnostics so the
+extension can recover any model-specific information on the next call.
 }

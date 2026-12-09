@@ -135,15 +135,15 @@ initialize_cost_state <- function(object) {
 #' Compound structural marginal-cost shocks
 #'
 #' Combines a new marginal-cost change with a cumulative change using the
-#' cost convention of `object`. Most structural models use proportional
+#' cost convention of \code{object}. Most structural models use proportional
 #' changes; second-score Logit auctions retain their historical additive
 #' convention.
 #'
 #' @param object A fitted structural model whose cost convention is used.
-#' @param current The current cumulative cost change, or `NULL`.
-#' @param change The next cost change, or `NULL`.
-#' @return The compounded cost-change vector, or `current` when `change` is
-#'   `NULL`.
+#' @param current The current cumulative cost change, or \code{NULL}.
+#' @param change The next cost change, or \code{NULL}.
+#' @return The compounded cost-change vector, or \code{current} when \code{change} is
+#'   \code{NULL}.
 #' @export
 compound_cost_shocks <- function(object, current = NULL, change = NULL) {
   state <- .cost_state(object)

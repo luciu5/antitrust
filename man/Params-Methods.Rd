@@ -130,16 +130,15 @@
 \arguments{
 \item{object}{An instance of the respective class (see description for the classes)}
 
-\item{digits}{Number of significant digits to report. Default is 2.}
+\item{digits}{Number of decimal places used by \code{getParms} when rounding parameters and marginal costs (default 10).}
 }
 \description{
-The calcSlopes methods calculate demand parameters assuming that firms are playing
-a differentitated product Nash-Bertrand pricing game or
-(as in the case of the Cournot and Stackelberg classes), a Cournot game.
-
-getNestsParms returns a matrix containing the calibrated nesting parameters.
-
-getParms returns a list of model-specific demand parameters.
-\sQuote{digits} specifies the number of significant digit to return (default 10).
+Recover the demand parameters consistent with the supplied
+  observations and the model's assumptions about competition.
+  \code{calcSlopes} uses the conditions of the selected game, so the same
+  observed margins can imply different price sensitivity under Bertrand
+  pricing and Cournot quantity choice. To inspect an existing model's
+  parameter estimates, use \code{getParms}, or \code{getNestsParms} for
+  its nesting parameters.
 }
 \keyword{methods}

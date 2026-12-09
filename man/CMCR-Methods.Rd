@@ -43,8 +43,10 @@ The compensating reduction, with indices and aggregation depending
   whose ownership changed. Positive output-market values denote cost cuts.
 }
 \description{
-Calculate a model-specific cost change that offsets the
-  change in pricing incentives from new ownership at baseline prices.
+Calculate how far marginal costs would have to fall to
+  offset the change in incentives created by a merger. The resulting
+  break-even reductions can be compared with independent evidence
+  on the marginal cost savings the firms expect to achieve.
 }
 \details{
 In ordinary Bertrand, the required increase in proportional

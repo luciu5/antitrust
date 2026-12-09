@@ -34,12 +34,12 @@ fake_market(
 )
 }
 \arguments{
-\item{mode}{Either `"observed"` or `"primitives"`.}
+\item{mode}{Either \code{"observed"} or \code{"primitives"}.}
 
 \item{n_firms}{Number of inside firms; the reference firm is additional.}
 
 \item{n_products}{Number of products owned by each inside firm. A scalar is
-recycled across firms; a vector must have length `n_firms`.}
+recycled across firms; a vector must have length \code{n_firms}.}
 
 \item{dirichlet_alpha}{A positive finite vector with one element for each
 inside product. If omitted, all product-level Dirichlet shapes equal one.}
@@ -50,22 +50,22 @@ inside product. If omitted, all product-level Dirichlet shapes equal one.}
 
 \item{costs}{Optional complete, positive marginal-cost vector in observed mode.}
 
-\item{cost_rule}{`"common"` or `"uniform"` cost design in observed mode.}
+\item{cost_rule}{\code{"common"} or \code{"uniform"} cost design in observed mode.}
 
 \item{cost_level}{Positive common cost; the default is 80 price units.}
 
 \item{cost_range}{Positive endpoints for uniform heterogeneous costs.}
 
-\item{reference_margin}{Observed proportional margin `(p-c)/p` for the
-active reference product; if omitted, drawn within `margin_range`.}
+\item{reference_margin}{Observed proportional margin \code{(p-c)/p} for the
+active reference product; if omitted, drawn within \code{margin_range}.}
 
 \item{margin_range}{Open interval used to draw the reference margin.}
 
 \item{passive_outside_share}{Additional passive outside-option share in
 observed mode. Product shares remain conditional on choosing an active
 product and sum to one; unconditional shares equal their product with
-`1-passive_outside_share`. The default zero preserves standard models.
-Use `NULL` to draw from `passive_outside_range` for ALM designs.}
+\code{1-passive_outside_share}. The default zero preserves standard models.
+Use \code{NULL} to draw from \code{passive_outside_range} for ALM designs.}
 
 \item{passive_outside_range}{Uniform draw range for a requested passive
 outside share, default 0.1 to 0.5.}
@@ -75,7 +75,7 @@ in primitives mode.}
 
 \item{reference_price}{Price appended when only inside prices are supplied.}
 
-\item{price_rule}{Either `"common"` or `"uniform"` when prices are not
+\item{price_rule}{Either \code{"common"} or \code{"uniform"} when prices are not
 supplied.}
 
 \item{price_level}{Common positive price and default reference price.}
@@ -91,14 +91,14 @@ supplied.}
 \item{markup_range}{Retired price-first observed-mode argument.}
 
 \item{parameters}{A list of model-specific known primitives in primitives
-mode, such as `list(alpha = -1)`.}
+mode, such as \code{list(alpha = -1)}.}
 
-\item{alpha}{Optional shorthand for `parameters$alpha`.}
+\item{alpha}{Optional shorthand for \code{parameters$alpha}.}
 
 \item{seed}{An optional explicit integer seed.}
 }
 \value{
-A `SyntheticMarket` object.
+A \code{SyntheticMarket} object.
 }
 \description{
 Observed mode draws shares, ownership, positive marginal costs, and one
@@ -109,8 +109,8 @@ and participates in the ownership matrix; its mean utility is normalized by
 the economic realization adapter.
 }
 \details{
-`n_products` may be a scalar, in which case all inside firms have the same
-number of products, or a vector of length `n_firms`, in which case it gives
+\code{n_products} may be a scalar, in which case all inside firms have the same
+number of products, or a vector of length \code{n_firms}, in which case it gives
 each firm's product count. Shares are drawn at the product level, so
-`dirichlet_alpha` has one element for each inside product.
+\code{dirichlet_alpha} has one element for each inside product.
 }

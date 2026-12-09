@@ -3,9 +3,11 @@
 #' @docType methods
 #' @aliases CV-methods CV CV,ANY-method CV,AIDS-method CV,CES-method CV,CESNests-method CV,Linear-method CV,LogLin-method CV,Logit-method CV,LogitBLP-method CV,LogitNests-method CV,Auction2ndLogit-method CV,Cournot-method
 #'
-#' @description Calculate the compensation a consumer would need after a
-#'   simulated change to attain baseline well-being; positive values indicate
-#'   harm in ordinary output markets.
+#' @description Calculate the amount of money consumers would need to be
+#'   as well off after the merger as they were before it. A positive value
+#'   indicates consumer harm in the ordinary output-market models. The
+#'   method's units depend on the demand model and on whether the analyst
+#'   has supplied the size of the market.
 #' @param object A simulated result with an applicable welfare method.
 #' @param ... Method-specific arguments.
 #' @param subsetPre Optional logical baseline product mask for flat Logit,

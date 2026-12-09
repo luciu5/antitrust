@@ -5,10 +5,11 @@
 \alias{StructuralFit-class}
 \title{A shared structural fit contract}
 \description{
-`StructuralFit` is the minimal common representation for fitted structural
-models.  It is virtual so concrete model families must supply their own
-lifecycle and economic methods; the class intentionally provides no
-simulation or respecification behavior.
+A fitted structural model records the assumptions and observations used
+to recover its parameters. This virtual class defines the slots shared
+by antitrust and its extensions. A concrete subclass supplies the
+economic methods for simulating a change or translating the fit to
+another model.
 }
 \section{Slots}{
 

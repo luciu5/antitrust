@@ -114,8 +114,11 @@ Shares are proportions. Output levels are in physical units
   be \code{NA}.
 }
 \description{
-Extract or calculate output at the baseline or counterfactual
-  equilibrium. Methods use each model's share denominator and aggregation.
+Calculate the products' equilibrium shares, quantities
+  sold or revenues before or after a merger. Use quantity shares to
+  follow units and revenue shares to follow expenditure. For auctions,
+  the denominator can include opportunities on which the buyer made
+  no purchase.
 }
 \details{
 Logit quantity shares can sum to less than one when there is an

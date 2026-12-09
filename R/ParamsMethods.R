@@ -4,15 +4,15 @@
 
 #' @aliases calcSlopes calcSlopes,ANY-method calcSlopes,AIDS-method calcSlopes,CES-method calcSlopes,CESNests-method calcSlopes,Linear-method calcSlopes,LogLin-method calcSlopes,Logit-method calcSlopes,LogitALM-method calcSlopes,CESALM-method calcSlopes,LogitCap-method calcSlopes,LogitCapALM-method calcSlopes,LogitNests-method calcSlopes,LogitNestsALM-method calcSlopes,PCAIDS-method calcSlopes,PCAIDSNests-method calcSlopes,Auction2ndLogit-method calcSlopes,Auction2ndLogitNests-method calcSlopes,Auction2ndLogitALM-method calcSlopes,Cournot-method calcSlopes,Stackelberg-method calcSlopes,LogitBLP-method calcSlopes,BargainingLogit-method calcSlopes,Bargaining2ndLogit-method getParms getParms,ANY-method getParms,Bertrand-method getNestsParms getNestsParms,PCAIDSNests-method getNestsParms,LogitNests-method getNestsParms,Auction2ndLogitNests-method getNestsParms,CESNests-method
 #'
-#' @description The calcSlopes methods calculate demand parameters assuming that firms are playing
-#' a differentitated product Nash-Bertrand pricing game or
-#' (as in the case of the Cournot and Stackelberg classes), a Cournot game.
-#' @description getNestsParms returns a matrix containing the calibrated nesting parameters.
-#' @description getParms returns a list of model-specific demand parameters.
-#' \sQuote{digits} specifies the number of significant digit to return (default 10).
-#'
+#' @description Recover the demand parameters consistent with the supplied
+#'   observations and the model's assumptions about competition.
+#'   \code{calcSlopes} uses the conditions of the selected game, so the same
+#'   observed margins can imply different price sensitivity under Bertrand
+#'   pricing and Cournot quantity choice. To inspect an existing model's
+#'   parameter estimates, use \code{getParms}, or \code{getNestsParms} for
+#'   its nesting parameters.
 #' @param object An instance of the respective class (see description for the classes)
-#' @param digits Number of significant digits to report. Default is 2.
+#' @param digits Number of decimal places used by \code{getParms} when rounding parameters and marginal costs (default 10).
 #'
 #' @include MarginsMethods.R
 #' @keywords methods

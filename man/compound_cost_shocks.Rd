@@ -9,17 +9,17 @@ compound_cost_shocks(object, current = NULL, change = NULL)
 \arguments{
 \item{object}{A fitted structural model whose cost convention is used.}
 
-\item{current}{The current cumulative cost change, or `NULL`.}
+\item{current}{The current cumulative cost change, or \code{NULL}.}
 
-\item{change}{The next cost change, or `NULL`.}
+\item{change}{The next cost change, or \code{NULL}.}
 }
 \value{
-The compounded cost-change vector, or `current` when `change` is
-  `NULL`.
+The compounded cost-change vector, or \code{current} when \code{change} is
+  \code{NULL}.
 }
 \description{
 Combines a new marginal-cost change with a cumulative change using the
-cost convention of `object`. Most structural models use proportional
+cost convention of \code{object}. Most structural models use proportional
 changes; second-score Logit auctions retain their historical additive
 convention.
 }

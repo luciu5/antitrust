@@ -1,15 +1,13 @@
 #' Product revenue retention
 #'
-#' Revenue retention is the share of each product's gross revenue received by
-#' its seller. A value below one represents an ad valorem charge and a value
-#' above one represents a subsidy. Economic ownership is stored separately.
-#' `setRetention()` changes metadata only: it does not recover costs,
-#' recalibrate, or solve prices. Prefer `revenueRetentionPre` in `specify()` or
-#' `calibrate()` and `revenueRetentionPost` in `simulate()` for fitted models.
-#' When changing retention on an already fitted legacy model, refresh its
-#' stored `mcPre` and `mcPost` from `calcMC()` before calling `calcPrices()`;
-#' price solvers use those stored effective costs.
+#' A seller that pays an ad valorem charge keeps only part of the price
+#' buyers pay. Retention expresses the fraction it keeps on each product.
+#' A value above one represents a subsidy.
 #'
+#' For a fitted market, supply retention when calibrating or specifying the
+#' baseline and when simulating the proposal. Applying setRetention() directly
+#' to a fitted legacy model changes the stored factors. Refresh its mcPre
+#' and mcPost slots using calcMC() before solving prices with calcPrices().
 #' @param object An antitrust model or `AntitrustFit`.
 #' @param retentionPre,retentionPost Positive finite product-level vectors.
 #'   Scalars are recycled. Named vectors are matched to product labels.

@@ -75,7 +75,12 @@ constructor.}
 An \code{AntitrustFit} object.
 }
 \description{
-Construct a fitted structural model from supplied parameters
+Use demand parameters obtained elsewhere to simulate a change in this
+market. For example, a price coefficient and mean product utilities
+specify flat Logit demand. Baseline prices and ownership then determine
+the marginal costs consistent with the assumed conduct. The returned fit
+can be passed to \code{\link{simulate}} in the same way as a model fitted
+from observations.
 }
 \details{
 Match the model to a row where \code{specify} is TRUE in

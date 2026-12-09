@@ -11,35 +11,14 @@
 \alias{Auction2ndCESALM-class}
 \title{Class \dQuote{Auction}}
 \description{
-The \dQuote{Auction2ndCap} class contains all the information needed to
-calibrate a 2nd price auction with capacity constraints
-
-The \dQuote{Auction2ndLogit} class contains all the information needed to
-calibrate a Logit
-demand system and perform a merger simulation analysis under the assumption that
-firms are setting offers in a 2nd-score auction.
-
-The \dQuote{Auction2ndLogitNests} class contains all the information needed to
-calibrate a Nested Logit
-demand system and perform a merger simulation analysis under the assumption that
-firms are setting offers in a 2nd-score auction.
-
-The \dQuote{Auction2ndLogitALM} class contains all the information needed to
-calibrate a Logit
-demand system with unobserved outside share and perform a merger simulation analysis under the assumption that
-firms are setting offers in a 2nd-score auction.
-
-Below, let k denote the number of firms.
-
-The \dQuote{Auction2ndCES} class contains all the information needed to
-calibrate a CES
-demand system and perform a merger simulation analysis under the assumption that
-firms are setting offers in a 2nd-score auction.
-
-The \dQuote{Auction2ndCESALM} class contains all the information needed to
-calibrate a CES
-demand system with unobserved outside share and perform a merger simulation analysis under the assumption that
-firms are setting offers in a 2nd-score auction.
+In a capacity auction, suppliers compete to provide the
+  same good and differ in their costs. An \code{Auction2ndCap} object
+  stores the fitted cost distribution, capacities and buyer reserve.
+  In a second-score auction suppliers offer differentiated products.
+  The \code{Auction2ndLogit} and \code{Auction2ndCES} families describe
+  buyer valuations and allow the fitted model to calculate both win
+  probabilities and expected payments. The nested Logit variant groups
+  closer substitutes. ALM variants infer the unobserved outside share.
 
 )
 }
@@ -99,6 +78,8 @@ Auction2ndLogitALM: Objects can be created by using the constructor function \co
 Auction2ndCES: Objects can be created by using the constructor function \code{\link{auction2nd.ces}}.
 
 Auction2ndCESALM: Objects can be created by using the constructor function \code{\link{auction2nd.ces.alm}}.
+
+The following slots describe the capacity auction with k bidders.
 }
 
 \section{Extends}{

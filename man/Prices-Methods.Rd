@@ -77,9 +77,12 @@ A named vector in the same price units as the model. General
   AIDS method returns missing price levels if prices were not supplied.
 }
 \description{
-Evaluate price at stored quantities (Cournot), solve price
-  equilibrium (price-setting models), or calculate an expected transaction
-  payment (auctions).
+Calculate the price implied by the model in the requested
+  market. For Bertrand competition this means solving for prices that
+  maximize each firm's profit given rival prices. For homogeneous Cournot
+  competition the market price follows from total output. In an auction
+  the reported price is an expected payment, whose interpretation depends
+  on whether it is conditional on winning.
 }
 \details{
 For a simulated result, \code{@pricePre} and \code{@pricePost}

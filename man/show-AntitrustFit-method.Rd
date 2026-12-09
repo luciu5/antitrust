@@ -7,14 +7,14 @@
 \S4method{show}{AntitrustFit}(object)
 }
 \arguments{
-\item{object}{An `AntitrustFit`.}
+\item{object}{An \code{AntitrustFit}.}
 }
 \value{
-`object`, invisibly.
+\code{object}, invisibly.
 }
 \description{
-A lightweight, inexpensive summary of a fitted model's identity: the
-demand system, conduct, variant, underlying legacy model class, and
-construction route. It reads only stored slots and never triggers
-simulation, contraction, or optimization.
+Display the demand system, conduct assumption and underlying model class
+so the reader can tell which fit a simulation will use. The displayed
+route identifies whether its parameters came from calibration,
+specification or translation. Printing reads the stored fit.
 }

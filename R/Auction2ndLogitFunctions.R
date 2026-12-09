@@ -2,12 +2,11 @@
 #' @name Auction2ndLogit-Functions
 #' @aliases auction2nd.logit auction2nd.logit.nests auction2nd.logit.alm auction2nd.ces auction2nd.ces.alm
 #'
-#' @description Calibrates consumer demand using (Nested) Logit and then
-#' simulates the price effect of a merger between two firms
-#' under the assumption that all firms in the market are playing a
-#' differentiated products 2nd score auction game.
-#' @description Let k denote the number of products produced by all firms playing the
-#' auction game below.
+#' @description Simulate a merger among suppliers bidding for a buyer who
+#'   values product characteristics as well as price. The buyer ranks
+#'   offers by score and the payment depends on the best competing offer.
+#'   Logit, nested Logit and CES specifications describe the variation in
+#'   buyers' valuations of the k products.
 #' @param prices A length k vector of product prices.
 #' @param shares A length-k vector of quantity or win shares for Logit
 #'   and expenditure shares for CES. ALM uses inside-only shares.
@@ -42,7 +41,7 @@
 #'   the CES constructors use proportional changes.
 #' @param subset A vector of length k where each element equals TRUE if
 #' the product indexed by that element should be included in the
-#' post-merger simulation and FALSE if it should be excluded.Default is a
+#' post-merger simulation and FALSE if it should be excluded. Default is a
 #' length k vector of TRUE.
 #' @param mcDeltaOutside A length 1 vector indicating the change in the marginal cost of the
 #' outside good. Default is 0.
@@ -66,29 +65,22 @@
 #' @param labels A k-length vector of labels. Default is "Prod#", where
 #' \sQuote{#} is a number between 1 and the length of \sQuote{prices}.
 #'
-#' @details The winning supplier offers its best-scoring product.
-#'   The second score is based on the strongest competing supplier or
-#'   outside option; combining portfolios can change that alternative.
-#'   The methods report expected transaction outcomes. In
-#'   \code{\link{calcPrices}}, \code{exAnte = FALSE} conditions on
-#'   that product winning, while \code{exAnte = TRUE} weights by its
-#'   win probability. Request the conditioning explicitly.
+#' @details Suppose a buyer needs one unit and ranks suppliers' offers by
+#'   product value less price. Each supplier offers the product in its
+#'   portfolio that generates the greatest surplus at cost. The winning
+#'   payment depends on the best offer available from a different supplier
+#'   or the outside option. A merger can remove that competing offer even
+#'   when the same product still wins.
 #'
-#' Using product prices, quantity shares and all of the
-#' product margins from at least one firm, \code{auction2nd.logit} is able to
-#' recover the price coefficient and product mean valuations in a
-#' Logit demand model. \code{auction2nd.logit} then uses these
-#' calibrated parameters to simulate a merger between two firms, under the assumption that firms are participating in a 2nd score procurement auction.
-#'
-#'
-#' \code{auction2nd.logit.nests} is identical to \code{auction2nd.logit} except that it assumes
-#' that products can be grouped into nests. Additional margin information is needed to
-#' identify th nesting parameters.
-#'
-#' \code{auction2nd.logit.alm} is identical to \code{auction2nd.logit} except that it assumes
-#' that an outside product exists and uses additional margin
-#' information to estimate the share of the outside good.
-#'
+#'   For Logit, use transaction prices and level margins conditional on winning,
+#'   together with the products' win shares, to calibrate the price
+#'   coefficient and mean valuations. In \code{\link{calcPrices}},
+#'   \code{exAnte = FALSE} reports the expected payment when the product
+#'   wins. With \code{exAnte = TRUE}, that payment is weighted by the
+#'   probability of winning. The nested constructor requires additional
+#'   margins to estimate substitution within groups. The ALM constructor
+#'   uses additional margin information to infer the share of the outside
+#'   option.
 #' @return \code{auction2nd.logit} returns an instance of \code{\linkS4class{Auction2ndLogit}},
 #' a child class of \code{\linkS4class{Logit}}. \code{auction2nd.logit.nests} returns an instance of \code{\linkS4class{Auction2ndLogitNests}}.
 #' \code{auction2nd.logit.alm} returns an instance of \code{\linkS4class{Auction2ndLogitALM}}.

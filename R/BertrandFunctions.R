@@ -2,19 +2,15 @@
 #' @name Bertrand-Functions
 #' @aliases Bertrand bertrand.alm
 #'
-#' @description Calibrates consumer demand using either a
-#' Logit, CES, or AIDS demand system and then simulates the
-#' prices effect of a merger between two firms
-#' under the assumption that all firms in the market
-#' are playing a Nash-Bertrand price setting game.
-#' @description Let k denote the number of products produced by all firms below.
-#'
+#' @description Simulate a merger among price-setting firms using observed
+#' prices and quantities to construct the shares required by Logit, CES or
+#' AIDS demand. Here k is the number of products.
 #' @param demand A character vector indicating which demand system to use.
 #' Currently allows logit (default), ces, or aids.
 #' @param prices A required length-k vector of product prices.
 #' @param quantities A length k vector of product quantities.
 #' @param margins A length k vector of product margins. All margins must
-#' be either be between 0 and 1, or NA.
+#' be between 0 and 1, or NA.
 #' @param diversions A k x k matrix of diversion ratios with diagonal
 #' elements equal to -1. Default is missing, in which case diversion
 #' according to revenue share is assumed.
@@ -37,11 +33,11 @@
 #' the product indexed by that element should be included in the
 #' post-merger simulation and FALSE if it should be excluded. Default is a
 #' length k vector of TRUE.
-#' @param parmStart \code{aids} only. A vector of length 2 who elements equal to an
+#' @param parmStart \code{aids} only. A vector of length 2 whose elements give an
 #' initial guess for "known" element of the diagonal of the demand matrix and the market elasticity.
-#' @param priceOutside A postive real number equal to the price of the outside good.
+#' @param priceOutside The price of the outside good.
 #' Defaults to zero for Logit and one for CES.
-#' @param priceStart A vector of length k who elements equal to an
+#' @param priceStart A vector of length k whose elements give an
 #' initial guess of the proportional change in price caused by the
 #' merger.  For aids, the default is to draw k random elements from
 #' a [0,1] uniform distribution. For ces and logit, the default is prices.
@@ -56,31 +52,23 @@
 #' @param ... Additional options to feed to the \code{\link[BB]{BBsolve}}
 #' optimizer used to solve for equilibrium prices.
 #'
-#' @details
-#' The main purpose of this function is to provide a more convenient front-end
-#' for the \code{aids}, \code{logit.alm} and \code{ces.alm} models.
-#' It converts observed quantities to the model's share basis. Choose
-#' \code{logit} or \code{ces} to estimate the unknown outside share;
-#' \code{aids} uses its budget-share calibration instead.
+#' @details For Logit, this function divides each quantity by total inside
+#' quantity. For CES and AIDS it uses each product's share of inside
+#' revenue. These shares describe the distribution of purchases among the
+#' observed products. By themselves they cannot tell how much business the
+#' market loses when all inside prices rise.
 #'
-#' Using price, and quantity, information for all products
-#' in each market, as well as margin information for at least
-#' one products in each market, \code{bertrand.alm} is able to
-#' recover the slopes and intercepts of either a Logit, CES, or AIDS demand
-#' system. These parameters are then used to simulate the price
-#' effects of a merger between
-#' two firms under the assumption that the firms are playing a
-#' simultaneous price setting game.
-#'
-#'
-#' \sQuote{ownerPre} and \sQuote{ownerPost} values will typically be equal to either 0
-#' (element [i,j] is not commonly owned) or 1 (element [i,j] is commonly
-#'                                             owned), though these matrices may take on any value between 0 and 1 to
-#' account for partial ownership.
-#'
+#' With Logit or CES, the ALM calibration uses the observed margins and,
+#' when supplied, the industry elasticity to fit demand with an unknown
+#' outside share. Separating the outside share from the price response
+#' requires independent information about both. Two margins that imply the
+#' same restriction need not suffice. See \code{\link{logit.alm}} and
+#' \code{\link{ces.alm}} for the restrictions specific to each family.
+#' The \code{\link{aids}} route instead fits changes in budget shares
+#' using diversion information and pricing conditions.
 #' @return \code{bertrand.alm} returns an instance of class \code{\linkS4class{LogitALM}},
 #' \code{\linkS4class{CESALM}}, or \code{\linkS4class{AIDS}},
-#' depending upon the value of the ``demand'' argument.
+#' depending upon the value of the \code{demand} argument.
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
 #' @seealso \code{\link{logit.alm}}, \code{\link{ces.alm}},
 #'   \code{\link{aids}}, \code{\link{calibrate}}

@@ -30,22 +30,22 @@ Compute a screening measure for a proposed ownership or cost
   change at baseline prices.
 }
 \details{
-The Bertrand method differences the ownership-weighted pricing
-  first-order conditions before and after the change. It uses baseline
-  shares and elasticities and evaluates both sets of costs at baseline
-  prices. A positive value in the ordinary output-market formulation
-  indicates incentive to raise price at that point. The result is a
-  profit derivative with respect to a product's price, divided by the
-  baseline quantity denominator used by its quantity shares. Both states
-  use that same denominator. Each product's level margin is weighted by
-  its seller's revenue retention and its quantity response to the price.
-  On input markets a positive result favors raising the payment.
-  AIDS requires all prices. Differentiated Cournot fits that inherit this
-  method report the same price-perturbation screen. Their simulated
-  equilibrium instead uses quantity first-order conditions. Interpret the
-  derivative for a fixed product assortment. The second-score method uses win shares, diversion,
-  conditional margins and any additive cost changes in its auction
-  screen.
+Suppose two firms selling substitutes come under common ownership.
+  A price increase on one product can now divert sales to another product
+  on which the same owner earns a margin. To measure this incentive, the
+  Bertrand method compares the derivatives of portfolio profit before and
+  after the merger at the original prices. Each gained or lost unit is
+  valued at its product's retained level margin using the costs in the
+  relevant state. The two derivatives use the same baseline quantity
+  denominator as the quantity shares. Positive pressure favors a higher
+  output price, or a higher payment in an input market.
+
+  The calculation holds the assortment fixed. AIDS requires observed
+  prices for every product. Differentiated Cournot fits inherit this
+  price-perturbation screen, although their simulated equilibria solve
+  quantity-setting conditions. The second-score Logit method uses win
+  shares, diversion, conditional margins and additive cost changes to
+  screen the auction.
 }
 \seealso{
 \code{\link{upp.bertrand}}, \code{\link{upp.cournot}},

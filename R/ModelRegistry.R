@@ -79,10 +79,12 @@ model_spec <- function(demand, conduct, variant = "standard") {
 #'   supported operations. \code{observed_synthetic} names the model's
 #'   observed synthetic inversion when available, and equals
 #'   \code{"unsupported"} otherwise.
-#' @details Family and conduct names must occur together in an
-#'   implemented row. Method availability and counterfactual fields
-#'   still depend on the model. \code{\link{model_transition}} describes
-#'   which pairs of implemented models support a translation.
+#' @details Read across one row to find out which operations are available
+#'   for an economic model. For example, to fit margins under Logit demand
+#'   and Cournot competition, find the row for that pair and check its
+#'   \code{calibrate} column. The linked family documentation describes
+#'   which counterfactuals the fitted model can solve. To change assumptions
+#'   on an existing fit, consult \code{\link{model_transition}}.
 #' @section Model-specific inputs:
 #' Use the \code{calibrator} column to locate the legacy constructor
 #' or calibration adapter. Family help describes required moments,

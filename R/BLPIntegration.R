@@ -5,15 +5,11 @@
 # same aggregation path.
 
 #' @title Select BLP Integration Points and Weights
-#' @description Public entry point that selects the integration points and
-#'   normalized weights for a BLP (random-coefficients Logit) demand
-#'   specification, given a list of demand parameters. It chooses between
-#'   Gauss-Hermite quadrature, fixed-draw Monte Carlo, or caller-supplied
-#'   points according to the \code{integration} rule and the dimensionality of
-#'   the heterogeneity. This is a thin, stable wrapper over the internal
-#'   integration selection logic; downstream packages building models on the
-#'   BLP demand system (e.g. price leadership with BLP demand) can call it
-#'   instead of re-implementing integration-rule selection.
+#' @description Construct the points and weights used to average choices
+#'   over consumers with different tastes. Use Gauss-Hermite quadrature
+#'   or Monte Carlo draws for a normal distribution, or supply points and
+#'   weights for a particular population. Reusing the rule when changing
+#'   ownership keeps the distribution of buyers fixed across simulations.
 #' @param slopes A list of BLP demand parameters. Recognized elements include
 #'   \code{integration} (\code{"auto"}, \code{"gauss-hermite"},
 #'   \code{"monte-carlo"}, or \code{"provided"}), \code{nNodes}, \code{nDraws},

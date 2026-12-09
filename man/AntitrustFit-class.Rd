@@ -5,9 +5,11 @@
 \alias{AntitrustFit-class}
 \title{A calibrated structural model}
 \description{
-`AntitrustFit` is a lightweight wrapper around an existing antitrust S4
-model.  It records the normalized model identity and calibration metadata
-while leaving simulation results as the package's existing S4 classes.
+An \code{AntitrustFit} keeps the demand and conduct assumptions, observed
+market and structural parameters together so that several proposals can
+be evaluated from the same starting point. Its \code{model} slot holds
+the economic model used by the result methods. A one-step simulation
+returns an instance of that model's result class, such as \code{Logit}.
 }
 \section{Slots}{
 

@@ -81,22 +81,31 @@ convergence diagnostics are inconclusive;
 An \code{\linkS4class{AntitrustFit}} object.
 }
 \description{
-It delegates calibration to the corresponding model-specific legacy
-constructor, so existing equations, normalizations, solvers, and warnings
-remain the behavioral source of truth.
+Fit the market before the proposed merger. The observations supply evidence
+about demand and costs, and the assumed conduct determines how to use
+that evidence. For example, a margin on one of a firm's products reflects
+the sales that a price increase diverts to its other products. Supply
+baseline ownership here so the calibration can account for those sales.
+Use the returned fit in \code{\link{simulate}} to compare proposed mergers
+or cost savings under the same estimated demand.
 }
 \details{
-Observed-data BLP uses the share inversion and conduct-specific
-  margin moments to fit a mean price coefficient and dispersion.
-  It requires at least two informative proportional margin moments.
-  Use \code{\link{specify}} for models with supplied demographic or
-  characteristic heterogeneity, and \code{\link{profileBLP}} to profile
-  the price-only objective. For general calibration, scenario fields
-  belong in \code{\link{counterfactual}}; the legacy capacity and
-  bargaining adapters may accept neutral pre/post defaults as documented.
-  Find the current constructor or adapter in the \code{calibrator}
-  column of \code{\link{supportedModels}}. Its model-specific inputs
-  section links directly to the family help.
+Choose a model with \code{\link{supportedModels}}. Its
+  \code{calibrator} column identifies the constructor or calibration
+  method, and the model-family links explain which observations it needs.
+  A proposed change in ownership or costs belongs in a
+  \code{\link{counterfactual}}. Some direct capacity and bargaining
+  constructors also accept equal pre- and post-merger settings for a
+  baseline fit.
+
+  For price-only BLP, a candidate distribution of price coefficients
+  determines the mean utilities that reproduce observed shares. The fit
+  compares the resulting model margins with at least two informative
+  proportional margins to recover the location and dispersion of price
+  sensitivity. Use \code{\link{profileBLP}} to see how well those
+  margins distinguish different dispersions. If demographic or
+  characteristic heterogeneity is known, supply it through
+  \code{\link{specify}}.
 }
 \examples{
 # Products 1 and 2 share an owner and therefore share a level markup.

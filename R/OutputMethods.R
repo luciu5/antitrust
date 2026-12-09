@@ -3,8 +3,11 @@
 #' @docType methods
 #' @aliases calcQuantities calcQuantities,ANY-method calcQuantities,Logit-method calcQuantities,CES-method calcQuantities,Linear-method calcQuantities,LogLin-method calcQuantities,LogitCap-method calcQuantities,Cournot-method calcQuantities,Stackelberg-method calcQuantities,AIDS-method calcShares calcShares,ANY-method calcShares,AIDS-method calcShares,CES-method calcShares,CESNests-method calcShares,Linear-method calcShares,Logit-method calcShares,LogitNests-method calcShares,Auction2ndLogit-method calcShares,Auction2ndLogitNests-method calcShares,Cournot-method calcShares,LogitBLP-method calcShares,Auction2ndBLP-method calcShares,BargainingBLP-method calcRevenues calcRevenues,ANY-method calcRevenues,Bertrand-method calcRevenues,CES-method calcRevenues,AIDS-method calcRevenues,Cournot-method
 #'
-#' @description Extract or calculate output at the baseline or counterfactual
-#'   equilibrium. Methods use each model's share denominator and aggregation.
+#' @description Calculate the products' equilibrium shares, quantities
+#'   sold or revenues before or after a merger. Use quantity shares to
+#'   follow units and revenue shares to follow expenditure. For auctions,
+#'   the denominator can include opportunities on which the buyer made
+#'   no purchase.
 #' @param object A fitted model or simulated result with an applicable method.
 #'   For an \code{AntitrustFit}, pass its \code{@model}.
 #' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.

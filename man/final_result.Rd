@@ -10,7 +10,7 @@ final_result(path)
 \S4method{final_result}{CounterfactualPath}(path)
 }
 \arguments{
-\item{path}{A `CounterfactualPath` object.}
+\item{path}{A \code{CounterfactualPath} object.}
 }
 \value{
 The legacy S4 result after the last step.

@@ -1,10 +1,10 @@
 #' A shared structural fit contract
 #'
-#' `StructuralFit` is the minimal common representation for fitted structural
-#' models.  It is virtual so concrete model families must supply their own
-#' lifecycle and economic methods; the class intentionally provides no
-#' simulation or respecification behavior.
-#'
+#' A fitted structural model records the assumptions and observations used
+#' to recover its parameters. This virtual class defines the slots shared
+#' by antitrust and its extensions. A concrete subclass supplies the
+#' economic methods for simulating a change or translating the fit to
+#' another model.
 #' @slot spec A normalized structural model specification.
 #' @slot model The fitted model state.
 #' @slot parameters Structural parameters recovered by calibration or supplied
@@ -33,18 +33,14 @@ setClass(
 
 #' Initialize a fitted model's observed baseline state
 #'
-#' `initialize_baseline_state()` records which baseline lifecycle was used by
-#' a parameterized constructor.  The default `"solve"` path retains the
-#' legacy constructor behavior.  The `"observed"` path is an opt-in for
-#' parameterized flat Logit/CES models whose observed prices and structural
-#' cost state are already supplied; its implementation must validate and bind
-#' those stored values without running a nonlinear baseline solve.
-#'
-#' Concrete packages may define methods for their `StructuralFit` subclasses
-#' when the model has additional policy state, such as trade tariffs.
-#'
-#' @param object A fitted `StructuralFit` object.
-#' @param baseline Either `"solve"` or `"observed"`.
+#' When structural parameters are supplied, the usual baseline is the
+#' equilibrium obtained by solving the model. Supported flat Logit and CES
+#' specifications can instead take observed prices as the baseline after
+#' validating prices and costs. The method records which choice was made.
+#' An extension can implement the same operation for a market with
+#' additional policy information, such as tariffs.
+#' @param object A fitted \code{StructuralFit} object.
+#' @param baseline Either \code{"solve"} or \code{"observed"}.
 #' @return The fitted object with baseline lifecycle diagnostics updated.
 #' @export
 setGeneric(
@@ -67,10 +63,11 @@ setMethod(
 
 #' A calibrated structural model
 #'
-#' `AntitrustFit` is a lightweight wrapper around an existing antitrust S4
-#' model.  It records the normalized model identity and calibration metadata
-#' while leaving simulation results as the package's existing S4 classes.
-#'
+#' An \code{AntitrustFit} keeps the demand and conduct assumptions, observed
+#' market and structural parameters together so that several proposals can
+#' be evaluated from the same starting point. Its \code{model} slot holds
+#' the economic model used by the result methods. A one-step simulation
+#' returns an instance of that model's result class, such as \code{Logit}.
 #' @slot spec An \code{antitrust_model_spec} object.
 #' @slot model The calibrated existing S4 model state.
 #' @slot parameters Structural parameters recovered by calibration.
@@ -161,7 +158,7 @@ setMethod(
 #' Validate a counterfactual against a fitted model
 #'
 #' @param object A fitted structural model.
-#' @param counterfactual A `Counterfactual` object.
+#' @param counterfactual A \code{Counterfactual} object.
 #' @return The validated counterfactual, invisibly.
 #' @export
 setGeneric(
@@ -191,10 +188,13 @@ setMethod(
 
 #' Calibrate a structural antitrust model
 #'
-#' It delegates calibration to the corresponding model-specific legacy
-#' constructor, so existing equations, normalizations, solvers, and warnings
-#' remain the behavioral source of truth.
-#'
+#' Fit the market before the proposed merger. The observations supply evidence
+#' about demand and costs, and the assumed conduct determines how to use
+#' that evidence. For example, a margin on one of a firm's products reflects
+#' the sales that a price increase diverts to its other products. Supply
+#' baseline ownership here so the calibration can account for those sales.
+#' Use the returned fit in \code{\link{simulate}} to compare proposed mergers
+#' or cost savings under the same estimated demand.
 #' @param demand A demand-system name or an object returned by
 #'   \code{\link{model_spec}}.
 #' @param conduct A conduct name.  Omit it when \code{demand} is a model
@@ -239,17 +239,22 @@ setMethod(
 #'   convergence diagnostics are inconclusive;
 #'   \code{multistart = "exhaustive"} evaluates all 12 retained starts.
 #' @return An \code{\linkS4class{AntitrustFit}} object.
-#' @details Observed-data BLP uses the share inversion and conduct-specific
-#'   margin moments to fit a mean price coefficient and dispersion.
-#'   It requires at least two informative proportional margin moments.
-#'   Use \code{\link{specify}} for models with supplied demographic or
-#'   characteristic heterogeneity, and \code{\link{profileBLP}} to profile
-#'   the price-only objective. For general calibration, scenario fields
-#'   belong in \code{\link{counterfactual}}; the legacy capacity and
-#'   bargaining adapters may accept neutral pre/post defaults as documented.
-#'   Find the current constructor or adapter in the \code{calibrator}
-#'   column of \code{\link{supportedModels}}. Its model-specific inputs
-#'   section links directly to the family help.
+#' @details Choose a model with \code{\link{supportedModels}}. Its
+#'   \code{calibrator} column identifies the constructor or calibration
+#'   method, and the model-family links explain which observations it needs.
+#'   A proposed change in ownership or costs belongs in a
+#'   \code{\link{counterfactual}}. Some direct capacity and bargaining
+#'   constructors also accept equal pre- and post-merger settings for a
+#'   baseline fit.
+#'
+#'   For price-only BLP, a candidate distribution of price coefficients
+#'   determines the mean utilities that reproduce observed shares. The fit
+#'   compares the resulting model margins with at least two informative
+#'   proportional margins to recover the location and dispersion of price
+#'   sensitivity. Use \code{\link{profileBLP}} to see how well those
+#'   margins distinguish different dispersions. If demographic or
+#'   characteristic heterogeneity is known, supply it through
+#'   \code{\link{specify}}.
 #' @seealso \code{\link{supportedModels}}, \code{\link{simulate}},
 #'   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
 #'   \code{\link{calcDiagnostics}}
@@ -532,6 +537,12 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 
 #' Construct a fitted structural model from supplied parameters
 #'
+#' Use demand parameters obtained elsewhere to simulate a change in this
+#' market. For example, a price coefficient and mean product utilities
+#' specify flat Logit demand. Baseline prices and ownership then determine
+#' the marginal costs consistent with the assumed conduct. The returned fit
+#' can be passed to \code{\link{simulate}} in the same way as a model fitted
+#' from observations.
 #' @param demand A demand-system name or an object returned by
 #'   \code{\link{model_spec}}.
 #' @param conduct A conduct name.  Omit it when \code{demand} is a model
@@ -1106,26 +1117,26 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
 
 #' Resolve a sequence of counterfactual steps for a fitted structural model
 #'
-#' `simulate_steps()` is the extension point a `CounterfactualPath` resume
-#' uses to solve newly appended steps: given a fitted `object`, the legacy
-#' S4 result the path last landed on, and the new `steps` to solve, it
-#' returns a `list(results = <list of per-step legacy S4 results>)`. Each
-#' fit family owns how state persists between steps (antitrust promotes
-#' every `*Post` slot into `*Pre` and compounds cost shocks; other families
-#' may use a different, equally valid convention) and may attach whatever
-#' extra bookkeeping its own resume needs as additional list elements
-#' alongside `results` -- `simulate(CounterfactualPath, ...)` only inspects
-#' `results` and forwards the rest into `diagnostics` unchanged.
+#' Continue a sequence of counterfactuals from its last solved market.
+#' An extension implements this method when its users need to resume a
+#' \code{CounterfactualPath}. For each additional step, carry forward the
+#' previous outcome, apply the new changes and solve the equilibrium.
+#' For example, a previously acquired product keeps its new owner, and an
+#' additional efficiency applies to the cost already in force. The model's
+#' cost convention determines how successive changes combine.
 #'
-#' @param object A fitted structural model, such as an `AntitrustFit`.
+#' Return the ordered model results in the list element named \code{results}.
+#' Additional list elements are carried in the path's diagnostics so the
+#' extension can recover any model-specific information on the next call.
+#' @param object A fitted structural model, such as an \code{AntitrustFit}.
 #' @param last_result The legacy S4 result the path last landed on.
-#' @param steps The ordered `CounterfactualStep` objects to solve next.
-#' @param cumulative_costs For `AntitrustFit`, the compounded cost shock
+#' @param steps The ordered \code{CounterfactualStep} objects to solve next.
+#' @param cumulative_costs For \code{AntitrustFit}, the compounded cost shock
 #'   carried over from the path's previous steps.
 #' @param solver,isMax Solver selection and maximum check carried forward
 #'   when resuming an \code{AntitrustFit} path. See \code{\link{simulate}}.
 #' @param ... Additional family-specific resume state.
-#' @return A list whose `results` element is a list of legacy S4 results,
+#' @return A list whose \code{results} element is a list of legacy S4 results,
 #'   one per step, in order. Additional elements are family-specific.
 #' @export
 setGeneric("simulate_steps", function(object, last_result, steps, ...) {
@@ -1192,13 +1203,16 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 
 #' Simulate a counterfactual from a calibrated structural model
 #'
-#' A one-step \code{Counterfactual} returns the model's S4 result class.
-#' The direct scenario arguments support the same single-step workflow.
-#' For a multi-step scenario built with \code{\link{add_step}}, each
-#' successive step starts from the previous solved equilibrium. A
-#' \code{CounterfactualPath} stores all step results. To continue a path,
-#' pass it as \code{object} with the next \code{Counterfactual}.
+#' Starting from a fitted market, solve for the prices or quantities that
+#' would prevail under a proposed change. Supply the changes directly or
+#' group them in a \code{\link{counterfactual}}. Changes within one step
+#' take effect together and return the model's usual S4 result.
 #'
+#' Use \code{\link{add_step}} when the timing matters. For example, firms
+#' may merge first and realize a cost saving later. The second step starts
+#' from the ownership and costs in force after the first. A
+#' \code{CounterfactualPath} retains both equilibria. To study a further
+#' change from the last equilibrium, pass the path to \code{simulate}.
 #' This S4 generic extends \code{\link[stats]{simulate}}. Models such as
 #' \code{lm} keep the standard stats dispatch. Extensions supply their own
 #' methods for additional \code{StructuralFit} subclasses.
@@ -1561,20 +1575,18 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
 
 #' Respecify a fitted antitrust model
 #'
-#' \code{respecify()} applies an explicitly registered model transition. Same-demand
-#' conduct transitions carry portable structural parameters. Demand transitions
-#' use the taxonomy stored in the transition registry: structural restrictions,
-#' algebraic or conditional translations, and canonical first-order Linear or
-#' LogLin representations. Target mean values, intercepts, and slopes are
-#' solved analytically from the fitted baseline, or target structural primitives
-#' are required explicitly. No transition calibrates from source margins or
-#' minimizes an elasticity-distance objective.
+#' Translate a fitted market under an economically defined relationship
+#' between the source and target models. For example, moving from Logit
+#' Bertrand to Logit Cournot can keep the fitted demand parameters and
+#' recover the costs consistent with quantity competition. The original
+#' margin observations need not agree with the target model.
 #'
-#' \code{respecify()} is an S4 generic. The \code{AntitrustFit} method below preserves
-#' the transition contract exactly; other \code{StructuralFit} subclasses (e.g.
-#' from a sibling package) must supply their own method and fail explicitly
-#' otherwise, rather than silently running antitrust economics.
-#'
+#' \code{\link{model_transition}} describes what each translation preserves.
+#' A change in demand may require the analyst to supply a curvature
+#' parameter, or may match the original demand and its derivatives only at
+#' the baseline. To fit the target model to observed margins, use
+#' \code{\link{calibrate}}. Package authors can define a \code{respecify}
+#' method for their own \code{StructuralFit} subclass.
 #' @param object An \code{AntitrustFit} returned by \code{calibrate()} or \code{specify()}.
 #' @param demand Optional target demand-system name.
 #' @param conduct Optional target conduct name.

@@ -1,6 +1,6 @@
 #' A model-independent synthetic market design
 #'
-#' `SyntheticMarket` is a lightweight S3 representation of a generated market
+#' \code{SyntheticMarket} is a lightweight S3 representation of a generated market
 #' design. It stores observables and experimental-design metadata without
 #' imposing a demand system or conduct model.
 #'
@@ -16,7 +16,7 @@
 #' @param truth A list of supplied structural primitives, when known.
 #' @param diagnostics A list of realization and numerical diagnostics.
 #' @param metadata A list of non-economic object metadata.
-#' @return An object with class `SyntheticMarket`.
+#' @return An object with class \code{SyntheticMarket}.
 #' @export
 SyntheticMarket <- function(design, firms, products, ownership, shares,
                              prices, observed = list(), truth = list(),
@@ -65,12 +65,12 @@ SyntheticMarket <- function(design, firms, products, ownership, shares,
 }
 
 #' @rdname SyntheticMarket
-#' @param x A `SyntheticMarket` object.
+#' @param x A \code{SyntheticMarket} object.
 #' @export
 is_SyntheticMarket <- function(x) inherits(x, "SyntheticMarket")
 
 #' Print a synthetic market
-#' @param x A `SyntheticMarket` object.
+#' @param x A \code{SyntheticMarket} object.
 #' @param ... Ignored.
 #' @export
 print.SyntheticMarket <- function(x, ...) {
@@ -87,7 +87,7 @@ print.SyntheticMarket <- function(x, ...) {
 }
 
 #' Return synthetic market design metadata
-#' @param x A `SyntheticMarket` object.
+#' @param x A \code{SyntheticMarket} object.
 #' @return The market's design metadata.
 #' @export
 market_design <- function(x) {

@@ -48,8 +48,8 @@ ownership shares. Default is a k x k matrix of 1s.}
 FALSE if for input market. Default is TRUE}
 
 \item{rel}{A length 1 character vector indicating whether CMCR should be calculated
-relative to pre-merger cost (``cost'') or pre-merger price (``price''), 
-Default is ``cost''.}
+relative to pre-merger cost (\code{"cost"}) or pre-merger price (\code{"price"}),
+Default is \code{"cost"}.}
 
 \item{labels}{A length-k vector of product labels.}
 

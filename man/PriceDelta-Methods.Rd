@@ -73,7 +73,7 @@ equation solver.}
 
 \item{subset}{A vector of length k where each element equals TRUE if
 the product indexed by that element should be included in the
-post-merger simulation and FALSE if it should be excluded.Default is a
+post-merger simulation and FALSE if it should be excluded. Default is a
 length k vector of TRUE.}
 
 \item{exAnte}{If \sQuote{exAnte} equals TRUE then the

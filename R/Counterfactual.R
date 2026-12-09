@@ -17,12 +17,12 @@ setClass(
 
 #' An ordered sequence of counterfactual steps
 #'
-#' `Counterfactual` stores an ordered sequence of `CounterfactualStep`
-#' objects. A `Counterfactual` returned by `counterfactual()` has exactly one
-#' step; `add_step()` appends additional steps to be solved sequentially,
+#' \code{Counterfactual} stores an ordered sequence of \code{CounterfactualStep}
+#' objects. A \code{Counterfactual} returned by \code{counterfactual()} has exactly one
+#' step; \code{add_step()} appends additional steps to be solved sequentially,
 #' each starting from the equilibrium produced by the previous step.
 #'
-#' @slot steps A list of `CounterfactualStep` objects.
+#' @slot steps A list of \code{CounterfactualStep} objects.
 #' @export
 #' @exportClass Counterfactual
 setClass(
@@ -42,19 +42,19 @@ setClass(
 
 #' A new single-product entrant firm
 #'
-#' `Entrant` describes a new single-product firm that may be added to a
-#' calibrated Logit- or CES-family market via the `entry` counterfactual
+#' \code{Entrant} describes a new single-product firm that may be added to a
+#' calibrated Logit- or CES-family market via the \code{entry} counterfactual
 #' field. Market-level structural parameters (e.g. the demand price
 #' coefficient) are inherited from the current model; only product-level
 #' primitives are supplied here.
 #'
 #' @slot label A unique product label for the entrant.
 #' @slot meanval The entrant's mean valuation, on the same scale as the
-#'   fitted model's calibrated `meanval` values.
+#'   fitted model's calibrated \code{meanval} values.
 #' @slot cost The entrant's constant marginal cost.
 #' @slot priceStart A starting price used to initialize the equilibrium
 #'   solver and to compute the entrant's implied share.
-#' @slot extras Reserved for model-specific primitives not yet supported.
+#' @slot extras Additional product characteristics such as nest membership, capacity or buyer bargaining power.
 #' @export
 #' @exportClass Entrant
 setClass(
@@ -90,8 +90,11 @@ setClass(
 #' @param meanval The entrant's mean valuation.
 #' @param cost The entrant's constant marginal cost.
 #' @param priceStart A starting price for the entrant.
-#' @param ... Reserved for model-specific primitives; currently unused.
-#' @return An `Entrant` object.
+#' @param ... Additional entrant characteristics required by the model.
+#'   Supply \code{nest} for a nested model and \code{capacity} for
+#'   capacity-constrained Logit. In supported bargaining models,
+#'   \code{bargpower} sets buyer bargaining power (default 0.5).
+#' @return An \code{Entrant} object.
 #' @export
 entrant <- function(label, meanval, cost, priceStart, ...) {
     new("Entrant",
@@ -153,12 +156,12 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 
 #' Define a post-calibration economic counterfactual
 #'
-#' \code{counterfactual()} stores the supplied economic-environment changes
-#' as one \code{CounterfactualStep}. Use \code{\link{add_step}} to append
-#' sequential steps. Use \code{\link{respecify}} for a registered model
-#' translation or \code{\link{calibrate}} to fit a different specification
-#' from observations. \code{update()} refits the current specification.
-#'
+#' Describe the conditions under which firms will compete after the
+#' proposed change. For example, put an acquisition and a cost saving
+#' in the same call if both are in effect when firms choose prices. Pass
+#' the proposal and the fitted baseline to \code{\link{simulate}}. To
+#' allow firms to adjust after the acquisition and again after the saving
+#' takes effect, add the saving with \code{\link{add_step}}.
 #' @param ownership Post-counterfactual ownership.
 #' @param costs Post-counterfactual marginal-cost changes. Constant-cost
 #'   Bertrand-family models apply these to their retained structural cost
@@ -211,13 +214,11 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
 
 #' Append a sequential counterfactual step
 #'
-#' `add_step()` appends one new, simultaneous `CounterfactualStep` to a
-#' `Counterfactual`. The appended step is solved starting from the
-#' equilibrium produced by the immediately preceding step (or, for the
-#' first appended step, the fitted baseline); it never replaces or
-#' recalibrates prior steps.
-#'
-#' @param object A `Counterfactual` object.
+#' Append changes that will take effect after the existing steps have been
+#' solved. For example, add a cost saving to a merger proposal when prices
+#' should adjust first under the new ownership and then under the lower
+#' cost. All changes supplied in one call take effect together.
+#' @param object A \code{Counterfactual} object.
 #' @param ownership Post-counterfactual ownership.
 #' @param costs Post-counterfactual marginal-cost changes. Constant-cost
 #'   Bertrand-family models apply these to their retained structural cost
@@ -232,12 +233,12 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
 #' @param products Post-counterfactual product structure for Stackelberg models.
 #' @param quality A named numeric vector of proportional changes to product
 #'   attractiveness, keyed by product label. Logit applies an additive
-#'   `log1p(quality)` utility shift; CES applies a multiplicative change.
-#' @param entry An `Entrant` object, or a list of `Entrant` objects.
+#'   \code{log1p(quality)} utility shift; CES applies a multiplicative change.
+#' @param entry An \code{Entrant} object, or a list of \code{Entrant} objects.
 #' @param core Core-firm IDs for downstream native coordination games;
 #'   unsupported by ordinary antitrust fits.
 #' @param ... Reserved; model specification fields are rejected.
-#' @return A `Counterfactual` object with the new step appended.
+#' @return A \code{Counterfactual} object with the new step appended.
 #' @export
 setGeneric("add_step", function(object, ...) standardGeneric("add_step"))
 
@@ -264,7 +265,7 @@ setMethod("add_step", "Counterfactual", function(object, ownership = NULL,
 })
 
 #' @rdname CounterfactualStep-class
-#' @param object A `CounterfactualStep` object.
+#' @param object A \code{CounterfactualStep} object.
 #' @export
 setMethod("show", "CounterfactualStep", function(object) {
     cat("CounterfactualStep\n")
@@ -277,7 +278,7 @@ setMethod("show", "CounterfactualStep", function(object) {
 })
 
 #' @rdname Counterfactual-class
-#' @param object A `Counterfactual` object.
+#' @param object A \code{Counterfactual} object.
 #' @export
 setMethod("show", "Counterfactual", function(object) {
     cat("Counterfactual\n")
@@ -290,7 +291,7 @@ setMethod("show", "Counterfactual", function(object) {
 })
 
 #' @rdname Entrant-class
-#' @param object An `Entrant` object.
+#' @param object An \code{Entrant} object.
 #' @export
 setMethod("show", "Entrant", function(object) {
     cat("Entrant '", object@label, "'\n", sep = "")
@@ -302,14 +303,14 @@ setMethod("show", "Entrant", function(object) {
 
 #' Combine non-conflicting counterfactual changes into one simultaneous step
 #'
-#' `combine_counterfactuals()` merges the single steps of several one-step
-#' `Counterfactual` objects into one simultaneous `CounterfactualStep`,
+#' \code{combine_counterfactuals()} merges the single steps of several one-step
+#' \code{Counterfactual} objects into one simultaneous \code{CounterfactualStep},
 #' erroring if any field is supplied with conflicting values. Combining
-#' multi-step `Counterfactual` objects is ambiguous and is rejected
-#' explicitly; use `add_step()` to sequence changes instead.
+#' multi-step \code{Counterfactual} objects is ambiguous and is rejected
+#' explicitly; use \code{add_step()} to sequence changes instead.
 #'
-#' @param ... `Counterfactual` objects, each with exactly one step.
-#' @return A one-step `Counterfactual`.
+#' @param ... \code{Counterfactual} objects, each with exactly one step.
+#' @return A one-step \code{Counterfactual}.
 #' @export
 combine_counterfactuals <- function(...) {
     objects <- list(...)

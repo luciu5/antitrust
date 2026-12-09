@@ -207,22 +207,27 @@ Calibrate a constant-elasticity-of-substitution demand
   \code{\link{calibrate}} and \code{\link{simulate}} for a reusable fit.
 }
 \details{
-CES share weights for inside products are proportional to
-  \eqn{a_i(p_i/p_0)^{1-\gamma}} with quality weights \eqn{a_i}.
-  Output-market curvature \code{gamma} exceeds one. For a given
-  curvature, expenditure shares identify relative \code{meanval}
-  weights. Margin observations identify curvature under Bertrand or
-  differentiated Cournot conduct. The standard model normalizes an
-  inside mean value when shares exhaust the market. With positive
-  outside expenditure, it uses an outside mean value of one.
-  \code{priceOutside} specifies its price.
+Using product prices, revenue shares and margin information,
+  \code{ces} recovers the elasticity of substitution and relative
+  product quality under Bertrand pricing. Write \eqn{a_i} for a quality
+  weight. A product's expenditure share is proportional to
+  \eqn{a_i(p_i/p_0)^{1-\gamma}}, with \eqn{\gamma>1} in an output
+  market. For a given elasticity, observed expenditure shares fix the
+  relative quality weights. The margins help determine which elasticity
+  is consistent with the assumed conduct. The differentiated Cournot
+  constructor uses quantity-setting conditions for this comparison.
 
-  Nests permit within-group elasticities greater than the
-  between-group \code{gamma}. A singleton has no identified
-  within-group elasticity. \code{CESNests} stores zero for it. More independent
-  margins are needed when additional nest parameters are free.
-  ALM versions infer the latent outside share from additional
-  identifying moments rather than using the observed total inside share.
+  With positive outside expenditure, the outside good has quality weight
+  one and price \code{priceOutside}. With no outside good, an inside
+  product fixes the quality scale. The ALM variants use additional
+  identifying information when only the shares among inside goods
+  are observed.
+
+  Nested CES lets products in the same group be closer substitutes.
+  Estimating separate elasticities for multi-product groups requires
+  margins that distinguish substitution within and across groups.
+  For a singleton there is no within-group substitution to measure,
+  and \code{CESNests} stores zero for that parameter.
 }
 \examples{
 # The CES Bertrand FOC gives the baseline margins for single-product firms.

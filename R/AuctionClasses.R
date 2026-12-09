@@ -3,22 +3,14 @@
 
 #' @aliases Auction2ndCap-class Auction2ndLogit-class Auction2ndLogitNests-class Auction2ndLogitALM-class Auction2ndCES-class Auction2ndCESALM-class
 # Auction2ndLogitNestsALM-class
-#' @description The \dQuote{Auction2ndCap} class contains all the information needed to
-#' calibrate a 2nd price auction with capacity constraints
-#' @description The \dQuote{Auction2ndLogit} class contains all the information needed to
-#' calibrate a Logit
-#' demand system and perform a merger simulation analysis under the assumption that
-#' firms are setting offers in a 2nd-score auction.
-#' @description The \dQuote{Auction2ndLogitNests} class contains all the information needed to
-#' calibrate a Nested Logit
-#' demand system and perform a merger simulation analysis under the assumption that
-#' firms are setting offers in a 2nd-score auction.
-#' @description The \dQuote{Auction2ndLogitALM} class contains all the information needed to
-#' calibrate a Logit
-#' demand system with unobserved outside share and perform a merger simulation analysis under the assumption that
-#' firms are setting offers in a 2nd-score auction.
-#' @description Below, let k denote the number of firms.
-#'
+#' @description In a capacity auction, suppliers compete to provide the
+#'   same good and differ in their costs. An \code{Auction2ndCap} object
+#'   stores the fitted cost distribution, capacities and buyer reserve.
+#'   In a second-score auction suppliers offer differentiated products.
+#'   The \code{Auction2ndLogit} and \code{Auction2ndCES} families describe
+#'   buyer valuations and allow the fitted model to calculate both win
+#'   probabilities and expected payments. The nested Logit variant groups
+#'   closer substitutes. ALM variants infer the unobserved outside share.
 #' @section Objects from the Class:
 #' Auction2ndCap: Objects can be created by using the constructor function \code{\link{auction2nd.cap}}.
 #'
@@ -32,15 +24,7 @@
 #'
 #' Auction2ndCESALM: Objects can be created by using the constructor function \code{\link{auction2nd.ces.alm}}.
 #'
-#' @description The \dQuote{Auction2ndCES} class contains all the information needed to
-#' calibrate a CES
-#' demand system and perform a merger simulation analysis under the assumption that
-#' firms are setting offers in a 2nd-score auction.
-#' @description The \dQuote{Auction2ndCESALM} class contains all the information needed to
-#' calibrate a CES
-#' demand system with unobserved outside share and perform a merger simulation analysis under the assumption that
-#' firms are setting offers in a 2nd-score auction.
-
+#' The following slots describe the capacity auction with k bidders.
 #' @slot capacities A length k vector of firm capacities.
 #' @slot margins A length k vector of product margins, some of which may
 #' equal NA.

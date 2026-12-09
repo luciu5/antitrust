@@ -7,7 +7,7 @@
 \method{print}{SyntheticMarket}(x, ...)
 }
 \arguments{
-\item{x}{A `SyntheticMarket` object.}
+\item{x}{A \code{SyntheticMarket} object.}
 
 \item{...}{Ignored.}
 }

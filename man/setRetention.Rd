@@ -12,5 +12,12 @@ getRetention(object, preMerger = TRUE)
 \item{retentionPre, retentionPost}{Positive finite product-level revenue retention vectors. Scalars are recycled and named vectors are matched to product labels.}
 \item{preMerger}{Return pre-merger retention when \code{TRUE}.}
 }
-\value{\code{setRetention()} returns the updated object; \code{getRetention()} returns its product-level retention vector.}
-\description{Revenue retention is the share of product revenue received by the seller. Values below one represent ad valorem charges and values above one represent subsidies. The default is one for every product. An omitted argument preserves existing retention; for a new model, post-merger retention inherits pre-merger retention. Economic ownership remains separate. \code{setRetention()} changes metadata only: it does not recover costs, recalibrate, or solve prices. Prefer \code{revenueRetentionPre} in \code{specify()} or \code{calibrate()} and \code{revenueRetentionPost} in \code{simulate()} for fitted models. When changing retention on an already fitted legacy model, refresh its stored \code{mcPre} and \code{mcPost} from \code{calcMC()} before calling \code{calcPrices()}; price solvers use those stored effective costs.}
+\value{\code{setRetention()} returns the updated object. \code{getRetention()} returns one retention factor per product.}
+\description{
+A seller that pays an ad valorem charge on its sales keeps only part of the price buyers pay. Revenue retention records the fraction the seller keeps on each product. A factor of one means that the seller receives the full price, and a factor above one represents a subsidy.
+}
+\details{
+For a fitted market, supply \code{revenueRetentionPre} to \code{\link{calibrate}} or \code{\link{specify}} and \code{revenueRetentionPost} to \code{\link{simulate}}. The default is one for each product. An omitted argument preserves the stored factor. On a new model, the post-merger factors inherit their pre-merger values.
+
+\code{setRetention()} changes the stored factors. Ownership, demand and costs are handled separately. If you change retention directly on a fitted legacy model, refresh its \code{mcPre} and \code{mcPost} slots with \code{\link{calcMC}} before calling \code{\link{calcPrices}}. The price solver uses those stored costs.
+}

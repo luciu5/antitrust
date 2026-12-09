@@ -3,9 +3,12 @@
 #' @docType methods
 #' @aliases calcPrices,ANY-method calcPrices,Auction2ndCap-method calcPrices,Cournot-method calcPrices,Linear-method calcPrices,Logit-method calcPrices,LogitBLP-method calcPrices,LogLin-method calcPrices,AIDS-method calcPrices,LogitCap-method calcPrices,Auction2ndLogit-method calcPrices,BargainingBLP-method calcPrices
 #'
-#' @description Evaluate price at stored quantities (Cournot), solve price
-#'   equilibrium (price-setting models), or calculate an expected transaction
-#'   payment (auctions).
+#' @description Calculate the price implied by the model in the requested
+#'   market. For Bertrand competition this means solving for prices that
+#'   maximize each firm's profit given rival prices. For homogeneous Cournot
+#'   competition the market price follows from total output. In an auction
+#'   the reported price is an expected payment, whose interpretation depends
+#'   on whether it is conditional on winning.
 #' @param object A fitted demand/conduct model or simulated result. For an
 #'   \code{AntitrustFit}, pass its \code{@model}.
 #' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.

@@ -7,7 +7,7 @@
 market_design(x)
 }
 \arguments{
-\item{x}{A `SyntheticMarket` object.}
+\item{x}{A \code{SyntheticMarket} object.}
 }
 \value{
 The market's design metadata.

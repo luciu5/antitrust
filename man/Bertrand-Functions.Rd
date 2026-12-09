@@ -39,7 +39,7 @@ Currently allows logit (default), ces, or aids.}
 \item{quantities}{A length k vector of product quantities.}
 
 \item{margins}{A length k vector of product margins. All margins must
-be either be between 0 and 1, or NA.}
+be between 0 and 1, or NA.}
 
 \item{ownerPre}{EITHER a vector of length k whose values
 indicate which firm produced a product before the merger OR a
@@ -70,10 +70,10 @@ the product indexed by that element should be included in the
 post-merger simulation and FALSE if it should be excluded. Default is a
 length k vector of TRUE.}
 
-\item{priceOutside}{A postive real number equal to the price of the outside good.
+\item{priceOutside}{The price of the outside good.
 Defaults to zero for Logit and one for CES.}
 
-\item{priceStart}{A vector of length k who elements equal to an
+\item{priceStart}{A vector of length k whose elements give an
 initial guess of the proportional change in price caused by the
 merger.  For aids, the default is to draw k random elements from
 a [0,1] uniform distribution. For ces and logit, the default is prices.}
@@ -83,7 +83,7 @@ locally maximizes firm profits and returns a warning if not. Default is FALSE.}
 
 \item{output}{a length 1 logical vector equal to TRUE if merger simulation performed on output market, FALSE if it is an input market. Default TRUE.}
 
-\item{parmStart}{\code{aids} only. A vector of length 2 who elements equal to an
+\item{parmStart}{\code{aids} only. A vector of length 2 whose elements give an
 initial guess for "known" element of the diagonal of the demand matrix and the market elasticity.}
 
 \item{control.slopes}{A list of  \code{\link[stats]{optim}}  control parameters passed
@@ -100,38 +100,28 @@ optimizer used to solve for equilibrium prices.}
 \value{
 \code{bertrand.alm} returns an instance of class \code{\linkS4class{LogitALM}},
 \code{\linkS4class{CESALM}}, or \code{\linkS4class{AIDS}},
-depending upon the value of the ``demand'' argument.
+depending upon the value of the \code{demand} argument.
 }
 \description{
-Calibrates consumer demand using either a
-Logit, CES, or AIDS demand system and then simulates the
-prices effect of a merger between two firms
-under the assumption that all firms in the market
-are playing a Nash-Bertrand price setting game.
-
-Let k denote the number of products produced by all firms below.
+Simulate a merger among price-setting firms using observed
+prices and quantities to construct the shares required by Logit, CES or
+AIDS demand. Here k is the number of products.
 }
 \details{
-The main purpose of this function is to provide a more convenient front-end
-for the \code{aids}, \code{logit.alm} and \code{ces.alm} models.
-It converts observed quantities to the model's share basis. Choose
-\code{logit} or \code{ces} to estimate the unknown outside share;
-\code{aids} uses its budget-share calibration instead.
+For Logit, this function divides each quantity by total inside
+quantity. For CES and AIDS it uses each product's share of inside
+revenue. These shares describe the distribution of purchases among the
+observed products. By themselves they cannot tell how much business the
+market loses when all inside prices rise.
 
-Using price, and quantity, information for all products
-in each market, as well as margin information for at least
-one products in each market, \code{bertrand.alm} is able to
-recover the slopes and intercepts of either a Logit, CES, or AIDS demand
-system. These parameters are then used to simulate the price
-effects of a merger between
-two firms under the assumption that the firms are playing a
-simultaneous price setting game.
-
-
-\sQuote{ownerPre} and \sQuote{ownerPost} values will typically be equal to either 0
-(element [i,j] is not commonly owned) or 1 (element [i,j] is commonly
-                                            owned), though these matrices may take on any value between 0 and 1 to
-account for partial ownership.
+With Logit or CES, the ALM calibration uses the observed margins and,
+when supplied, the industry elasticity to fit demand with an unknown
+outside share. Separating the outside share from the price response
+requires independent information about both. Two margins that imply the
+same restriction need not suffice. See \code{\link{logit.alm}} and
+\code{\link{ces.alm}} for the restrictions specific to each family.
+The \code{\link{aids}} route instead fits changes in budget shares
+using diversion information and pricing conditions.
 }
 \seealso{
 \code{\link{logit.alm}}, \code{\link{ces.alm}},

@@ -14,8 +14,8 @@
 #' models and other second-score descendants require their own method.
 #'
 #' @param model A solved legacy antitrust model.
-#' @param step An optional `CounterfactualStep` containing only `entry` and
-#'   `quality` changes. Entry support follows the concrete model registry.
+#' @param step An optional \code{CounterfactualStep} containing only \code{entry} and
+#'   \code{quality} changes. Entry support follows the concrete model registry.
 #' @return The advanced model, with any supplied environment changes applied.
 #' @export
 setGeneric("advance_market", function(model, step = NULL) {

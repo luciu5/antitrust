@@ -101,10 +101,9 @@ on output market, FALSE if simulation performed on input market. Default TRUE.}
 
 \item{weights}{A length k vector of product weights. Default is rep(1, length(shares)).}
 
-\item{normIndex}{An integer equalling the index (position) of the
-inside product whose price will be normalized to 1. Default
-is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
-NA and an outside good is assumed to exist.}
+\item{normIndex}{Index of the inside product whose quality weight is set to one
+in a closed market. By default the standard constructor uses product 1
+when shares sum to one, and \code{NA} for a market with an outside good.}
 
 \item{mcDelta}{Length-k vector of proportional marginal cost changes,
 zero by default. A value of \code{-.1} is a 10 percent reduction.}
@@ -136,7 +135,7 @@ outside good. Default is 0.}
 \item{parmsStart}{A length 2 vector of starting values for ALM demand parameter estimation.}
 
 \item{mktElast}{Optional aggregate market elasticity used by the ALM
-calibration; the default `NA` keeps legacy calibration behavior.}
+calibration; the default \code{NA} keeps legacy calibration behavior.}
 }
 \value{
 \code{bargaining.ces} returns an instance of \code{\linkS4class{BargainingCES}},
@@ -144,13 +143,10 @@ calibration; the default `NA` keeps legacy calibration behavior.}
 \code{bargaining.ces.alm} returns an instance of \code{\linkS4class{BargainingCESALM}}.
 }
 \description{
-Calibrates consumer demand using Constant Elasticity of Substitution (CES) and then
-simulates the price effect of a merger between two firms
-under the assumption that firms and customers in the market are playing a
-differentiated products Nash Bargaining game.
-
-Let k denote the number of products produced by all firms playing the
-Nash Bargaining game below.
+Calibrate demand from expenditure shares and simulate
+  negotiated prices after a merger. CES substitution determines what
+  buyers and sellers stand to lose if they fail to reach agreement
+  on any of the k products.
 }
 \details{
 \code{bargaining.ces} uses observed product prices, revenue shares, margins, and pre-/post-merger

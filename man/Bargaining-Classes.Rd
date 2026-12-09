@@ -13,27 +13,22 @@
 \alias{BargainingBLP-class}
 \title{\dQuote{Bargaining} Classes}
 \description{
-Each class contains all the information needed to calibrate a specific type of demand system and
-perform a merger simulation analysis under the assumption that firms are playing a differentiated products Nash Bargaining  game.
-
-The \dQuote{Bargaining} class is a building block used to create other classes
-in this package. As such, it is most likely to be useful for developers
-who wish to code their own calibration/simulation routines.
-
-The \dQuote{BargainingLogit} class has the information for a Nash Bargaining game with Logit demand.
-
-Let k denote the number of products produced by all firms below.
+These classes store the buyer's bargaining power over each
+  of the k products before and after the merger. The demand model
+  determines where buyers would turn if agreement failed. The bargaining
+  methods use those alternatives, ownership and bargaining power to
+  determine the negotiated price.
 }
 \section{Slots}{
 
 \describe{
 \item{\code{bargpowerPre}}{A length k vector of pre-merger bargaining power parameters.}
 
-\item{\code{bargpowerPre}}{A length k vector of post-merger bargaining power parameters.}
+\item{\code{bargpowerPost}}{A length k vector of post-merger bargaining power parameters.}
 
-\item{\code{prices}}{A length k vector of of observes prices.}
+\item{\code{prices}}{A length k vector of observed prices.}
 
-\item{\code{margins}}{A length k vector of of observes margins.}
+\item{\code{margins}}{A length k vector of observed margins.}
 }}
 
 \section{Objects from the Class}{

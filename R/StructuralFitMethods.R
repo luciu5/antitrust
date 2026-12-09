@@ -1,12 +1,11 @@
 #' Print a calibrated structural model
 #'
-#' A lightweight, inexpensive summary of a fitted model's identity: the
-#' demand system, conduct, variant, underlying legacy model class, and
-#' construction route. It reads only stored slots and never triggers
-#' simulation, contraction, or optimization.
-#'
-#' @param object An `AntitrustFit`.
-#' @return `object`, invisibly.
+#' Display the demand system, conduct assumption and underlying model class
+#' so the reader can tell which fit a simulation will use. The displayed
+#' route identifies whether its parameters came from calibration,
+#' specification or translation. Printing reads the stored fit.
+#' @param object An \code{AntitrustFit}.
+#' @return \code{object}, invisibly.
 #' @export
 setMethod("show", "AntitrustFit", function(object) {
     spec <- object@spec
@@ -26,11 +25,11 @@ setMethod("show", "AntitrustFit", function(object) {
 #' Summarize a calibrated structural model
 #'
 #' Returns the stored specification, model class, and diagnostics of an
-#' `AntitrustFit` without recomputing anything.
+#' \code{AntitrustFit} without recomputing anything.
 #'
-#' @param object An `AntitrustFit`.
+#' @param object An \code{AntitrustFit}.
 #' @param ... Currently unused.
-#' @return A list with `spec`, `model_class`, and `diagnostics` elements.
+#' @return A list with \code{spec}, \code{model_class}, and \code{diagnostics} elements.
 #' @export
 setMethod("summary", "AntitrustFit", function(object, ...) {
     list(

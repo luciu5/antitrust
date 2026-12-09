@@ -1116,75 +1116,73 @@
 
 #' Generate a model-consistent synthetic antitrust market
 #'
-#' `synthetic_market()` is the antitrust-native entry point for fake markets.
-#' Structural demand parameters can be difficult to choose directly. Observed
-#' mode lets users reason in terms of shares, ownership, marginal costs, and a
-#' reference proportional margin, then recovers the structural parameter and
-#' equilibrium prices implied by the selected model. This is an intuition and
-#' calibration experiment, not an empirical data-generating process. In primitives
-#' mode, the supplied parameters are passed through [specify()] without hidden
-#' recalibration.
-#'
-#' `n_firms` counts inside firms. The active reference product is an additional
-#' one-product firm and is included in `ownerPre`. `n_products` may be a scalar
+#' Choose a market by specifying observable features such as firms' product
+#' portfolios, sales shares and marginal costs. In observed mode, a margin
+#' on the reference product supplies additional information about demand
+#' sensitivity. The selected conduct model then determines equilibrium
+#' prices. This makes it possible to study how a merger behaves in markets
+#' with deliberately chosen characteristics. In primitives mode, the analyst
+#' instead supplies structural parameters through \code{\link{specify}}.
+#' \code{n_firms} counts inside firms. The active reference product is an additional
+#' one-product firm and is included in \code{ownerPre}. \code{n_products} may be a scalar
 #' shared by all inside firms or a vector with one count per firm, and
-#' `dirichlet_alpha` is product-level.
+#' \code{dirichlet_alpha} is product-level.
 #'
-#' In observed mode, `reference_margin = (p_r-c_r)/p_r` pins down the
-#' reference price `p_r=c_r/(1-reference_margin)`. Costs remain supplied
+#' In observed mode, \code{reference_margin = (p_r-c_r)/p_r} pins down the
+#' reference price \code{p_r=c_r/(1-reference_margin)}. Costs remain supplied
 #' design inputs. Standard Logit and CES support Bertrand, Cournot,
 #' monopolistic competition, second-score auctions, bargaining, and
 #' second-score bargaining. Nested Logit and nested CES Bertrand additionally
-#' require `nests` and named `parameters$sigma`; nested CES requires at least
+#' require \code{nests} and named \code{parameters$sigma}; nested CES requires at least
 #' two products per nest. Linear and log-linear Bertrand require a relative
-#' `parameters$slopes` matrix. Bargaining power defaults to 0.5 per product;
-#' `bargpowerPre` in `...` overrides it. Other registered combinations raise
+#' \code{parameters$slopes} matrix. Bargaining power defaults to 0.5 per product;
+#' \code{bargpowerPre} in \code{...} overrides it. Other registered combinations raise
 #' an explicit unsupported or underidentification error. Primitives mode
-#' retains `prices` and `reference_price`.
+#' retains \code{prices} and \code{reference_price}.
 #' PCAIDS Bertrand uses its legacy proportional-to-share diversion rule and
 #' aggregate market elasticity of -1; the reference margin identifies the
 #' reference own-price elasticity.
 #' Logit and CES ALM Bertrand, Cournot, second-score auction, and bargaining
 #' routes use a separate passive outside-option share.
-#' Nested Logit ALM Bertrand also requires `nests` and named
-#' `parameters$sigma` with singleton-nest sigma fixed at one.
+#' Nested Logit ALM Bertrand also requires \code{nests} and named
+#' \code{parameters$sigma} with singleton-nest sigma fixed at one.
 #' Product shares are conditional on choosing an active product, including
-#' the reference product. If `passive_outside_share` is omitted, it is drawn
+#' the reference product. If \code{passive_outside_share} is omitted, it is drawn
 #' uniformly between 0.1 and 0.5; unconditional product shares are recorded.
 #'
-#' @param demand Demand-system name, with `"logit"` as the default.
-#' @param supply Supply/conduct name, with `"bertrand"` as the default.
-#' @param mode Either `"observed"` or `"primitives"`.
+#' @param demand Demand-system name, with \code{"logit"} as the default.
+#' @param supply Supply/conduct name, with \code{"bertrand"} as the default.
+#' @param mode Either \code{"observed"} or \code{"primitives"}.
 #' @param n_firms Number of inside firms; the reference firm is additional.
 #' @param n_products Number of products per inside firm. A scalar is recycled
-#' across firms; a vector must have length `n_firms`.
+#' across firms; a vector must have length \code{n_firms}.
 #' @param dirichlet_alpha Positive product-level Dirichlet parameters, one per
 #' inside product. If omitted, all shapes equal one.
 #' @param outside_beta Positive Beta shape parameters for the reference share.
 #' @param shares Optional complete all-product share vector summing to one.
 #' @param costs Optional complete positive cost vector in observed mode.
-#' @param cost_rule `"common"` or `"uniform"` observed cost design.
+#' @param cost_rule \code{"common"} or \code{"uniform"} observed cost design.
 #' @param cost_level Positive common cost, default 80.
 #' @param cost_range Positive endpoints for uniform heterogeneous costs.
-#' @param reference_margin Proportional reference-product margin in `(0,1)`;
-#'   if omitted, drawn from the design's `margin_range`.
+#' @param reference_margin Proportional reference-product margin in \code{(0,1)};
+#'   if omitted, drawn from the design's \code{margin_range}.
 #' @param passive_outside_share Optional ALM passive outside-option share in
-#'   `(0,1)`. If omitted for ALM, draw uniformly from
-#'   `passive_outside_range`.
+#'   \code{(0,1)}. If omitted for ALM, draw uniformly from
+#'   \code{passive_outside_range}.
 #' @param passive_outside_range ALM passive outside-share draw endpoints,
 #'   default 0.1 and 0.5.
 #' @param reference_price Positive reference price in primitives mode only.
 #' @param prices Optional complete positive price vector in primitives mode.
 #' @param outside_margin Retired price-first observed argument; use
-#'   `reference_margin` with known costs.
+#'   \code{reference_margin} with known costs.
 #' @param parameters Named model-specific primitives in primitives mode.
-#'   Observed nested Logit and nested CES need named `sigma` by nest;
+#'   Observed nested Logit and nested CES need named \code{sigma} by nest;
 #'   observed Linear and log-linear Bertrand need a relative all-product
-#'   `slopes` matrix.
+#'   \code{slopes} matrix.
 #' @param seed Optional explicit integer seed.
-#' @param ... Model-specific arguments forwarded to [calibrate()] or
-#'   [specify()], such as `nests`, `capacities`, or solver controls.
-#' @return An [AntitrustFit] directly accepted by [simulate()].
+#' @param ... Model-specific arguments forwarded to \code{\link{calibrate}} or
+#'   \code{\link{specify}}, such as \code{nests}, \code{capacities}, or solver controls.
+#' @return An \code{\linkS4class{AntitrustFit}} directly accepted by \code{\link{simulate}}.
 #' @export
 synthetic_market <- function(
     demand = "logit", supply = "bertrand",

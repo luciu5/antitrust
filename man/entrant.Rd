@@ -15,10 +15,13 @@ entrant(label, meanval, cost, priceStart, ...)
 
 \item{priceStart}{A starting price for the entrant.}
 
-\item{...}{Reserved for model-specific primitives; currently unused.}
+\item{...}{Additional entrant characteristics required by the model.
+Supply \code{nest} for a nested model and \code{capacity} for
+capacity-constrained Logit. In supported bargaining models,
+\code{bargpower} sets buyer bargaining power (default 0.5).}
 }
 \value{
-An `Entrant` object.
+An \code{Entrant} object.
 }
 \description{
 Define a new single-product entrant firm

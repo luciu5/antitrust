@@ -1,29 +1,26 @@
 #' @title Herfindahl-Hirschman Index
 #' @name HHI-Functions
 #' @aliases HHI
-#' @description Calculate the Herfindahl-Hirschman Index with arbitrary
-#' ownership and control.
-#' @description Let k denote the number of products produced by the merging parties below.
+#' @description Calculate concentration in a market of k products. With
+#' full ownership and control, the index is the sum of squared firm shares
+#' on the 10,000-point scale. Include products sold by rivals as well as
+#' by the merging parties.
 #' @param shares A length-k vector of product shares on a consistent
 #'   quantity or revenue basis. Supply shares normalized over the
 #'   candidate market if that is the desired denominator.
-#' @param owner EITHER a vector  of length k whose values
-#' indicate which of the merging parties produced a product OR
-#' a k x k matrix of ownership shares. Default is a diagonal matrix,
-#' which assumes that each product is owned by a separate firm.
-#' @param control EITHER a vector  of length k whose values
-#' indicate which of the merging parties have the ability to make pricing
-#' or output decisions OR a k x k matrix of
-#' control shares. Default is a k x k matrix equal to 1 if \sQuote{owner} > 0
-#' and 0 otherwise.
-#' @details All \sQuote{shares} must be between 0 and 1. When \sQuote{owner} is a matrix,
-#' the i,jth element of \sQuote{owner} should equal the percentage of
-#' product j's profits earned by the owner
-#' of product i. When \sQuote{owner} is a vector, \code{HHI} generates a k x k
-#' matrix of whose i,jth element equals 1 if products i and j are
-#' commonly owned and 0 otherwise. \sQuote{control} works in a fashion similar
-#' to \sQuote{owner}.
+#' @param owner A firm label for each product or a k by k ownership matrix.
+#' The default assigns every product to a separate firm.
+#' @param control A firm label for each product or a k by k control matrix.
+#' By default, each positive ownership entry carries full control.
+#' @details Supply shares as fractions of sales in the market being
+#' measured. The function uses the supplied denominator. For example, two
+#' independent sellers with shares of 0.6 and 0.4 have an HHI of 5,200.
 #'
+#' With fractional ownership, entry [i,j] is the fraction of product j's
+#' profits earned by the owner of product i. The corresponding control
+#' entry measures its authority over product j's pricing or output.
+#' Separating the two permits a financial stake without a corresponding
+#' transfer of control.
 #' @return A scalar concentration index on the 10,000-point conventional
 #'   HHI scale. A fully owned partition with shares summing to one has
 #'   an index between zero and 10,000. Arbitrary combinations of

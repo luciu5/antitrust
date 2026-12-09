@@ -7,14 +7,14 @@
 \S4method{summary}{AntitrustFit}(object, ...)
 }
 \arguments{
-\item{object}{An `AntitrustFit`.}
+\item{object}{An \code{AntitrustFit}.}
 
 \item{...}{Currently unused.}
 }
 \value{
-A list with `spec`, `model_class`, and `diagnostics` elements.
+A list with \code{spec}, \code{model_class}, and \code{diagnostics} elements.
 }
 \description{
 Returns the stored specification, model class, and diagnostics of an
-`AntitrustFit` without recomputing anything.
+\code{AntitrustFit} without recomputing anything.
 }

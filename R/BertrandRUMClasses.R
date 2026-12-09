@@ -79,30 +79,18 @@
 #' @name BertrandRUM-Classes
 #' @aliases Logit-class LogitBLP-class CournotBLP-class Auction2ndBLP-class LogitCournot-class LogitCournotALM-class LogitCap-class LogitCapALM-class LogitNests-class LogitNestsALM-class LogitALM-class CES-class CESALM-class CESCournot-class CESCournotALM-class CESNests-class
 
-#' @description Each class contains all the information needed to calibrate a specific type of demand system and
-#' perform a merger simulation analysis under the assumption that firms are playing a differentiated products Bertrand pricing game. Also included is \dQuote{LogitCournot}, for modelling firms playing a differentiated products Cournot quantity game.
+#' @description These classes store the demand parameters, ownership and
+#'   outcomes for differentiated-products models. A \code{Logit} model
+#'   describes buyers choosing at most one unit. \code{CES} uses expenditure
+#'   shares. Both families support nesting, and \code{LogitCap} adds a
+#'   capacity in units for each product. Classes with the ALM suffix allow
+#'   the share of the outside option to be inferred from additional data.
 #'
-#' @description The \dQuote{Logit} class has the information for a Logit demand system.
-#' @description The \dQuote{LogitCap} class has the information for a Logit demand system and assumes that
-#' firms are playing a differentiated products Bertrand pricing game with capacity constraints.
-#' \dQuote{LogitCapALM} extends \dQuote{LogitCap} to allow for an unobserved outside share.
-#' @description The \dQuote{LogitNests} class has the information for a nested Logit
-#' @description The \dQuote{LogitNestsALM} class has the information for a nested Logit
-#' demand system under the assumption that the share of the outside product is not known.
-#' Once the model parameters have been calibrated, methods exist that perform a merger simulation analysis under the assumption that
-#' firms are playing a differentiated products Bertrand pricing game.
-#' @description The \dQuote{LogitALM} class has the information for a Logit demand system
-#' assuming that firms are playing a differentiated products Bertrand pricing game with unknown market elasticity.
-#' @description The \dQuote{CES} class has the information for a CES demand system
-#' @description The \dQuote{CESALM} class has the information for a CES demand system and
-#' assumes that firms are playing a differentiated products Bertrand pricing game with unknown market elasticity.
-#' @description The \dQuote{CESCournot} class has the information for a CES demand system
-#' under the assumption that firms are playing a differentiated products Cournot quantity game.
-#' @description The \dQuote{CESCournotALM} class has the information for a CES demand system
-#' under the assumption that firms are playing a differentiated products Cournot quantity game with unknown market elasticity.
-#' @description  The \dQuote{CESNests} class has the information for a nested CES demand system.
-#' @description Let k denote the number of products produced by all firms below.
-#'
+#'   The class also determines how firms compete. For example,
+#'   \code{LogitCournot} and \code{CESCournot} use a quantity choice even
+#'   though they share data structures with their price-setting relatives.
+#'   The BLP classes allow consumer tastes to vary. The slots below refer
+#'   to a market with k products.
 #' @section Objects from the Class:
 #' For Logit, objects can be created by using the constructor function \code{\link{logit}}.
 #'

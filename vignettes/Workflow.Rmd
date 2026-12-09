@@ -11,23 +11,29 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Suppose firms A and B propose a merger. How would prices change, and would a
-cost saving offset the increase? Fit the observed market once, then solve
-these scenarios under the same economic assumptions.
-
-This guide assumes basic R and an installed `antitrust` package; see the
-[installation instructions](https://github.com/luciu5/antitrust#installation).
-Start here, read the [economic models guide](Models.html) ([source](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd)) to choose assumptions,
-and use the [architecture guide](Architecture.html) ([source](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd)) when writing an extension.
+Suppose firm A proposes to buy firm B. Both sell products that customers
+regard as substitutes. How much would their prices rise under common ownership,
+and how large a production cost saving would offset the increase? We can study
+both questions using the same evidence on prices, sales and margins before
+the merger. The example follows that evidence through calibration, examines
+what the fitted model implies about substitution, and compares two versions
+of the proposed acquisition.
 
 ## Fit a market and simulate the merger
 
-Each of three firms initially sells one product. Quantity shares total 80%,
-leaving 20% for the outside option. Prices are in a common monetary unit;
-gross margins are proportions of price. `insideSize = 100` sets total inside
-quantity. Under Logit demand and Bertrand pricing, `calibrate()` recovers demand
-parameters and marginal costs. A `counterfactual()` describes the proposed change;
-`simulate()` solves it.
+Three firms each sell one product. Of every 100 potential buyers, 35 buy
+from A, 25 from B and 20 from C. The remaining 20 choose the outside option.
+Observed prices and margins refer to the same period, and each margin is
+measured as a proportion of the product's selling price. The firms together
+sold 100 units in that period (`insideSize`), so the implied population of
+potential buyers is 125.
+
+We use Logit demand to describe how buyers choose among the alternatives and
+Bertrand pricing to describe how each firm sets its price. First,
+`calibrate()` uses the pre-merger observations to fit demand and recover
+marginal costs. We then transfer B's product to A and let all three prices
+adjust. Keeping the ownership change in a separate `counterfactual()` lets
+us reuse the original fit when we consider efficiencies.
 
 ```{r merger}
 library(antitrust)
@@ -47,19 +53,25 @@ data.frame(before = merged@pricePre, after = merged@pricePost,
            proportional_change = merged@pricePost / merged@pricePre - 1)
 ```
 
-The price slots contain the stored equilibrium solutions. Reading them keeps
-the comparison at the equilibria returned by the simulation. Use
-`calcPriceDelta()` to get a model-aware change or price index directly.
-All three prices rise. A proportional change of `.10` means a 10% increase
-relative to the original price. A and B now internalize sales diverted between
-their products, which changes their pricing incentives. C also responds.
+Before the merger, a customer who switched from A to B after a price
+increase by A represented a lost sale for A. Under common ownership some of
+those customers still buy from the merged firm, making a price increase more
+profitable. The same reasoning applies to B. Their prices rise by about
+11% and 16%, respectively. As their products become more expensive, demand
+shifts toward C, whose profit-maximizing price rises by about 2%.
+
+The table reads `pricePre` and `pricePost` directly because these slots hold
+the two equilibrium price vectors already computed by the simulation.
+`calcPriceDelta(merged)` reports their proportional changes.
 
 ## Check what calibration matched
 
-The returned `AntitrustFit` stores observations, parameters and the fitted S4
-model in `fit@model`. The merger result is a `Logit` object with the usual result
-methods. `summary(fit)` describes stored fitted state; it does not predict a new
-scenario.
+How much confidence should we place in those predictions? Start by asking
+whether the model can account for the firms' margins *before* the merger.
+The fit keeps the observations and demand parameters together with the
+underlying Logit model in `fit@model`. Comparing the margins implied by
+that model with the margins used to fit it reveals which products the
+calibration describes most closely.
 
 ```{r calibration-fit}
 model <- fit@model
@@ -70,16 +82,22 @@ data.frame(product = products, marginal_cost = calcMC(model),
            difference_pp = 100 * (fitted_margins - margins))
 ```
 
-The common Logit price coefficient cannot match all three supplied margins
-exactly. The implied margins are approximately .426, .336 and .277. These
-moment discrepancies describe the fit to inputs; they are different from a
-solver's equilibrium residual and from sampling uncertainty. Calibration does
-not supply sampling standard errors. Check identifying moments before treating
-scenario results as evidence; `?calcDiagnostics` explains model-specific checks.
+For separate single-product firms, each observed margin and share implies a
+value for the common Logit price coefficient. The three values implied here
+differ, so the calibration chooses a compromise. It reproduces margins of
+42.6%, 33.6% and 27.7%, compared with the observed 40%, 35% and 30%.
+Product A's margin is about 2.6 percentage points above its observed value.
+That discrepancy measures the fit of a particular economic restriction.
+Tightening the equilibrium solver tolerance would not make three independent
+observations agree on one coefficient. Nor does the discrepancy provide a
+standard error. `summary(fit)` and `calcDiagnostics(model)` let you inspect
+the fit before using it for another scenario.
 
-An elasticity row is the product whose quantity responds. A diversion row is
-the product whose price changes. Use explicit arguments to report quantity
-diversion and keep the `-1` diagonal out of displays of recaptured sales.
+To understand why the ownership change matters, look at where A's customers
+go when its price rises. The elasticity matrix reports the percentage change
+in quantity for each product (rows) as a price changes (columns). The
+quantity diversion matrix follows the departing buyers from each product
+(rows) to each destination (columns). Its diagonal is −1 by convention.
 
 ```{r substitution}
 round(elast(model), 2)
@@ -91,14 +109,20 @@ cbind(quantity_pre = calcQuantities(merged),
       revenue_post = calcRevenues(merged, preMerger = FALSE))
 ```
 
-For example, product 2 gains about 38 of every 100 units lost by product 1
-after a small increase in product 1's price, with the other prices held fixed.
-Some of the remaining units go to the outside option.
+Holding the other prices fixed, B gains about 38 of every 100 units A loses
+after a small price increase. A buyer who leaves A can also switch to C or
+choose the outside option. The merger gives A an interest in the margin earned
+on the 38 units that go to B. The quantity and revenue columns answer a
+different question by showing what happens after *all* firms adjust prices.
 
-## Add a cost saving or change the products
+## Would a production cost saving offset the price increase?
 
-Each call below starts from the **original fitted market**. A proportional cost
-shock of `-.10` lowers product 2's marginal cost by 10%.
+Assume the merger allows B's product to be manufactured at 10% lower
+marginal cost. Only a saving on the cost of supplying another unit enters
+the pricing decision here. A reduction in a fixed overhead expense would
+raise profit without changing these equilibrium prices. To isolate the
+effect of the efficiency, repeat the merger from the original fit and change
+only the cost of product 2.
 
 ```{r efficiency}
 efficient_merger <- simulate(fit, counterfactual(
@@ -108,17 +132,20 @@ data.frame(merger = merged@pricePost,
            merger_with_efficiency = efficient_merger@pricePost)
 ```
 
-The saving lowers product 2's price relative to the merger alone, but product
-1's price rises slightly. A multiproduct firm's responses need not move every
-price in the same direction. Neither calculation changes `fit`.
+B's price falls from 2.54 under the merger alone to 2.42 with the saving,
+still above its pre-merger price of 2.20. A's price actually rises slightly
+relative to the merger alone. Once the firm chooses both prices, it can
+steer some customers toward the product that has become cheaper to supply.
+Looking only at B's price would miss that response.
 
 ## Measure welfare and screen the merger
 
-`CV()` gives the compensation consumers would need after the merger. Positive
-values indicate harm. Producer surplus is product revenue less variable cost
-in this example. Because `insideSize` is known, both results are in monetary
-units for the market. Aggregate producer surplus across products in each state
-before taking the difference.
+Consumers can switch products as prices change. To measure their loss across
+all of these choices, `CV()` calculates how much money they would need after
+the merger to be as well off as before it. On the producer side, sum revenue
+less variable cost across all three products in each equilibrium and take
+the difference. Because we supplied inside sales, both amounts are in the
+same monetary units for this market.
 
 ```{r welfare}
 outcomes <- list(Merger = merged, `Merger with saving` = efficient_merger)
@@ -130,26 +157,35 @@ vapply(outcomes, function(result) {
 }, numeric(3))
 ```
 
-`upp()` measures the change in the pricing first-order condition at the old
-prices. For an output product, a positive result favors a price increase.
-The calculation values the quantities diverted to each newly owned product
-at that product's retained level margin. A cost saving can reverse the sign.
-`cmcr()` measures the marginal cost reduction that would restore those
-prices under expanded ownership. In the call below, the reductions are shown
-in percent of baseline marginal costs. To impose the full CMCR as a proportional
-cost change, use its negative divided by 100 for each merging product.
+Without a cost saving, consumers require 19.78 in compensation and firms
+gain 10.83 in producer surplus, leaving a total surplus loss of 8.95.
+The saving reduces that loss to 4.06. Consumers still lose even though B
+passes on part of the saving through a lower price.
+
+Two screens help explain the result. `upp()` asks whether raising a product's
+price would become more profitable under common ownership if all prices were
+still at their initial levels. For an output product, a positive result
+indicates upward pressure. `cmcr()` asks how far marginal costs would need
+to fall for those initial prices to satisfy the merged firm's pricing
+conditions. Comparing its answer with the claimed efficiencies gives a
+break-even calculation without assuming the efficiencies will materialize.
 
 ```{r price-pressure}
 upp(merged)
 cmcr(merged, rel = "cost")
 ```
 
-The hypothetical monopolist test (HMT) asks a separate question. Give the
-hypothetical monopolist control over products 1 and 2 and hold product 3's
-price at its pre-merger level. The 2023 option checks any product in the
-coalition. The 2010 option checks merging parties' products in that coalition.
-At least one eligible product's price must rise by 5% or more to pass
-this market's default test.
+There is upward pressure on both products. The cost reductions required
+to sustain the original price vector are about 46% on A's product and 44%
+on B's. Those reductions apply jointly. A saving of 10% on B's product alone
+is a substantially smaller efficiency. To use a reported cost-relative CMCR
+as a cost shock in this model, divide the percentage by 100 and change its sign.
+
+For market definition, suppose a hypothetical monopolist controls products 1
+and 2 while C keeps its original price. Would the monopolist raise at least
+one eligible price by 5% or more? Under the 2023 option any product in the
+candidate set qualifies. Under the 2010 option the product must also belong
+to a merging party. Both products here meet that eligibility condition.
 
 ```{r hmt}
 coalition <- 1:2
@@ -158,10 +194,16 @@ c(`2023` = HypoMonTest(merged, prodIndex = coalition, hmg = "2023"),
   `2010` = HypoMonTest(merged, prodIndex = coalition, hmg = "2010"))
 ```
 
-Repeat the equilibrium calculation over a range of plausible marginal cost
-savings for product 2. The zero line identifies where a simulated price has
-returned to its original level. The lines also show which products' predicted
-price effects are most sensitive to this particular efficiency assumption.
+The hypothetical monopolist raises the two prices by approximately 10.9% and
+15.1%, so the candidate set passes both versions of the test. These increases
+are smaller than the equilibrium merger effects above because the test holds
+C's price fixed.
+
+We can now return to the original efficiency question without committing to
+one estimate of the saving. The figure traces the merger price changes as the
+saving on B's product increases from zero to 25%. A curve crossing the zero
+line would mean that the corresponding product had returned to its original
+price.
 
 ```{r efficiency-figure, fig.width=6.4, fig.height=3.7, fig.alt="Merger price changes as the marginal cost saving for product 2 grows. Product 2's price change falls more quickly than the other products' changes."}
 savings <- seq(0, .25, by = .025)
@@ -182,10 +224,16 @@ legend("top", inset = .01, legend = products, col = palette, lty = 1:3, lwd = 2,
        bty = "n", horiz = TRUE)
 ```
 
-The market-wide welfare response also depends on what buyers substitute
-toward when product 2 becomes cheaper. The compensation falls throughout
-the range but remains positive even at a 25% cost saving for product 2.
-The saving mitigates the modeled consumer harm over this range.
+Even at a saving of 25%, B's price remains 2.6% above its original level.
+Extending the calculation shows that a saving of about 30.3% on B alone
+returns B to 2.20. A is still about 16.5% more expensive at that point.
+This is why a saving that restores one price can be much smaller than the
+joint cost reductions required to restore *all* the original prices.
+
+Consumers also buy A and C, so B's price alone cannot tell us whether
+consumers are better off. The second figure shows the compensation they
+would require across the same range of savings. It falls as the saving grows
+but remains positive throughout the plotted range.
 
 ```{r welfare-figure, fig.width=6.4, fig.height=3.5, fig.alt="Consumer compensation falls as the marginal cost saving for product 2 increases."}
 compensation <- sensitivity[nrow(sensitivity), ]
@@ -198,7 +246,10 @@ abline(h = 0, col = "grey65")
 
 ## Change the active product set
 
-Exit and entry ask different questions about the active product set:
+The preceding comparisons kept all three products on the market. Suppose
+instead that C withdraws its product, or that a new single-product firm
+enters. The following calls treat these as two separate changes to the
+original market, each without the merger.
 
 ```{r products}
 exit_result <- simulate(fit, counterfactual(exit = "Prod3"))
@@ -217,8 +268,11 @@ raise product 1's choice weight by 5%, which is not a promise of 5% more sales.
 
 ## Separate simultaneous and staged changes
 
-Combining changes answers one equilibrium question. This gives the same result
-as the efficient merger above; conflicting values for the same field are rejected.
+If the saving is available as soon as ownership changes, firms choose their
+new prices knowing both facts. The following call describes that single
+equilibrium by combining two proposals. It reproduces the efficient merger
+above. If both proposals specify different values for the same field, the
+combination is ambiguous and the function reports an error.
 
 ```{r combined}
 combined <- combine_counterfactuals(
@@ -243,8 +297,11 @@ model's rules. `simulate(path, counterfactual(...))` can continue a path;
 
 ## Choose the correct lifecycle operation
 
-New observations call for recalibration. Proposed changes call for simulation.
-Known parameters and translations have their own routes:
+Suppose the initial margin for A was recorded incorrectly. Correcting that
+observation changes the evidence about demand, so it calls for refitting.
+A proposed saving at B changes the counterfactual conditions
+under which the firms will set prices. The following distinctions matter
+whenever the same market is used in more than one analysis.
 
 | Operation | Use it when… | Result |
 |:--|:--|:--|
@@ -274,26 +331,28 @@ ces_fit <- respecify(fit, demand = "ces", gamma = 2)
 ces_fit@spec$id
 ```
 
-This transition preserves baseline prices, shares or quantities, ownership and
-active products, while deriving CES mean values and recovering costs under the
-target model. It discards the Logit coefficient and costs. The comparison is
-local: demand curvature away from the baseline, and merger predictions, can
-differ. `ces_fit@diagnostics$translation` records the translation; the fit has
-no CES calibration call, so `update(ces_fit)` cannot silently recalibrate it from
-Logit margins. Inspect supported transitions with `?model_transition`.
+The translation takes the original prices, sales, ownership and active
+products as its starting point, derives the CES quality weights, and recovers
+costs consistent with CES demand. The original Logit coefficient and costs
+are discarded. The warning about ignored shares refers to the final
+construction of a CES model with supplied parameters. The translation has
+already used the baseline sales to derive the CES weights. The two demand
+curves can thus pass through the same market while predicting different
+responses to a merger. `ces_fit@diagnostics$translation` records what was
+carried across.
 
-Construction or translation can warn that supplied shares are ignored by a
-non-BLP `specify()` route, or that scenario-neutral pre/post ownership is equal.
-Those messages describe construction, not failed estimation; inspect unexpected
-warnings and model-specific diagnostics before proceeding.
+To find out whether the *observed margins* support CES, fit CES to those
+observations with `calibrate()`. A translated fit has no CES calibration
+to repeat with `update()`. See `?model_transition` for the available
+translations.
 
 ## Optional: explore an observed synthetic market
 
-When structural parameters are hard to choose, an observed synthetic experiment
-starts with shares, ownership, known costs and one reference margin. Here two
-inside firms own two products each; an **additional active reference firm** owns
-product 5. The five active-product shares sum to one. This is a separate
-intuition/calibration exercise, with a different price scale from our merger.
+Suppose that shares and marginal costs are known for five products, but
+only one margin is observed. What prices would support those observations
+if firms set prices under Logit demand? Two firms own two products apiece and an additional firm
+sells product 5. That fifth product has its own price and participates in
+competition. All five shares together sum to one.
 
 ```{r synthetic-observed}
 intuition <- synthetic_market(
@@ -311,10 +370,9 @@ residuals check this inversion, not empirical recovery or statistical coverage.
 `?synthetic_market` explains identification inputs and the separate passive
 outside option in ALM models.
 
-Not every model supports every scenario. Use `?counterfactual`,
-`?supportedModels` and the [models guide](Models.html) ([source](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd)) for field-specific limits.
-Tariffs and quotas belong to the sibling `trade` package.
-
+The [economic models vignette](Models.html) explains which assumptions and
+measurements change across models. For model-specific limits on a scenario
+see `?counterfactual` and `?supportedModels`.
 
 ## Migrate existing scripts
 
@@ -345,7 +403,7 @@ rates.
 
 For structural fits, ownership or cost changes belong in `simulate()`.
 Most `costs` fields are proportional changes. Standard second-score
-Logit uses additive changes in cost levels, and the capacity auction`s
+Logit uses additive changes in cost levels, and the capacity auction's
 legacy `mcDelta` changes capacity. Review the appropriate family help
 before carrying a shock vector across models.
 

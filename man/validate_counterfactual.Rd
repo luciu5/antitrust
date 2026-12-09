@@ -15,7 +15,7 @@ validate_counterfactual(object, counterfactual)
 \arguments{
 \item{object}{A fitted structural model.}
 
-\item{counterfactual}{A `Counterfactual` object.}
+\item{counterfactual}{A \code{Counterfactual} object.}
 }
 \value{
 The validated counterfactual, invisibly.

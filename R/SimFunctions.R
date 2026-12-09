@@ -37,7 +37,7 @@
 #'   affect any products' marginal cost.
 #' @param subset A vector of length k where each element equals TRUE if
 #'   the product indexed by that element should be included in the
-#'   post-merger simulation and FALSE if it should be excluded.Default is a
+#'   post-merger simulation and FALSE if it should be excluded. Default is a
 #'   length k vector of TRUE.
 #' @param insideSize A length 1 vector equal to total units sold if \sQuote{demand} equals "logit", or total revenues if
 #' \sQuote{demand} equals "ces".
@@ -74,10 +74,10 @@
 #' response and does not internalize strategic cross-product effects. Pure
 #' ownership changes therefore have no strategic price effect, while cost,
 #' demand, and product-set changes remain model-specific counterfactuals.
-#' For flat CES, the direct perceived own elasticity is `-gamma`, not the
-#' full share-adjusted diagonal returned by `elast()`. For BLP, the direct
+#' For flat CES, the direct perceived own elasticity is \code{-gamma}, not the
+#' full share-adjusted diagonal returned by \code{elast()}. For BLP, the direct
 #' perceived derivative is integrated over the existing consumer draws as
-#' `sum_r w_r * alpha_r * s_jr`. Nested Logit/CES, Linear, LogLinear, AIDS,
+#' \code{sum_r w_r * alpha_r * s_jr}. Nested Logit/CES, Linear, LogLinear, AIDS,
 #' and PCAIDS remain rejected because their package-specific nest,
 #' expenditure, or quantity-game objects do not yet have a complete validated
 #' MonCom lifecycle.

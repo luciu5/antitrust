@@ -9,23 +9,22 @@
 \S4method{show}{CounterfactualPath}(object)
 }
 \arguments{
-\item{object}{A `CounterfactualPath` object.}
+\item{object}{A \code{CounterfactualPath} object.}
 }
 \description{
-`CounterfactualPath` records the legacy S4 result produced by every step
-of a multi-step `Counterfactual`, together with the ordered
-`CounterfactualStep` objects that produced them and the originally
-calibrated legacy S4 state the path began from. The state history is the
-actual legacy S4 result objects; constant-cost models additionally carry internal
-structural cost metadata so promotion preserves calibrated cost primitives
-while public result slots record each step.
+A \code{CounterfactualPath} keeps the initial market, the changes
+applied at each step and the resulting equilibria. For example, a merger
+followed by a cost saving produces two results. Use \code{\link{result_at}}
+to inspect prices immediately after the merger and \code{\link{final_result}}
+to inspect prices after both changes. The stored state also allows another
+step to be simulated from the last equilibrium.
 }
 \section{Slots}{
 
 \describe{
 \item{\code{initial}}{The originally calibrated legacy S4 model state.}
 
-\item{\code{steps}}{The ordered `CounterfactualStep` objects that were solved.}
+\item{\code{steps}}{The ordered \code{CounterfactualStep} objects that were solved.}
 
 \item{\code{results}}{The legacy S4 result after each step, in order.}
 

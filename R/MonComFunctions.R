@@ -5,8 +5,8 @@
 #' monopolistic competition.  Each product uses its own perceived demand
 #' derivative and does not internalize cross-product effects.  For CES, the
 #' aggregate CES index is held fixed, so the perceived own elasticity is
-#' `-gamma`, rather than the full share-adjusted CES elasticity.  The BLP
-#' MonCom model is exposed through the general `calibrate()` and `specify()`
+#' \code{-gamma}, rather than the full share-adjusted CES elasticity.  The BLP
+#' MonCom model is exposed through the general \code{calibrate()} and \code{specify()}
 #' lifecycle using the validated integration engine.
 #' @param prices A length-k vector of observed product prices.
 #' @param shares A length-k vector of quantity shares for Logit or revenue
@@ -17,7 +17,7 @@
 #' @param ownerPre Pre-merger ownership vector or matrix. It is retained as
 #'   model metadata but does not enter the MonCom FOC.
 #' @param ownerPost Post-merger ownership vector or matrix.
-#' @param output `TRUE` for an output market and `FALSE` for an input market.
+#' @param output \code{TRUE} for an output market and \code{FALSE} for an input market.
 #' @param weights A length-k vector of non-negative product weights used in
 #'   calibration.
 #' @param mcDelta A vector of proportional marginal-cost changes.
@@ -27,7 +27,7 @@
 #' @param priceOutside Outside-good price when the market has an outside good.
 #' @param normIndex Normalization product when inside shares exhaust the market.
 #' @param priceStart Starting values for the post-counterfactual price solver.
-#' @param isMax If `TRUE`, request the legacy local-profit maximum diagnostic.
+#' @param isMax If \code{TRUE}, request the legacy local-profit maximum diagnostic.
 #' @param control.slopes Optional legacy calibration controls.
 #' @param control.equ Optional legacy equilibrium-solver controls.
 #' @param labels Product labels.

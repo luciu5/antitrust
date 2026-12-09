@@ -291,21 +291,25 @@ An S4 model containing fitted parameters, costs and the two
   subclasses.
 }
 \description{
-Calibrate demand and costs from a baseline market and solve
-  a specified merger in one call. Use \code{\link{calibrate}} and
-  \code{\link{simulate}} for a reusable fit.
+Calibrate Logit demand using product prices, quantity shares
+  and available margins, then simulate how a merger changes prices. In
+  the Bertrand model each firm sets prices for all products it owns.
+  \code{logit.cournot} assumes that firms choose quantities. The functions
+  on this page fit and solve the proposed change in one call. Use
+  \code{\link{calibrate}} to reuse the fit across several proposals.
 }
 \details{
-For a standard market with an outside option,
+Each buyer chooses at most one product. With an outside option,
+  the probability of choosing product i is
   \eqn{s_i=\exp(v_i)/(1+\sum_j \exp(v_j))}, where
-  \eqn{v_i=\delta_i+\alpha(p_i-p_0)}. Given the price coefficient,
-  baseline shares identify the mean utilities relative to the outside
-  option (or to the normalization good). Margin and available
-  diversion information identify the slope through the model's conduct
-  equations. The flat Cournot constructors use inverse demand and a
-  quantity-setting condition. The Bertrand versions use the direct
-  demand Jacobian in their price-setting condition.
-
+  \eqn{v_i=\delta_i+\alpha(p_i-p_0)}. Given a price coefficient,
+  observed shares determine how attractive the inside products must be
+  relative to the outside option. The share equations alone therefore
+  cannot distinguish among price coefficients. Observed margins supply
+  information about price sensitivity through the firms' equilibrium
+  conditions. Bertrand pricing uses the sales gained or lost when a
+  firm changes a price. Cournot competition uses the price changes
+  induced by a change in output.
   Nested Logit puts products into groups of closer substitutes. The
   dissimilarity \eqn{\sigma_g} is in \eqn{(0,1]} for a multi-product
   nest, and a value of one gives the flat substitution restriction for

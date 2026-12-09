@@ -1,8 +1,13 @@
 # antitrust
 
-`antitrust` calibrates structural demand and cost models from market observations
-and simulates mergers and other changes to competition. It also provides
-welfare, market definition, unilateral-effects screens, and synthetic markets.
+`antitrust` is a suite of tools for assessing the implications of horizontal
+mergers. The package calibrates supply and demand models from market
+observations and simulates the effects of a merger in different strategic
+environments. For example, an analyst can compare what buyers would pay if
+firms set prices, chose quantities, or bid for a contract. When the available
+data are too limited for a full simulation, measures of diversion, pricing
+pressure and compensating marginal cost reductions can still help evaluate
+the likely effects of common ownership.
 
 ## Installation
 
@@ -14,33 +19,27 @@ install.packages("antitrust")
 help(package = "antitrust")
 ```
 
-The development examples below use `calibrate()`, `counterfactual()`, and
-`simulate()`. Install development version 0.99.43.9000 from the maintained repository
-to use this workflow. For guides rendered and installed with the package,
-install `knitr` and `rmarkdown`, have Pandoc available, and use
-`build_vignettes = TRUE`.
+The fitted workflow below uses the development version. To install it with
+the three guides available from R, install `knitr` and `rmarkdown`, make
+Pandoc available, and request the vignettes when installing from GitHub.
 
 ```r
 install.packages("remotes")
-remotes::install_github("luciu5/antitrust")
+remotes::install_github("luciu5/antitrust", build_vignettes = TRUE)
 ```
 
-The [shared iovrse installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)
-installs required dependencies and the selected compatible packages. In a
-fresh R session use the following commands when installing the companion stack.
-
-```r
-source(url("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R"))
-install_iovrse(packages = "antitrust")
-```
-
-Use `install_iovrse()` for the full cohort.
+If you are installing several companion packages together, the
+[shared installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)
+also supports installing a compatible set.
 
 ## Simulate a merger
 
-Three single-product firms sell to consumers with a 20% outside share.
-Under Logit demand and Bertrand competition the observed product prices,
-quantity shares and proportional margins inform demand and cost calibration.
+Suppose A buys B in a market with three single-product firms. The firms
+sell to 80% of potential buyers and the rest choose the outside option.
+Under Logit demand, some customers who leave A when its price rises switch
+to B. Once A owns both products it earns a margin on those sales. The
+following comparison lets all firms set prices again under Bertrand
+competition.
 
 ```r
 fit <- antitrust::calibrate(
@@ -54,12 +53,14 @@ result <- antitrust::simulate(fit, merger)
 100 * antitrust::calcPriceDelta(result)
 ```
 
-To evaluate efficiencies, pass `costs = c(0, -.10, 0)` with the merger
-ownership in `counterfactual()`. Repeat `simulate(fit, ...)` to solve
-independent proposals from the same fitted baseline. Use `add_step()` for
-successive changes and `result_at()` to inspect their equilibria.
-With CRAN 0.99.33, the corresponding direct call fits the observed market
-and solves the ownership change at once.
+Prices rise by about 11% for A, 16% for B and 2% for the independent
+rival. To see whether these increases persist if B becomes cheaper to
+supply, repeat the ownership change from `fit` with
+`costs = c(0, -.10, 0)` in the counterfactual. This represents a 10%
+reduction in B's marginal cost.
+
+With CRAN 0.99.33, the following direct constructor fits the same observed
+market and solves the merger in one call.
 
 ```r
 result <- antitrust::logit(

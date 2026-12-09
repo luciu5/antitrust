@@ -1,9 +1,9 @@
 #' Realize a synthetic market under a model-specific specification
 #'
-#' The generic is owned by antitrust because synthetic-market realization
-#' requires an antitrust model specification. Model-specific methods own all
-#' equations, parameter inversion, cost recovery, and equilibrium diagnostics.
-#'
+#' Apply a model's demand and conduct assumptions to a synthetic market
+#' design. The method determines which primitives can be recovered from the
+#' design and reports how closely the resulting market satisfies the
+#' equilibrium equations.
 #' @aliases realize_market.default
 #' @param market A \code{SyntheticMarket} object.
 #' @param spec A model-specific specification or lightweight model descriptor.

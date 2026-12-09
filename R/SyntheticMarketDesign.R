@@ -128,37 +128,37 @@
 #' and participates in the ownership matrix; its mean utility is normalized by
 #' the economic realization adapter.
 #'
-#' `n_products` may be a scalar, in which case all inside firms have the same
-#' number of products, or a vector of length `n_firms`, in which case it gives
+#' \code{n_products} may be a scalar, in which case all inside firms have the same
+#' number of products, or a vector of length \code{n_firms}, in which case it gives
 #' each firm's product count. Shares are drawn at the product level, so
-#' `dirichlet_alpha` has one element for each inside product.
+#' \code{dirichlet_alpha} has one element for each inside product.
 #'
-#' @param mode Either `"observed"` or `"primitives"`.
+#' @param mode Either \code{"observed"} or \code{"primitives"}.
 #' @param n_firms Number of inside firms; the reference firm is additional.
 #' @param n_products Number of products owned by each inside firm. A scalar is
-#'   recycled across firms; a vector must have length `n_firms`.
+#'   recycled across firms; a vector must have length \code{n_firms}.
 #' @param dirichlet_alpha A positive finite vector with one element for each
 #'   inside product. If omitted, all product-level Dirichlet shapes equal one.
 #' @param outside_beta A positive finite length-two vector of Beta shapes.
 #' @param shares Optional positive all-product shares summing to one.
 #' @param costs Optional complete, positive marginal-cost vector in observed mode.
-#' @param cost_rule `"common"` or `"uniform"` cost design in observed mode.
+#' @param cost_rule \code{"common"} or \code{"uniform"} cost design in observed mode.
 #' @param cost_level Positive common cost; the default is 80 price units.
 #' @param cost_range Positive endpoints for uniform heterogeneous costs.
-#' @param reference_margin Observed proportional margin `(p-c)/p` for the
-#'   active reference product; if omitted, drawn within `margin_range`.
+#' @param reference_margin Observed proportional margin \code{(p-c)/p} for the
+#'   active reference product; if omitted, drawn within \code{margin_range}.
 #' @param margin_range Open interval used to draw the reference margin.
 #' @param passive_outside_share Additional passive outside-option share in
 #'   observed mode. Product shares remain conditional on choosing an active
 #'   product and sum to one; unconditional shares equal their product with
-#'   `1-passive_outside_share`. The default zero preserves standard models.
-#'   Use `NULL` to draw from `passive_outside_range` for ALM designs.
+#'   \code{1-passive_outside_share}. The default zero preserves standard models.
+#'   Use \code{NULL} to draw from \code{passive_outside_range} for ALM designs.
 #' @param passive_outside_range Uniform draw range for a requested passive
 #'   outside share, default 0.1 to 0.5.
 #' @param prices Optional positive prices for inside products or all products
 #'   in primitives mode.
 #' @param reference_price Price appended when only inside prices are supplied.
-#' @param price_rule Either `"common"` or `"uniform"` when prices are not
+#' @param price_rule Either \code{"common"} or \code{"uniform"} when prices are not
 #'   supplied.
 #' @param price_level Common positive price and default reference price.
 #' @param price_range Two positive endpoints for the uniform price rule.
@@ -167,10 +167,10 @@
 #' @param reference_markup Retired price-first observed-mode argument.
 #' @param markup_range Retired price-first observed-mode argument.
 #' @param parameters A list of model-specific known primitives in primitives
-#'   mode, such as `list(alpha = -1)`.
-#' @param alpha Optional shorthand for `parameters$alpha`.
+#'   mode, such as \code{list(alpha = -1)}.
+#' @param alpha Optional shorthand for \code{parameters$alpha}.
 #' @param seed An optional explicit integer seed.
-#' @return A `SyntheticMarket` object.
+#' @return A \code{SyntheticMarket} object.
 #' @export
 fake_market <- function(
     mode = "observed", n_firms = 3L, n_products = 1L,

@@ -77,7 +77,7 @@ be between 0 and 1.}
 for unavailable moments where permitted. Plain PCAIDS uses
 elasticity anchors; nested PCAIDS also uses margins.}
 
-\item{prices}{A length k vector product prices. Default is missing, in
+\item{prices}{A length-k vector of product prices. Default is missing, in
 which case demand intercepts are not calibrated.}
 
 \item{diversions}{A k x k matrix of diversion ratios with diagonal
@@ -104,14 +104,14 @@ affect any products' marginal cost.}
 
 \item{subset}{A vector of length k where each element equals TRUE if
 the product indexed by that element should be included in the
-post-merger simulation and FALSE if it should be excluded.Default is a
+post-merger simulation and FALSE if it should be excluded. Default is a
 length k vector of TRUE.}
 
-\item{parmStart}{\code{aids} only. A vector of length 2 who elements equal to an
+\item{parmStart}{\code{aids} only. A vector of length 2 whose elements give an
 initial guess for "known" element of the diagonal of the demand matrix
 and the market elasticity.}
 
-\item{priceStart}{A vector of length k who elements equal to an
+\item{priceStart}{A vector of length k whose elements give an
 initial guess of the proportional change in price caused by the
 merger. The default is to draw k random elements from a [0,1] uniform
 distribution.}
@@ -162,20 +162,15 @@ a differentiated products Bertrand game.
 Below let k denote the number of products produced by all firms.
 }
 \details{
-Using product market revenue shares and all of the
-product product margins from at least two firms, \code{aids} is able to
-recover the slopes in a proportionally calibrated Almost Ideal Demand System (AIDS)
-without income effects. \code{aids} then uses these slopes to simulate the
-price effects of a merger between
-two firms under the assumption that all firms in the market are
-playing a differentiated Bertrand pricing game.
-
-If prices are also supplied, \code{aids} is able to recover the
-intercepts from the AIDS demand system. Intercepts are helpful because
-they can be used to simulate pre- and post-merger price \emph{levels} as well as price
-\emph{changes}. Whatsmore, the intercepts are necessary in order to
-calculate compensating variation.
-
+The linear approximate Almost Ideal Demand System used here
+  describes how spending shifts among products as prices change.
+  \code{aids} uses revenue shares, observed margins and restrictions on
+  diversion to calibrate demand slopes without product-specific income
+  effects. Those slopes enter the Bertrand equations that determine
+  proportional price changes after the merger.
+Observed prices also allow the constructor to recover the demand
+intercepts. Supply prices to obtain pre- and post-merger price levels
+or to calculate compensating variation.
 \code{aids} assumes that diversion between the products
 in the market occurs according to revenue share. This assumption may be relaxed
 by setting \sQuote{diversions} equal to a k x k matrix of diversion

@@ -1,21 +1,18 @@
 #' @title Nash Bargaining Model with CES Demand
 #' @name BargainingCES-Functions
 #' @aliases bargaining.ces bargaining2nd.ces bargaining.ces.alm
-#' @description Calibrates consumer demand using Constant Elasticity of Substitution (CES) and then
-#' simulates the price effect of a merger between two firms
-#' under the assumption that firms and customers in the market are playing a
-#' differentiated products Nash Bargaining game.
-#' @description Let k denote the number of products produced by all firms playing the
-#' Nash Bargaining game below.
+#' @description Calibrate demand from expenditure shares and simulate
+#'   negotiated prices after a merger. CES substitution determines what
+#'   buyers and sellers stand to lose if they fail to reach agreement
+#'   on any of the k products.
 #' @param prices A length k vector of product prices.
 #' @param shares A length k vector of product revenue shares. Values must be
 #' between 0 and 1.
 #' @param margins Length-k proportional margins, including in the
 #'   second-score CES variant. \code{NA} marks an unobserved moment.
-#' @param normIndex An integer equalling the index (position) of the
-#' inside product whose price will be normalized to 1. Default
-#' is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
-#' NA and an outside good is assumed to exist.
+#' @param normIndex Index of the inside product whose quality weight is set to one
+#'   in a closed market. By default the standard constructor uses product 1
+#'   when shares sum to one, and \code{NA} for a market with an outside good.
 #' @param ownerPre EITHER a vector of length k whose values
 #' indicate which firm produced a product pre-merger OR
 #' a k x k matrix of pre-merger ownership shares.
@@ -46,7 +43,7 @@
 #' @param priceStart A length k vector of starting values for price calculation.
 #' @param parmsStart A length 2 vector of starting values for ALM demand parameter estimation.
 #' @param mktElast Optional aggregate market elasticity used by the ALM
-#'   calibration; the default `NA` keeps legacy calibration behavior.
+#'   calibration; the default \code{NA} keeps legacy calibration behavior.
 #' @param weights A length k vector of product weights. Default is rep(1, length(shares)).
 #' @param solver A length-1 character vector specifying the solver algorithm used to calculate pre- and post-merger price equilibria. Options are \code{"nleqslv"} (default) or \code{"ag"} (Aggregative Games).
 #' @param control.slopes A list of control parameters for non-linear optimization routine.

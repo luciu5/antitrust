@@ -1,18 +1,17 @@
 #' @title Multi-product Cournot/Stackelberg Calibration and Merger Simulation With Linear or Log-Linear Demand
 #' @name Cournot-Functions
 #' @aliases cournot stackelberg
-#' @description Calibrates consumer demand for multiple products using either a
-#' linear or log-linear demand system and then simulates the
-#' prices effect of a merger between two multi-plant firms
-#' under the assumption that all firms in the market are
-#' playing either a Cournot or Stackelberg quantity setting game.
-#' @description Let k denote the number of products and n denote the number of plants below.
-#'
-#' @param prices A length k vector product prices.
+#' @description Simulate a merger between firms that operate one or more
+#'   plants. In each market, all plants sell a homogeneous product at a
+#'   common price. A Cournot firm chooses how much to produce at each plant,
+#'   taking the quantities its rivals produce as given. A Stackelberg leader
+#'   anticipates the followers' response to its output. In the arguments
+#'   below, k counts product markets and n counts plants.
+#' @param prices A length-k vector of product prices.
 #' @param quantities An n x k matrix of product quantities.
 #' All quantities must either be positive, or if the product is not produced by a plant, NA.
 #' @param margins An n x k  matrix of product margins. All margins must
-#' be either be between 0 and 1, or NA.
+#' be between 0 and 1, or NA.
 #' @param demand A length-k character vector of inverse-demand types,
 #'   \code{"linear"} or \code{"log"}. Each column is a homogeneous
 #'   product market. Plants choose the quantities in their rows.
@@ -23,9 +22,8 @@
 #' @param isLeaderPre An n x k logical matrix equal to TRUE if a firm is
 #' a "leader" pre-merger for a particular product and FALSE otherwise.
 #' Default is FALSE, which is equivalent to \code{cournot}.
-#' @param isLeaderPost An n x k logical matrix equal to TRUE if a firm
-#' is a "leader" pre-merger for a particular product and FALSE otherwise.
-#' Default is FALSE, which is equivalent to \code{cournot}.
+#' @param isLeaderPost An n by k logical matrix. A true entry designates the
+#' plant's firm as a leader in that product market after the merger. By default the pre-merger roles carry over.
 #' @param mcfunPre a length n list of functions that calculate a plant's
 #' pre-merger marginal cost. If empty (the default), assumes  quadratic costs.
 #' @param mcfunPost a length n list of functions that calculate a plant's
@@ -37,8 +35,8 @@
 #' @param dmcfunPre a length n list of functions that calculate the derivative
 #' of a plant's pre-merger marginal cost. If empty (the default),
 #' assumes  quadratic variable costs.
-#' @param dmcfunPost a length n list of functions that calculate the derivative
-#' of a plant's post-merger marginal cost. If empty (the default), equals \sQuote{mcfunPre}
+#' @param dmcfunPost Post-merger derivatives of plant marginal cost, in the
+#' same order as \code{dmcfunPre}.
 #' @param capacitiesPre A length n numeric vector of pre-merger
 #' plant capacities. Default is Inf.
 #' @param capacitiesPost A length n numeric vector of post-merger
@@ -73,43 +71,29 @@
 #' Default is \sQuote{O1:On}, and \sQuote{P1:Pk}.
 #' @param ... Additional options to feed to the solver. See below.
 #'
-#' @details Using price, and quantity, information for all products
-#' in each market, as well as margin information for at least
-#' one products in each market, \code{cournot} is able to
-#' recover the slopes and intercepts of either a Linear or Log-linear demand
-#' system as well as the cost parameters (see below for further details). 
-#' These parameters are then used to simulate the price
-#' effects of a merger between
-#' two firms under the assumption that the firms are playing a
-#' homogeneous products simultaneous quantity setting game.
+#' @details The price and total quantity in each market give one point on
+#' its inverse demand curve. To learn its slope, supply a market elasticity
+#' or a margin for at least one plant selling the product. Under Cournot
+#' competition, the value of an extra unit sold depends on the price decline
+#' on all units the firm already sells in that market. A plant at capacity
+#' need not satisfy the same equality as one free to expand production.
 #'
-#' \code{stackelberg}, is similar to \code{cournot}, except that for a given product,
-#' firms are either "leaders" or "followers". leaders gain a first mover advantage
-#' over followers, which allows the leaders to anticipate how changes to their output
-#' will effect the follower's output decisions. Firms can be the leader for
-#' some products but the follower in others.
+#' A Stackelberg leader also accounts for the change in its followers'
+#' output when it expands. A firm can lead in one product market and follow
+#' in another. Use the pre- and post-merger role matrices to specify who
+#' moves first in each market.
 #'
+#' The cost functions are indexed by plant. The first argument to a supplied
+#' marginal cost function is the vector of that plant's quantities, one
+#' entry per product market. The corresponding variable cost function gives
+#' the cost of that output, and Stackelberg calculations also use derivatives
+#' of marginal cost. With the built-in costs, \code{cost} chooses constant
+#' or linear marginal cost for each plant.
 #'
-#' \sQuote{mcfunPre} and \sQuote{mcfunPost} are length n lists whose elements are \sQuote{R} functions 
-#' that return a firm's marginal cost. The first argument of each function should be total firm quantities.
-#'  By default, each firm is assumed to have quadratic costs with a firm-specific parameter calibrated from a firm's margin.
-#'    \sQuote{vcfunPre} and \sQuote{vcfunPost} are similarly defined. 
-#'    \sQuote{dmcfunPre} and \sQuote{dmcfunPost} are the changes in marginal cost and are only required for \code{stackelberg}.
-#'
-#'   \sQuote{ownerPre} and \sQuote{ownerPost} values will typically be equal to either 0
-#'   (element [i,j] is not commonly owned) or 1 (element [i,j] is commonly
-#'   owned), though these matrices may take on any value between 0 and 1 to
-#'   account for partial ownership.
-#'
-#'
-#'   Under linear demand and linear marginal costs, an analytic solution to the Cournot quantity game
-#'   exists. However, this solution can at times produce negative
-#'   equilibrium quantities. To accommodate this issue, \code{cournot}
-#'   uses \code{\link[BB]{BBsolve}}  to
-#'   solve the quantity first-order conditions. Check for economically
-#'   admissible quantities and binding capacity assumptions. \code{...} may
-#'   be used to change the default options for \code{\link[BB]{BBsolve}}.
-#'
+#' The solver evaluates the quantity first-order conditions under the
+#' specified ownership and capacity constraints. Check the predicted
+#' plant outputs as well as market prices, particularly when a plant is at
+#' capacity or supplies several products.
 #' @return \code{cournot} returns an instance of class \code{\linkS4class{Cournot}}.
 #' \code{stackelberg} returns an instance of class \code{\linkS4class{Stackelberg}}.
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}

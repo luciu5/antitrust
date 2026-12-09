@@ -31,11 +31,14 @@
 \item{...}{Passed to the underlying model's \code{calcDiagnostics} method.}
 }
 \description{
-Compare fitted and observed baseline moments. The Bertrand
-  table reports 100 times (1 minus observed divided by fitted) for
-  prices, within-inside shares, margins and market elasticity when
-  available. These measures are separate from numerical equilibrium
-  residuals and statistical uncertainty.
+Compare pre-merger prices, shares, margins and market
+  elasticity with their fitted values where observations are available.
+  The Bertrand table reports 100 times one minus the observed value
+  divided by the fitted value, so zero denotes an exact match. For
+  shares, both sets of values are first expressed as fractions of
+  inside sales. The table measures discrepancies in calibration. An
+  equilibrium solver residual answers a separate question about whether
+  prices satisfy the model's optimality conditions.
 }
 \details{
 \code{calcDiagnostics(fit)} dispatches through an

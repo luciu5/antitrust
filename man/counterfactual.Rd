@@ -60,11 +60,12 @@ unsupported by ordinary antitrust fits.}
 A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.
 }
 \description{
-\code{counterfactual()} stores the supplied economic-environment changes
-as one \code{CounterfactualStep}. Use \code{\link{add_step}} to append
-sequential steps. Use \code{\link{respecify}} for a registered model
-translation or \code{\link{calibrate}} to fit a different specification
-from observations. \code{update()} refits the current specification.
+Describe the conditions under which firms will compete after the
+proposed change. For example, put an acquisition and a cost saving
+in the same call if both are in effect when firms choose prices. Pass
+the proposal and the fitted baseline to \code{\link{simulate}}. To
+allow firms to adjust after the acquisition and again after the saving
+takes effect, add the saving with \code{\link{add_step}}.
 }
 \examples{
 # Use a synthetic baseline with two multiproduct firms and an anchor firm.
