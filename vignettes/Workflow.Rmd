@@ -47,7 +47,7 @@ fit <- calibrate(
   "logit", "bertrand", prices = prices, shares = shares,
   margins = margins, ownerPre = owners, insideSize = 100
 )
-merger <- counterfactual(ownership = merged_owners)
+merger <- counterfactual(ownership = c(Prod2 = "A"), label = "Merger")
 merged <- simulate(fit, merger)
 data.frame(before = calcPrices(fit),
            after = calcPrices(merged, preMerger = FALSE),
@@ -150,13 +150,14 @@ the difference. Because we supplied inside sales, both amounts are in the
 same monetary units for this market.
 
 ```{r welfare}
-outcomes <- list(Merger = merged, `Merger with saving` = efficient_merger)
-vapply(outcomes, function(result) {
-  change_ps <- sum(calcProducerSurplus(result, FALSE)) -
-    sum(calcProducerSurplus(result, TRUE))
-  c(consumer_compensation = CV(result), producer_surplus_change = change_ps,
-    total_surplus_change = change_ps - CV(result))
-}, numeric(3))
+consumer_compensation <- c(merger = CV(merged), with_saving = CV(efficient_merger))
+baseline_surplus <- sum(calcProducerSurplus(fit))
+producer_surplus_change <- c(
+  merger = sum(calcProducerSurplus(merged, preMerger = FALSE)) - baseline_surplus,
+  with_saving = sum(calcProducerSurplus(efficient_merger, preMerger = FALSE)) - baseline_surplus
+)
+rbind(consumer_compensation, producer_surplus_change,
+      total_surplus_change = producer_surplus_change - consumer_compensation)
 ```
 
 Without a cost saving, consumers require 19.78 in compensation and firms
@@ -259,15 +260,16 @@ the incumbent products.
 ```{r products}
 exit_result <- simulate(fit, counterfactual(exit = "Prod3"))
 entrant_result <- simulate(fit, counterfactual(
-  entry = entrant("New", meanval = 0, cost = 1, priceStart = 2)
+  entry = entrant("New", meanval = 0, cost = 1)
 ))
 calcPrices(exit_result, preMerger = FALSE)
 calcPrices(entrant_result, preMerger = FALSE)
 ```
 
-Product 3 retains its place in the price vector after exit, with a value of `NA`. The entrant supplies its
-own label, mean value, marginal cost and starting price, and shares the fitted
-Logit price coefficient. Entry requires a model with an entry implementation;
+Product 3 retains its place in the price vector after exit, with a value of
+`NA`. The entrant supplies its label, mean value and marginal cost, and shares
+the fitted Logit price coefficient. The solver chooses a starting price unless
+you supply one. Entry requires a model with an entry implementation;
 `?entrant` describes its inputs. A named `quality = c(Prod1 = .05)` shock would
 raise product 1's choice weight by 5%, which is not a promise of 5% more sales.
 
@@ -287,18 +289,24 @@ combined_result <- simulate(fit, combined)
 calcPrices(combined_result, preMerger = FALSE)
 ```
 
-For a merger followed by a cost saving, `add_step()` requests a second solve
-starting from the first result. The `CounterfactualPath` retains both equilibria:
+When the saving takes effect after the merger and a new firm enters later,
+use `add_step()` for each change. Each solve starts from the preceding
+equilibrium. Named changes identify products even as the market grows.
 
 ```{r staged}
-path <- simulate(fit, add_step(merger, costs = c(0, -.10, 0)))
-data.frame(after_merger = calcPrices(result_at(path, 1), preMerger = FALSE),
-           after_efficiency = calcPrices(final_result(path), preMerger = FALSE))
+chain <- merger |>
+  add_step(costs = c(Prod2 = -.10), label = "Saving") |>
+  add_step(entry = entrant("E1", meanval = 0, cost = 1), label = "Entry")
+path <- simulate(fit, chain)
+summary(path)
+calcPrices(path)
 ```
 
 Costs, ownership and product state carry forward according to the fitted
-model's rules. `simulate(path, counterfactual(...))` can continue a path;
-`?add_step` and `?simulate` describe that state persistence.
+model's rules. Column `0` shows the starting prices. The first two steps have
+no price for E1 because it has yet to enter. `result_at(path, "Entry")`
+retrieves that equilibrium, and `simulate(path, counterfactual(...))`
+continues from it.
 
 ## Choose the correct lifecycle operation
 

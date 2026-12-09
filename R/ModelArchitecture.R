@@ -846,6 +846,40 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
     .resolve_named_shock(costs, model@labels, model@subset, "costs", default = 0)
 }
 
+.resolve_step_ownership <- function(model, ownership) {
+    if (is.null(ownership) || is.matrix(ownership) || is.null(names(ownership))) {
+        return(ownership)
+    }
+    labels <- model@labels
+    active <- if (methods::is(model, "Cournot")) {
+        labels <- labels[[1L]]
+        rowSums(model@productsPre) > 0L
+    } else if (.hasSlot(model, "subset")) {
+        model@subset
+    } else rep(TRUE, length(labels))
+    if (anyDuplicated(labels)) stop("named 'ownership' requires unique fitted labels")
+    if (!(is.character(ownership) || is.numeric(ownership) || is.factor(ownership)) ||
+        anyNA(ownership) || any(!nzchar(as.character(ownership))) ||
+        (is.numeric(ownership) && any(!is.finite(ownership)))) {
+        stop("named 'ownership' must supply a valid firm identifier for each named product")
+    }
+    ownership <- stats::setNames(as.character(ownership), names(ownership))
+    replacements <- .resolve_named_shock(ownership, labels, active, "ownership",
+                                          default = NA_character_)
+    owners <- .model_owner_ids(model)
+    if (is.null(owners)) {
+        weights <- model@ownerPre
+        groups <- max.col(weights, ties.method = "first")
+        if (!isTRUE(all(weights == outer(groups, groups, "==")))) {
+            stop("named 'ownership' requires full common ownership; supply an ownership matrix for fractional interests")
+        }
+        owners <- labels[groups]
+    }
+    selected <- !is.na(replacements)
+    owners[selected] <- replacements[selected]
+    owners
+}
+
 ## Cost state separates a calibrated structural primitive from the current
 ## result slots.  Constant-cost models use the retained baseline and apply
 ## cumulative `mcDelta`; quantity-dependent Cournot/Stackelberg models keep
@@ -880,6 +914,7 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
     ## incumbent when ownership has changed.  Legacy objects without the
     ## state attribute retain the compatibility calculation below.
     if (!is.null(.cost_state(model)) && !is.null(.cost_state(model)$base)) {
+        if (is.null(step_shock)) return(numeric(length(model@labels)))
         return(step_shock)
     }
     if (is.null(step_shock)) step_shock <- rep(0, length(model@labels))
@@ -902,6 +937,12 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
                                  revenueRetentionPost = NULL,
                                  solver = NULL, isMax = FALSE, dots = list()) {
     if (is.null(ownerPost)) ownerPost <- model@ownerPre
+    owner_ids <- if (!is.matrix(ownerPost)) {
+        as.character(ownerPost)
+    } else {
+        ids <- .model_owner_ids(model)
+        if (.ownership_matches_ids(ownerPost, ids)) ids
+    }
     nprods <- length(model@prices)
     has_subset_slot <- "subset" %in% methods::slotNames(model)
     current_subset <- if (has_subset_slot) {
@@ -941,6 +982,7 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         model@ownerPost <- ownerPost
         model@ownerPost <- ownerToMatrix(model, preMerger = FALSE)
     }
+    attr(model, "antitrust_owner_post") <- owner_ids
     model@mcDelta <- mcDelta
     if (!is.null(revenueRetentionPost)) {
         model <- setRetention(model, retentionPost = revenueRetentionPost)
@@ -1198,7 +1240,7 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
         if (!is.null(changes$products)) dots$productsPost <- changes$products
         result <- .model_simulate_step(
             fit, state,
-            ownerPost = changes$ownership,
+            ownerPost = .resolve_step_ownership(state, changes$ownership),
             mcDelta = cumulative_costs,
             exit = changes$exit,
             capacitiesPost = changes$capacity,
@@ -1289,8 +1331,8 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   parameters = list(alpha = alpha, meanval = log(shares / .1) -
 #'                       alpha * (rates - 1)), baseline = "observed")
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-#' data.frame(before = rates, after = rates + calcPriceDelta(result, levels = TRUE),
-#'   change = calcPriceDelta(result, levels = TRUE))
+#' data.frame(before = calcPrices(fit), after = calcPrices(result, preMerger = FALSE),
+#'            change = calcPriceDelta(result, levels = TRUE))
 #' @importFrom stats simulate
 #' @export
 setGeneric("simulate", function(object, ...) standardGeneric("simulate"))
@@ -1383,6 +1425,28 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
     stats::simulate(object, nsim = nsim, seed = seed, ...)
 })
 
+.restore_path_owner_ids <- function(path, fit, result) {
+    owner <- result@ownerPost
+    if (!is.matrix(owner) || !is.null(.model_owner_ids(result, FALSE))) return(result)
+
+    proposals <- lapply(path@steps, function(step) step@changes$ownership)
+    changed <- which(!vapply(proposals, is.null, logical(1)))
+    ids <- if (length(changed)) proposals[[max(changed)]] else fit@observed$ownerPre
+    if (is.null(ids) || is.matrix(ids)) return(result)
+
+    ids <- as.character(ids)
+    entrant_count <- nrow(owner) - length(ids)
+    if (entrant_count > 0L && is.character(result@labels)) {
+        # Older saved paths retained the assignment but did not save firm IDs
+        # alongside the matrix. A later entrant was given an independent firm.
+        used <- unique(ids)
+        entrant_labels <- result@labels[length(ids) + seq_len(entrant_count)]
+        ids <- c(ids, make.unique(c(used, entrant_labels))[length(used) + seq_len(entrant_count)])
+    }
+    if (.ownership_matches_ids(owner, ids)) attr(result, "antitrust_owner_post") <- ids
+    result
+}
+
 ## Resume a CounterfactualPath by dispatching the new steps to whichever
 ## fit family originally produced it (via simulate_steps()), then splicing
 ## the results onto the path.  Family-specific resume state lives entirely
@@ -1404,6 +1468,7 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
     }
     price_domain <- .antitrust_simulation_price_domain(base_fit, price_domain)
     last_result <- final_result(resume_path)
+    if (own_domain) last_result <- .restore_path_owner_ids(resume_path, base_fit, last_result)
     if (own_domain && isFALSE(last_result@output) && methods::is(last_result, "Logit")) {
         attr(last_result, "antitrust_price_domain") <- price_domain
         attr(base_fit@model, "antitrust_price_domain") <- price_domain
@@ -1454,6 +1519,14 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
     }
 
     model <- fit@model
+    # The legacy solver stores ownership weights and discards the supplied firm IDs.
+    observed_owners <- fit@observed$ownerPre
+    if (.ownership_matches_ids(model@ownerPre, observed_owners)) {
+        attr(model, "antitrust_owner_pre") <- as.character(observed_owners)
+        if (.ownership_matches_ids(model@ownerPost, observed_owners)) {
+            attr(model, "antitrust_owner_post") <- as.character(observed_owners)
+        }
+    }
 
     if (!is.null(cf)) {
         validate_counterfactual(fit, cf)
@@ -1498,7 +1571,7 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
         )
         result <- .model_simulate_step(
             fit, model,
-            ownerPost = changes$ownership,
+            ownerPost = .resolve_step_ownership(model, changes$ownership),
             mcDelta = step_mc_delta,
             exit = changes$exit,
             priceStart = if (!missing(priceStart)) priceStart,

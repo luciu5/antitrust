@@ -16,7 +16,8 @@
 one equilibrium solve. Use \code{\link{respecify}} to translate to a
 registered model or \code{\link{calibrate}} to fit a different model
 from observations. \code{update()} recalibrates the current specification
-after changes to its observations or calibration options.
+after changes to its observations or calibration options. An optional
+label identifies the step in a path.
 }
 \section{Slots}{
 

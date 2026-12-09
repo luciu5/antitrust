@@ -29,7 +29,8 @@ fitted model's calibrated \code{meanval} values.}
 \item{\code{cost}}{The entrant's constant marginal cost.}
 
 \item{\code{priceStart}}{A starting price used to initialize the equilibrium
-solver and to compute the entrant's implied share.}
+solver and to compute the entrant's implied share. An empty slot lets
+the solver choose the starting price.}
 
 \item{\code{extras}}{Additional product characteristics such as nest membership, capacity or buyer bargaining power.}
 }}

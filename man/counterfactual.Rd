@@ -20,7 +20,8 @@ counterfactual(
   quality = NULL,
   entry = NULL,
   core = NULL,
-  ...
+  ...,
+  label = NULL
 )
 
 add_step(object, ...)
@@ -39,14 +40,20 @@ add_step(object, ...)
   quality = NULL,
   entry = NULL,
   core = NULL,
-  ...
+  ...,
+  step = NULL,
+  label = NULL
 )
 
 combine_counterfactuals(...)
 }
 \arguments{
 \item{ownership}{Firm labels or an ownership matrix describing ownership
-after this step.}
+after this step. In antitrust models, a named vector changes only the
+specified active products or plants, using their labels as names. When
+full ownership was supplied only as a matrix, each firm's identifier is
+the label of its first product or plant. Use a full matrix for
+fractional ownership.}
 
 \item{costs}{Changes in marginal cost since the start of the step.
 In most models \code{-0.10} reduces marginal cost by 10 percent.
@@ -84,13 +91,20 @@ describing a new single-product firm.}
 they must agree on its value. In \code{counterfactual()} and
 \code{add_step()}, supply changes using the named arguments above.}
 
+\item{label}{Optional label for display and lookup with \code{result_at()}.
+When appending an existing proposal, a label can override the label of
+a single appended step.}
+
 \item{object}{The \code{Counterfactual} proposal to which a step is appended.}
+
+\item{step}{A \code{Counterfactual} whose steps are appended in order.
+It can also be supplied as the second positional argument to \code{add_step()}.}
 }
 \value{
 All three functions return a \code{Counterfactual} proposal.
   \code{counterfactual()} and \code{combine_counterfactuals()} describe
   a single step. \code{add_step()} returns the existing sequence with
-  one additional step.
+  the appended steps.
 }
 \description{
 Describe the ownership, costs and other conditions under which firms will
@@ -107,7 +121,7 @@ fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
   reference_margin = .2, seed = 7)
 saving <- counterfactual(costs = c(-.05, -.05, 0, 0, 0))
-quality <- setNames(.08, names(calcMargins(fit))[2])
+quality <- c(Prod2 = .08)
 together <- combine_counterfactuals(saving, counterfactual(quality = quality))
 calcPriceDelta(simulate(fit, together), levels = TRUE)
 # Let firms adjust to the saving before product 2 improves.

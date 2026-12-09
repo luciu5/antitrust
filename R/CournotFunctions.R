@@ -105,28 +105,21 @@
 #'   product. \emph{Economics Letters}, 58, 367--369.
 #'
 #' @examples
-#' ## Direct quantity-game constructors remain available for compatibility.
-#' n <- 3
-#' capacity <- c(.5, .6, .7)
-#' intercept <- 10
-#' slope <- -.25
-#' system <- matrix(slope, n, n)
-#' diag(system) <- 2 * slope - 1 / capacity
-#' quantities <- rowSums(solve(system) * -intercept)
-#' price <- intercept + slope * sum(quantities)
-#' margins <- 1 - (quantities / capacity) / price
-#' before <- diag(n)
-#' after <- before
-#' after[1, 2] <- after[2, 1] <- 1
-#' result <- cournot(price, matrix(quantities, ncol = 1),
-#'   margins = matrix(margins, ncol = 1), ownerPre = before,
-#'   ownerPost = after)
+#' # Three plants supply one product at a common price.
+#' price <- 7.19175044
+#' quantities <- matrix(c(3.19633353, 3.75221762, 4.28444707), ncol = 1)
+#' margins <- matrix(c(.11111111, .13043478, .14893617), ncol = 1)
+#' owners <- c("A", "B", "C")
+#' merged_owners <- c("A", "A", "C")
+#' result <- cournot(price, quantities, margins = margins,
+#'   ownerPre = owners, ownerPost = merged_owners)
 #' calcPrices(result, preMerger = FALSE)
-#' leader <- matrix(c(FALSE, FALSE, TRUE), ncol = 1)
-#' result_leader <- stackelberg(price, matrix(quantities, ncol = 1),
-#'   margins = matrix(margins, ncol = 1), ownerPre = before,
-#'   ownerPost = after, isLeaderPre = leader,
-#'   isLeaderPost = matrix(TRUE, nrow = n, ncol = 1))
+#'
+#' # C leads before the merger. Both firms choose output simultaneously after it.
+#' result_leader <- stackelberg(price, quantities, margins = margins,
+#'   ownerPre = owners, ownerPost = merged_owners,
+#'   isLeaderPre = matrix(c(FALSE, FALSE, TRUE), ncol = 1),
+#'   isLeaderPost = matrix(TRUE, nrow = 3, ncol = 1))
 #' calcPrices(result_leader, preMerger = FALSE)
 #'
 #' @include CMCRCournotFunctions.R

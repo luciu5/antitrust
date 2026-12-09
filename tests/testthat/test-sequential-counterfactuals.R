@@ -28,6 +28,99 @@
     foc
 }
 
+test_that("named ownership follows real firm IDs after savings and entry", {
+    fit <- .seq_fit()
+    saving <- counterfactual(costs = c(Prod2 = -.10), label = "Saving")
+    entrants <- counterfactual(entry = entrant("E1", meanval = 0, cost = 1),
+                                label = "Entry 1")
+    entrants <- add_step(entrants, entry = entrant("E2", meanval = .2, cost = 1.1),
+                         label = "Entry 2")
+    merger <- counterfactual(ownership = c(Prod2 = "A"), label = "Merger")
+    proposal <- add_step(merger, saving)
+    proposal <- add_step(proposal, step = entrants)
+    proposal <- add_step(proposal, ownership = c(E1 = "A"), label = "Acquisition")
+
+    path <- simulate(fit, proposal)
+    first_entry <- result_at(path, "Entry 1")
+    acquired <- result_at(path, "Acquisition")
+    expect_identical(first_entry, result_at(path, 3L))
+    expect_output(show(path), "Entry 1")
+    firms <- c("A", "A", "C", "A", "E2")
+    expect_equal(unname(ownerToMatrix(acquired, FALSE)), 1 * outer(firms, firms, "=="))
+    expect_equal(unname(calcMC(acquired, FALSE)[c(2L, 4L, 5L)]),
+                 c(.9 * calcMC(fit)[[2L]], 1, 1.1))
+    expect_lt(max(abs(.independent_logit_foc(acquired))), 1e-7)
+    expect_equal(first_entry@priceStart[[4L]],
+                 mean(result_at(path, "Saving")@pricePost))
+
+    positional <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
+    expect_equal(result_at(path, "Merger")@pricePost, positional@pricePost)
+    expect_error(simulate(path, counterfactual(ownership = c(Unknown = "A"))), "unknown product")
+    expect_error(simulate(fit, counterfactual(ownership = c(Prod2 = "A", Prod2 = "C"))),
+                 "duplicate product")
+
+    exited <- simulate(path, counterfactual(exit = "Prod3", label = "Exit"))
+    expect_error(simulate(exited, counterfactual(ownership = c(Prod3 = "A"))), "not active")
+    prices <- calcPrices(exited)
+    expect_equal(colnames(prices), c("0", "Merger", "Saving", "Entry 1", "Entry 2",
+                                      "Acquisition", "Exit"))
+    expect_equal(unname(prices[1:3, "0"]), unname(fit@model@pricePre))
+    expect_true(all(is.na(prices["E1", c("0", "Merger", "Saving")])))
+    expect_true(is.na(prices["E2", "Entry 1"]))
+    expect_true(is.na(prices["Prod3", "Exit"]))
+    expect_equal(unname(prices[, "Acquisition"]), unname(acquired@pricePost))
+    expect_equal(CV(exited)[["Entry 1"]], CV(first_entry))
+    report <- summary(exited)
+    expect_equal(report$n_active, c(3L, 3L, 4L, 5L, 5L, 4L))
+    expect_equal(report$cv, unname(CV(exited)))
+    ps_after_entry <- sum(calcProducerSurplus(first_entry, FALSE))
+    ps_before_entry <- sum(calcProducerSurplus(result_at(path, "Saving"), FALSE))
+    expect_equal(report$ps_change[[3L]], ps_after_entry - ps_before_entry)
+})
+
+test_that("a partial transfer cannot discard fractional ownership weights", {
+    fit <- .seq_fit()
+    fractional <- diag(3L)
+    fractional[1L, 2L] <- 1e-9
+    first <- counterfactual(ownership = fractional, label = "Fractional")
+    partial <- add_step(first, ownership = c(Prod2 = "A"))
+    expect_error(simulate(fit, partial), "full common ownership")
+    full <- add_step(first, ownership = c("A", "A", "C"))
+    expect_identical(ownerToMatrix(result_at(simulate(fit, full), "Fractional"), FALSE),
+                     fractional)
+})
+
+test_that("resuming an older path recovers firm IDs from its recorded assignment", {
+    fit <- .seq_fit()
+    proposal <- counterfactual(ownership = c("A", "A", "C"))
+    proposal <- add_step(proposal, entry = entrant("E1", meanval = 0, cost = 1))
+    old_path <- simulate(fit, proposal)
+    attr(old_path@results[[2L]], "antitrust_owner_post") <- NULL
+    attr(old_path@results[[2L]], "antitrust_owner_pre") <- NULL
+
+    resumed <- simulate(old_path, counterfactual(ownership = c(E1 = "A")))
+    firms <- c("A", "A", "C", "A")
+    expect_equal(ownerToMatrix(final_result(resumed), FALSE), 1 * outer(firms, firms, "=="))
+})
+
+test_that("trajectory column names distinguish the baseline and repeated or numeric labels", {
+    fit <- .seq_fit()
+    proposal <- counterfactual(costs = c(Prod2 = -.01), label = "Old step")
+    attr(proposal@steps[[1L]], "label") <- NULL
+    expect_true(methods::validObject(proposal@steps[[1L]]))
+    proposal <- add_step(proposal, costs = c(Prod2 = -.02), label = "1")
+    proposal <- add_step(proposal, costs = c(Prod2 = -.03), label = "0")
+    proposal <- add_step(proposal, costs = c(Prod2 = -.04), label = "Repeated")
+    proposal <- add_step(proposal, costs = c(Prod2 = -.05), label = "Repeated")
+    path <- simulate(fit, proposal)
+    prices <- calcPrices(path)
+    expect_length(unique(colnames(prices)), 6L)
+    expect_identical(colnames(prices)[[1L]], "0")
+    expect_equal(unname(prices[, "1"]), unname(result_at(path, "1")@pricePost))
+    expect_identical(names(CV(path)), colnames(prices)[-1L])
+    expect_error(result_at(path, "Repeated"), "ambiguous")
+})
+
 test_that("sequential ownership -> ownership uses the promoted post-merger state", {
     fit <- .seq_fit()
     cf <- counterfactual(ownership = c("A", "A", "C"))

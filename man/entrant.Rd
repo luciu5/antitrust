@@ -4,7 +4,7 @@
 \alias{entrant}
 \title{Define a new single-product entrant firm}
 \usage{
-entrant(label, meanval, cost, priceStart, ...)
+entrant(label, meanval, cost, priceStart = NULL, ...)
 }
 \arguments{
 \item{label}{A product label distinct from those of the incumbents.}
@@ -16,7 +16,9 @@ weight.}
 
 \item{cost}{The entrant's constant marginal cost.}
 
-\item{priceStart}{A starting price for the entrant.}
+\item{priceStart}{An optional starting price for the entrant. By default
+the solver uses the greater of 125 percent of the entrant's cost and
+the mean of current active prices, with a small positive lower bound.}
 
 \item{...}{Additional entrant characteristics required by the model.
 Supply \code{nest} for a nested model and \code{capacity} for
@@ -35,6 +37,6 @@ equilibrium with the new firm.
 \examples{
 fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
-new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1, priceStart = 2.2)
+new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1)
 calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
 }

@@ -109,34 +109,16 @@ must keep its ID on one original row, and acquired rows have missing
 outcomes.
 }
 \examples{
-##Suppose there are 3 firms (A,B,C) participating in a procurement auction with
-## an unknown reservation price and that firm A acquires firm B.
-
-caps <- c(0.65,0.30,0.05)           # total capacity normalized to 1 in this example
-inShare    <- .67                   # probability of purchasing from a bidder
-prices     <- c(3.89, 3.79, 3.74)   # average price charged by each firm
-margins    <- c(.228, .209, 0.197)  # average margin earned by each firm
-ownerPre   <- ownerPost   <-c("A","B","C")
-ownerPost[ownerPost=="B"] <- "A"
-
-##assume costs are uniformly distributed with unknown bounds
-result.unif = auction2nd.cap(
-  capacities=caps,
-  margins=margins,prices=prices,reserve=NA,
-  shareInside=inShare,
-  sellerCostCDF="punif",
-  ownerPre=ownerPre,ownerPost=ownerPost,
-  labels=ownerPre
+# A acquires B. The reserve and the bounds of the uniform costs are unknown.
+result <- auction2nd.cap(
+  capacities = c(.65, .30, .05), prices = c(3.89, 3.79, 3.74),
+  margins = c(.228, .209, .197), reserve = NA, shareInside = .67,
+  sellerCostCDF = "punif", ownerPre = c("A", "B", "C"),
+  ownerPost = c("A", "A", "C"), labels = c("A", "B", "C")
 )
-
-print(result.unif)
-summary(result.unif)
-
-## Get a detailed description of the 'Auction2ndCap' class slots
-showClass("Auction2ndCap")
-
-## Show all methods attached to the 'Auction2ndCap' Class
-showMethods(classes="Auction2ndCap")
+# Expected payment conditional on buying from a bidder.
+calcExpectedPrice(result)
+calcExpectedPrice(result, preMerger = FALSE)
 
 }
 \references{

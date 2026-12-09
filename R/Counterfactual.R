@@ -4,7 +4,8 @@
 #' one equilibrium solve. Use \code{\link{respecify}} to translate to a
 #' registered model or \code{\link{calibrate}} to fit a different model
 #' from observations. \code{update()} recalibrates the current specification
-#' after changes to its observations or calibration options.
+#' after changes to its observations or calibration options. An optional
+#' label identifies the step in a path.
 #'
 #' @slot changes A named list of supplied change fields.
 #' @export
@@ -14,6 +15,32 @@ setClass(
     representation(changes = "list"),
     prototype = prototype(changes = list())
 )
+
+.step_label <- function(step) {
+    label <- attr(step, "label", exact = TRUE)
+    if (length(label)) label else NA_character_
+}
+
+.with_step_label <- function(step, label) {
+    if (!is.null(label) &&
+        (!is.character(label) || length(label) != 1L || is.na(label) || !nzchar(label))) {
+        stop("'label' must be a single non-empty character value or NULL")
+    }
+    attr(step, "label") <- label
+    step
+}
+
+.show_steps <- function(steps) {
+    cat("  steps: ", length(steps), "\n", sep = "")
+    for (i in seq_along(steps)) {
+        label <- .step_label(steps[[i]])
+        fields <- names(steps[[i]]@changes)
+        text <- if (!is.na(label)) label else if (length(fields)) {
+            paste(fields, collapse = ", ")
+        } else "(none)"
+        cat("    [", i, "] ", text, "\n", sep = "")
+    }
+}
 
 #' An ordered sequence of counterfactual steps
 #'
@@ -53,7 +80,8 @@ setClass(
 #'   fitted model's calibrated \code{meanval} values.
 #' @slot cost The entrant's constant marginal cost.
 #' @slot priceStart A starting price used to initialize the equilibrium
-#'   solver and to compute the entrant's implied share.
+#'   solver and to compute the entrant's implied share. An empty slot lets
+#'   the solver choose the starting price.
 #' @slot extras Additional product characteristics such as nest membership, capacity or buyer bargaining power.
 #' @export
 #' @exportClass Entrant
@@ -77,8 +105,9 @@ setClass(
         if (length(object@cost) != 1L || !is.finite(object@cost) || object@cost < 0) {
             return("'cost' must be a single non-negative finite number")
         }
-        if (length(object@priceStart) != 1L || !is.finite(object@priceStart) || object@priceStart < 0) {
-            return("'priceStart' must be a single non-negative finite number")
+        if (length(object@priceStart) &&
+            (length(object@priceStart) != 1L || !is.finite(object@priceStart) || object@priceStart < 0)) {
+            return("'priceStart' must be a single non-negative finite number or NULL")
         }
         TRUE
     }
@@ -96,7 +125,9 @@ setClass(
 #'   is the product's utility intercept. For CES it is a positive demand
 #'   weight.
 #' @param cost The entrant's constant marginal cost.
-#' @param priceStart A starting price for the entrant.
+#' @param priceStart An optional starting price for the entrant. By default
+#'   the solver uses the greater of 125 percent of the entrant's cost and
+#'   the mean of current active prices, with a small positive lower bound.
 #' @param ... Additional entrant characteristics required by the model.
 #'   Supply \code{nest} for a nested model and \code{capacity} for
 #'   capacity-constrained Logit. In supported bargaining models,
@@ -105,10 +136,10 @@ setClass(
 #' @examples
 #' fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
 #'   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
-#' new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1, priceStart = 2.2)
+#' new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1)
 #' calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
 #' @export
-entrant <- function(label, meanval, cost, priceStart, ...) {
+entrant <- function(label, meanval, cost, priceStart = NULL, ...) {
     new("Entrant",
         label = as.character(label), meanval = as.numeric(meanval),
         cost = as.numeric(cost), priceStart = as.numeric(priceStart),
@@ -153,7 +184,7 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 .build_step <- function(ownership = NULL, costs = NULL, exit = NULL,
                         capacity = NULL, tariff = NULL, quota = NULL,
                         bargaining = NULL, leader = NULL, products = NULL,
-                        quality = NULL, entry = NULL, core = NULL) {
+                        quality = NULL, entry = NULL, core = NULL, label = NULL) {
     entry <- .normalize_entry_field(entry)
     .validate_entry_labels(entry)
     .validate_quality_field(quality)
@@ -163,7 +194,7 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
         bargaining = bargaining, leader = leader, products = products,
         quality = quality, entry = entry, core = core
     ))
-    new("CounterfactualStep", changes = changes)
+    .with_step_label(new("CounterfactualStep", changes = changes), label)
 }
 
 #' Specify simultaneous or sequential changes to a market
@@ -176,8 +207,17 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #' merger with \code{add_step()}. Pass the proposal and the fitted market
 #' to \code{\link{simulate}} to solve for the resulting equilibrium or path.
 #' @param object The \code{Counterfactual} proposal to which a step is appended.
+#' @param step A \code{Counterfactual} whose steps are appended in order.
+#'   It can also be supplied as the second positional argument to \code{add_step()}.
+#' @param label Optional label for display and lookup with \code{result_at()}.
+#'   When appending an existing proposal, a label can override the label of
+#'   a single appended step.
 #' @param ownership Firm labels or an ownership matrix describing ownership
-#'   after this step.
+#'   after this step. In antitrust models, a named vector changes only the
+#'   specified active products or plants, using their labels as names. When
+#'   full ownership was supplied only as a matrix, each firm's identifier is
+#'   the label of its first product or plant. Use a full matrix for
+#'   fractional ownership.
 #' @param costs Changes in marginal cost since the start of the step.
 #'   In most models \code{-0.10} reduces marginal cost by 10 percent.
 #'   Supply one change per product, or per plant in general Cournot and
@@ -205,7 +245,7 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #' @return All three functions return a \code{Counterfactual} proposal.
 #'   \code{counterfactual()} and \code{combine_counterfactuals()} describe
 #'   a single step. \code{add_step()} returns the existing sequence with
-#'   one additional step.
+#'   the appended steps.
 #' @seealso \code{\link{simulate}}, \code{\linkS4class{CounterfactualPath}}
 #' @examples
 #' # Two multiproduct firms and an independently owned fifth product.
@@ -213,7 +253,7 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #'   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
 #'   reference_margin = .2, seed = 7)
 #' saving <- counterfactual(costs = c(-.05, -.05, 0, 0, 0))
-#' quality <- setNames(.08, names(calcMargins(fit))[2])
+#' quality <- c(Prod2 = .08)
 #' together <- combine_counterfactuals(saving, counterfactual(quality = quality))
 #' calcPriceDelta(simulate(fit, together), levels = TRUE)
 #' # Let firms adjust to the saving before product 2 improves.
@@ -223,7 +263,7 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
                            capacity = NULL, tariff = NULL, quota = NULL,
                            bargaining = NULL, leader = NULL, products = NULL,
-                           quality = NULL, entry = NULL, core = NULL, ...) {
+                           quality = NULL, entry = NULL, core = NULL, ..., label = NULL) {
     extras <- list(...)
     if (length(extras)) {
         stop("counterfactual() accepts economic-environment fields only; use update() or respecify() for model specification changes")
@@ -232,7 +272,7 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
         ownership = ownership, costs = costs, exit = exit,
         capacity = capacity, tariff = tariff, quota = quota,
         bargaining = bargaining, leader = leader, products = products,
-        quality = quality, entry = entry, core = core
+        quality = quality, entry = entry, core = core, label = label
     )
     new("Counterfactual", steps = list(step))
 }
@@ -248,18 +288,35 @@ setMethod("add_step", "Counterfactual", function(object, ownership = NULL,
                                                   capacity = NULL, tariff = NULL,
                                                   quota = NULL, bargaining = NULL,
                                                   leader = NULL, products = NULL,
-                                                  quality = NULL, entry = NULL, core = NULL, ...) {
+                                                  quality = NULL, entry = NULL, core = NULL, ...,
+                                                  step = NULL, label = NULL) {
     extras <- list(...)
     if (length(extras)) {
         stop("add_step() accepts economic-environment fields only; use update() or respecify() for model specification changes")
     }
-    step <- .build_step(
+    if (methods::is(ownership, "Counterfactual") && is.null(step)) {
+        step <- ownership
+        ownership <- NULL
+    }
+    changes <- .build_step(
         ownership = ownership, costs = costs, exit = exit,
         capacity = capacity, tariff = tariff, quota = quota,
         bargaining = bargaining, leader = leader, products = products,
-        quality = quality, entry = entry, core = core
+        quality = quality, entry = entry, core = core, label = label
     )
-    object@steps <- c(object@steps, list(step))
+    if (is.null(step)) {
+        appended <- list(changes)
+    } else {
+        if (!methods::is(step, "Counterfactual") || length(changes@changes)) {
+            stop("supply a Counterfactual step or individual changes to add_step()")
+        }
+        appended <- step@steps
+        if (!is.null(label)) {
+            if (length(appended) != 1L) stop("'label' requires one appended step")
+            appended[[1L]] <- .with_step_label(appended[[1L]], label)
+        }
+    }
+    object@steps <- c(object@steps, appended)
     object
 })
 
@@ -268,6 +325,8 @@ setMethod("add_step", "Counterfactual", function(object, ownership = NULL,
 #' @export
 setMethod("show", "CounterfactualStep", function(object) {
     cat("CounterfactualStep\n")
+    label <- .step_label(object)
+    if (!is.na(label)) cat("  label: ", label, "\n", sep = "")
     if (length(object@changes)) {
         cat("  fields: ", paste(names(object@changes), collapse = ", "), "\n", sep = "")
     } else {
@@ -281,11 +340,7 @@ setMethod("show", "CounterfactualStep", function(object) {
 #' @export
 setMethod("show", "Counterfactual", function(object) {
     cat("Counterfactual\n")
-    cat("  steps: ", length(object@steps), "\n", sep = "")
-    for (i in seq_along(object@steps)) {
-        fields <- names(object@steps[[i]]@changes)
-        cat("    [", i, "] ", if (length(fields)) paste(fields, collapse = ", ") else "(none)", "\n", sep = "")
-    }
+    .show_steps(object@steps)
     invisible(NULL)
 })
 
@@ -296,7 +351,7 @@ setMethod("show", "Entrant", function(object) {
     cat("Entrant '", object@label, "'\n", sep = "")
     cat("  meanval: ", object@meanval, "\n", sep = "")
     cat("  cost: ", object@cost, "\n", sep = "")
-    cat("  priceStart: ", object@priceStart, "\n", sep = "")
+    cat("  priceStart: ", if (length(object@priceStart)) object@priceStart else "automatic", "\n", sep = "")
     invisible(NULL)
 })
 
@@ -321,7 +376,11 @@ combine_counterfactuals <- function(...) {
             result[[name]] <- step_changes[[name]]
         }
     }
-    new("Counterfactual", steps = list(new("CounterfactualStep", changes = result)))
+    labels <- vapply(objects, function(object) .step_label(object@steps[[1L]]), character(1))
+    labels <- unique(labels[!is.na(labels)])
+    label <- if (length(labels)) paste(labels, collapse = " + ")
+    step <- .with_step_label(new("CounterfactualStep", changes = result), label)
+    new("Counterfactual", steps = list(step))
 }
 
 .counterfactual_subset <- function(exit, n, labels = NULL) {
@@ -369,7 +428,7 @@ combine_counterfactuals <- function(...) {
 ## unnamed vectors are returned as-is, preserving today's positional,
 ## fixed-dimension behavior.
 .resolve_named_shock <- function(values, labels, subset, field_name, default = 0) {
-    if (is.null(names(values)) || any(!nzchar(names(values)))) {
+    if (is.null(names(values)) || anyNA(names(values)) || any(!nzchar(names(values)))) {
         stop("'", field_name, "' must be a named vector (product label = value) once the market has changed dimension via entry or exit")
     }
     if (anyDuplicated(names(values))) {

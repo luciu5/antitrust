@@ -41,6 +41,19 @@ setGeneric (
   def=function(object,...){standardGeneric("ownerToVec")}
 )
 
+.ownership_matches_ids <- function(owner, ids) {
+    is.matrix(owner) && !is.null(ids) && !is.matrix(ids) &&
+        all(dim(owner) == length(ids)) && isTRUE(all(owner == outer(ids, ids, "==")))
+}
+
+.model_owner_ids <- function(model, preMerger = TRUE) {
+    owner <- if (preMerger) model@ownerPre else model@ownerPost
+    if (!is.matrix(owner)) return(as.character(owner))
+    attribute <- if (preMerger) "antitrust_owner_pre" else "antitrust_owner_post"
+    ids <- attr(model, attribute, exact = TRUE)
+    if (.ownership_matches_ids(owner, ids)) ids
+}
+
 
 ## create ownership matrix
 #'@rdname Ownership-methods

@@ -222,8 +222,9 @@ pcaids_fit <- pcaids(shares, knownElast = -3, mktElast = -1,
 nested_fit <- pcaids.nests(shares, margins = margins,
   knownElast = -3, mktElast = -1, nests = c("H", "L", "L"),
   ownerPre = pre, ownerPost = post, priceStart = price_start, nestsParmStart = .5)
-c(aids = class(aids_fit)[1], pcaids = class(pcaids_fit)[1],
-  nested = class(nested_fit)[1])
+calcPriceDelta(aids_fit)
+calcPriceDelta(pcaids_fit)
+calcPriceDelta(nested_fit)
 
 }
 \references{

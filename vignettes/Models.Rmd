@@ -356,35 +356,28 @@ large utilities can be compared without overflowing. See `?calcMeanval`
 for the separate exported inversion function.
 
 To see what the *margin* evidence identifies, consider a market with three
-products and four consumer types. We construct the shares and margins from
-known type-specific coefficients, then give the calibration only the
-observations, ownership and integration rule. Finally, `profileBLP()` holds
-dispersion fixed at a series of values and finds the best-fitting location
-at each one.
+products and four consumer types. Use `specify()` with known demand parameters,
+then read the shares and implied Bertrand margins from that market. Give
+`calibrate()` the resulting observations, ownership and integration rule.
+`profileBLP()` then holds dispersion fixed at a series of values and finds
+the best-fitting location at each one.
 
 ```{r blp}
-# Generate market shares for four consumer types.
-bp <- c(1.5, 2, 2.6)
-bo <- c("A", "A", "B")
+blp_prices <- c(1.5, 2, 2.6)
+blp_owners <- c("A", "A", "B")
 draws <- c(-1.5, -.5, .5, 1.5)
 weights <- c(.10, .20, .30, .40)
-alphas <- -5 + .8 * draws
-value <- exp(sweep(outer(alphas, bp), 2, c(8.5, 8.15, 7.85), "+"))
-draw_share <- value / (1 + rowSums(value))
-bs <- drop(crossprod(weights, draw_share))
-
-# Recover exact Bertrand margins from the integrated demand Jacobian.
-J <- Reduce("+", lapply(seq_along(draws), function(r) {
-  s <- draw_share[r, ]
-  weights[r] * alphas[r] * (diag(s) - tcrossprod(s))
-}))
-ownership <- outer(bo, bo, "==")
-bm <- drop(solve(ownership * t(J), -bs)) / bp
-
-# Calibrate BLP and profile the margin objective over dispersion.
-blp <- calibrate("blp", "bertrand", prices = bp, shares = bs, margins = bm,
-                 ownerPre = bo, s0 = 1 - sum(bs), integration = "provided",
-                 draws = draws, integrationWeights = weights)
+benchmark <- specify(
+  "blp", "bertrand", prices = blp_prices, ownerPre = blp_owners,
+  parameters = list(alphaMean = -5, sigma = .8, meanval = c(8.5, 8.15, 7.85)),
+  integration = "provided", draws = draws, integrationWeights = weights
+)
+blp_shares <- calcShares(benchmark)
+blp <- calibrate(
+  "blp", "bertrand", prices = blp_prices, shares = blp_shares,
+  margins = calcMargins(benchmark), ownerPre = blp_owners, s0 = 1 - sum(blp_shares),
+  integration = "provided", draws = draws, integrationWeights = weights
+)
 unlist(coef(blp)[c("alphaMean", "sigma")])
 profileBLP(blp, c(0, .4, .8, 1.2))
 ```
@@ -501,50 +494,60 @@ disagree about a merger? We first calibrate each retail model to the same
 data, check the fitted margin and shares, and then transfer B's product to A.
 The comparison reports the cost of product 2, whose margin is unobserved.
 The Cournot optimizer can warn that its line search terminated abnormally.
-Before interpreting the predictions, use the first table to check the
-returned solution against the observed margin and shares.
+Before interpreting the predictions, compare the fitted margin and shares
+with the observations.
 
 ```{r conduct}
-cp <- c(2, 2.2, 2.5)
-cs <- c(.35, .25, .20)
-cm <- c(.40, NA, NA)
-co <- c("A", "B", "C")
-proposal <- counterfactual(ownership = c("A", "A", "C"))
-calibrate_conduct <- function(conduct, margin) {
-  calibrate("logit", conduct, prices = cp, shares = cs, margins = margin,
-            ownerPre = co, insideSize = 100)
-}
-price_games <- list(
-  Bertrand = calibrate_conduct("bertrand", cm),
-  Cournot = calibrate_conduct("cournot", cm),
-  Atomistic = calibrate_conduct("moncom", cm)
-)
-baseline_check <- function(fit) {
-  c(margin_1_pct = 100 * unname(calcMargins(fit)[1]),
-    max_share_error_pp = 100 * max(abs(calcShares(fit) - cs)))
-}
-knitr::kable(round(t(vapply(price_games, baseline_check, numeric(2))), 4))
+prices <- c(2, 2.2, 2.5)
+shares <- c(.35, .25, .20)
+margins <- c(.40, NA, NA)
+owners <- c("A", "B", "C")
+fit_b <- calibrate("logit", "bertrand", prices = prices, shares = shares,
+                   margins = margins, ownerPre = owners, insideSize = 100)
+fit_c <- calibrate("logit", "cournot", prices = prices, shares = shares,
+                   margins = margins, ownerPre = owners, insideSize = 100)
+fit_m <- calibrate("logit", "moncom", prices = prices, shares = shares,
+                   margins = margins, ownerPre = owners, insideSize = 100)
 
-compare <- function(fit) {
-  result <- simulate(fit, proposal)
-  c(alpha = unname(coef(fit)$alpha),
-    cost_2 = unname(calcMC(fit)[2]),
-    price_1_change_pct = 100 * unname(calcPriceDelta(result)[1]),
-    basket_change_pct = 100 * calcPriceDelta(result, market = TRUE, index = "laspeyres"))
-}
-knitr::kable(round(t(vapply(price_games, compare, numeric(4))), 3))
+rbind(observed = shares, Bertrand = calcShares(fit_b),
+      Cournot = calcShares(fit_c), Atomistic = calcShares(fit_m))
+data.frame(
+  conduct = c("Bertrand", "Cournot", "Atomistic"),
+  margin_1_pct = 100 * c(calcMargins(fit_b)[[1]], calcMargins(fit_c)[[1]],
+                         calcMargins(fit_m)[[1]]),
+  alpha = c(coef(fit_b)$alpha, coef(fit_c)$alpha, coef(fit_m)$alpha),
+  cost_2 = c(calcMC(fit_b)[[2]], calcMC(fit_c)[[2]], calcMC(fit_m)[[2]])
+)
 ```
 
 Each retail model matches A's observed margin to within 0.001 percentage
-point and reproduces the observed shares to numerical precision. B's fitted unit cost is about 1.51 under Bertrand, 1.55
-under Cournot and 1.40 under monopolistic competition. That difference can
-arise even with an exact fit to A's margin because B's cost was unobserved.
+point and reproduces the observed shares to numerical precision. B's fitted
+unit cost is about 1.51 under Bertrand, 1.55 under Cournot and 1.40 under
+monopolistic competition. That difference can arise even with an exact fit
+to A's margin because B's cost was unobserved.
+
+Simulate the same merger from each fit and compare the percentage price
+changes. The Laspeyres index holds baseline quantities fixed and measures
+how much the cost of that basket changes at the new prices.
+
+```{r conduct-merger}
+proposal <- counterfactual(ownership = c("A", "A", "C"))
+merger_b <- simulate(fit_b, proposal)
+merger_c <- simulate(fit_c, proposal)
+merger_m <- simulate(fit_m, proposal)
+rbind(Bertrand = 100 * calcPriceDelta(merger_b),
+      Cournot = 100 * calcPriceDelta(merger_c),
+      Atomistic = 100 * calcPriceDelta(merger_m))
+100 * c(
+  Bertrand = calcPriceDelta(merger_b, market = TRUE, index = "laspeyres"),
+  Cournot = calcPriceDelta(merger_c, market = TRUE, index = "laspeyres"),
+  Atomistic = calcPriceDelta(merger_m, market = TRUE, index = "laspeyres")
+)
+```
 
 After the acquisition, A's price rises by 10.7% under Bertrand and 3.4% under
 differentiated Cournot. Under monopolistic competition its price stays fixed,
-since A's pricing condition still concerns only its own product. The basket
-column holds the baseline quantities fixed and reports the percentage change
-in the cost of buying those quantities at the new prices.
+since A's pricing condition still concerns only its own product.
 
 An analyst who already accepts the Bertrand demand estimate may want to
 change the conduct assumption while retaining that demand curve. The
@@ -555,11 +558,10 @@ may warn that it ignores the supplied shares because the retained Logit
 demand parameters already determine shares at the given prices.
 
 ```{r conduct-routes}
-cournot_translation <- respecify(price_games$Bertrand, conduct = "cournot")
-knitr::kable(round(rbind(
-  Cournot_calibration = compare(price_games$Cournot),
-  Cournot_translation = compare(cournot_translation)
-), 3))
+cournot_translation <- respecify(fit_b, conduct = "cournot")
+translated_merger <- simulate(cournot_translation, proposal)
+100 * c(calibrated = calcPriceDelta(merger_c)[[1]],
+        translated = calcPriceDelta(translated_merger)[[1]])
 ```
 
 With the translated demand curve, Cournot competition gives a 6.1% increase
@@ -573,7 +575,8 @@ to expected payment per opportunity then equals its conditional price times
 its win probability.
 
 ```{r auction-outcomes}
-auction_fit <- calibrate_conduct("auction2nd", cp * cm)
+auction_fit <- calibrate("logit", "auction2nd", prices = prices, shares = shares,
+                         margins = prices * margins, ownerPre = owners, insideSize = 100)
 auction_result <- simulate(auction_fit, proposal)
 data.frame(
   win_probability = calcShares(auction_result, FALSE, revenue = FALSE),

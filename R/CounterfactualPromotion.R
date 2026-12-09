@@ -42,6 +42,9 @@ setMethod(".promote_post_to_pre", "ANY", function(model, step) {
     if ("subset" %in% slots) {
         attr(model, "antitrust_subset_pre") <- model@subset
     }
+    if (methods::is(model, "Antitrust")) {
+        attr(model, "antitrust_owner_pre") <- .model_owner_ids(model, preMerger = FALSE)
+    }
     post_slots <- grep("Post$", slots, value = TRUE)
     for (post_slot in post_slots) {
         pre_slot <- sub("Post$", "Pre", post_slot)
@@ -132,6 +135,14 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
 
     owner_pre <- ownerToMatrix(model, preMerger = TRUE)
     owner_post <- ownerToMatrix(model, preMerger = FALSE)
+    pre_ids <- .model_owner_ids(model)
+    post_ids <- .model_owner_ids(model, preMerger = FALSE)
+    if (!is.null(pre_ids) || !is.null(post_ids)) {
+        used <- unique(c(pre_ids, post_ids))
+        firm <- make.unique(c(used, entrant@label))[length(used) + 1L]
+        if (!is.null(pre_ids)) attr(model, "antitrust_owner_pre") <- c(pre_ids, firm)
+        if (!is.null(post_ids)) attr(model, "antitrust_owner_post") <- c(post_ids, firm)
+    }
     n <- nrow(owner_pre)
     expand_owner <- function(owner) {
         expanded <- matrix(0, nrow = n + 1L, ncol = n + 1L)
@@ -149,8 +160,18 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
         retention$post <- c(retention$post, 1)
         attr(model, "antitrust_revenue_retention") <- retention
     }
-    model@pricePre <- c(model@pricePre, entrant@priceStart)
-    model@pricePost <- c(model@pricePost, entrant@priceStart)
+    pre_subset <- attr(model, "antitrust_subset_pre", exact = TRUE)
+    if (is.null(pre_subset)) pre_subset <- model@subset
+    price_start <- entrant@priceStart
+    if (!length(price_start)) {
+        active_prices <- model@pricePre[pre_subset & is.finite(model@pricePre)]
+        cost_start <- 1.25 * entrant@cost
+        if (!is.finite(cost_start)) cost_start <- entrant@cost
+        price_start <- max(cost_start, mean(active_prices), sqrt(.Machine$double.eps),
+                           na.rm = TRUE)
+    }
+    model@pricePre <- c(model@pricePre, price_start)
+    model@pricePost <- c(model@pricePost, price_start)
     ## Entry supplies a new product's marginal-cost primitive directly.  Keep
     ## it in the persistent cost state so incumbents remain tied to their
     ## calibrated costs even though the entrant has no observed margin.
@@ -169,11 +190,9 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
     }
     model@mcDelta <- c(model@mcDelta, 0)
     model@subset <- c(model@subset, TRUE)
-    pre_subset <- attr(model, "antitrust_subset_pre", exact = TRUE)
-    if (is.null(pre_subset)) pre_subset <- rep(TRUE, n)
     attr(model, "antitrust_subset_pre") <- c(pre_subset, FALSE)
-    model@priceStart <- c(model@priceStart, entrant@priceStart)
-    model@prices <- c(model@prices, entrant@priceStart)
+    model@priceStart <- c(model@priceStart, price_start)
+    model@prices <- c(model@prices, price_start)
     model@margins <- c(model@margins, NA_real_)
     if (length(model@weights)) model@weights <- c(model@weights, 1)
     model@slopes$meanval <- c(model@slopes$meanval, entrant@meanval)

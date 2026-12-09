@@ -9,6 +9,9 @@
 \alias{result_at}
 \alias{result_at,CounterfactualPath-method}
 \alias{show,CounterfactualPath-method}
+\alias{calcPrices,CounterfactualPath-method}
+\alias{CV,CounterfactualPath-method}
+\alias{summary,CounterfactualPath-method}
 \title{Inspect equilibria along a sequence of market changes}
 \usage{
 final_result(path)
@@ -20,14 +23,23 @@ result_at(path, i)
 \S4method{result_at}{CounterfactualPath}(path, i)
 
 \S4method{show}{CounterfactualPath}(object)
+
+\S4method{calcPrices}{CounterfactualPath}(object)
+
+\S4method{CV}{CounterfactualPath}(object, ...)
+
+\S4method{summary}{CounterfactualPath}(object)
 }
 \arguments{
 \item{path}{A \code{CounterfactualPath} returned by
 \code{\link{simulate}} for a sequence of changes.}
 
-\item{i}{The step to inspect. The first step is numbered 1.}
+\item{i}{The step to inspect, by its integer index or a unique step
+label. The first step is numbered 1.}
 
 \item{object}{A \code{CounterfactualPath} object.}
+
+\item{...}{Arguments forwarded to the CV method for each step.}
 }
 \value{
 \code{result_at()} and \code{final_result()} return the solved
@@ -36,14 +48,29 @@ result_at(path, i)
   post-change outcome with the preceding step's post-change outcome
   (or the original fit for the first step). This matters for entry or
   a quality change, which can alter demand in the returned model.
+  \code{calcPrices()} returns a matrix with one row per product and one
+  column per equilibrium. Column \code{"0"} is the original baseline.
+  An absent product has price \code{NA}. The stored conditional winning
+  prices are used for antitrust capacity auctions.
+  \code{CV()} returns the compensation reported for each step by its
+  solved model, in that model's units and under its conventions for
+  changes such as quality. Compensation for multiple homogeneous markets
+  is summed. Step labels name the entries where supplied, otherwise the
+  step numbers do. Suffixes distinguish duplicate names and preserve
+  \code{"0"} for the baseline. Unavailable compensation is \code{NA}.
+  \code{summary()} returns step number, label, change fields, number of
+  active products, compensation and change in total producer surplus.
+  For antitrust models, producer surplus is compared with the previous
+  solved equilibrium, or with the original baseline for the first step.
 }
 \description{
 A \code{CounterfactualPath} records the initial market and the equilibrium
 after each step. If firms merge today and realize a cost saving later,
 \code{result_at(path, 1)} retrieves the market after the merger and
 \code{final_result(path)} retrieves it after the saving. Pass either
-result to the usual economic methods, or pass the path itself to
-\code{\link{simulate}} to study a further change.
+result to the usual economic methods, use the path methods to compare
+all steps, or pass the path itself to \code{\link{simulate}} to study a
+further change.
 }
 \section{Slots}{
 
@@ -60,8 +87,9 @@ result to the usual economic methods, or pass the path itself to
 \examples{
 fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
-merger <- counterfactual(ownership = c("A", "A"))
-path <- simulate(fit, add_step(merger, costs = c(0, -.10)))
-rbind(after_merger = calcPrices(result_at(path, 1), preMerger = FALSE),
-      after_saving = calcPrices(final_result(path), preMerger = FALSE))
+merger <- counterfactual(ownership = c(Prod2 = "A"), label = "Merger")
+proposal <- add_step(merger, costs = c(Prod2 = -.10), label = "Saving")
+path <- simulate(fit, proposal)
+summary(path)
+calcPrices(path)
 }
