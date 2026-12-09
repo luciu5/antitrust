@@ -1,0 +1,27 @@
+name: Bug report
+description: Report unexpected behavior in the antitrust R package.
+labels: [bug]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe the result you observed and the result you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproducible R example
+      description: Provide the smallest set of R commands that reproduces the problem.
+      render: r
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Package version and R session
+      description: Paste the output of `packageVersion("antitrust")` and `sessionInfo()`.
+      render: text
+    validations:
+      required: true

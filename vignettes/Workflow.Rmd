@@ -433,8 +433,8 @@ see `?counterfactual` and `?supportedModels`.
 
 ## Migrate existing scripts
 
-CRAN 0.99.33 provides the direct constructors and `sim()`. This guide
-uses the development 0.99.43.9000 fit and counterfactual interfaces.
+Version 0.99.33 provides the direct constructors and `sim()`. This guide
+uses the fitted and counterfactual interfaces in version 1.0.
 
 | Existing script | Reusable fitted workflow |
 |:--|:--|

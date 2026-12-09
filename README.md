@@ -19,7 +19,7 @@ rendered guides and the source revision used to build them.
 
 ## Installation
 
-Install the published 0.99.33 release from CRAN. Its help pages and direct model
+Install the published release from CRAN. Its help pages and direct model
 constructors are available from R.
 
 ```r
@@ -27,9 +27,9 @@ install.packages("antitrust")
 help(package = "antitrust")
 ```
 
-The fitted workflow below uses the development version. To install it with
-the three guides available from R, install `knitr` and `rmarkdown`, make
-Pandoc available, and request the vignettes when installing from GitHub.
+The fitted workflow below uses `antitrust` 1.0. To install from GitHub with
+the three guides available from R, install `knitr` and `rmarkdown`, make Pandoc
+available, and request the vignettes.
 
 ```r
 install.packages("remotes")
@@ -111,10 +111,7 @@ auctions, and bargaining where implemented.
   sequential paths, result dispatch, and the extension interface.
 
 Use `help("antitrust", package = "antitrust")` for the package overview and
-`browseVignettes("antitrust")` when the development vignettes were installed.
-The [CRAN package page](https://cran.r-project.org/package=antitrust) describes
-the published release. The current guides and lifecycle help describe the
-development source shown here.
+`browseVignettes("antitrust")` after installing the vignettes.
 
 ## Companion packages
 
@@ -129,8 +126,16 @@ development source shown here.
 
 `competitiontoolbox::ct_shiny()` replaces the deprecated
 `antitrust::antitrust_shiny()`. `vertical::vertical.barg()` replaces the
-defunct wrapper in this development version. Use
+defunct `antitrust::vertical.barg()` wrapper. Use
 `coordination::calcProducerSurplusGrimTrigger()` for grim-trigger analysis.
+
+## Bug reports and fixes
+
+Include a runnable R example, the result you expected, and your package and R
+versions. [GitHub Issues](https://github.com/luciu5/antitrust/issues)
+
+Link a fix to its issue with `Fixes #123` in the pull request description.
+GitHub closes the issue when the pull request merges into `master`.
 
 Contributor tests and extended numerical tiers are described in the
 [test audit](TEST_SUITE_AUDIT.md).

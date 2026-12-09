@@ -1,11 +1,12 @@
-# antitrust 0.99.43.9000
+# antitrust 1.0
 
+The fitted workflow separates market calibration from simulation. Calibrate
+with `calibrate()` or supply structural parameters with `specify()`, then pass
+the fit and a `counterfactual()` to `simulate()`. The direct constructors
+remain available for one-off simulations.
+
+- Label and compose counterfactual steps with `add_step()`, change ownership by product name, and add entrants with an optional starting price. Use `result_at()` to retrieve a step by label and inspect the whole path with `summary()`, `calcPrices()` and `CV()`.
 - Baseline prices, margins, marginal costs, shares, quantities, revenues, producer surplus, elasticities and diversion can be calculated directly on an `AntitrustFit`. `coef(fit)` retrieves its structural parameters. Requests for post-merger outcomes, price changes, compensating variation, UPP or CMCR on a fit now direct the caller to simulate a proposal.
-
-This development branch documents the fitted workflow and model capabilities
-being prepared for the next CRAN release. The published 0.99.33 release uses
-the direct constructors and its own help pages.
-
 - Recompute fitted Bertrand UPP for unequal product prices, changes in seller retention and input rates. The corrected profit gradient can reverse the direction of pricing pressure.
 - Recompute capacity-auction bidder probabilities and conditional outcomes following capacity changes or reordering of supplier rows. Post-merger capacities are normalized only for the conditional winning shares.
 - Recompute Cournot CMCR for multiple merging firms, unchanged ownership or party-specific price-relative standalone screens. Market cost percentages use the baseline cost of the affected units.
@@ -14,7 +15,7 @@ the direct constructors and its own help pages.
 - Enforce merging-party eligibility in the 2010 hypothetical monopolist test, count equality at the threshold, and validate general Cournot plant and product indices separately. Input Logit coalitions can optimize over signed rates. Proportional changes require positive baseline rates.
 - Compute general Cournot concentration with the selected state's plant ownership, counting each fully owned firm once per market. The nested CES singleton warning now reports the fitted zero convention.
 - Expand the installed Workflow, Models, and Architecture guides. Examples cover fitted costs, price and welfare effects, efficiency sensitivity, conduct comparisons, BLP calibration, and migration from direct constructors.
-- Document class-specific conventions for diversion, HMT, auction payments and margins, signed input rates, and output scales. The reference index now groups all help topics by task.
+- Document class-specific conventions for diversion, HMT, auction payments and margins, signed input rates, and output scales. The family help pages give calibration equations for nested Logit, nested CES, LA-AIDS and capacity-constrained auctions. The reference index groups help topics by task.
 - Add checked `solver = "zeta"` equilibrium updates for supported differentiated models. Allow signed simulated rates in supported input Logit and BLP models and retain the optional positive price domain.
 - Preserve plain Logit auction value indices, incremental cost shocks, and active products when advancing sequential counterfactuals. This maintains the solved post-state as the next baseline without recalibration.
 - Vectorize nested `elast()` for BLP over draws, and return zero instead of NaN for draws whose inside shares underflow.
