@@ -19,8 +19,20 @@
 #'   \code{AntitrustFit} to its economic model. \code{summary(fit)}
 #'   describes stored fit and calibration diagnostics, including
 #'   route-specific checks. Some fitted classes specialize the output.
+#' @return A data frame of percentage discrepancies. For differentiated
+#'   Bertrand, each row represents a product and the columns compare prices,
+#'   inside shares, margins and market elasticity. Missing observations
+#'   yield missing comparisons. Monopolistic competition adds a
+#'   \code{"moncom"} attribute with diagnostics specific to its pricing rule.
 #' @seealso \code{\link{calibrate}}, \code{\link{summary-methods}},
 #'   \code{\link{profileBLP}}
+#' @examples
+#' fit <- calibrate("logit", "bertrand",
+#'   prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+#'   margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+#'   insideSize = 100)
+#' # Zero denotes an exact match to the observed margin.
+#' calcDiagnostics(fit)[, "Margins", drop = FALSE]
 #' @include CVMethods.R
 #' @keywords methods
 NULL

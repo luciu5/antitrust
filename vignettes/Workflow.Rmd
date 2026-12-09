@@ -49,9 +49,15 @@ fit <- calibrate(
 )
 merger <- counterfactual(ownership = merged_owners)
 merged <- simulate(fit, merger)
-data.frame(before = merged@pricePre, after = merged@pricePost,
-           proportional_change = merged@pricePost / merged@pricePre - 1)
+data.frame(before = calcPrices(merged, preMerger = TRUE),
+           after = calcPrices(merged, preMerger = FALSE),
+           proportional_change = calcPriceDelta(merged))
 ```
+
+`calibrate()` and `specify()` return a fitted market (`fit`), and a
+single-step `simulate()` returns the solved model for that proposal (`merged`).
+Use `summary(fit)` or `calcDiagnostics(fit)` to inspect calibration and pass
+`fit@model` or `merged` to economic methods such as `elast()` and `calcMargins()`.
 
 Before the merger, a customer who switched from A to B after a price
 increase by A represented a lost sale for A. Under common ownership some of
@@ -60,9 +66,9 @@ profitable. The same reasoning applies to B. Their prices rise by about
 11% and 16%, respectively. As their products become more expensive, demand
 shifts toward C, whose profit-maximizing price rises by about 2%.
 
-The table reads `pricePre` and `pricePost` directly because these slots hold
-the two equilibrium price vectors already computed by the simulation.
-`calcPriceDelta(merged)` reports their proportional changes.
+`calcPrices()` solves the selected Logit equilibrium. For repeated comparisons
+later in this guide, `merged@pricePre` and `merged@pricePost` give the prices
+already computed by the simulation.
 
 ## Check what calibration matched
 
@@ -100,7 +106,9 @@ quantity diversion matrix follows the departing buyers from each product
 (rows) to each destination (columns). Its diagonal is −1 by convention.
 
 ```{r substitution}
+# Elasticities: rows are quantities that respond, columns are prices that change.
 round(elast(model), 2)
+# Diversion: rows are the products losing sales, columns are their destinations.
 quantity_diversion <- diversion(model, revenue = FALSE)
 round(quantity_diversion, 2)
 cbind(quantity_pre = calcQuantities(merged),
@@ -249,7 +257,10 @@ abline(h = 0, col = "grey65")
 The preceding comparisons kept all three products on the market. Suppose
 instead that C withdraws its product, or that a new single-product firm
 enters. The following calls treat these as two separate changes to the
-original market, each without the merger.
+original market, each without the merger. The outside option has utility
+zero here, so `meanval = 0` gives the entrant the same utility intercept
+before its price enters demand. Compare it with `fit@parameters$meanval` for
+the incumbent products.
 
 ```{r products}
 exit_result <- simulate(fit, counterfactual(exit = "Prod3"))
@@ -324,7 +335,10 @@ c(revised_alpha = revised@parameters$alpha,
 different model from observations, call `calibrate()` for that model. A supplied
 fit has no observed-data calibration call to repeat.
 
-A Logit-to-CES translation requires a target curvature `gamma`:
+A Logit-to-CES translation requires a target curvature `gamma`. Expect a
+warning about ignored shares in the final CES construction step. By then
+the translation has already used baseline sales to derive the CES quality
+weights.
 
 ```{r translation}
 ces_fit <- respecify(fit, demand = "ces", gamma = 2)
@@ -332,19 +346,61 @@ ces_fit@spec$id
 ```
 
 The translation takes the original prices, sales, ownership and active
-products as its starting point, derives the CES quality weights, and recovers
-costs consistent with CES demand. The original Logit coefficient and costs
-are discarded. The warning about ignored shares refers to the final
-construction of a CES model with supplied parameters. The translation has
-already used the baseline sales to derive the CES weights. The two demand
-curves can thus pass through the same market while predicting different
-responses to a merger. `ces_fit@diagnostics$translation` records what was
-carried across.
+products as its starting point and recovers costs consistent with CES demand.
+The two demand curves can thus pass through the same market while predicting
+different responses to a merger. `ces_fit@diagnostics$translation` records
+what was carried across.
 
 To find out whether the *observed margins* support CES, fit CES to those
 observations with `calibrate()`. A translated fit has no CES calibration
 to repeat with `update()`. See `?model_transition` for the available
 translations.
+
+## From a data frame to a fitted market
+
+Suppose a sales file contains one row per product in a market with 1,000
+potential buyers. Two products belong to the same firm, and the rival's
+margin is unavailable. Keep its sales in the file and enter its margin as
+`NA`. Each Logit share uses all potential buyers as the denominator, while
+`insideSize` counts the 800 units actually sold.
+
+```{r market-data}
+mkt_df <- data.frame(
+  product = c("Regular", "Light", "Rival"), firm = c("A", "A", "B"),
+  units = c(350, 250, 200), price = c(2, 2.2, 2.5),
+  margin = c(.40, .35, NA_real_)
+)
+potential_buyers <- 1000
+retail <- with(mkt_df, calibrate("logit", "bertrand", prices = price,
+  shares = units / potential_buyers, margins = margin, ownerPre = firm,
+  labels = product, insideSize = sum(units)))
+calcMargins(retail@model)
+```
+
+The rival's reported margin is implied by demand and its pricing decision.
+If the file covers several independent markets, repeat the calculation for
+each market with its own denominator. For partial ownership, align both
+axes of the ownership matrix to the product order used for prices and shares.
+
+### Units and conventions
+
+The table gives the usual inputs for an output market. A proportional
+margin is $(p-c)/p$, and a proportional cost change of `-.10` reduces
+marginal cost by 10%.
+
+| Model | Basis of `shares` | `insideSize` | `margins` | `costs` in a counterfactual |
+|:--|:--|:--|:--|:--|
+| Logit or BLP, Bertrand | Units sold per potential buyer | Inside units sold | Proportional | Proportional by product |
+| CES, Bertrand | Product revenue as a share of expenditure, including any outside good | Inside expenditure | Proportional | Proportional by product |
+| AIDS or PCAIDS | Revenue shares of the modeled goods, summing to one | Inside expenditure | Proportional for AIDS and nested PCAIDS. Plain PCAIDS uses elasticity anchors. | Proportional by product |
+| Homogeneous-product Cournot | Supply quantities by plant (rows) and product market (columns) | Quantities supply the scale | Proportional by plant and market where observed | Proportional by plant at a given output |
+| Second-score Logit auction | Win probabilities per opportunity, including opportunities won by the outside option in the denominator | Number of inside wins | Expected price less cost conditional on winning, in currency per unit | Additive by product, in currency per unit |
+
+In an ALM calibration, supply shares conditional on an inside purchase or
+win. The outside share is then a parameter to recover. For BLP calibration
+from observed shares and margins, supply the known outside share in `s0`.
+The [economic models guide](Models.html) explains how these conventions
+affect identification.
 
 ## Optional: explore an observed synthetic market
 

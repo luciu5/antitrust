@@ -74,6 +74,20 @@ capacity auction and FALSE for general Bertrand and Cournot.}
 \emph{ex ante} expected result for each firm is produced, while FALSE produces the
 expected result conditional on each firm winning the auction. Default is FALSE.}
 }
+\value{
+A data frame, returned invisibly after printing the summary.
+  A disaggregated Bertrand or auction summary has one row per product
+  or bidder, with columns for baseline and post-merger outcomes. General
+  Cournot uses a row for each plant and product market, or one per market
+  with \code{market = TRUE}. Bertrand and capacity-auction market
+  summaries combine aggregate measures with their respective units.
+  Disaggregated price changes are percentages with \code{levels = FALSE}
+  and price differences with \code{levels = TRUE} where supported.
+  For a Bertrand market's price change in currency per unit, use
+  \code{calcPriceDelta(object, market = TRUE, levels = TRUE)} directly.
+  The market summary multiplies the price index change by 100 even
+  when reporting level changes.
+}
 \description{
 Summary methods for the \code{Bertrand}, \code{Auction2ndCap},  \code{Cournot}, and \code{Auction2ndLogit} classes.
 Summarizes the effect of the merger, including price and revenue changes.

@@ -68,6 +68,15 @@
 #'   U.S. Department of Justice and Federal Trade Commission,
 #'   \emph{Merger Guidelines}, 2023, section 4.3.A.
 #'   \url{https://www.justice.gov/atr/merger-guidelines/tools/market-definition}
+#' @examples
+#' fit <- calibrate("logit", "bertrand",
+#'   prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+#'   margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+#'   insideSize = 100)
+#' merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
+#' # Control products A and B while holding the price of C fixed.
+#' 100 * calcPriceDeltaHypoMon(merged, prodIndex = 1:2)
+#' HypoMonTest(merged, prodIndex = 1:2, ssnip = .05, hmg = "2023")
 #' @include PlotMethods.R
 #' @keywords methods
 NULL

@@ -1,16 +1,19 @@
 utils::globalVariables(c(".data"))
-#' @title Methods For Calculating Upwards Pricing Pressure Index (Bertrand)
+#' @title Demand, marginal costs and equilibrium prices around a merger
 #' @name Plot-Methods
 #' @docType methods
 #'
 #' @aliases plot,Bertrand-method
 #'
-#' @description Use \code{\link[ggplot2]{ggplot}} to plot pre- and post-merger demand, marginal cost and equilibria.
-#' \sQuote{scale} controls the amount above marginal cost and below equilbrium price that is plotted.
-#'
-#' @param x Used only in plot method. Should always be set equal to object.
-#' @param scale The proportion below marginal cost and above equilbrium price that should be plotted. Default is .1.
-#'
+#' @description Vary one product's price while holding its rivals' prices
+#'   at their pre- or post-merger equilibrium levels. Each panel shows that
+#'   product's demand curve, equilibrium point and marginal cost in each state.
+#' @param x A solved differentiated-products Bertrand model.
+#' @param scale Fraction extending the plotted price range below the lower
+#'   marginal cost and above the higher equilibrium price. The default is 0.1.
+#' @return A \code{ggplot} object with one panel per product, quantity on
+#'   the horizontal axis and price and marginal cost in currency per unit
+#'   on the vertical axis.
 #' @include OutputMethods.R
 #' @keywords methods
 NULL

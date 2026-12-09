@@ -20,6 +20,11 @@
 #' length k vector of TRUE.
 #' @param isMax If TRUE, a check is run to determine if the calculated equilibrium price vector locally maximizes profits.
 #' Default is FALSE.
+#' @return \code{calcPricesAG()} gives equilibrium prices in price units.
+#'   \code{calcMarginsAG()} gives margins as fractions of price or, with
+#'   \code{level = TRUE}, in price units. For differentiated products
+#'   the values are in product order. General Cournot uses a price per
+#'   market and a matrix of margins with plants in rows and markets in columns.
 #' @include MarginsMethods.R
 #' @keywords methods
 #' @references 

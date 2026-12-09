@@ -1,9 +1,12 @@
-antitrust (master)
-├── structural model lifecycle
-├── counterfactual infrastructure
-├── synthetic-market design + realization
-└── economic models
-          |
-          v
-trade (master)
-└── tariff/quota-specific extensions
+# antitrust and its companion packages
+
+`antitrust` owns demand and conduct models, their calibration, the simulation of counterfactuals, and the design and realization of synthetic markets. The [architecture vignette](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd) explains which fitted objects and methods an extension can use and how to carry a solved market into a subsequent scenario.
+
+| Package | Economic or user-facing scope |
+| --- | --- |
+| [trade](https://github.com/luciu5/trade) | Tariffs and quotas in fitted markets |
+| [vertical](https://github.com/luciu5/vertical) | Vertical bargaining and supply-chain mergers |
+| [coordination](https://github.com/luciu5/coordination) | Price leadership, repeated games and strategic roles |
+| [financial](https://github.com/luciu5/financial) | Financial structure, liquidity and limited liability |
+| [antitrustBayes](https://github.com/luciu5/antitrustBayes) | Posterior simulation and inference |
+| [competitiontoolbox](https://github.com/luciu5/competitiontoolbox) | Graphical interface and exportable R scripts |

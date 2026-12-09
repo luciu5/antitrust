@@ -86,15 +86,27 @@ setClass(
 
 #' Define a new single-product entrant firm
 #'
-#' @param label A unique product label for the entrant.
-#' @param meanval The entrant's mean valuation.
+#' Compare an entrant with the incumbents in a fitted Logit or CES market
+#' by specifying its demand and cost characteristics. Pass the product to
+#' \code{\link{counterfactual}} through \code{entry} to simulate the
+#' equilibrium with the new firm.
+#' @param label A product label distinct from those of the incumbents.
+#' @param meanval The entrant's demand parameter on the same scale as the
+#'   incumbents' \code{fit@parameters$meanval}. For standard flat Logit this
+#'   is the product's utility intercept. For CES it is a positive demand
+#'   weight.
 #' @param cost The entrant's constant marginal cost.
 #' @param priceStart A starting price for the entrant.
 #' @param ... Additional entrant characteristics required by the model.
 #'   Supply \code{nest} for a nested model and \code{capacity} for
 #'   capacity-constrained Logit. In supported bargaining models,
 #'   \code{bargpower} sets buyer bargaining power (default 0.5).
-#' @return An \code{Entrant} object.
+#' @return An \code{Entrant} describing the new product.
+#' @examples
+#' fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
+#'   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
+#' new_product <- entrant("C", meanval = fit@parameters$meanval[2], cost = 1, priceStart = 2.2)
+#' calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
 #' @export
 entrant <- function(label, meanval, cost, priceStart, ...) {
     new("Entrant",
@@ -154,19 +166,24 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
     new("CounterfactualStep", changes = changes)
 }
 
-#' Define a post-calibration economic counterfactual
+#' Specify simultaneous or sequential changes to a market
 #'
-#' Describe the conditions under which firms will compete after the
-#' proposed change. For example, put an acquisition and a cost saving
-#' in the same call if both are in effect when firms choose prices. Pass
-#' the proposal and the fitted baseline to \code{\link{simulate}}. To
-#' allow firms to adjust after the acquisition and again after the saving
-#' takes effect, add the saving with \code{\link{add_step}}.
-#' @param ownership Post-counterfactual ownership.
-#' @param costs Post-counterfactual marginal-cost changes. Constant-cost
-#'   Bertrand-family models apply these to their retained structural cost
-#'   primitives; second-score Logit uses its legacy additive cost-level
-#'   convention.
+#' Describe the ownership, costs and other conditions under which firms will
+#' compete. If a merger and a cost saving take effect together, supply both
+#' to \code{counterfactual()} or use \code{combine_counterfactuals()} to join
+#' two separately defined proposals. If firms can adjust prices after the
+#' merger and again when the saving takes effect, append the saving to the
+#' merger with \code{add_step()}. Pass the proposal and the fitted market
+#' to \code{\link{simulate}} to solve for the resulting equilibrium or path.
+#' @param object The \code{Counterfactual} proposal to which a step is appended.
+#' @param ownership Firm labels or an ownership matrix describing ownership
+#'   after this step.
+#' @param costs Changes in marginal cost since the start of the step.
+#'   In most models \code{-0.10} reduces marginal cost by 10 percent.
+#'   Supply one change per product, or per plant in general Cournot and
+#'   Stackelberg models. Second-score Logit uses additive changes in
+#'   currency per unit. In the capacity-based second-price auction this
+#'   field instead gives proportional changes in bidder capacity.
 #' @param exit Products to remove, or a logical active-product vector.
 #' @param capacity Post-counterfactual capacities.
 #' @param tariff A tariff change, unsupported by antitrust models.
@@ -174,26 +191,34 @@ entrant <- function(label, meanval, cost, priceStart, ...) {
 #' @param bargaining Post-counterfactual bargaining parameters.
 #' @param leader Post-counterfactual leader indicators for Stackelberg models.
 #' @param products Post-counterfactual product structure for Stackelberg models.
-#' @param quality A named numeric vector of proportional changes to product
-#'   attractiveness, keyed by product label. For Logit demand this is a
-#'   proportional choice-weight change, represented as
-#'   \code{meanval_new <- meanval_current + log1p(quality)}; CES retains its
-#'   multiplicative mean-value convention.
-#' @param entry An \code{Entrant} object, or a list of \code{Entrant} objects, each
-#'   describing a new single-product firm to add to the market.
-#' @param core Core-firm IDs for downstream native coordination games;
-#'   unsupported by ordinary antitrust fits.
-#' @param ... Reserved; model specification fields are rejected.
-#' @return A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.
+#' @param quality A named vector giving the proportional change in each
+#'   product's attractiveness. For standard flat Logit, a change of 0.05
+#'   adds \code{log1p(0.05)} to its utility intercept. In CES it multiplies
+#'   the product's demand weight by 1.05.
+#' @param entry An \code{\link{entrant}} or a list of entrants, each
+#'   describing a new single-product firm.
+#' @param core Core-firm IDs for the role games in the coordination package.
+#' @param ... For \code{combine_counterfactuals()}, one-step
+#'   \code{Counterfactual} proposals. If two proposals set the same field
+#'   they must agree on its value. In \code{counterfactual()} and
+#'   \code{add_step()}, supply changes using the named arguments above.
+#' @return All three functions return a \code{Counterfactual} proposal.
+#'   \code{counterfactual()} and \code{combine_counterfactuals()} describe
+#'   a single step. \code{add_step()} returns the existing sequence with
+#'   one additional step.
+#' @seealso \code{\link{simulate}}, \code{\linkS4class{CounterfactualPath}}
 #' @examples
-#' # Use a synthetic baseline with two multiproduct firms and an anchor firm.
+#' # Two multiproduct firms and an independently owned fifth product.
 #' fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
 #'   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
 #'   reference_margin = .2, seed = 7)
-#' # Solve the cost saving and quality improvement simultaneously.
+#' saving <- counterfactual(costs = c(-.05, -.05, 0, 0, 0))
 #' quality <- setNames(.08, fit@model@labels[2])
-#' scenario <- counterfactual(costs = c(-.05, -.05, 0, 0, 0), quality = quality)
-#' calcPriceDelta(simulate(fit, scenario), levels = TRUE)
+#' together <- combine_counterfactuals(saving, counterfactual(quality = quality))
+#' calcPriceDelta(simulate(fit, together), levels = TRUE)
+#' # Let firms adjust to the saving before product 2 improves.
+#' path <- simulate(fit, add_step(saving, quality = quality))
+#' calcPriceDelta(result_at(path, 1), levels = TRUE)
 #' @export
 counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
                            capacity = NULL, tariff = NULL, quota = NULL,
@@ -212,37 +237,11 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
     new("Counterfactual", steps = list(step))
 }
 
-#' Append a sequential counterfactual step
-#'
-#' Append changes that will take effect after the existing steps have been
-#' solved. For example, add a cost saving to a merger proposal when prices
-#' should adjust first under the new ownership and then under the lower
-#' cost. All changes supplied in one call take effect together.
-#' @param object A \code{Counterfactual} object.
-#' @param ownership Post-counterfactual ownership.
-#' @param costs Post-counterfactual marginal-cost changes. Constant-cost
-#'   Bertrand-family models apply these to their retained structural cost
-#'   primitives; second-score Logit uses its legacy additive cost-level
-#'   convention.
-#' @param exit Products to remove, or a logical active-product vector.
-#' @param capacity Post-counterfactual capacities.
-#' @param tariff A tariff change, unsupported by antitrust models.
-#' @param quota A quota change, unsupported by antitrust models.
-#' @param bargaining Post-counterfactual bargaining parameters.
-#' @param leader Post-counterfactual leader indicators for Stackelberg models.
-#' @param products Post-counterfactual product structure for Stackelberg models.
-#' @param quality A named numeric vector of proportional changes to product
-#'   attractiveness, keyed by product label. Logit applies an additive
-#'   \code{log1p(quality)} utility shift; CES applies a multiplicative change.
-#' @param entry An \code{Entrant} object, or a list of \code{Entrant} objects.
-#' @param core Core-firm IDs for downstream native coordination games;
-#'   unsupported by ordinary antitrust fits.
-#' @param ... Reserved; model specification fields are rejected.
-#' @return A \code{Counterfactual} object with the new step appended.
+#' @rdname counterfactual
 #' @export
 setGeneric("add_step", function(object, ...) standardGeneric("add_step"))
 
-#' @rdname add_step
+#' @rdname counterfactual
 #' @export
 setMethod("add_step", "Counterfactual", function(object, ownership = NULL,
                                                   costs = NULL, exit = NULL,
@@ -301,16 +300,7 @@ setMethod("show", "Entrant", function(object) {
     invisible(NULL)
 })
 
-#' Combine non-conflicting counterfactual changes into one simultaneous step
-#'
-#' \code{combine_counterfactuals()} merges the single steps of several one-step
-#' \code{Counterfactual} objects into one simultaneous \code{CounterfactualStep},
-#' erroring if any field is supplied with conflicting values. Combining
-#' multi-step \code{Counterfactual} objects is ambiguous and is rejected
-#' explicitly; use \code{add_step()} to sequence changes instead.
-#'
-#' @param ... \code{Counterfactual} objects, each with exactly one step.
-#' @return A one-step \code{Counterfactual}.
+#' @rdname counterfactual
 #' @export
 combine_counterfactuals <- function(...) {
     objects <- list(...)

@@ -17,6 +17,16 @@
 #' \code{ownerToVec} converts a k x k  ownership matrix to a length-k
 #' vector whose values identify an owner.
 #'
+#' @return \code{ownerToMatrix()} returns a square matrix. Element
+#'   \eqn{(i,j)} is the interest of the owner of product i in product j's
+#'   profits (plants take the place of products in general Cournot).
+#'   Owner labels give ones for common ownership and zeros elsewhere.
+#'   \code{ownerToVec()} returns one numeric owner identifier per product
+#'   or plant. For a matrix it selects an owner with an interest of at
+#'   least one half, returning zero if none qualifies. For an ownership
+#'   vector it calls \code{as.numeric()}. Character bidder IDs such as
+#'   \code{"A"} then give \code{NA} with a warning. Use the original
+#'   labels for reporting and the matrix for fractional interests.
 #' @include CournotClasses.R
 #' @keywords methods
 NULL

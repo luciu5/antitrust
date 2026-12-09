@@ -6,6 +6,7 @@
 #' @param object An instance of the Antitrust class.
 #' @description Displays the percentage change in prices due to the merger.
 #'
+#' @return Prints the market summary and returns \code{NULL}.
 #' @include SummaryMethods.R
 #' @keywords methods
 NULL

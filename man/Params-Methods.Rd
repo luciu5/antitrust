@@ -132,6 +132,15 @@
 
 \item{digits}{Number of decimal places used by \code{getParms} when rounding parameters and marginal costs (default 10).}
 }
+\value{
+\code{calcSlopes()} returns a model object of the supplied class
+  with its calibrated parameters. \code{getParms()} returns a named
+  list of rounded demand parameters and baseline marginal costs
+  (\code{mc}, in price units). \code{getNestsParms()} returns a
+  one-column matrix of \code{sigma} values indexed by nest for nested
+  Logit and CES, or a symmetric nest-by-nest weight matrix for nested
+  PCAIDS.
+}
 \description{
 Recover the demand parameters consistent with the supplied
   observations and the model's assumptions about competition.

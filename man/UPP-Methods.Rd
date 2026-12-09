@@ -47,6 +47,15 @@ Suppose two firms selling substitutes come under common ownership.
   shares, diversion, conditional margins and additive cost changes to
   screen the auction.
 }
+\examples{
+fit <- calibrate("logit", "bertrand",
+  prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+  margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+  insideSize = 100)
+merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
+# Positive pressure at the original prices favors a price increase.
+upp(merged)
+}
 \seealso{
 \code{\link{upp.bertrand}}, \code{\link{upp.cournot}},
   \code{\link{cmcr}}, \code{\link{calcPriceDelta}}

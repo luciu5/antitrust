@@ -52,5 +52,6 @@ cournot_fit <- respecify(fit, conduct = "cournot")
 cournot_fit@spec$id
 }
 \seealso{
-[\code{specify()}], [\code{update.AntitrustFit()}]
+\code{\link{specify}}, \code{\link{update.AntitrustFit}},
+  \code{\link{model_transition}}
 }

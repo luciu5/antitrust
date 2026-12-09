@@ -1,6 +1,5 @@
 #' @name antitrust-package
 #' @aliases antitrust
-#' @docType package
 #' @title \packageTitle{antitrust}
 #' @description \packageDescription{antitrust}
 #'
@@ -47,4 +46,4 @@
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
 #' result@pricePost
 #' @include Antitrust_Shiny.R
-NULL
+"_PACKAGE"

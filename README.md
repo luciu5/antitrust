@@ -28,6 +28,10 @@ install.packages("remotes")
 remotes::install_github("luciu5/antitrust", build_vignettes = TRUE)
 ```
 
+The [R-universe development build](https://luciu5.r-universe.dev/antitrust) lists
+the rendered guides and the source revision used to build them. You can read
+the guides there without installing R or Pandoc.
+
 If you are installing several companion packages together, the
 [shared installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)
 also supports installing a compatible set.

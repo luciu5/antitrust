@@ -11,6 +11,11 @@
 
 \item{...}{Ignored.}
 }
+\value{
+The supplied \code{SyntheticMarket} object, invisibly.
+}
 \description{
-Print a synthetic market
+Shows the number of firms and products, the reference product and
+the seed used for the design. A realized market also reports its
+equilibrium status when available.
 }

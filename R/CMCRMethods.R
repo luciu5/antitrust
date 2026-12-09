@@ -37,6 +37,14 @@
 #'   responses require a different screen.
 #' @seealso \code{\link{cmcr.bertrand}}, \code{\link{cmcr.cournot}},
 #'   \code{\link{upp}}, \code{\link{calcPriceDelta}}
+#' @examples
+#' fit <- calibrate("logit", "bertrand",
+#'   prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+#'   margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+#'   insideSize = 100)
+#' merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
+#' # Required cost saving for each merging product, in percent of its baseline cost.
+#' cmcr(merged, rel = "cost")
 #' @include ElastMethods.R
 #' @keywords methods
 NULL

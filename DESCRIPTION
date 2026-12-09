@@ -18,6 +18,7 @@ VignetteBuilder: knitr
 Encoding: UTF-8
 Description: A collection of tools for antitrust practitioners, including the ability to calibrate different consumer demand systems and simulate the effects of mergers under different competitive regimes.
 URL: https://github.com/luciu5/antitrust
+BugReports: https://github.com/luciu5/antitrust/issues
 License: CC0
 LazyLoad: yes
 Collate: 
@@ -65,12 +66,12 @@ Collate:
     'Counterfactual.R'
     'CounterfactualPath.R'
     'CounterfactualPromotion.R'
-    'MarketAdvance.R'
     'CournotFunctions.R'
     'HHIFunctions.R'
     'LinearFunctions.R'
     'LogitCournotClasses.R'
     'LogitFunctions.R'
+    'MarketAdvance.R'
     'ModelArchitecture.R'
     'ModelRegistry.R'
     'ModelTranslations.R'
@@ -89,4 +90,3 @@ Collate:
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
 Config/antitrust/qa-canonical-r: 4.6.1
-RoxygenNote: 7.3.2

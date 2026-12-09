@@ -80,6 +80,13 @@ length k vector of TRUE.}
 \item{isMax}{If TRUE, a check is run to determine if the calculated equilibrium price vector locally maximizes profits.
 Default is FALSE.}
 }
+\value{
+\code{calcPricesAG()} gives equilibrium prices in price units.
+  \code{calcMarginsAG()} gives margins as fractions of price or, with
+  \code{level = TRUE}, in price units. For differentiated products
+  the values are in product order. General Cournot uses a price per
+  market and a matrix of margins with plants in rows and markets in columns.
+}
 \description{
 Computes equilibrium product margins and prices using the aggregative games technique described in
 Nocke and Schutz (2018). Assumes that firms are playing a

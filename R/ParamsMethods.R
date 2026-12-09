@@ -14,6 +14,13 @@
 #' @param object An instance of the respective class (see description for the classes)
 #' @param digits Number of decimal places used by \code{getParms} when rounding parameters and marginal costs (default 10).
 #'
+#' @return \code{calcSlopes()} returns a model object of the supplied class
+#'   with its calibrated parameters. \code{getParms()} returns a named
+#'   list of rounded demand parameters and baseline marginal costs
+#'   (\code{mc}, in price units). \code{getNestsParms()} returns a
+#'   one-column matrix of \code{sigma} values indexed by nest for nested
+#'   Logit and CES, or a symmetric nest-by-nest weight matrix for nested
+#'   PCAIDS.
 #' @include MarginsMethods.R
 #' @keywords methods
 NULL

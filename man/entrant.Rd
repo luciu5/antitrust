@@ -7,9 +7,12 @@
 entrant(label, meanval, cost, priceStart, ...)
 }
 \arguments{
-\item{label}{A unique product label for the entrant.}
+\item{label}{A product label distinct from those of the incumbents.}
 
-\item{meanval}{The entrant's mean valuation.}
+\item{meanval}{The entrant's demand parameter on the same scale as the
+incumbents' \code{fit@parameters$meanval}. For standard flat Logit this
+is the product's utility intercept. For CES it is a positive demand
+weight.}
 
 \item{cost}{The entrant's constant marginal cost.}
 
@@ -21,8 +24,17 @@ capacity-constrained Logit. In supported bargaining models,
 \code{bargpower} sets buyer bargaining power (default 0.5).}
 }
 \value{
-An \code{Entrant} object.
+An \code{Entrant} describing the new product.
 }
 \description{
-Define a new single-product entrant firm
+Compare an entrant with the incumbents in a fitted Logit or CES market
+by specifying its demand and cost characteristics. Pass the product to
+\code{\link{counterfactual}} through \code{entry} to simulate the
+equilibrium with the new firm.
+}
+\examples{
+fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
+  parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
+new_product <- entrant("C", meanval = fit@parameters$meanval[2], cost = 1, priceStart = 2.2)
+calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
 }

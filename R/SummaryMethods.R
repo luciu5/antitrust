@@ -29,6 +29,18 @@
 #'   In contrast, \code{summary(fit)} on a \code{\linkS4class{AntitrustFit}}
 #'   returns the baseline model identity and calibration diagnostics.
 #'   Obtain unrounded results with the dedicated outcome methods.
+#' @return A data frame, returned invisibly after printing the summary.
+#'   A disaggregated Bertrand or auction summary has one row per product
+#'   or bidder, with columns for baseline and post-merger outcomes. General
+#'   Cournot uses a row for each plant and product market, or one per market
+#'   with \code{market = TRUE}. Bertrand and capacity-auction market
+#'   summaries combine aggregate measures with their respective units.
+#'   Disaggregated price changes are percentages with \code{levels = FALSE}
+#'   and price differences with \code{levels = TRUE} where supported.
+#'   For a Bertrand market's price change in currency per unit, use
+#'   \code{calcPriceDelta(object, market = TRUE, levels = TRUE)} directly.
+#'   The market summary multiplies the price index change by 100 even
+#'   when reporting level changes.
 #' @seealso \code{\link{calcPriceDelta}}, \code{\link{calcShares}},
 #'   \code{\link{calcMargins}}, \code{\link{calcDiagnostics}}
 #' @keywords methods

@@ -7,6 +7,10 @@
 \usage{
 antitrust_shiny()
 }
+\value{
+\code{antitrust_shiny()} issues a deprecation warning and
+  returns its message invisibly.
+}
 \description{
 Compatibility and migration notices for retired interfaces.
   \code{\link{vertical.barg}} raises a migration error.

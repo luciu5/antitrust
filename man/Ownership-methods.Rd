@@ -20,6 +20,18 @@
 on a value of TRUE or FALSE, where TRUE invokes the method using the
 pre-merger values, while FALSE invokes the method using the post-merger ownership structure.}
 }
+\value{
+\code{ownerToMatrix()} returns a square matrix. Element
+  \eqn{(i,j)} is the interest of the owner of product i in product j's
+  profits (plants take the place of products in general Cournot).
+  Owner labels give ones for common ownership and zeros elsewhere.
+  \code{ownerToVec()} returns one numeric owner identifier per product
+  or plant. For a matrix it selects an owner with an interest of at
+  least one half, returning zero if none qualifies. For an ownership
+  vector it calls \code{as.numeric()}. Character bidder IDs such as
+  \code{"A"} then give \code{NA} with a warning. Use the original
+  labels for reporting and the matrix for fractional interests.
+}
 \description{
 \code{ownerToMatrix} converts an ownership vector (or factor) to a k x k matrix of
 1s and 0s.

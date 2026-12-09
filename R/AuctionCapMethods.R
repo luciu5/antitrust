@@ -7,8 +7,8 @@
 #' @param object An instance of the respective class (see description for the classes)
 #' @param  preMerger If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
 #' Default is TRUE.
-#' @param lower The minimum for the bidder's reserve price.
-#' @param upper The maximum for the bidder's reserve price.
+#' @param lower Lower bound for the buyer's reserve price.
+#' @param upper Upper bound for the buyer's reserve price.
 #' @param c \code{cdfG} calculates the probability that a cost draw less than or equal to
 #' \sQuote{c} is realized for each firm. If \sQuote{c} is not supplied,
 #' the buyer reserve and total capacity is used.
@@ -17,25 +17,26 @@
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
 #' @examples showMethods(classes="Auction2ndCap") # show all methods defined for the class
 #'
-#' @description
-#'   \code{calcBuyerExpectedCost} computes the expected amount that the buyer will pay
-#'     to the auction winner.
+#' @description In a procurement auction, the buyer pays the winning supplier
+#'   when a bid meets the reserve and otherwise supplies the good itself.
+#'   These methods recover the distribution of suppliers' costs, evaluate
+#'   expected payments and compute the reserve that minimizes the buyer's
+#'   expected cost.
 #'
-#'   \code{calcBuyerValuation} computes the value to the buyer of the outside option.
+#' @return \code{calcSellerCostParms()} returns the auction model with fitted
+#'   seller cost parameters and the reserve if it was unknown.
+#'   \code{cdfG(object, c)} returns the probability that each bidder can
+#'   supply at cost \code{c} or less. With \code{c} omitted it returns the
+#'   single probability that the buyer purchases at the selected reserve.
 #'
-#'   \code{calcExpectedLowestCost} computes the expected lowest cost of the winning bid.
-#'
-#'   \code{calcExpectedPrice} computes the expected price paid by the buyer.
-#'
-#'   \code{calcOptimalReserve} computes the bidder's optimal reserve price.
-#'
-#'   \code{calcSellerCostParms} calibrates the parameters of the Seller Cost
-#'     CDF, as well as the reserve price, if not supplied.
-#'
-#'   \code{cdfG} calculates the probability that a cost draw less than or equal to
-#'     \sQuote{c} is realized for each firm. If \sQuote{c} is not supplied,
-#'     the buyer reserve and total capacity is used.
-#'
+#'   The remaining methods return numeric scalars in currency units.
+#'   \code{calcExpectedLowestCost()} and \code{calcExpectedPrice()} give
+#'   the winning cost and payment, respectively, conditional on a purchase.
+#'   \code{calcBuyerExpectedCost()} averages the payment on purchases and
+#'   the cost of self-supply over all opportunities.
+#'   \code{calcBuyerValuation()} gives the implied value of the outside
+#'   option and \code{calcOptimalReserve()} gives the buyer's optimal
+#'   reserve price.
 #' @include ShowMethods.R
 #' @keywords methods
 NULL

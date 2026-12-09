@@ -46,6 +46,14 @@
 #'   with any other monetary measure.
 #' @seealso \code{\link{calcProducerSurplus}}, \code{\link{calcPriceDelta}},
 #'   \code{\link{calcShares}}
+#' @examples
+#' fit <- calibrate("logit", "bertrand",
+#'   prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+#'   margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+#'   insideSize = 100)
+#' merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
+#' # Compensation across the whole market, in the same currency as prices.
+#' CV(merged)
 #' @include CMCRMethods.R
 #' @keywords methods
 NULL

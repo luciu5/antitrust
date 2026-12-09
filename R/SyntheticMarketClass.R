@@ -70,6 +70,11 @@ SyntheticMarket <- function(design, firms, products, ownership, shares,
 is_SyntheticMarket <- function(x) inherits(x, "SyntheticMarket")
 
 #' Print a synthetic market
+#'
+#' Shows the number of firms and products, the reference product and
+#' the seed used for the design. A realized market also reports its
+#' equilibrium status when available.
+#' @return The supplied \code{SyntheticMarket} object, invisibly.
 #' @param x A \code{SyntheticMarket} object.
 #' @param ... Ignored.
 #' @export

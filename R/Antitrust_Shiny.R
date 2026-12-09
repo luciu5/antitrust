@@ -10,6 +10,8 @@
 NULL
 
 #' @rdname antitrust-deprecated
+#' @return \code{antitrust_shiny()} issues a deprecation warning and
+#'   returns its message invisibly.
 #' @section \code{antitrust_shiny}:
 #' Use \code{competitiontoolbox::ct_shiny()} to launch the interface.
 #' See \url{https://github.com/luciu5/competitiontoolbox}.
@@ -17,7 +19,7 @@ NULL
 #'
 #' @export
 antitrust_shiny <- function() {
-  .Deprecated("ct_shiny' in the 'competitiontoolbox' package")
+  .Deprecated("competitiontoolbox::ct_shiny")
   # requireNamespace("rhandsontable")
   # shiny::runApp(system.file('antitrust_shiny', package='antitrust'))
 }

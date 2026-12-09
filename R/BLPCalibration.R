@@ -1334,6 +1334,8 @@ setMethod(
 #' centered at zero. The profile diagnoses identification from margin
 #' moments and does not calculate econometric standard errors.
 #'
+#' @seealso The BLP section of \code{vignette("Models", package = "antitrust")}
+#'   constructs a four-type market and profiles its fitted margin objective.
 #' @param fit An \code{AntitrustFit} produced by BLP calibration.
 #' @param sigma_grid A finite, non-negative numeric vector of values at which
 #'   to profile the objective.

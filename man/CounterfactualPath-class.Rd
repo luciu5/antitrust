@@ -3,31 +3,65 @@
 \docType{class}
 \name{CounterfactualPath-class}
 \alias{CounterfactualPath-class}
+\alias{CounterfactualPath}
+\alias{final_result}
+\alias{final_result,CounterfactualPath-method}
+\alias{result_at}
+\alias{result_at,CounterfactualPath-method}
 \alias{show,CounterfactualPath-method}
-\title{The realized sequence of states from a multi-step Counterfactual}
+\title{Inspect equilibria along a sequence of market changes}
 \usage{
+final_result(path)
+
+\S4method{final_result}{CounterfactualPath}(path)
+
+result_at(path, i)
+
+\S4method{result_at}{CounterfactualPath}(path, i)
+
 \S4method{show}{CounterfactualPath}(object)
 }
 \arguments{
+\item{path}{A \code{CounterfactualPath} returned by
+\code{\link{simulate}} for a sequence of changes.}
+
+\item{i}{The step to inspect. The first step is numbered 1.}
+
 \item{object}{A \code{CounterfactualPath} object.}
 }
+\value{
+\code{result_at()} and \code{final_result()} return the solved
+  model for the selected step, for example a \code{Logit} or
+  \code{Cournot} object. To measure the effect of a step, compare its
+  post-change outcome with the preceding step's post-change outcome
+  (or the original fit for the first step). This matters for entry or
+  a quality change, which can alter demand in the returned model.
+}
 \description{
-A \code{CounterfactualPath} keeps the initial market, the changes
-applied at each step and the resulting equilibria. For example, a merger
-followed by a cost saving produces two results. Use \code{\link{result_at}}
-to inspect prices immediately after the merger and \code{\link{final_result}}
-to inspect prices after both changes. The stored state also allows another
-step to be simulated from the last equilibrium.
+A \code{CounterfactualPath} records the initial market and the equilibrium
+after each step. If firms merge today and realize a cost saving later,
+\code{result_at(path, 1)} retrieves the market after the merger and
+\code{final_result(path)} retrieves it after the saving. Pass either
+result to the usual economic methods, or pass the path itself to
+\code{\link{simulate}} to study a further change.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{initial}}{The originally calibrated legacy S4 model state.}
+\item{\code{initial}}{The market model before the first step.}
 
 \item{\code{steps}}{The ordered \code{CounterfactualStep} objects that were solved.}
 
-\item{\code{results}}{The legacy S4 result after each step, in order.}
+\item{\code{results}}{The solved models in the same order as the steps.}
 
-\item{\code{diagnostics}}{Bookkeeping needed to resume simulation from this path.}
+\item{\code{diagnostics}}{Information used to continue the simulation.}
 }}
 
+\examples{
+fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
+  parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
+merger <- counterfactual(ownership = c("A", "A"))
+path <- simulate(fit, add_step(merger, costs = c(0, -.10)))
+rbind(after_merger = calcPrices(result_at(path, 1), preMerger = FALSE),
+      after_saving = calcPrices(final_result(path), preMerger = FALSE))
+}

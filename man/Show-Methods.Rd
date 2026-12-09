@@ -11,6 +11,9 @@
 \arguments{
 \item{object}{An instance of the Antitrust class.}
 }
+\value{
+Prints the market summary and returns \code{NULL}.
+}
 \description{
 Displays the percentage change in prices due to the merger.
 }

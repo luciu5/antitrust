@@ -2,24 +2,35 @@
 % Please edit documentation in R/ModelRegistry.R
 \name{model_transition}
 \alias{model_transition}
-\title{Look up a registered structural model transition}
+\title{Check how a fitted market can be translated to another model}
 \usage{
 model_transition(from, to)
 }
 \arguments{
-\item{from}{An \code{antitrust_model_spec} returned by
-\code{\link{model_spec}} that
-identifies the source model.}
+\item{from}{The source specification returned by \code{\link{model_spec}}.}
 
-\item{to}{An \code{antitrust_model_spec} returned by
-\code{\link{model_spec}} that
-identifies the target model.}
+\item{to}{The desired target specification returned by \code{\link{model_spec}}.}
 }
 \value{
-The registered transition record, including its transition kind,
-  required arguments, retained and derived primitives, and recomputation
-  requirements.
+A named list. \code{kind} describes the translation and
+  \code{required_arguments} lists the additional inputs for
+  \code{respecify()}. \code{retain}, \code{derived}, \code{discarded}
+  and \code{recompute} describe what happens to the source parameters
+  and supply conditions. An unsupported pair raises an error.
 }
 \description{
-Look up a registered structural model transition
+Before changing demand or conduct with \code{\link{respecify}}, look
+up the source and target specifications to see what the new model can
+retain and what the analyst must supply. For example, moving from flat
+to nested Logit requires nest membership and within-nest parameters,
+while preserving the fitted price coefficient.
+}
+\examples{
+flat <- model_spec("logit", "bertrand")
+nested <- model_spec("logit_nests", "bertrand")
+transition <- model_transition(flat, nested)
+transition[c("required_arguments", "retain", "recompute")]
+}
+\seealso{
+\code{\link{supportedModels}}, \code{\link{respecify}}
 }

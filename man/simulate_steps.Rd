@@ -20,7 +20,7 @@ simulate_steps(object, last_result, steps, ...)
 \arguments{
 \item{object}{A fitted structural model, such as an \code{AntitrustFit}.}
 
-\item{last_result}{The legacy S4 result the path last landed on.}
+\item{last_result}{The solved model object from the preceding step.}
 
 \item{steps}{The ordered \code{CounterfactualStep} objects to solve next.}
 
@@ -33,7 +33,7 @@ carried over from the path's previous steps.}
 when resuming an \code{AntitrustFit} path. See \code{\link{simulate}}.}
 }
 \value{
-A list whose \code{results} element is a list of legacy S4 results,
+A list whose \code{results} element contains the solved model objects,
   one per step, in order. Additional elements are family-specific.
 }
 \description{

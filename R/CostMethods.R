@@ -45,6 +45,15 @@
 #'   exposure. A vector follows original rows or just surviving rows in their
 #'   original order. Conditional costs divide by the corresponding win probability.
 #'
+#' @return \code{calcMC()} returns numeric costs in product order for
+#'   differentiated products, in plant order for general Cournot, and by
+#'   bidder (or supplied exposure) for capacity auctions. Ordinary marginal
+#'   costs are in currency per unit. The general Cournot value includes the
+#'   solver's adjustments near zero output and capacity. For ex ante auction
+#'   costs the unit is currency per procurement opportunity.
+#'   \code{calcVC()} returns one total variable cost per plant, in currency.
+#'   \code{calcdMC()} returns the change in each plant's marginal cost per
+#'   additional unit of output.
 #' @seealso \code{\link{calcMargins}}, \code{\link{calcProducerSurplus}},
 #'   \code{\link{setRetention}}, \code{\link{compound_cost_shocks}}
 #' @include PricesMethods.R

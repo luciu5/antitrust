@@ -55,6 +55,7 @@ result@pricePost
 Useful links:
 \itemize{
   \item \url{https://github.com/luciu5/antitrust}
+  \item Report bugs at \url{https://github.com/luciu5/antitrust/issues}
 }
 
 }

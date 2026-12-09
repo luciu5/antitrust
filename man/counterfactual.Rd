@@ -2,7 +2,10 @@
 % Please edit documentation in R/Counterfactual.R
 \name{counterfactual}
 \alias{counterfactual}
-\title{Define a post-calibration economic counterfactual}
+\alias{add_step}
+\alias{add_step,Counterfactual-method}
+\alias{combine_counterfactuals}
+\title{Specify simultaneous or sequential changes to a market}
 \usage{
 counterfactual(
   ownership = NULL,
@@ -19,14 +22,38 @@ counterfactual(
   core = NULL,
   ...
 )
+
+add_step(object, ...)
+
+\S4method{add_step}{Counterfactual}(
+  object,
+  ownership = NULL,
+  costs = NULL,
+  exit = NULL,
+  capacity = NULL,
+  tariff = NULL,
+  quota = NULL,
+  bargaining = NULL,
+  leader = NULL,
+  products = NULL,
+  quality = NULL,
+  entry = NULL,
+  core = NULL,
+  ...
+)
+
+combine_counterfactuals(...)
 }
 \arguments{
-\item{ownership}{Post-counterfactual ownership.}
+\item{ownership}{Firm labels or an ownership matrix describing ownership
+after this step.}
 
-\item{costs}{Post-counterfactual marginal-cost changes. Constant-cost
-Bertrand-family models apply these to their retained structural cost
-primitives; second-score Logit uses its legacy additive cost-level
-convention.}
+\item{costs}{Changes in marginal cost since the start of the step.
+In most models \code{-0.10} reduces marginal cost by 10 percent.
+Supply one change per product, or per plant in general Cournot and
+Stackelberg models. Second-score Logit uses additive changes in
+currency per unit. In the capacity-based second-price auction this
+field instead gives proportional changes in bidder capacity.}
 
 \item{exit}{Products to remove, or a logical active-product vector.}
 
@@ -42,38 +69,51 @@ convention.}
 
 \item{products}{Post-counterfactual product structure for Stackelberg models.}
 
-\item{quality}{A named numeric vector of proportional changes to product
-attractiveness, keyed by product label. For Logit demand this is a
-proportional choice-weight change, represented as
-\code{meanval_new <- meanval_current + log1p(quality)}; CES retains its
-multiplicative mean-value convention.}
+\item{quality}{A named vector giving the proportional change in each
+product's attractiveness. For standard flat Logit, a change of 0.05
+adds \code{log1p(0.05)} to its utility intercept. In CES it multiplies
+the product's demand weight by 1.05.}
 
-\item{entry}{An \code{Entrant} object, or a list of \code{Entrant} objects, each
-describing a new single-product firm to add to the market.}
+\item{entry}{An \code{\link{entrant}} or a list of entrants, each
+describing a new single-product firm.}
 
-\item{core}{Core-firm IDs for downstream native coordination games;
-unsupported by ordinary antitrust fits.}
+\item{core}{Core-firm IDs for the role games in the coordination package.}
 
-\item{...}{Reserved; model specification fields are rejected.}
+\item{...}{For \code{combine_counterfactuals()}, one-step
+\code{Counterfactual} proposals. If two proposals set the same field
+they must agree on its value. In \code{counterfactual()} and
+\code{add_step()}, supply changes using the named arguments above.}
+
+\item{object}{The \code{Counterfactual} proposal to which a step is appended.}
 }
 \value{
-A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.
+All three functions return a \code{Counterfactual} proposal.
+  \code{counterfactual()} and \code{combine_counterfactuals()} describe
+  a single step. \code{add_step()} returns the existing sequence with
+  one additional step.
 }
 \description{
-Describe the conditions under which firms will compete after the
-proposed change. For example, put an acquisition and a cost saving
-in the same call if both are in effect when firms choose prices. Pass
-the proposal and the fitted baseline to \code{\link{simulate}}. To
-allow firms to adjust after the acquisition and again after the saving
-takes effect, add the saving with \code{\link{add_step}}.
+Describe the ownership, costs and other conditions under which firms will
+compete. If a merger and a cost saving take effect together, supply both
+to \code{counterfactual()} or use \code{combine_counterfactuals()} to join
+two separately defined proposals. If firms can adjust prices after the
+merger and again when the saving takes effect, append the saving to the
+merger with \code{add_step()}. Pass the proposal and the fitted market
+to \code{\link{simulate}} to solve for the resulting equilibrium or path.
 }
 \examples{
-# Use a synthetic baseline with two multiproduct firms and an anchor firm.
+# Two multiproduct firms and an independently owned fifth product.
 fit <- synthetic_market("logit", "bertrand", n_firms = 2, n_products = 2,
   shares = c(.2, .1, .15, .25, .3), costs = c(40, 50, 60, 70, 80),
   reference_margin = .2, seed = 7)
-# Solve the cost saving and quality improvement simultaneously.
+saving <- counterfactual(costs = c(-.05, -.05, 0, 0, 0))
 quality <- setNames(.08, fit@model@labels[2])
-scenario <- counterfactual(costs = c(-.05, -.05, 0, 0, 0), quality = quality)
-calcPriceDelta(simulate(fit, scenario), levels = TRUE)
+together <- combine_counterfactuals(saving, counterfactual(quality = quality))
+calcPriceDelta(simulate(fit, together), levels = TRUE)
+# Let firms adjust to the saving before product 2 improves.
+path <- simulate(fit, add_step(saving, quality = quality))
+calcPriceDelta(result_at(path, 1), levels = TRUE)
+}
+\seealso{
+\code{\link{simulate}}, \code{\linkS4class{CounterfactualPath}}
 }

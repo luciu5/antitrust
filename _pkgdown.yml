@@ -41,11 +41,7 @@ reference:
   contents:
   - counterfactual
   - simulate
-  - add_step
-  - combine_counterfactuals
   - entrant
-  - result_at
-  - final_result
   - advance_market
   - Counterfactual-class
   - CounterfactualStep-class

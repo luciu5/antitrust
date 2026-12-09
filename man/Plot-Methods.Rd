@@ -4,17 +4,24 @@
 \name{Plot-Methods}
 \alias{Plot-Methods}
 \alias{plot,Bertrand-method}
-\title{Methods For Calculating Upwards Pricing Pressure Index (Bertrand)}
+\title{Demand, marginal costs and equilibrium prices around a merger}
 \usage{
 \S4method{plot}{Bertrand}(x, scale = 0.1)
 }
 \arguments{
-\item{x}{Used only in plot method. Should always be set equal to object.}
+\item{x}{A solved differentiated-products Bertrand model.}
 
-\item{scale}{The proportion below marginal cost and above equilbrium price that should be plotted. Default is .1.}
+\item{scale}{Fraction extending the plotted price range below the lower
+marginal cost and above the higher equilibrium price. The default is 0.1.}
+}
+\value{
+A \code{ggplot} object with one panel per product, quantity on
+  the horizontal axis and price and marginal cost in currency per unit
+  on the vertical axis.
 }
 \description{
-Use \code{\link[ggplot2]{ggplot}} to plot pre- and post-merger demand, marginal cost and equilibria.
-\sQuote{scale} controls the amount above marginal cost and below equilbrium price that is plotted.
+Vary one product's price while holding its rivals' prices
+  at their pre- or post-merger equilibrium levels. Each panel shows that
+  product's demand curve, equilibrium point and marginal cost in each state.
 }
 \keyword{methods}

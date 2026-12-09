@@ -68,8 +68,8 @@ standard flat Logit/CES models.}
 \item{revenueRetentionPre}{Optional positive seller revenue-retention vector
 applied before marginal-cost recovery.}
 
-\item{...}{Additional options accepted by the legacy parameterized
-constructor.}
+\item{...}{Additional arguments for the selected model's constructor when
+supplying demand parameters.}
 }
 \value{
 An \code{AntitrustFit} object.

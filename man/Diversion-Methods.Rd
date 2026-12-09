@@ -53,6 +53,14 @@ If \eqn{q} denotes quantities, quantity diversion from \eqn{i} to
   it uses the general quantity method. Quantity diversion requires
   observed prices and may be unavailable in a shares-only AIDS fit.
 }
+\examples{
+fit <- calibrate("logit", "bertrand",
+  prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+  margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+  insideSize = 100)
+# Of every 100 units A loses after a small price increase, how many go to B?
+100 * diversion(fit@model, revenue = FALSE)[1, 2]
+}
 \seealso{
 \code{\link{elast}}, \code{\link{diversionHypoMon}},
   \code{\link{cmcr.bertrand}}

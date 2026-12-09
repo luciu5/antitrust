@@ -25,3 +25,7 @@ is the integrated mean only if the weighted draws \eqn{z_r} are
 centered at zero. The profile diagnoses identification from margin
 moments and does not calculate econometric standard errors.
 }
+\seealso{
+The BLP section of \code{vignette("Models", package = "antitrust")}
+  constructs a four-type market and profiles its fitted margin objective.
+}

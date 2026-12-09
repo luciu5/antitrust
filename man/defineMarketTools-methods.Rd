@@ -136,6 +136,16 @@ The coalition maximizes its combined surplus while holding outside
   method takes no \code{prodIndex} and returns baseline quantity
   diversion using \code{diversion(object, revenue = FALSE)}.
 }
+\examples{
+fit <- calibrate("logit", "bertrand",
+  prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),
+  margins = c(.40, .35, .30), ownerPre = c("A", "B", "C"),
+  insideSize = 100)
+merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
+# Control products A and B while holding the price of C fixed.
+100 * calcPriceDeltaHypoMon(merged, prodIndex = 1:2)
+HypoMonTest(merged, prodIndex = 1:2, ssnip = .05, hmg = "2023")
+}
 \references{
 U.S. Department of Justice and Federal Trade Commission,
   \emph{Horizontal Merger Guidelines}, 2010, section 4.1.1.

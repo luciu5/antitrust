@@ -48,6 +48,17 @@ original order. Conditional costs divide by the corresponding win probability.}
 expected result conditional on each firm winning the auction. The default is
 TRUE for capacity auctions and FALSE for second-score Logit.}
 }
+\value{
+\code{calcMC()} returns numeric costs in product order for
+  differentiated products, in plant order for general Cournot, and by
+  bidder (or supplied exposure) for capacity auctions. Ordinary marginal
+  costs are in currency per unit. The general Cournot value includes the
+  solver's adjustments near zero output and capacity. For ex ante auction
+  costs the unit is currency per procurement opportunity.
+  \code{calcVC()} returns one total variable cost per plant, in currency.
+  \code{calcdMC()} returns the change in each plant's marginal cost per
+  additional unit of output.
+}
 \description{
 For \code{Auction2ndCap}, \code{calcMC} reports expected winning
 costs by seller, in currency per opportunity with \code{exAnte = TRUE}

@@ -570,8 +570,8 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #' @param labels Product labels.
 #' @param revenueRetentionPre Optional positive seller revenue-retention vector
 #'   applied before marginal-cost recovery.
-#' @param ... Additional options accepted by the legacy parameterized
-#'   constructor.
+#' @param ... Additional arguments for the selected model's constructor when
+#'   supplying demand parameters.
 #' @return An \code{AntitrustFit} object.
 #' @details Match the model to a row where \code{specify} is TRUE in
 #'   \code{\link{supportedModels}}. The model-specific inputs section
@@ -1129,14 +1129,14 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
 #' Additional list elements are carried in the path's diagnostics so the
 #' extension can recover any model-specific information on the next call.
 #' @param object A fitted structural model, such as an \code{AntitrustFit}.
-#' @param last_result The legacy S4 result the path last landed on.
+#' @param last_result The solved model object from the preceding step.
 #' @param steps The ordered \code{CounterfactualStep} objects to solve next.
 #' @param cumulative_costs For \code{AntitrustFit}, the compounded cost shock
 #'   carried over from the path's previous steps.
 #' @param solver,isMax Solver selection and maximum check carried forward
 #'   when resuming an \code{AntitrustFit} path. See \code{\link{simulate}}.
 #' @param ... Additional family-specific resume state.
-#' @return A list whose \code{results} element is a list of legacy S4 results,
+#' @return A list whose \code{results} element contains the solved model objects,
 #'   one per step, in order. Additional elements are family-specific.
 #' @export
 setGeneric("simulate_steps", function(object, last_result, steps, ...) {
@@ -1595,7 +1595,8 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
 #'   registered transition, these may include \code{alpha}, \code{gamma}, \code{nests}, and
 #'   \code{sigma}.
 #' @return A newly constructed \code{AntitrustFit} under the target specification.
-#' @seealso [\code{specify()}], [\code{update.AntitrustFit()}]
+#' @seealso \code{\link{specify}}, \code{\link{update.AntitrustFit}},
+#'   \code{\link{model_transition}}
 #' @examples
 #' fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   ownerPre = c("A", "B", "C"),

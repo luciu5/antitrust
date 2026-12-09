@@ -24,6 +24,20 @@ calibration, then consider how the analysis changes when firms choose quantities
 submit bids or bargain with buyers. The [workflow vignette](Workflow.html)
 applies the Bertrand model to a three-product merger.
 
+## Choosing a model from your data
+
+Several models can reproduce the same baseline. Start with how firms compete
+and what the observations measure, then use the linked sections to check
+which additional restrictions the calibration requires.
+
+| What do you observe? | Which models should you consider? |
+|:--|:--|
+| Prices, unit sales and some margins for differentiated products | [Logit or nested Logit](#logit-and-nested-logit) uses quantity shares. With evidence on diversion, consider [linear or log-linear demand](#linear-and-log-linear). |
+| Prices, expenditure shares and margins | [CES or nested CES](#ces-and-nested-ces) models substitution in expenditure. [AIDS and PCAIDS](#la-aids-pcaids-and-nested-pcaids) use restrictions on how budget shares change with prices. |
+| Prices, quantity shares, the outside share and several informative margins | [Random-coefficients Logit](#blp-and-the-numerical-integration-rule) lets consumers differ in price sensitivity. The margin profile shows how well the data distinguish degrees of heterogeneity. |
+| Plant outputs and a common price in each market, with plant margins or market elasticities | [Cournot or Stackelberg](#price-setting-quantity-setting-and-an-atomistic-benchmark) suits firms that choose output. Leadership requires a reason to treat some firms as moving first. |
+| Contract win frequencies and payments, or information about negotiated prices and bargaining power | [Auctions and bargaining](#procurement-auctions-and-bargaining) distinguish the payment on a winning bid from the price a buyer and seller negotiate given their alternatives. |
+
 ## Identification from market data
 
 The Bertrand model assumes that firms simultaneously set their products' prices
@@ -326,7 +340,7 @@ The available integration choices depend on what the analyst supplies.
 |:--|:--|
 | Price-only `calibrate()` and `specify()` | `integration = "auto"` uses 31 Gauss-Hermite nodes for the one-dimensional normal rule. Use `nNodes` to change the order, `"monte-carlo"` with `nDraws`, or `"provided"` with a vector in `draws` and optional `integrationWeights`. Fixed draws and weights are reused. |
 | Supplied demographic, random-characteristic or nested BLP through `specify()` | Demographic and characteristic models are available for Bertrand, Cournot and monopolistic competition. Use an explicit rule for reproducibility. `"auto"` uses Gauss-Hermite through two active dimensions and Monte Carlo above two; order defaults are 31 in one dimension and 15 per axis in two. Two-factor supplied points use a matrix with one draw per row and factor columns in canonical price, demographic, characteristic order. |
-| Compatibility `sim(demand = "BLP")` and the legacy supplied path | Put integration and demand settings in `demand.param`. Legacy multidimensional construction generally defaults to Monte Carlo, with an automatic normal quadrature exception for a single active demographic coordinate and zero random price scale. Explicit `nDraws` with no rule retains the historical Monte Carlo intent where it selects that route. |
+| Compatibility `sim(demand = "BLP")` and the supplied-parameter constructor | Put integration and demand settings in `demand.param`. Multidimensional construction through this interface generally defaults to Monte Carlo, with an automatic normal quadrature exception for a single active demographic coordinate and zero random price scale. Explicit `nDraws` with no rule retains the historical Monte Carlo intent where it selects that route. |
 | `calcBLPintegration()` | Applies the public rule selector. Monte Carlo uses 5,000 draws by default when none are supplied. `draws` or `consDraws` are one-dimensional points, while `integrationPoints` supports two-column matrices. The returned normalized weights are part of the model. |
 
 A slow inversion and a poorly identified dispersion require different
@@ -334,8 +348,8 @@ diagnostics. For the inversion, the observed price-only calibration uses
 ordinary fixed-point iteration (tolerance $10^{-10}$, at most 2,000
 iterations by default). When `specify()` recovers missing `meanval` in the
 supplied price-only model, its default is a damped iteration with the same
-tolerance and a limit of 1,200 iterations. The legacy supplied-parameter
-`calcSlopes()` path also defaults to damping and accepts
+tolerance and a limit of 1,200 iterations. When the direct constructor uses supplied parameters,
+`calcSlopes()` also defaults to damping and accepts
 `contractionMethod = "squarem"` for acceleration with a damped fallback.
 The share calculations evaluate log-sums relative to their maximum so that
 large utilities can be compared without overflowing. See `?calcMeanval`
@@ -349,6 +363,7 @@ dispersion fixed at a series of values and finds the best-fitting location
 at each one.
 
 ```{r blp}
+# Generate market shares for four consumer types.
 bp <- c(1.5, 2, 2.6)
 bo <- c("A", "A", "B")
 draws <- c(-1.5, -.5, .5, 1.5)
@@ -357,12 +372,16 @@ alphas <- -5 + .8 * draws
 value <- exp(sweep(outer(alphas, bp), 2, c(8.5, 8.15, 7.85), "+"))
 draw_share <- value / (1 + rowSums(value))
 bs <- drop(crossprod(weights, draw_share))
+
+# Recover exact Bertrand margins from the integrated demand Jacobian.
 J <- Reduce("+", lapply(seq_along(draws), function(r) {
   s <- draw_share[r, ]
   weights[r] * alphas[r] * (diag(s) - tcrossprod(s))
 }))
 ownership <- outer(bo, bo, "==")
 bm <- drop(solve(ownership * t(J), -bs)) / bp
+
+# Calibrate BLP and profile the margin objective over dispersion.
 blp <- calibrate("blp", "bertrand", prices = bp, shares = bs, margins = bm,
                  ownerPre = bo, s0 = 1 - sum(bs), integration = "provided",
                  draws = draws, integrationWeights = weights)
@@ -481,6 +500,9 @@ a marginal cost of 1.20. Can the models agree on that observation and still
 disagree about a merger? We first calibrate each retail model to the same
 data, check the fitted margin and shares, and then transfer B's product to A.
 The comparison reports the cost of product 2, whose margin is unobserved.
+The Cournot optimizer can warn that its line search terminated abnormally.
+Before interpreting the predictions, use the first table to check the
+returned solution against the observed margin and shares.
 
 ```{r conduct}
 cp <- c(2, 2.2, 2.5)
@@ -515,10 +537,7 @@ knitr::kable(round(t(vapply(price_games, compare, numeric(4))), 3))
 ```
 
 Each retail model matches A's observed margin to within 0.001 percentage
-point and reproduces the observed shares to numerical precision. The Cournot optimizer can
-warn that its line search terminated abnormally. The baseline comparisons
-above let us check the point it returned against all the supplied moments
-before using it. B's fitted unit cost is about 1.51 under Bertrand, 1.55
+point and reproduces the observed shares to numerical precision. B's fitted unit cost is about 1.51 under Bertrand, 1.55
 under Cournot and 1.40 under monopolistic competition. That difference can
 arise even with an exact fit to A's margin because B's cost was unobserved.
 
@@ -532,7 +551,9 @@ An analyst who already accepts the Bertrand demand estimate may want to
 change the conduct assumption while retaining that demand curve. The
 registered translation to Cournot does this by recovering the costs that
 support the baseline under quantity competition. Compare those results with
-the Cournot model calibrated directly from the observations.
+the Cournot model calibrated directly from the observations. The translation
+may warn that it ignores the supplied shares because the retained Logit
+demand parameters already determine shares at the given prices.
 
 ```{r conduct-routes}
 cournot_translation <- respecify(price_games$Bertrand, conduct = "cournot")
@@ -544,10 +565,6 @@ knitr::kable(round(rbind(
 
 With the translated demand curve, Cournot competition gives a 6.1% increase
 in A's price, compared with 3.4% when Cournot is calibrated directly.
-The warning about ignored shares comes from supplying a Logit model with
-known demand parameters. Those parameters already determine shares at the
-given prices. The translation recovers new costs under Cournot while keeping
-the Bertrand demand curve.
 
 To make a procurement comparison, interpret the shares as the fractions of
 opportunities on which each product wins and the prices as payments
