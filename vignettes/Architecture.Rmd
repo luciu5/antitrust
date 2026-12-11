@@ -19,7 +19,7 @@ and which changes persist when another policy follows. The
 [workflow vignette](Workflow.html) shows the same lifecycle in an applied
 merger analysis.
 
-## Objects in the lifecycle
+## Fitted-market lifecycle {#objects-in-the-lifecycle}
 
 The fitted-market API separates how you build a baseline from how you solve
 a counterfactual.
@@ -32,39 +32,36 @@ AntitrustFit + multi-step Counterfactual --simulate()--> CounterfactualPath
 CounterfactualPath + Counterfactual --simulate()--> extended path
 ```
 
-`model_spec()` identifies one supported combination of demand, conduct, and
+`model_spec()` identifies a supported combination of demand, conduct and
 variant. Both `calibrate()` and `specify()` return an `AntitrustFit`, a
-subclass of `StructuralFit`. It holds the model identity, the fitted S4
-object, structural parameters, observed inputs, and diagnostics. This is the
-state of the market *before* a proposed change. Supported standard flat
-Logit and CES specifications accept `baseline = "observed"`, which binds
-the supplied prices and initialized cost state without a baseline solve.
-The default `baseline = "solve"` retains the equilibrium solve.
+subclass of `StructuralFit` that holds the model identity, fitted S4 object,
+structural parameters, observed inputs and diagnostics for the baseline
+market. `specify()` solves for the baseline equilibrium by default. Supported
+standard flat Logit and CES specifications also accept `baseline = "observed"`
+to use the supplied prices and initialized costs directly.
 
-A `Counterfactual` describes the changes to impose on that market. For an
-`AntitrustFit`, a one-step `simulate()` call returns the solved model as an
-S4 object. Its class determines which price, quantity and welfare methods
-are available. A merger followed by a cost saving is a two-step example.
-The simulation returns a `CounterfactualPath`. Use `result_at()` to retrieve
-any step and `final_result()` to retrieve the last.
+A `Counterfactual` describes a change to that baseline. For a single step,
+`simulate()` returns a solved S4 model whose class determines the available
+price, quantity and welfare methods. When a merger is followed by a later
+cost saving, `simulate()` records both equilibria in a `CounterfactualPath`.
+Retrieve a particular step with `result_at()` or the last with `final_result()`.
 
-The core path solver carries solved state and accumulated cost changes
-into the next step. For extensions working with supported solved markets,
-`advance_market()` exposes a state-promotion helper. It can also apply
-entry or quality changes. Apply ownership, exit, costs and policy changes
-through the subsequent simulation. Quantity-dependent cost models and
-some auction classes need model-specific promotion. The helper
-`compound_cost_shocks()` combines proportional changes under the usual
-cost convention and adds changes in currency per unit for standard
-second-score Logit. Use `summary(fit)` to inspect calibration and
-`summary()` on a step's result to inspect its outcome.
+The core path solver carries each solved market and its accumulated cost
+changes into the next step. Extensions can use `advance_market()` to promote
+supported solved markets, applying entry or quality changes during promotion
+and passing ownership, exit, cost and policy changes to the next simulation.
+Quantity-dependent cost models and some auction classes need their own
+promotion logic.
 
-## S4 relationships that affect behavior
+When accumulating cost changes, `compound_cost_shocks()` compounds proportional
+changes under the usual cost convention and adds changes in currency per unit
+for standard second-score Logit. Use `summary(fit)` to inspect calibration and
+`summary()` on a step's result to inspect that equilibrium.
 
-Inheritance is useful for finding shared storage and method dispatch, but it
-does not by itself tell you which economic equation a class solves. The map
-below shows the main relationships. Indentation means “extends”; omitted
-descendants do not affect the lifecycle described here.
+## S4 class hierarchy {#s4-relationships-that-affect-behavior}
+
+Inheritance shows where classes share storage and inherit methods. Each
+indented class in the tree extends the class above it.
 
 ```text
 StructuralFit (virtual)
@@ -89,10 +86,10 @@ Counterfactual ── contains CounterfactualStep objects
 CounterfactualPath ── contains model S4 results
 ```
 
-For example, `CES` extends `Logit` to reuse S4 machinery, and `Cournot`
-extends `Bertrand`. Their demand or conduct equations still differ. The map
-omits many variants; `methods::showClass()` and `methods::showMethods()` show
-the complete, current hierarchy.
+For example, `CES` extends `Logit` and `Cournot` extends `Bertrand` to reuse
+S4 infrastructure. The concrete classes still determine the demand or conduct
+equations. Use `methods::showClass()` and `methods::showMethods()` to inspect
+the variants and methods available in your installation.
 
 ## Public methods and dispatch
 
@@ -107,7 +104,7 @@ methods::extends("CES", "Logit")
 methods::showMethods("simulate", classes = "AntitrustFit")
 ```
 
-An `AntitrustFit` contains its economic model in the `@model` slot.
+An `AntitrustFit` contains its economic model in the `model` slot.
 For example, `calcMargins(fit)` delegates to the model's margin method
 with `preMerger = TRUE`. Other baseline methods follow their own argument
 contracts. Extensions can read the slot when they need the model object
@@ -122,23 +119,20 @@ on the model class: `elast()` for `Logit`, for instance, uses different demand
 equations from `elast()` for `CES`. The help page for each generic gives its
 argument and output conventions.
 
-## How model identity selects behavior
+## Model registry and transitions {#how-model-identity-selects-behavior}
 
-Suppose an extension receives a request for Logit demand under Cournot
-competition. The row in `supportedModels()` identifies the constructor and
-the S4 class that implement that combination. The capability columns tell
-the caller whether it can fit observations, supply parameters or simulate a
-counterfactual. Look up demand, conduct and variant together. The chosen
-model's validation also determines whether a counterfactual field such as
-`capacity` or `entry` is available.
+For a request such as Logit demand under Cournot competition, look up demand,
+conduct and variant together in `supportedModels()`. The matching row identifies
+the constructor and S4 class and shows whether the model can fit observations,
+accept supplied parameters or simulate a counterfactual. The selected model's
+validation determines which scenario fields, such as `capacity` or `entry`,
+are available.
 
-Changing conduct on an already fitted market raises a separate question.
-Which parameters still have an economic interpretation under the new game,
-and which costs or demand parameters must be reconstructed?
-`model_transition(from, to)` checks whether the specified pair has a
-registered translation and describes what it carries across. It raises an
-error for an unsupported pair. Use `respecify()` to apply a supported
-translation or `calibrate()` to fit the target model to observations.
+When changing conduct on a fitted market, some parameters still describe the
+same demand or cost conditions and others need to be reconstructed.
+`model_transition(from, to)` describes what a registered translation carries
+across and raises an error for an unsupported pair. Use `respecify()` to apply
+a supported translation or `calibrate()` to fit the target model to observations.
 
 ```{r transition-contract}
 flat <- model_spec("logit", "bertrand")
@@ -162,7 +156,7 @@ Implement the following contracts for the operations the extension supports.
 | `simulate_steps()` | Continue a path from its last solved market and return the new results and any continuation state. |
 | `initialize_baseline_state()` | Bind a supplied baseline for fit classes that support this operation. |
 
-### Resume a counterfactual path
+### Counterfactual path resumption {#resume-a-counterfactual-path}
 
 When creating a resumable `CounterfactualPath`, keep the original fit in
 `diagnostics$fit`. On resume, the path validates the new proposal against
@@ -170,13 +164,13 @@ that fit and dispatches `simulate_steps(object, last_result, steps, ...)`
 on its class. Here `object` is the original fit, `last_result` is the last
 solved market and `steps` are the additional ordered changes.
 
-Return a list with a `results` element containing one solved object per
-new step, in order. The path appends these to its existing results.
-Each call also returns any named extension state the next resume will need.
-The path rebuilds its continuation diagnostics from those elements and
-passes them by name to the next call. Reserve `fit` for the originating
-fit. For example, `trade`'s tariff fit keeps policy state in its solved
-results and returns those updated results from `simulate_steps()`.
+Return one solved object per new step, in order, in the list's `results`
+element. The path appends those results and rebuilds its continuation
+diagnostics from the other named elements, which it passes by name to the
+next call. Return any extension state that the next call needs each time,
+and reserve `fit` for the originating fit. For example, `trade`'s tariff fit
+keeps policy state in its solved results and returns the updated results
+from `simulate_steps()`.
 
 The README links to `trade` for tariffs and quotas, `vertical` for
 supply-chain bargaining and `coordination` for price leadership, repeated

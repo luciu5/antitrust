@@ -11,15 +11,14 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Suppose firm A proposes to buy firm B. Both sell products that customers
-regard as substitutes. How much would their prices rise under common ownership,
-and how large a production cost saving would offset the increase? We can study
-both questions using the same evidence on prices, sales and margins before
-the merger. The example follows that evidence through calibration, examines
-what the fitted model implies about substitution, and compares two versions
-of the proposed acquisition.
+Suppose firm A proposes to buy firm B, and customers see their products as
+substitutes. How much would prices rise under common ownership, and how large
+a marginal cost saving would offset the increase? Both questions start with
+the same pre-merger prices, sales and margins. We use those observations to
+fit a market, see where customers switch when prices rise and simulate the
+merger with and without a cost saving.
 
-## Fit a market and simulate the merger
+## Market calibration and merger simulation {#fit-a-market-and-simulate-the-merger}
 
 Three firms each sell one product. Of every 100 potential buyers, 35 buy
 from A, 25 from B and 20 from C. The remaining 20 choose the outside option.
@@ -54,25 +53,23 @@ data.frame(before = calcPrices(fit),
            proportional_change = calcPriceDelta(merged))
 ```
 
-`calibrate()` and `specify()` return a fitted market (`fit`), and a
-single-step `simulate()` returns the solved model for that proposal (`merged`).
-Use the fit to examine baseline margins, substitution and calibration. Use
-the simulation result to measure the change under the proposed ownership.
+Use the baseline fit (`fit`) to examine margins, substitution and calibration.
+The single-step simulation result (`merged`) gives the price and welfare
+effects of the proposed ownership change through methods such as
+`calcPriceDelta()` and `CV()`.
 
-Before the merger, a customer who switched from A to B after a price
-increase by A represented a lost sale for A. Under common ownership some of
-those customers still buy from the merged firm, making a price increase more
-profitable. The same reasoning applies to B. Their prices rise by about
-11% and 16%, respectively. As their products become more expensive, demand
-shifts toward C, whose profit-maximizing price rises by about 2%.
+Before the merger, A loses the sale when one of its customers switches to B.
+Under common ownership, the merged firm earns B's margin on that sale. The
+same logic applies when B's customers switch to A, so the merged firm raises
+A's price by about 11% and B's by about 16%. As demand shifts toward C,
+its profit-maximizing price rises by about 2%.
 
-## Check what calibration matched
+## Calibration fit and diversion {#check-what-calibration-matched}
 
-How much confidence should we place in those predictions? Start by asking
-whether the model can account for the firms' margins *before* the merger.
-The fitted price coefficient determines how many customers a product loses
-when its price rises. Compare the margins that follow from that substitution
-pattern with the margins used in calibration.
+Before interpreting the merger predictions, check how well the model accounts
+for the firms' pre-merger margins. The fitted Logit price coefficient governs
+how many customers a product loses when its price rises, so comparing implied
+and observed margins helps assess that demand restriction.
 
 ```{r calibration-fit}
 fitted_margins <- calcMargins(fit)
@@ -82,16 +79,15 @@ data.frame(product = products, marginal_cost = calcMC(fit),
            difference_pp = 100 * (fitted_margins - margins))
 ```
 
-For separate single-product firms, each observed margin and share implies a
-value for the common Logit price coefficient. The three values implied here
-differ, so the calibration chooses a compromise. It reproduces margins of
-42.6%, 33.6% and 27.7%, compared with the observed 40%, 35% and 30%.
-Product A's margin is about 2.6 percentage points above its observed value.
-That discrepancy measures the fit of a particular economic restriction.
-Tightening the equilibrium solver tolerance would not make three independent
-observations agree on one coefficient. Nor does the discrepancy provide a
-standard error. `summary(fit)` and `calcDiagnostics(fit)` let you inspect
-the fit before using it for another scenario.
+Each single-product firm's observed margin and share imply a value for the
+common Logit price coefficient. Since those values differ, calibration
+chooses a compromise, giving fitted margins of 42.6%, 33.6% and 27.7%
+against the observed 40%, 35% and 30%. A's fitted margin is about 2.6
+percentage points higher than observed. That gap comes from fitting one
+coefficient to three conflicting observations, so it persists even with a
+tighter solver tolerance. A statistical standard error would require a
+sampling model. Use `summary(fit)` and `calcDiagnostics(fit)` to inspect
+the fit before simulating another scenario.
 
 To understand why the ownership change matters, look at where A's customers
 go when its price rises. The elasticity matrix reports the percentage change
@@ -112,12 +108,12 @@ cbind(quantity_pre = calcQuantities(merged),
 ```
 
 Holding the other prices fixed, B gains about 38 of every 100 units A loses
-after a small price increase. A buyer who leaves A can also switch to C or
-choose the outside option. The merger gives A an interest in the margin earned
-on the 38 units that go to B. The quantity and revenue columns answer a
-different question by showing what happens after *all* firms adjust prices.
+after a small price increase, with the rest going to C or the outside option.
+The merger lets the combined firm earn B's margin on those 38 diverted units.
+The quantity and revenue columns show where the market settles after all
+firms adjust prices.
 
-## Would a production cost saving offset the price increase?
+## Marginal cost savings {#would-a-production-cost-saving-offset-the-price-increase}
 
 Assume the merger allows B's product to be manufactured at 10% lower
 marginal cost. Only a saving on the cost of supplying another unit enters
@@ -165,10 +161,10 @@ legend("top", inset = .01, legend = products, col = palette, lty = 1:3, lwd = 2,
 ```
 
 Even at a saving of 25%, B's price remains 2.6% above its original level.
-Consumers also buy A and C. `CV()` measures how much money they would need
-after the merger to be as well off as before. The second figure reports this
-compensation for the same three scenarios. It falls as the saving grows and
-remains positive at 25%.
+Since consumers can also buy A and C, we use `CV()` to ask how much money
+they need to be as well off as before the merger. The second figure shows
+that this compensation falls across the three scenarios and remains positive
+at 25%.
 
 ```{r welfare-figure, fig.width=6.4, fig.height=3.5, fig.alt="Consumer compensation falls as the marginal cost saving for product 2 increases."}
 compensation <- c(CV(merged), CV(efficient_merger), CV(larger_saving))
@@ -180,7 +176,7 @@ axis(1, at = savings)
 abline(h = 0, col = "grey65")
 ```
 
-### What would offset the merger's effects?
+### Break-even savings and consumer welfare {#what-would-offset-the-mergers-effects}
 
 To find the saving that restores B's price, search between 25% and 40%,
 where the simulated price change for B switches sign. For comparison,
@@ -203,9 +199,9 @@ round(c(saving_pct = 100 * saving_for_B,
 round(cmcr(merged, rel = "cost"), 2)
 ```
 
-- **Restore B's price.** A 30.3% saving on B returns its price to 2.20.
+- **B's price.** A 30.3% saving on B returns its price to 2.20.
   A's price is still 16.5% above its original level.
-- **Restore the original price vector.** The CMCR calls for marginal cost
+- **All prices.** The CMCR calls for marginal cost
   reductions of 46.4% on A and 44.2% on B, applied jointly. To use the
   cost-relative CMCR as a cost shock in this model, divide the percentages
   by 100 and change their signs.
@@ -213,7 +209,7 @@ round(cmcr(merged, rel = "cost"), 2)
   consumers still require 12.58 in compensation. Making consumers whole
   would require compensation to fall to zero.
 
-## Measure welfare and screen the merger
+## Welfare and merger screens {#measure-welfare-and-screen-the-merger}
 
 Compare consumer compensation with the change in producer surplus. For
 producer surplus, sum revenue less variable cost across all three products
@@ -267,7 +263,7 @@ The two-product set passes both screens. Each product taken alone fails the
 2023 price screen at 5%. The price increases for the pair are smaller than
 the full merger effects because the test holds C's price fixed.
 
-## Change the active product set
+## Entry, exit and product quality {#change-the-active-product-set}
 
 The preceding comparisons kept all three products on the market. Suppose
 instead that C withdraws its product, or that a new single-product firm
@@ -286,20 +282,20 @@ calcPrices(exit_result, preMerger = FALSE)
 calcPrices(entrant_result, preMerger = FALSE)
 ```
 
-Product 3 retains its place in the price vector after exit, with a value of
-`NA`. The entrant supplies its label, mean value and marginal cost, and shares
-the fitted Logit price coefficient. The solver chooses a starting price unless
-you supply one. Entry requires a model with an entry implementation;
-`?entrant` describes its inputs. A named `quality = c(Prod1 = .05)` shock would
-raise product 1's choice weight by 5%, which is not a promise of 5% more sales.
+Product 3 keeps its place in the price vector after exit, with a value of
+`NA`. The entrant inherits the fitted Logit price coefficient and gets a
+solver starting price unless you supply one. See `?entrant` for supported
+models and inputs. To change an incumbent's appeal while keeping the product
+set fixed, use a named shock such as `quality = c(Prod1 = .05)`. It raises
+product 1's choice weight by 5%, with the effect on sales depending on how
+customers and firms respond.
 
-## Separate simultaneous and staged changes
+## Simultaneous and staged counterfactuals {#separate-simultaneous-and-staged-changes}
 
-If the saving is available as soon as ownership changes, firms choose their
-new prices knowing both facts. The following call describes that single
-equilibrium by combining two proposals. It reproduces the efficient merger
-above. If both proposals specify different values for the same field, the
-combination is ambiguous and the function reports an error.
+If the saving is available as soon as ownership changes, firms choose prices
+with both changes in effect. Combining the proposals with
+`combine_counterfactuals()` reproduces the efficient merger above. The function
+reports an error if the proposals give conflicting values for the same field.
 
 ```{r combined}
 combined <- combine_counterfactuals(
@@ -323,24 +319,23 @@ summary(path)
 calcPrices(path)
 ```
 
-Costs, ownership and product state carry forward. In `summary(path)`,
-`cv` and `ps_change` compare each step with the immediately preceding
-equilibrium. The saving step's CV of −2.04 is a gain relative to the
-merger alone. After the merger and saving, consumers still require 17.73
-in compensation relative to the original market.
+As costs, ownership and the product set carry forward, `summary(path)` reports
+`cv` and `ps_change` relative to the immediately preceding equilibrium. The
+saving step's CV of −2.04 is a consumer gain relative to the merger alone.
+After both steps, consumers still require 17.73 in compensation relative to
+the original market.
 
 In `calcPrices(path)`, column `0` shows the starting prices. The first two steps have
 no price for E1 because it has yet to enter. `result_at(path, "Entry")`
 retrieves that equilibrium, and `simulate(path, counterfactual(...))`
 continues from it.
 
-## Choose the correct lifecycle operation
+## Fitted-market operations {#choose-the-correct-lifecycle-operation}
 
-Suppose the initial margin for A was recorded incorrectly. Correcting that
-observation changes the evidence about demand, so it calls for refitting.
-A proposed saving at B changes the counterfactual conditions
-under which the firms will set prices. The following distinctions matter
-whenever the same market is used in more than one analysis.
+Correcting a misrecorded pre-merger margin for A changes the evidence about
+demand, so it calls for refitting. A proposed saving at B belongs in the
+counterfactual because it changes the conditions under which firms set prices
+after the merger.
 
 | Operation | Use it when… | Result |
 |:--|:--|:--|
@@ -359,13 +354,19 @@ c(revised_alpha = coef(revised)$alpha,
   supplied_alpha = coef(known)$alpha)
 ```
 
-`update()` cannot change the fit's demand, conduct or variant. To identify a
-different model from observations, call `calibrate()` for that model. A supplied
-fit has no observed-data calibration call to repeat.
+`update()` repeats an observed-data calibration under the same demand, conduct
+and variant. To fit a different model to those observations, call `calibrate()`
+again. Fits built with `specify()` use supplied parameters and have no
+calibration call for `update()` to repeat.
+
+By default, `specify()` solves for the baseline equilibrium
+(`baseline = "solve"`). With a supported standard flat Logit or CES
+specification, `baseline = "observed"` keeps the supplied prices as the
+baseline.
 
 A Logit-to-CES translation requires an elasticity of substitution, `gamma`.
-Expect a warning about ignored shares in the final CES construction step.
-By then the translation has already used baseline sales to derive the CES
+The final CES construction step warns that it ignores supplied shares
+because the translation has already used baseline sales to derive the CES
 quality weights.
 
 ```{r translation}
@@ -391,7 +392,7 @@ observations with `calibrate()`. A translated fit has no CES calibration
 to repeat with `update()`. See `?model_transition` for how to check a
 specific source and target specification.
 
-## From a data frame to a fitted market
+## Market data and missing margins {#from-a-data-frame-to-a-fitted-market}
 
 Suppose a sales file contains one row per product in a market with 1,000
 potential buyers. Two products belong to the same firm, and the rival's
@@ -432,18 +433,21 @@ marginal cost by 10%.
 | Second-score Logit auction | `shares` as win probabilities per opportunity, including outside wins in the denominator | Number of inside wins | Expected price less cost conditional on winning, in currency per unit | Additive by product, in currency per unit |
 
 In an ALM calibration, supply shares conditional on an inside purchase or
-win. The outside share is then a parameter to recover. For BLP calibration
-from observed shares and margins, supply the known outside share in `s0`.
-The [economic models guide](Models.html) explains how these conventions
-affect identification.
+win so calibration can estimate the outside share. For observed-data BLP,
+supply the known outside share in `s0`. If reproducing an older BLP run,
+set the integration rule explicitly. For details on how these inputs affect
+identification, see the [economic models guide](Models.html).
 
-## Optional: explore an observed synthetic market
+For input Logit or BLP with signed rates, report changes that cross zero in
+levels with `calcPriceDelta(..., levels = TRUE)`. If your application
+requires positive rates, set `price_domain = "positive"`.
 
-Suppose that shares and marginal costs are known for five products, but
-only one margin is observed. What prices would support those observations
-if firms set prices under Logit demand? Two firms own two products apiece and an additional firm
-sells product 5. That fifth product has its own price and participates in
-competition. All five shares together sum to one.
+## Synthetic markets {#optional-explore-an-observed-synthetic-market}
+
+If you want to build a test market from shares and marginal costs,
+`synthetic_market()` can recover equilibrium prices from a single reference
+margin. Here two firms own two products apiece, and a third firm sells product
+5 at its own price. The five shares sum to one.
 
 ```{r synthetic-observed}
 intuition <- synthetic_market(
@@ -465,10 +469,12 @@ The [economic models vignette](Models.html) explains which assumptions and
 measurements change across models. For model-specific limits on a scenario
 see `?counterfactual` and `?supportedModels`.
 
-## Migrate existing scripts
+## Migration from version 0.99.33 {#migrate-existing-scripts}
 
-Version 0.99.33 provides the direct constructors and `sim()`. This guide
-uses the fitted and counterfactual interfaces in version 1.0.
+Direct constructors, `sim()` and one-step `simulate()` all return solved
+simulation results. Version 1.0 also provides `calibrate()` and `specify()`
+for reusable baseline fits. Use the table to map calls from version 0.99.33
+to the fitted workflow when updating a script.
 
 | Existing script | Reusable fitted workflow |
 |:--|:--|
@@ -476,29 +482,10 @@ uses the fitted and counterfactual interfaces in version 1.0.
 | `sim(..., supply, demand, demand.param, ownerPre, ownerPost)` | Map `supply` to `conduct` and `demand.param` to `parameters` in `specify()`, then call `simulate()`. Check `supportedModels()` for the supplied-parameter route. |
 | A series of simulations with a common original market | Repeat `simulate(fit, ...)`. To solve changes relative to prior results, use `add_step()` or resume a `CounterfactualPath`. |
 | New observed moments or a new model | Use `update()` to recalibrate the existing specification. Use `calibrate()` to fit a different model from observations or `respecify()` for a registered translation. |
-| `antitrust::vertical.barg()` or grim-trigger calculations | Use `vertical::vertical.barg()` or `coordination::calcProducerSurplusGrimTrigger()`, respectively. |
-| `antitrust::antitrust_shiny()` | Launch the current app with `competitiontoolbox::ct_shiny()`. |
+| `antitrust::vertical.barg()` | Use `vertical::vertical.barg()` for supply-chain bargaining. [vertical package](https://github.com/luciu5/vertical) |
+| Grim-trigger calculations | Use `coordination::calcProducerSurplusGrimTrigger()` to assess the sustainability of coordination. [coordination package](https://github.com/luciu5/coordination) |
+| `antitrust::antitrust_shiny()` | Launch the interactive app with `competitiontoolbox::ct_shiny()`. [competitiontoolbox package](https://github.com/luciu5/competitiontoolbox) |
 
-Read the result type before porting downstream code. Direct constructors,
-`sim()` and one-step `simulate()` return simulation results. `calibrate()`
-and `specify()` return a baseline fit. Pass it directly to `calcMargins()`
-or `elast()` to inspect the fitted market. For a merger's price or welfare
-effect, pass its simulation result to `calcPriceDelta()` or `CV()`.
-The default supplied baseline mode, `baseline = "solve"`, preserves
-the equilibrium solve. With a supported standard flat Logit or CES
-specification, `baseline = "observed"` keeps the supplied prices as the
-baseline. For BLP, make the integration rule explicit when reproducing
-older runs. With input Logit or BLP models that permit signed simulated
-rates, use `calcPriceDelta(..., levels = TRUE)` for changes spanning zero
-and set `price_domain = "positive"` if the application requires positive
-rates.
-
-For structural fits, ownership or cost changes belong in `simulate()`.
-Most `costs` fields are proportional changes. Standard second-score
-Logit uses additive changes in cost levels, and the capacity auction's
-legacy `mcDelta` changes capacity. Review the appropriate family help
-before carrying a shock vector across models.
-
-[vertical](https://github.com/luciu5/vertical),
-[coordination](https://github.com/luciu5/coordination),
-[competitiontoolbox](https://github.com/luciu5/competitiontoolbox).
+When porting `mcDelta`, check the units in the model's help page. Standard
+second-score Logit uses additive cost changes, and legacy `mcDelta` in a
+capacity auction changes capacity.
