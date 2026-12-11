@@ -21,11 +21,14 @@ merger analysis.
 
 ## Objects in the lifecycle
 
+The fitted-market API separates how you build a baseline from how you solve
+a counterfactual.
+
 ```text
 model_spec() + observed inputs  --calibrate()-->  AntitrustFit
 model_spec() + known parameters --specify()---->  AntitrustFit
 AntitrustFit + Counterfactual --simulate()---->  model S4 result (one step)
-AntitrustFit + multiple steps --simulate()----->  CounterfactualPath
+AntitrustFit + multi-step Counterfactual --simulate()--> CounterfactualPath
 CounterfactualPath + Counterfactual --simulate()--> extended path
 ```
 
@@ -39,11 +42,11 @@ the supplied prices and initialized cost state without a baseline solve.
 The default `baseline = "solve"` retains the equilibrium solve.
 
 A `Counterfactual` describes the changes to impose on that market. For an
-`AntitrustFit`, a one-step `simulate()` call returns the economic model's
-usual S4 result, to which the model's price, quantity and welfare methods
-apply. A merger followed by a cost saving is a two-step example in core
-`antitrust`. A multi-step simulation returns a `CounterfactualPath` from which
-`result_at()` retrieves any step and `final_result()` retrieves the last.
+`AntitrustFit`, a one-step `simulate()` call returns the solved model as an
+S4 object. Its class determines which price, quantity and welfare methods
+are available. A merger followed by a cost saving is a two-step example.
+The simulation returns a `CounterfactualPath`. Use `result_at()` to retrieve
+any step and `final_result()` to retrieve the last.
 
 The core path solver carries solved state and accumulated cost changes
 into the next step. For extensions working with supported solved markets,
@@ -104,12 +107,12 @@ methods::extends("CES", "Logit")
 methods::showMethods("simulate", classes = "AntitrustFit")
 ```
 
-An `AntitrustFit` contains its economic model in the `@model` slot. The
-baseline methods delegate to that model with `preMerger = TRUE`, so
-`calcMargins(fit)` uses the same economic calculation as
-`calcMargins(fit@model, preMerger = TRUE)`. The slot is available to
-extensions that need the model object itself. A different `StructuralFit`
-subclass can have its own state, units and methods.
+An `AntitrustFit` contains its economic model in the `@model` slot.
+For example, `calcMargins(fit)` delegates to the model's margin method
+with `preMerger = TRUE`. Other baseline methods follow their own argument
+contracts. Extensions can read the slot when they need the model object
+itself. A different `StructuralFit` subclass can have its own state,
+units and methods.
 
 For result objects, `calcPrices()` and `calcMargins()` are the public price
 and margin interfaces. Other important generics include `calcShares()`,
@@ -132,9 +135,10 @@ model's validation also determines whether a counterfactual field such as
 Changing conduct on an already fitted market raises a separate question.
 Which parameters still have an economic interpretation under the new game,
 and which costs or demand parameters must be reconstructed?
-`model_transition(from, to)` describes the translation for a specific pair
-of registered specifications. `respecify()` applies that translation.
-Use `calibrate()` to fit the target model independently to observations.
+`model_transition(from, to)` checks whether the specified pair has a
+registered translation and describes what it carries across. It raises an
+error for an unsupported pair. Use `respecify()` to apply a supported
+translation or `calibrate()` to fit the target model to observations.
 
 ```{r transition-contract}
 flat <- model_spec("logit", "bertrand")
@@ -168,11 +172,11 @@ solved market and `steps` are the additional ordered changes.
 
 Return a list with a `results` element containing one solved object per
 new step, in order. The path appends these to its existing results.
-Additional named elements become continuation state in `diagnostics` and
-are passed by name on the next resume call. Use distinct names for
-extension-specific state and reserve `fit` for the originating fit.
-For example, `trade`'s tariff fit carries policy state in its solved
-results and returns those updated results from its `simulate_steps()` method.
+Each call also returns any named extension state the next resume will need.
+The path rebuilds its continuation diagnostics from those elements and
+passes them by name to the next call. Reserve `fit` for the originating
+fit. For example, `trade`'s tariff fit keeps policy state in its solved
+results and returns those updated results from `simulate_steps()`.
 
 The README links to `trade` for tariffs and quotas, `vertical` for
 supply-chain bargaining and `coordination` for price leadership, repeated

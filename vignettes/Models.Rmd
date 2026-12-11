@@ -22,9 +22,9 @@ that set prices, choose quantities, bargain or bid.
 
 Start with flat Logit to see how the pricing conditions identify demand
 and costs under several conduct assumptions. The worked comparison fits
-three retail games to the same observations. A separate auction example
-uses those numbers as win probabilities, conditional payments and a
-margin stated in currency units. Two optional experiments examine merger
+three retail games to the same prices, shares and observed margin. A
+procurement example reuses the numbers as win probabilities, conditional
+payments and a level margin. Two optional experiments examine merger
 screens across simulated markets and compare demand shapes around a common
 baseline. The [workflow vignette](Workflow.html) introduces the fitted
 market and counterfactual API.
@@ -148,16 +148,15 @@ approaches one, the negotiated price approaches marginal cost. Portfolio
 bargaining also depends on ownership through the parties' alternatives.
 
 Prices and quantities alone tell us where demand passes through the observed
-market, but say little about how many customers would leave after a price
-increase. In the assumed pricing game, an observed proportional margin
-$m_i=(p_i-c_i)/p_i$ gives us information about price sensitivity through
-the first derivatives of demand. Calibration uses these restrictions to
-recover demand parameters. For second-score Logit, supply the level margin
-conditional on winning. Given the resulting demand derivatives and baseline ownership,
-the pricing equations can in turn recover costs for products whose margins
-were unavailable. Enter an unobserved margin as `NA` where the constructor
-allows it. Entering zero would tell the calibration that the product was sold
-at marginal cost.
+market. How many customers would leave after a small price increase? Under
+the assumed pricing game, an observed proportional margin
+$m_i=(p_i-c_i)/p_i$ constrains the first derivatives of demand at the
+baseline. Calibration uses that local information to recover demand
+parameters. For second-score Logit, supply the level margin conditional on
+winning. With fitted demand derivatives and baseline ownership, the pricing
+equations can also recover costs for products whose margins are unobserved.
+Enter those margins as `NA` where supported. A zero margin tells
+calibration that the product was sold at marginal cost.
 
 Choose observations in the units of the demand model. Logit shares count
 buyers, whereas CES and AIDS shares measure spending. When an outside option
@@ -486,10 +485,14 @@ Monopolistic competition provides a useful benchmark for how much of the
 predicted price increase comes from common ownership. Each product is priced
 independently, taking the aggregate demand index as given. This yields the
 output price $c_i-1/\alpha$ for flat Logit and $c_i/(1-1/\gamma)$ for flat
-CES. For BLP the perceived own derivative averages $\alpha_r s_{ir}$ across
-buyers with each type's index held fixed. Since no other product's margin
-enters the pricing decision, transferring ownership alone leaves these
-prices unchanged. A change in costs can still affect them.
+CES. In output-market BLP, the firm holds each type's aggregate demand
+index fixed. Average
+$\alpha_r s_{ir}$ across types with weights $w_r$ to obtain the perceived
+own-price derivative. The markup is the negative of the overall share
+divided by that derivative, $-S_i/(\sum_r w_r\alpha_r s_{ir})$, where
+$S_i=\sum_r w_r s_{ir}$. Ownership alone leaves these prices unchanged
+because each pricing decision depends on that product's own margin.
+Costs can still affect prices.
 
 ### Procurement auctions and bargaining
 
@@ -801,23 +804,23 @@ round(cor(sim_summary[c("delta_hhi", "cmcr_pct")],
           sim_summary[c("merging_price_pct", "market_price_pct")]), 2)
 ```
 
-The seeded batch completes all 20 draws. Some solves emit warnings, and
-the residual check shows how closely their prices satisfy the pricing
+The seeded batch produces results for all 20 draws. The largest scaled
+residual is `r format(max(sim_summary$max_scaled_foc), digits = 2, scientific = TRUE)`
+in this run, so the simulated prices closely satisfy the first-order
 conditions. In this batch, concentration changes track the market-basket
-changes more closely, while CMCR tracks the merging products' average
-price change more closely. These correlations describe the chosen market
-design and the two price measures. To study a different design, check its
-model support and rejected draws before comparing results.
+price change more closely, while CMCR tracks the merging products' average
+price change more closely. To study a different market design, check model
+support, rejected draws and residuals before comparing the correlations.
 
 ## Optional comparison of demand curvature around a common baseline
 
 Two demand curves can agree on prices, quantities and their local responses
 to price changes, then diverge away from that point. Holding Bertrand
 conduct and the merger fixed, translate the Logit fit into Linear and
-Log-linear demand. In this example both translations reproduce the baseline
-prices, quantities and elasticity matrix, as well as the recovered
-marginal costs. The models use different share normalizations, so compare
-baseline quantities directly. [@Crooke1999]
+Log-linear demand. Both translations reproduce the baseline prices,
+quantities, elasticities and marginal costs to numerical precision.
+Compare baseline quantities directly because the models normalize shares
+differently. [@Crooke1999]
 
 ```{r curvature-comparison}
 fit_lin <- respecify(fit_b, demand = "linear")

@@ -135,10 +135,11 @@ data.frame(merger = calcPrices(merged, preMerger = FALSE),
 ```
 
 B's price falls from 2.54 under the merger alone to 2.42 with the saving,
-still above its pre-merger price of 2.20. A's price actually rises slightly
-relative to the merger alone. Once the firm chooses both prices, it can
-steer some customers toward the product that has become cheaper to supply.
-Looking only at B's price would miss that response.
+still above its pre-merger price of 2.20. A's price rises from 2.23 to
+2.26. In this flat Logit model, the merged firm charges the same markup over
+marginal cost on both products. B's lower price increases their combined
+share from 48.8% to 50.0%, raising the common markup from 1.08 to 1.11.
+A's marginal cost stays fixed, so that higher markup raises its price.
 
 Compare the merger with no saving, a 10% saving and a 25% saving on B's
 product. Each point shows the price change at one of those three savings.
@@ -208,9 +209,9 @@ round(cmcr(merged, rel = "cost"), 2)
   reductions of 46.4% on A and 44.2% on B, applied jointly. To use the
   cost-relative CMCR as a cost shock in this model, divide the percentages
   by 100 and change their signs.
-- **Make consumers whole.** Compensation would need to fall to zero.
-  At the saving that restores B's price, consumers still require 12.58 in
-  compensation.
+- **Consumer welfare when B's price is restored.** At the 30.3% saving,
+  consumers still require 12.58 in compensation. Making consumers whole
+  would require compensation to fall to zero.
 
 ## Measure welfare and screen the merger
 
@@ -362,10 +363,10 @@ c(revised_alpha = coef(revised)$alpha,
 different model from observations, call `calibrate()` for that model. A supplied
 fit has no observed-data calibration call to repeat.
 
-A Logit-to-CES translation requires a target curvature `gamma`. Expect a
-warning about ignored shares in the final CES construction step. By then
-the translation has already used baseline sales to derive the CES quality
-weights.
+A Logit-to-CES translation requires an elasticity of substitution, `gamma`.
+Expect a warning about ignored shares in the final CES construction step.
+By then the translation has already used baseline sales to derive the CES
+quality weights.
 
 ```{r translation}
 ces_fit <- respecify(fit, demand = "ces", gamma = 2)
@@ -379,15 +380,16 @@ data.frame(product = products,
 ```
 
 Both fits reproduce the baseline prices and sales shown in the table.
-The translation retains ownership and recovers marginal costs consistent
-with CES demand. In this example A's and B's prices rise by 11.4% and
-15.6% under Logit, and by 42.6% and 54.7% under CES with `gamma = 2`.
-`summary(ces_fit)$diagnostics$translation` records what was carried across.
+The translation retains ownership, changes the local elasticities and
+recovers marginal costs consistent with CES demand. A's and B's prices
+rise by 11.4% and 15.6% under Logit, and by 42.6% and 54.7% under CES
+with `gamma = 2`. Use `summary(ces_fit)$diagnostics$translation` to see
+which parts of the baseline carry across.
 
 To find out whether the *observed margins* support CES, fit CES to those
 observations with `calibrate()`. A translated fit has no CES calibration
-to repeat with `update()`. See `?model_transition` for the available
-translations.
+to repeat with `update()`. See `?model_transition` for how to check a
+specific source and target specification.
 
 ## From a data frame to a fitted market
 
