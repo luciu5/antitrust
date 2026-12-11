@@ -1,6 +1,9 @@
 ---
 title: "Economic models and calibration"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
 bibliography: antitrustbib.bib
 link-citations: true
 vignette: >
@@ -20,14 +23,10 @@ switch and how price sensitivity changes away from the baseline. The conduct
 model determines how firms act on those incentives when they set prices,
 choose quantities, bargain or bid.
 
-Flat Logit provides a common starting point for seeing how each conduct
-assumption identifies demand and costs. A worked example fits three retail
-games to the same observations, then gives the numbers a procurement
-interpretation as win probabilities, conditional payments and a level
-margin. The final two examples compare merger screens across synthetic
-markets and isolate the effect of demand curvature around a common baseline.
-For an introduction to fitting and simulating a market, see the
-[workflow vignette](Workflow.html).
+The [conduct comparison](#compare-conduct-using-the-same-market-observations)
+fits the same retail observations under price competition, quantity competition
+and monopolistic competition. The [workflow vignette](Workflow.html) walks
+through fitting and simulating a merger under Bertrand pricing.
 
 ## Model selection {#choosing-demand-and-conduct-from-your-data}
 
@@ -184,9 +183,90 @@ differences matter for predictions.
 price solve. A small first-order residual shows that the solver found a
 stationary point. Assess local optimality with `isMax` where supported, and
 try different `priceStart` values to see whether the solver finds other
-equilibria. Global optimality and uniqueness require separate evidence.
+stationary points. Global optimality and uniqueness require separate evidence.
 Quantifying statistical uncertainty about the original observations requires
 a sampling model.
+
+## Conduct comparison on a common market {#compare-conduct-using-the-same-market-observations}
+
+Suppose A, B and C each sell one product. We observe all three prices and
+shares, along with A's margin. At a price of 2, A's 40% margin implies a
+marginal cost of 1.20. Can the same observations tell us how much A will
+raise its price after buying B? We fit flat Logit demand under three conduct
+assumptions and compare the price coefficients and the inferred cost of B's
+product. Checking the fitted shares and A's margin is especially useful if
+the Cournot optimizer warns that its line search terminated abnormally.
+
+```{r conduct}
+prices <- c(2, 2.2, 2.5)
+shares <- c(.35, .25, .20)
+margins <- c(.40, NA, NA)
+owners <- c("A", "B", "C")
+fit_b <- calibrate("logit", "bertrand", prices = prices, shares = shares,
+                   margins = margins, ownerPre = owners, insideSize = 100)
+fit_c <- calibrate("logit", "cournot", prices = prices, shares = shares,
+                   margins = margins, ownerPre = owners, insideSize = 100)
+fit_m <- calibrate("logit", "moncom", prices = prices, shares = shares,
+                   margins = margins, ownerPre = owners, insideSize = 100)
+
+rbind(observed = shares, Bertrand = calcShares(fit_b),
+      Cournot = calcShares(fit_c), Atomistic = calcShares(fit_m))
+data.frame(
+  conduct = c("Bertrand", "Cournot", "Atomistic"),
+  margin_1_pct = 100 * c(calcMargins(fit_b)[[1]], calcMargins(fit_c)[[1]],
+                         calcMargins(fit_m)[[1]]),
+  alpha = c(coef(fit_b)$alpha, coef(fit_c)$alpha, coef(fit_m)$alpha),
+  cost_2 = c(calcMC(fit_b)[[2]], calcMC(fit_c)[[2]], calcMC(fit_m)[[2]])
+)
+```
+
+Each model matches A's margin to within 0.001 percentage point and reproduces
+the observed shares to numerical precision. Each conduct assumption gives
+a different relationship between the price coefficient and A's margin.
+The resulting demand estimates imply different costs for B, whose margin
+was unobserved. Its fitted unit cost is 1.51 under Bertrand, 1.55 under
+Cournot and 1.40 under monopolistic competition.
+
+Simulate the same merger from each fit and compare the percentage price
+changes. The Laspeyres index holds baseline quantities fixed and measures
+how much the cost of that basket changes at the new prices.
+
+```{r conduct-merger}
+proposal <- counterfactual(ownership = c("A", "A", "C"))
+merger_b <- simulate(fit_b, proposal)
+merger_c <- simulate(fit_c, proposal)
+merger_m <- simulate(fit_m, proposal)
+rbind(Bertrand = 100 * calcPriceDelta(merger_b),
+      Cournot = 100 * calcPriceDelta(merger_c),
+      Atomistic = 100 * calcPriceDelta(merger_m))
+100 * c(
+  Bertrand = calcPriceDelta(merger_b, market = TRUE, index = "laspeyres"),
+  Cournot = calcPriceDelta(merger_c, market = TRUE, index = "laspeyres"),
+  Atomistic = calcPriceDelta(merger_m, market = TRUE, index = "laspeyres")
+)
+```
+
+After the acquisition, A's price rises by 10.7% under Bertrand and 3.4% under
+differentiated Cournot. Under monopolistic competition its price stays fixed,
+since A's pricing condition still concerns only its own product.
+
+An analyst who already accepts the Bertrand demand estimate may want to
+change the conduct assumption while retaining that demand curve. The
+registered translation to Cournot does this by recovering the costs that
+support the baseline under quantity competition. Compare those results with
+the Cournot model calibrated directly from the observations. The translation
+may warn that it ignores the supplied shares because the retained Logit
+demand parameters already determine shares at the given prices.
+
+```{r conduct-routes}
+cournot_translation <- respecify(fit_b, conduct = "cournot")
+translated_merger <- simulate(cournot_translation, proposal)
+100 * c(calibrated = calcPriceDelta(merger_c)[[1]],
+        translated = calcPriceDelta(translated_merger)[[1]])
+```
+
+With the translated demand curve, Cournot competition gives a 6.1% increase
+in A's price, compared with 3.4% when Cournot is calibrated directly.
 
 ## Demand specifications
 
@@ -283,12 +363,16 @@ s_i=s_{i\mid g}s_g
 $$
 
 The dissimilarity parameter satisfies $0<\sigma_g\le 1$. At one, the group
-contributes the flat Logit substitution pattern. Smaller values concentrate
-diversion within the group. The analyst supplies the group assignments.
-Estimating a separate parameter for each multi-product group requires margins
-that distinguish within-group from across-group substitution. A product in
-a group by itself has no within-group substitutes, so the package sets its
-parameter to one. [@Werden1994]
+has the flat Logit substitution pattern. Smaller values concentrate diversion
+within the group. Supply the group assignments and margins that help distinguish
+within-group from across-group substitution. For $G$ multi-product groups,
+`logit.nests()` requires at least $G+1$ observed margins, even when it fits a
+common nesting parameter. `logit.nests.alm()` requires one more margin to fit
+the unknown outside share. For example, two multi-product groups require at
+least three margins with a known outside share and four with an unknown
+outside share. The information in those margins depends on the products they
+come from. A singleton group has no within-group substitutes, so the package
+sets its nesting parameter to one. [@Werden1994]
 
 ### CES and nested CES
 
@@ -532,16 +616,21 @@ Costs can still affect prices.
 
 ### Procurement auctions and bargaining
 
+#### Second-score auctions
+
 Suppose that a buyer wants one unit and that suppliers can offer products of
 different quality. In a second-score procurement auction the buyer ranks each
 offer by the value of the product less the requested payment. Each supplier
-can offer the product in its portfolio that generates the greatest surplus
-at cost. The winning supplier receives the payment at which the buyer would
-be indifferent between its product and the best independently available
-alternative, including self-supply when available. If two suppliers merge,
-yesterday's runner-up can become another product of the winner. With
-unchanged costs and products the same good may still win, but the next
-independent offer can leave the buyer paying more.
+offers the product in its portfolio that generates the greatest surplus at
+cost. The winner is paid what would leave the buyer indifferent between the
+winning product and the best independent alternative, including self-supply
+when available.
+
+When two suppliers merge and keep their products and costs unchanged, the
+highest-surplus product still wins. If the winner and runner-up now belong to
+the same firm, the next independent offer can be less attractive. The buyer
+then pays more for the same product, transferring surplus to the winning
+supplier while leaving total surplus unchanged.
 
 Shares in this model are win probabilities. An average payment *when a product
 wins* answers a different question from its expected contribution to spending
@@ -552,26 +641,72 @@ The CES auction constructors take proportional margins and proportional cost
 changes. Observed-data BLP auction calibration also uses proportional
 margins. [@asker2008; @miller2014]
 
+For the procurement example, reuse the numerical inputs as auction
+observations. Shares are fractions of opportunities on which each product
+wins, and prices are payments conditional on winning. At a winning payment
+of 2, product 1's proportional margin of .40 becomes a conditional level
+margin of .80.
+
+```{r auction-outcomes}
+auction_fit <- calibrate("logit", "auction2nd", prices = prices, shares = shares,
+                         margins = prices * margins, ownerPre = owners, insideSize = 100)
+auction_result <- simulate(auction_fit, proposal)
+data.frame(
+  win_pre = calcShares(auction_result, preMerger = TRUE, revenue = FALSE),
+  win_post = calcShares(auction_result, preMerger = FALSE, revenue = FALSE),
+  payment_pre = calcPrices(auction_result, preMerger = TRUE, exAnte = FALSE),
+  payment_post = calcPrices(auction_result, preMerger = FALSE, exAnte = FALSE)
+)
+c(
+  pre = sum(calcPrices(auction_result, preMerger = TRUE, exAnte = TRUE)),
+  post = sum(calcPrices(auction_result, preMerger = FALSE, exAnte = TRUE))
+)
+```
+
+The merger leaves each product's win probability unchanged and raises the
+payments when A or B wins. With `exAnte = TRUE`, each product's payment is
+weighted by its win probability. Summing those contributions gives expected
+payments to suppliers per procurement opportunity.
+
+#### Second-price auctions with capacity
+
 Now suppose the buyer wants a homogeneous product and invites bids from
 suppliers with different capacities. In a second-price procurement auction,
 the lowest qualifying bid wins and the winner receives the lower of the
 second-lowest bid and the buyer's reserve. When no bid meets the reserve
-the buyer can self-supply. Each bidder has an incentive to bid its cost.
-Capacity $t_i$ gives bidder $i$ more opportunities to draw a low cost. Thus
-if an individual draw has distribution $F$, the probability that bidder
-$i$'s lowest cost is at or below $c$ is
+the buyer can self-supply at cost $c_0$. Each bidder has an incentive to bid
+its cost. The model gives bidder $i$ a cost equal to the lowest of $t_i$
+independent draws from a common distribution $F$. Its probability of drawing
+a cost at or below $c$ is
 
 $$
 G_i(c)=1-[1-F(c)]^{t_i}.
 $$
 
-Use absolute capacities to evaluate $G_i$. A merger pools those capacities
-and removes an independent bid. Conditional on a purchase, bidder $i$ wins
-a fraction $t_i/\sum_j t_j$ of the time. Multiplying by the probability
-of purchase gives its win share across all opportunities. The reserve,
-purchase frequency and seller margins can distinguish cost distributions
-that otherwise produce similar payments. The observations required depend
-on the number of parameters in the selected family. [@WaehrP2003]
+With a reserve $r$ and total capacity $T=\sum_j t_j$, the buyer purchases with
+probability $G_T(r)=1-[1-F(r)]^T$. Conditional on buying, bidder $i$ wins a
+fraction $t_i/T$ of the time. A merger that simply pools capacity leaves the
+probability of purchase at a given reserve unchanged. Removing an independent
+bid can raise the payment when the buyer purchases.
+
+In choosing the reserve, the buyer weighs the payment on successful
+purchases against the cost of self-supply. If $\bar p(r)$ is the expected
+payment conditional on purchasing, expected cost per opportunity is
+
+$$
+c_0[1-G_T(r)]+\bar p(r)G_T(r).
+$$
+
+`calcOptimalReserve()` minimizes this cost. A lower reserve caps the payment
+at a lower level and makes self-supply more likely. To calibrate the model,
+use absolute capacities. The reserve and purchase frequency together locate
+a point on the distribution of the lowest cost draw. Payments and seller
+margins provide information about the gap between the winning cost and the
+payment set by the second bid or the reserve. The required inputs depend on
+the cost distribution selected.
+[@WaehrP2003]
+
+#### Nash bargaining
 
 In bilateral bargaining, the gain from reaching a deal depends on what
 each side could earn if talks failed. The buyer may turn to another product,
@@ -582,110 +717,6 @@ where $\beta$ is the buyer's bargaining power. Acquiring a close substitute
 can improve the seller's fallback position even with bargaining power fixed.
 Logit and CES bargaining use their demand systems to value the alternatives.
 Second-score bargaining splits the gains over the next-best competing offer.
-
-### Conduct comparison on a common market {#compare-conduct-using-the-same-market-observations}
-
-Suppose we observe prices and shares for all three products and a single
-40% margin on product 1. At a price of 2, that margin implies a marginal
-cost of 1.20. We fit three retail models to the same observations before
-transferring B's product to A. Checking the fitted shares and product 1's
-margin is especially useful if the Cournot optimizer warns that its line
-search terminated abnormally. The table also reports product 2's inferred
-cost, since its margin is unobserved.
-
-```{r conduct}
-prices <- c(2, 2.2, 2.5)
-shares <- c(.35, .25, .20)
-margins <- c(.40, NA, NA)
-owners <- c("A", "B", "C")
-fit_b <- calibrate("logit", "bertrand", prices = prices, shares = shares,
-                   margins = margins, ownerPre = owners, insideSize = 100)
-fit_c <- calibrate("logit", "cournot", prices = prices, shares = shares,
-                   margins = margins, ownerPre = owners, insideSize = 100)
-fit_m <- calibrate("logit", "moncom", prices = prices, shares = shares,
-                   margins = margins, ownerPre = owners, insideSize = 100)
-
-rbind(observed = shares, Bertrand = calcShares(fit_b),
-      Cournot = calcShares(fit_c), Atomistic = calcShares(fit_m))
-data.frame(
-  conduct = c("Bertrand", "Cournot", "Atomistic"),
-  margin_1_pct = 100 * c(calcMargins(fit_b)[[1]], calcMargins(fit_c)[[1]],
-                         calcMargins(fit_m)[[1]]),
-  alpha = c(coef(fit_b)$alpha, coef(fit_c)$alpha, coef(fit_m)$alpha),
-  cost_2 = c(calcMC(fit_b)[[2]], calcMC(fit_c)[[2]], calcMC(fit_m)[[2]])
-)
-```
-
-Each retail model matches A's observed margin to within 0.001 percentage
-point and reproduces the observed shares to numerical precision. B's fitted
-unit cost is about 1.51 under Bertrand, 1.55 under Cournot and 1.40 under
-monopolistic competition. That difference can arise even with an exact fit
-to A's margin because B's cost was unobserved.
-
-Simulate the same merger from each fit and compare the percentage price
-changes. The Laspeyres index holds baseline quantities fixed and measures
-how much the cost of that basket changes at the new prices.
-
-```{r conduct-merger}
-proposal <- counterfactual(ownership = c("A", "A", "C"))
-merger_b <- simulate(fit_b, proposal)
-merger_c <- simulate(fit_c, proposal)
-merger_m <- simulate(fit_m, proposal)
-rbind(Bertrand = 100 * calcPriceDelta(merger_b),
-      Cournot = 100 * calcPriceDelta(merger_c),
-      Atomistic = 100 * calcPriceDelta(merger_m))
-100 * c(
-  Bertrand = calcPriceDelta(merger_b, market = TRUE, index = "laspeyres"),
-  Cournot = calcPriceDelta(merger_c, market = TRUE, index = "laspeyres"),
-  Atomistic = calcPriceDelta(merger_m, market = TRUE, index = "laspeyres")
-)
-```
-
-After the acquisition, A's price rises by 10.7% under Bertrand and 3.4% under
-differentiated Cournot. Under monopolistic competition its price stays fixed,
-since A's pricing condition still concerns only its own product.
-
-An analyst who already accepts the Bertrand demand estimate may want to
-change the conduct assumption while retaining that demand curve. The
-registered translation to Cournot does this by recovering the costs that
-support the baseline under quantity competition. Compare those results with
-the Cournot model calibrated directly from the observations. The translation
-may warn that it ignores the supplied shares because the retained Logit
-demand parameters already determine shares at the given prices.
-
-```{r conduct-routes}
-cournot_translation <- respecify(fit_b, conduct = "cournot")
-translated_merger <- simulate(cournot_translation, proposal)
-100 * c(calibrated = calcPriceDelta(merger_c)[[1]],
-        translated = calcPriceDelta(translated_merger)[[1]])
-```
-
-With the translated demand curve, Cournot competition gives a 6.1% increase
-in A's price, compared with 3.4% when Cournot is calibrated directly.
-
-For the procurement example, reuse the numerical inputs as auction
-observations. Shares are fractions of opportunities on which each product
-wins, and prices are payments conditional on winning. At a winning payment
-of 2, product 1's proportional margin of .40 becomes a conditional level
-margin of .80. A product's contribution to expected payment per opportunity
-equals its conditional payment times its win probability.
-
-```{r auction-outcomes}
-auction_fit <- calibrate("logit", "auction2nd", prices = prices, shares = shares,
-                         margins = prices * margins, ownerPre = owners, insideSize = 100)
-auction_result <- simulate(auction_fit, proposal)
-data.frame(
-  win_probability = calcShares(auction_result, FALSE, revenue = FALSE),
-  conditional_price_pre = calcPrices(auction_result, TRUE, exAnte = FALSE),
-  conditional_price_post = calcPrices(auction_result, FALSE, exAnte = FALSE),
-  expected_payment_post = calcPrices(auction_result, FALSE, exAnte = TRUE)
-)
-```
-
-Changing the second score can raise conditional payments even if the
-efficient allocation is unchanged. In this auction, the allocation
-depends on the score from willingness to pay net of cost. The merger
-changes the set of independent offers that determine the price.
 
 ## Welfare and screening
 
@@ -875,33 +906,63 @@ differently. [@Crooke1999]
 fit_lin <- respecify(fit_b, demand = "linear")
 fit_loglin <- respecify(fit_b, demand = "loglin")
 merger_lin <- simulate(fit_lin, proposal)
-merger_loglin <- simulate(fit_loglin, proposal)
 
-rbind(
-  Linear = c(elasticity_gap = max(abs(elast(fit_lin) - elast(fit_b))),
-             cost_gap = max(abs(calcMC(fit_lin) - calcMC(fit_b))),
-             merger_pct = 100 * calcPriceDelta(merger_lin, market = TRUE, index = "laspeyres")),
-  Logit = c(elasticity_gap = 0, cost_gap = 0,
-            merger_pct = 100 * calcPriceDelta(merger_b, market = TRUE, index = "laspeyres")),
-  Log_linear = c(elasticity_gap = max(abs(elast(fit_loglin) - elast(fit_b))),
-                 cost_gap = max(abs(calcMC(fit_loglin) - calcMC(fit_b))),
-                 merger_pct = 100 * calcPriceDelta(merger_loglin, market = TRUE, index = "laspeyres"))
+baseline_gaps <- function(translated_fit) {
+  c(price = max(abs(calcPrices(translated_fit) - calcPrices(fit_b))),
+    quantity = max(abs(calcQuantities(translated_fit) - calcQuantities(fit_b))),
+    elasticity = max(abs(elast(translated_fit) - elast(fit_b))),
+    cost = max(abs(calcMC(translated_fit) - calcMC(fit_b))))
+}
+rbind(Linear = baseline_gaps(fit_lin), Log_linear = baseline_gaps(fit_loglin))
+
+100 * c(
+  Linear = calcPriceDelta(merger_lin, market = TRUE, index = "laspeyres"),
+  Logit = calcPriceDelta(merger_b, market = TRUE, index = "laspeyres")
 )
 ```
 
-With this calibration and merger, the shared baseline yields market-basket
-price increases of 11.59% under Linear, 9.34% under Logit and 50.37% under
-Log-linear. A different conduct assumption would move prices for a separate
-reason. With the original Logit parameters and costs, atomistic competition
-would give prices of $c_i-1/\alpha$, below the Bertrand baseline.
+The merger raises the cost of the original basket by 11.59% under Linear
+and 9.34% under Logit. The Log-linear solver returns a stationary price
+vector that would raise the basket cost by 50.37%. To check whether those
+prices maximize profit, hold A's and C's prices fixed and try raising B's
+price. Constant elasticities let us compute quantities at the new prices
+from the baseline quantities and the ratios of new to baseline prices.
 
-Full monopoly requires a separate check for a finite equilibrium. In this
-Log-linear fit, raising all prices together makes revenue from some products
-grow without bound, even if a local solver reports finite prices. Full common
-ownership also has no finite price equilibrium in the translated CES market,
-where buyers have no outside good. That translation preserves baseline
-prices and quantities while changing local elasticities and costs. See the
-[Logit-to-CES example in the workflow vignette](Workflow.html#choose-the-correct-lifecycle-operation).
+```{r log-linear-deviation}
+stationary <- simulate(fit_loglin, proposal)
+stationary_prices <- calcPrices(stationary, preMerger = FALSE)
+baseline_prices <- calcPrices(fit_loglin)
+baseline_quantities <- calcQuantities(fit_loglin)
+elasticities <- elast(fit_loglin)
+marginal_costs <- calcMC(fit_loglin)
+merged_products <- 1:2
+
+merged_profit <- function(candidate_prices) {
+  log_price_changes <- log(candidate_prices / baseline_prices)
+  quantities <- baseline_quantities * exp(drop(elasticities %*% log_price_changes))
+  product_profit <- (candidate_prices - marginal_costs) * quantities
+  sum(product_profit[merged_products])
+}
+
+deviation_prices <- stationary_prices
+deviation_prices[2] <- 10
+data.frame(
+  B_price = c(stationary_prices[2], deviation_prices[2]),
+  merged_profit = c(merged_profit(stationary_prices), merged_profit(deviation_prices)),
+  row.names = c("Stationary prices", "Higher B price")
+)
+```
+
+Raising B's price alone increases merged profit from 70.92 to 126.43. At a
+fixed price for A above its marginal cost, the positive cross-price
+elasticity makes A's sales and profit grow without bound as B's price rises.
+The merged firm therefore has no finite profit-maximizing price vector in
+this example, even with C still in the market.
+
+Full common ownership also has no finite price equilibrium in the translated
+CES market, for a different reason. With no outside good, a monopolist can
+raise all prices proportionally, keep the same revenue and sell fewer units
+at lower total cost. See the [Logit-to-CES example in the workflow vignette](Workflow.html#choose-the-correct-lifecycle-operation).
 
 ## Implemented models {#find-an-implemented-model}
 
