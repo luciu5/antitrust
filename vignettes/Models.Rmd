@@ -14,31 +14,86 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(antitrust)
 ```
 
-Two analysts can agree on the prices, market shares and margins observed before
-a merger and still predict different price increases. One might expect most
-customers who stop buying from A to switch to its merger partner, B. The other
-might expect them to leave the market. Even if the analysts agree about where
-those sales go, the incentive to raise A's price depends on how firms compete.
-We begin with the Bertrand pricing game to show how these assumptions enter a
-calibration, then consider how the analysis changes when firms choose quantities,
-submit bids or bargain with buyers. The [workflow vignette](Workflow.html)
-applies the Bertrand model to a three-product merger.
+Two analysts can agree on pre-merger prices, shares and margins and still
+predict different merger effects. Their demand models can disagree about
+where customers switch and how price sensitivity changes away from the
+baseline. Their conduct models can assign different incentives to firms
+that set prices, choose quantities, bargain or bid.
 
-## Choosing a model from your data
+Start with flat Logit to see how the pricing conditions identify demand
+and costs under several conduct assumptions. The worked comparison fits
+three retail games to the same observations. A separate auction example
+uses those numbers as win probabilities, conditional payments and a
+margin stated in currency units. Two optional experiments examine merger
+screens across simulated markets and compare demand shapes around a common
+baseline. The [workflow vignette](Workflow.html) introduces the fitted
+market and counterfactual API.
 
-Several models can reproduce the same baseline. Start with how firms compete
-and what the observations measure, then use the linked sections to check
-which additional restrictions the calibration requires.
+## Choosing demand and conduct from your data
 
-| What do you observe? | Which models should you consider? |
-|:--|:--|
-| Prices, unit sales and some margins for differentiated products | [Logit or nested Logit](#logit-and-nested-logit) uses quantity shares. With evidence on diversion, consider [linear or log-linear demand](#linear-and-log-linear). |
-| Prices, expenditure shares and margins | [CES or nested CES](#ces-and-nested-ces) models substitution in expenditure. [AIDS and PCAIDS](#la-aids-pcaids-and-nested-pcaids) use restrictions on how budget shares change with prices. |
-| Prices, quantity shares, the outside share and several informative margins | [Random-coefficients Logit](#blp-and-the-numerical-integration-rule) lets consumers differ in price sensitivity. The margin profile shows how well the data distinguish degrees of heterogeneity. |
-| Plant outputs and a common price in each market, with plant margins or market elasticities | [Cournot or Stackelberg](#price-setting-quantity-setting-and-an-atomistic-benchmark) suits firms that choose output. Leadership requires a reason to treat some firms as moving first. |
-| Contract win frequencies and payments, or information about negotiated prices and bargaining power | [Auctions and bargaining](#procurement-auctions-and-bargaining) distinguish the payment on a winning bid from the price a buyer and seller negotiate given their alternatives. |
+Start with what the observations measure and how firms compete. Check the
+complete pairing in the [model registry](#find-an-implemented-model) before
+selecting a calibration or simulation route.
 
-## Identification from market data
+### Demand and substitution
+
+| Demand family | Price response and substitution | Sales input |
+|:--|:--|:--|
+| [Flat Logit](#flat-logit-as-a-running-example) | Price sensitivity changes with shares. Diversion is proportional to destination shares. | Unit shares |
+| [Nested Logit](#nested-logit) | Analyst-specified nests allow stronger substitution within groups. | Unit shares and nest assignments |
+| [CES and nested CES](#ces-and-nested-ces) | Substitution is governed by expenditure weights and elasticities of substitution within and across groups. | Expenditure shares |
+| [Linear and log-linear](#linear-and-log-linear) | Constant quantity slopes or constant elasticities. Supplied diversion can distinguish individual substitutes. | Unit sales or unit shares |
+| [LA-AIDS and PCAIDS](#la-aids-pcaids-and-nested-pcaids) | Budget shares respond to log prices. Diversion restrictions or nest weights govern substitution. | Expenditure shares |
+| [Random-coefficients Logit](#blp-and-the-numerical-integration-rule) | Substitution averages across buyers who can differ in price sensitivity and product tastes. | Unit shares, including a known outside share in `s0` for observed-data BLP |
+
+### Conduct and merger incentives
+
+| Conduct | What firms choose | What changes after common ownership |
+|:--|:--|:--|
+| [Bertrand](#equilibrium-margins-and-identification) | Prices, taking rival prices as given | The merged firm recaptures profits on sales diverted to its partner. |
+| [Cournot and Stackelberg](#price-setting-quantity-setting-and-an-atomistic-benchmark) | Quantities, simultaneously or in a leader–follower game | The firm accounts for how output affects prices across its portfolio. Stackelberg also requires a leadership assignment. |
+| [Nash bargaining](#procurement-auctions-and-bargaining) | Bilateral prices | Owning a substitute can improve the seller's payoff if negotiations fail. The model uses buyer bargaining power. |
+| [Second-score and capacity auctions](#procurement-auctions-and-bargaining) | Scoring offers or bids | Common ownership can remove an independent runner-up or pool bidder capacity. Use win frequencies and payments or the reserve and capacity inputs specified by the auction. |
+| [Monopolistic competition](#equilibrium-margins-and-identification) | Prices, holding the aggregate demand index fixed | An ownership change alone leaves the pricing conditions unchanged. |
+
+## Flat Logit as a running example
+
+Logit demand is based on a discrete choice model in which each consumer is
+willing to purchase at most a single unit of one product. If the consumer can
+also decline to buy, normalize the utility of that outside option to zero.
+Writing $v_i=\delta_i+\alpha(p_i-p_0)$ for product $i$'s mean utility gives
+$s_i=\exp(v_i)/(1+\sum_j\exp(v_j))$. Its probability of purchase is also
+its quantity share. In an output market $\alpha<0$, so raising $p_i$ makes
+$i$ less attractive. In an input market the quoted price is a payment to
+suppliers and a higher payment attracts supply. Supported input models can
+admit signed payment rates.
+
+The restriction that makes flat Logit easy to calibrate also determines its
+substitution pattern. Differentiating the share expression gives
+$\partial s_j/\partial p_i=\alpha s_j(\mathbf{1}\{i=j\}-s_i)$. Hence,
+of the customers who leave $i$, a fraction $s_j/(1-s_i)$ choose $j$.
+Two alternatives with the same share attract equal numbers of these customers,
+however different their characteristics. When the outside share $s_0$ is
+known, any proposed $\alpha$ gives mean values
+$\delta_i=\log(s_i/s_0)-\alpha(p_i-p_0)$ that reproduce all the observed
+shares. The observed margins help select among those price coefficients.
+In a market with no outside good, omit the 1 from the denominator and set
+the mean value of one inside product to zero.
+
+The *quantity diversion* from product $i$ to product $j$ is the fraction of
+$i$'s lost unit sales that switch to $j$ due to a price increase in $i$.
+For a marginal price increase this fraction is
+$D^q_{ij}=-(\partial q_j/\partial p_i)/(\partial q_i/\partial p_i)$.
+Read across row $i$ of a diversion matrix to follow its departing customers.
+The diagonal is $-1$ by convention. To find the same price change in an
+elasticity matrix, read down column $i$, since row $j$ records the quantity
+that responds. Bertrand's `diversion(revenue = TRUE)` values the lost and
+gained units at prevailing prices, giving $D^{PW}_{ij}=D^q_{ij}p_j/p_i$.
+Measuring the change in revenue itself would also credit the higher price
+received on the units of $i$ still sold. The AIDS family uses a budget-share
+measure, described below.
+
+## Equilibrium margins and identification
 
 The Bertrand model assumes that firms simultaneously set their products' prices
 in order to maximize their profits. In the basic model each product has its
@@ -64,30 +119,45 @@ derivative appears in the sum. For a multiproduct firm, a price increase can
 also generate sales of its other products. Each additional sale enters the
 equation at the level margin, $p_j-c_j$, on the product the customer buys.
 
+To see how conduct changes the margin restriction, hold the flat Logit
+price coefficient $\alpha<0$ and the numerical shares fixed. Assume full
+ownership and full seller revenue retention in an output market with
+constant marginal costs. Let $S_f=\sum_{j\in f}s_j$ be firm $f$'s portfolio
+share, and let $s_0$ be the outside share. The differentiated Cournot
+expression requires $s_0>0$.
+
+| Conduct under flat Logit | Level margin $p_i-c_i$ | What determines the margin |
+|:--|:--|:--|
+| Monopolistic competition | $-1/\alpha$ | The firm takes the aggregate demand index as given. |
+| Bertrand | $-1/[\alpha(1-S_f)]$ | The firm values the demand it recaptures across its portfolio. |
+| Differentiated Cournot | $-(1+S_f/s_0)/\alpha$ | The inverse-demand derivatives measure how extra output affects the firm's existing sales. |
+| Second-score auction | $\log(1-S_f)/(\alpha S_f)$ | The conditional payment depends on the next independent offer. Here $s_i$ is a win probability from the score distribution, and the expression applies for $0<S_f<1$. |
+| Nash bargaining | See the expression below for one product. | The buyer and seller trade off gains over their disagreement payoffs. |
+
+For a single-product bargaining firm with buyer bargaining power
+$0\le\beta<1$, the level margin is
+
+$$
+p_i-c_i =
+\frac{\log(1-s_i)}
+{\alpha(1-s_i)\left[\dfrac{\beta}{1-\beta}\dfrac{s_i}{1-s_i}-\log(1-s_i)\right]}.
+$$
+
+At $\beta=0$ this is the single-product Bertrand margin. As $\beta$
+approaches one, the negotiated price approaches marginal cost. Portfolio
+bargaining also depends on ownership through the parties' alternatives.
+
 Prices and quantities alone tell us where demand passes through the observed
 market, but say little about how many customers would leave after a price
-increase. An observed proportional margin $m_i=(p_i-c_i)/p_i$ gives us
-information about that response. For example, a single-product firm earning a
-large margin would find a further price increase unprofitable only if enough
-sales were at risk. Calibration uses such restrictions to recover demand
-parameters. Given the resulting demand derivatives and baseline ownership,
+increase. In the assumed pricing game, an observed proportional margin
+$m_i=(p_i-c_i)/p_i$ gives us information about price sensitivity through
+the first derivatives of demand. Calibration uses these restrictions to
+recover demand parameters. For second-score Logit, supply the level margin
+conditional on winning. Given the resulting demand derivatives and baseline ownership,
 the pricing equations can in turn recover costs for products whose margins
 were unavailable. Enter an unobserved margin as `NA` where the constructor
 allows it. Entering zero would tell the calibration that the product was sold
 at marginal cost.
-
-The *quantity diversion* from product $i$ to product $j$ is the fraction of
-$i$'s lost unit sales that switch to $j$ due to a price increase in $i$.
-For a marginal price increase this fraction is
-$D^q_{ij}=-(\partial q_j/\partial p_i)/(\partial q_i/\partial p_i)$.
-Read across row $i$ of a diversion matrix to follow its departing customers.
-The diagonal is $-1$ by convention. To find the same price change in an
-elasticity matrix, read down column $i$, since row $j$ records the quantity
-that responds. Bertrand's `diversion(revenue = TRUE)` values the lost and
-gained units at prevailing prices, giving $D^{PW}_{ij}=D^q_{ij}p_j/p_i$.
-Measuring the change in revenue itself would also credit the higher price
-received on the units of $i$ still sold. The AIDS family uses a budget-share
-measure, described below.
 
 Choose observations in the units of the demand model. Logit shares count
 buyers, whereas CES and AIDS shares measure spending. When an outside option
@@ -180,32 +250,9 @@ package needs a fit with price levels. For large price changes, also check
 that predicted spending shares remain between zero and one.
 [@LaFrance2004; @Epstein2004]
 
-### Logit and nested Logit
+### Nested Logit
 
-Logit demand is based on a discrete choice model in which each consumer is
-willing to purchase at most a single unit of one product. If the consumer can
-also decline to buy, normalize the utility of that outside option to zero.
-Writing $v_i=\delta_i+\alpha(p_i-p_0)$ for product $i$'s mean utility gives
-$s_i=\exp(v_i)/(1+\sum_j\exp(v_j))$. Its probability of purchase is also
-its quantity share. In an output market $\alpha<0$, so raising $p_i$ makes
-$i$ less attractive. In an input market the quoted price is a payment to
-suppliers and a higher payment attracts supply. Supported input models can
-admit signed payment rates.
-
-The restriction that makes flat Logit easy to calibrate also determines its
-substitution pattern. Differentiating the share expression gives
-$\partial s_j/\partial p_i=\alpha s_j(\mathbf{1}\{i=j\}-s_i)$. Hence,
-of the customers who leave $i$, a fraction $s_j/(1-s_i)$ choose $j$.
-Two alternatives with the same share attract equal numbers of these customers,
-however different their characteristics. When the outside share $s_0$ is
-known, any proposed $\alpha$ gives mean values
-$\delta_i=\log(s_i/s_0)-\alpha(p_i-p_0)$ that reproduce all the observed
-shares. The observed margins help select among those price coefficients.
-In a market with no outside good, omit the 1 from the denominator and set
-the mean value of one inside product to zero.
-
-By construction, Logit demand assumes that diversion occurs according to
-quantity share. One way to relax this assumption is to group products into
+Nested Logit groups products into
 *nests*, with products in the same nest assumed to be closer substitutes
 than products in different nests. For example, a customer who leaves one
 brand of regular coffee may be more likely to choose another regular coffee
@@ -263,8 +310,10 @@ all inside sales, its share among potential buyers could be 40% when eight
 buyers in ten buy inside, or 20% when only four in ten do. The relative
 shares of the inside goods alone cannot distinguish the two markets.
 
-The ALM variants use additional margin information to estimate the outside
-share. Write $\tilde s_i$ for the observed inside share and $s_0$ for the
+ALM stands for Antitrust Logit Model [@Werden1994]. In `antitrust`, the
+`alm` variant marks calibrations that use additional margin information to
+estimate the outside share, including versions of other demand models.
+Write $\tilde s_i$ for the observed inside share and $s_0$ for the
 unknown fraction choosing the outside good. For a single-product firm with
 flat Logit demand, its level margin satisfies
 $m_i p_i=-1/[\alpha(1-(1-s_0)\tilde s_i)]$. One margin supplies one
@@ -574,12 +623,12 @@ translated_merger <- simulate(cournot_translation, proposal)
 With the translated demand curve, Cournot competition gives a 6.1% increase
 in A's price, compared with 3.4% when Cournot is calibrated directly.
 
-To make a procurement comparison, interpret the shares as the fractions of
-opportunities on which each product wins and the prices as payments
-conditional on winning. Product 1's observed proportional margin of .40 at a
-price of 2 becomes a conditional level margin of .80. A product's contribution
-to expected payment per opportunity then equals its conditional price times
-its win probability.
+For the procurement example, reuse the numerical inputs as auction
+observations. Shares are fractions of opportunities on which each product
+wins, and prices are payments conditional on winning. At a winning payment
+of 2, product 1's proportional margin of .40 becomes a conditional level
+margin of .80. A product's contribution to expected payment per opportunity
+equals its conditional payment times its win probability.
 
 ```{r auction-outcomes}
 auction_fit <- calibrate("logit", "auction2nd", prices = prices, shares = shares,
@@ -605,7 +654,8 @@ as before it? Compensating variation (CV) answers this question at the new
 prices and with the products that remain available. In an ordinary output
 market a positive value is the amount needed to compensate consumers for a
 loss. For Logit, let $L$ be the log of the sum of exponentiated utilities
-over the available alternatives, including the outside good when one exists.
+over the available inside products. Add 1 to the sum inside the log when
+the market includes an outside good with utility normalized to zero.
 Per-buyer compensation is $(L_{\mathrm{post}}-L_{\mathrm{pre}})/\alpha$.
 Nested Logit uses the corresponding group inclusive values. For BLP, compute
 the compensation for each consumer type using its own price coefficient
@@ -643,7 +693,9 @@ Cournot, evaluate each plant's variable costs at its output. In a capacity
 auction, sum sellers' *ex ante* surplus to measure their aggregate gain per
 procurement opportunity. To calculate a change in total surplus, subtract
 consumer compensation from the change in producer surplus after putting
-both on the same market and monetary scale.
+both on the same market and monetary scale. If a tax or tariff transfers
+revenue to a government included in the welfare measure, also add the change
+in that government's receipts.
 
 For some acquisitions there is insufficient information to simulate a new
 equilibrium, yet evidence on the merging parties' products can still inform
@@ -678,23 +730,128 @@ divides total required savings by the original cost of the affected units.
 Concentration and market definition answer two further questions. The
 Herfindahl–Hirschman Index (HHI) summarizes how sales in a proposed market
 are distributed across owners. Choose the market first, then use a common
-basis for all shares, whether units or revenue. The hypothetical monopolist
-test (`HypoMonTest()`) asks whether common control of a *candidate* set
-would make a specified price increase profitable with outsiders' actions
-held fixed.
-Because the test evaluates a fitted demand system, the candidate set can
-include only products represented in the market being tested.
-The package's 2023 option looks for a qualifying increase on any candidate
-product. Its 2010 option looks among the merging parties' products in that
-set. An increase equal to the threshold qualifies. In an input market the
-corresponding experiment considers a reduction in the payment to suppliers.
+basis for all shares, whether units or revenue. For a specified candidate
+set in the fitted market, `HypoMonTest()` checks whether the price at the
+hypothetical monopolist's optimum reaches the threshold relative to the
+baseline. With Bertrand, prices outside the set stay fixed at baseline.
+The 2023 option allows any candidate product to meet the threshold. The
+2010 option requires a qualifying product to belong to a merging party.
+With Cournot, outside plants' quantities stay fixed and the threshold
+applies to the selected market's price. The 2010 Cournot option requires
+at least one merging-party plant in the set. The candidate set can include
+only products or plants represented in the fitted market. Equality meets
+the threshold. In input markets the comparison uses a reduction in the
+payment to suppliers.
 Use `calcPriceDeltaHypoMon()` for proportional changes from positive prices
 or rates, and `calcPricesHypoMon()` for levels when a baseline rate is zero
 or negative. These calculations address the modeled price incentive within
 a broader assessment of market definition.
 
-[2010 Guidelines, section 4.1.1](https://www.justice.gov/atr/horizontal-merger-guidelines-08192010),
+[2010 Guidelines, historical comparison, section 4.1.1](https://www.justice.gov/atr/horizontal-merger-guidelines-08192010),
 [2023 Guidelines, section 4.3.A](https://www.justice.gov/atr/merger-guidelines/tools/market-definition).
+
+## Optional study of merger screens across synthetic markets
+
+A single merger cannot show how a screen behaves as market shares or costs
+vary. Generate 20 Bertrand–Logit markets with three one-product firms and
+an active reference firm. In each market, merge firms 1 and 2, keeping the
+reference firm active. Compare the change in concentration at baseline shares
+and the mean CMCR for the merging products with two simulated outcomes.
+The first outcome averages the merging products' percentage price changes.
+The second measures the cost of the original market basket at the new prices.
+
+The batch records generation or simulation errors as rejected draws. A
+solver can also return prices with a warning. Inspect those prices using the
+largest absolute first-order residual divided by the product's solved share.
+For each price, the residual adds that product's share to the change in
+portfolio profit from sales gained and lost.
+
+```{r synthetic-batch}
+post_owners <- c(1, 1, 3, 4)
+common_ownership <- outer(post_owners, post_owners, "==")
+merge_first_two <- counterfactual(ownership = c(Prod2 = 1))
+
+screen_market <- function(fit) {
+  shares_pre <- calcShares(fit)
+  result <- simulate(fit, merge_first_two)
+  shares_post <- calcShares(result, preMerger = FALSE)
+  prices_post <- calcPrices(result, preMerger = FALSE)
+  margins_post <- calcMargins(result, preMerger = FALSE, level = TRUE)
+  share_derivatives <- diag(shares_post) %*% elast(result, preMerger = FALSE) %*%
+    diag(1 / prices_post)
+  gradient <- shares_post +
+    drop(crossprod(common_ownership * share_derivatives, margins_post))
+
+  c(delta_hhi = 2 * shares_pre[[1]] * shares_pre[[2]] * 10000,
+    merging_price_pct = 100 * mean(calcPriceDelta(result)[1:2]),
+    market_price_pct = 100 * calcPriceDelta(result, market = TRUE, index = "laspeyres"),
+    cmcr_pct = mean(cmcr(result, rel = "cost")),
+    max_scaled_foc = max(abs(gradient / shares_post)))
+}
+
+batch <- simulate_markets(
+  n = 20, generator = synthetic_market, realizer = screen_market,
+  demand = "logit", supply = "bertrand", n_firms = 3, n_products = 1,
+  cost_rule = "uniform", cost_range = c(50, 100), seed = 101
+)
+print(batch)
+sim_summary <- as.data.frame(do.call(rbind, Filter(Negate(is.null), batch$markets)))
+max(sim_summary$max_scaled_foc)
+round(cor(sim_summary[c("delta_hhi", "cmcr_pct")],
+          sim_summary[c("merging_price_pct", "market_price_pct")]), 2)
+```
+
+The seeded batch completes all 20 draws. Some solves emit warnings, and
+the residual check shows how closely their prices satisfy the pricing
+conditions. In this batch, concentration changes track the market-basket
+changes more closely, while CMCR tracks the merging products' average
+price change more closely. These correlations describe the chosen market
+design and the two price measures. To study a different design, check its
+model support and rejected draws before comparing results.
+
+## Optional comparison of demand curvature around a common baseline
+
+Two demand curves can agree on prices, quantities and their local responses
+to price changes, then diverge away from that point. Holding Bertrand
+conduct and the merger fixed, translate the Logit fit into Linear and
+Log-linear demand. In this example both translations reproduce the baseline
+prices, quantities and elasticity matrix, as well as the recovered
+marginal costs. The models use different share normalizations, so compare
+baseline quantities directly. [@Crooke1999]
+
+```{r curvature-comparison}
+fit_lin <- respecify(fit_b, demand = "linear")
+fit_loglin <- respecify(fit_b, demand = "loglin")
+merger_lin <- simulate(fit_lin, proposal)
+merger_loglin <- simulate(fit_loglin, proposal)
+
+rbind(
+  Linear = c(elasticity_gap = max(abs(elast(fit_lin) - elast(fit_b))),
+             cost_gap = max(abs(calcMC(fit_lin) - calcMC(fit_b))),
+             merger_pct = 100 * calcPriceDelta(merger_lin, market = TRUE, index = "laspeyres")),
+  Logit = c(elasticity_gap = 0, cost_gap = 0,
+            merger_pct = 100 * calcPriceDelta(merger_b, market = TRUE, index = "laspeyres")),
+  Log_linear = c(elasticity_gap = max(abs(elast(fit_loglin) - elast(fit_b))),
+                 cost_gap = max(abs(calcMC(fit_loglin) - calcMC(fit_b))),
+                 merger_pct = 100 * calcPriceDelta(merger_loglin, market = TRUE, index = "laspeyres"))
+)
+```
+
+The common baseline still gives market-basket price increases of about
+11.59% for Linear, 9.34% for Logit and 50.37% for Log-linear in this
+merger. The ordering is a result for this calibration and proposal.
+For an atomistic benchmark at the original Logit parameters and costs,
+the prices $c_i-1/\alpha$ would be lower than the Bertrand baseline.
+Switching to that benchmark changes conduct.
+
+A full monopoly requires a separate existence check. In this Log-linear
+fit, raising all prices together makes revenue from some products grow
+without bound. A local solver can return prices even when no finite
+profit maximum exists. The CES translation in [Workflow](Workflow.html)
+is a separate specification comparison. It preserves baseline prices and
+quantities while changing local elasticities and recovered costs. For
+that translated CES market, full common ownership also has no finite
+price equilibrium because the fit has no outside good.
 
 ## Find an implemented model
 

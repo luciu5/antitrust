@@ -11,13 +11,13 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Suppose a package author wants to study how a merger interacts with a tariff.
-The merger and the tariff can use the same fitted demand system, but the
-tariff changes how much of each sale the seller receives. To reuse the fit
-an extension must know where the package stores demand and costs, which
-method solves an equilibrium, and which changes persist if another policy
-follows. The diagram traces a proposal from the original fit through each subsequent equilibrium.
-The [workflow vignette](Workflow.html) shows them in an applied merger analysis.
+This guide is for package authors extending `antitrust`. For example,
+`trade` can reuse a fitted demand system to study a tariff that changes
+how much of each sale a seller receives. An extension needs to know how
+the fit stores demand and costs, which method solves the equilibrium,
+and which changes persist when another policy follows. The
+[workflow vignette](Workflow.html) shows the same lifecycle in an applied
+merger analysis.
 
 ## Objects in the lifecycle
 
@@ -26,6 +26,7 @@ model_spec() + observed inputs  --calibrate()-->  AntitrustFit
 model_spec() + known parameters --specify()---->  AntitrustFit
 AntitrustFit + Counterfactual --simulate()---->  model S4 result (one step)
 AntitrustFit + multiple steps --simulate()----->  CounterfactualPath
+CounterfactualPath + Counterfactual --simulate()--> extended path
 ```
 
 `model_spec()` identifies one supported combination of demand, conduct, and
@@ -37,21 +38,23 @@ Logit and CES specifications accept `baseline = "observed"`, which binds
 the supplied prices and initialized cost state without a baseline solve.
 The default `baseline = "solve"` retains the equilibrium solve.
 
-A `Counterfactual` describes the changes to impose on that market. With one
-step, `simulate()` returns the economic model's usual S4 result, so existing
-methods for prices, quantities and welfare still apply. With a merger
-followed later by a tariff, the analyst may need results at both dates.
-A multi-step simulation returns a `CounterfactualPath` from which
+A `Counterfactual` describes the changes to impose on that market. For an
+`AntitrustFit`, a one-step `simulate()` call returns the economic model's
+usual S4 result, to which the model's price, quantity and welfare methods
+apply. A merger followed by a cost saving is a two-step example in core
+`antitrust`. A multi-step simulation returns a `CounterfactualPath` from which
 `result_at()` retrieves any step and `final_result()` retrieves the last.
 
-Between steps, `advance_market()` makes the solved market the baseline for
-the next change. This is where the owner of an acquired product, the active
-products and the effective costs need to carry forward. How a second cost
-change applies depends on the economic model. `compound_cost_shocks()`
-compounds ordinary proportional changes, while the standard second-score
-Logit auction adds changes expressed in currency per unit. To inspect what
-was calibrated, use `summary(fit)`. To inspect what happened in a particular
-scenario, call `summary()` on that step's model result.
+The core path solver carries solved state and accumulated cost changes
+into the next step. For extensions working with supported solved markets,
+`advance_market()` exposes a state-promotion helper. It can also apply
+entry or quality changes. Apply ownership, exit, costs and policy changes
+through the subsequent simulation. Quantity-dependent cost models and
+some auction classes need model-specific promotion. The helper
+`compound_cost_shocks()` combines proportional changes under the usual
+cost convention and adds changes in currency per unit for standard
+second-score Logit. Use `summary(fit)` to inspect calibration and
+`summary()` on a step's result to inspect its outcome.
 
 ## S4 relationships that affect behavior
 
@@ -122,59 +125,82 @@ Suppose an extension receives a request for Logit demand under Cournot
 competition. The row in `supportedModels()` identifies the constructor and
 the S4 class that implement that combination. The capability columns tell
 the caller whether it can fit observations, supply parameters or simulate a
-counterfactual. Look up the complete demand, conduct and variant together, since a method for Logit under one form of conduct need not exist for another.
-Scenario fields such as capacity or entry are likewise validated for the
-selected model before the solver runs.
+counterfactual. Look up demand, conduct and variant together. The chosen
+model's validation also determines whether a counterfactual field such as
+`capacity` or `entry` is available.
 
 Changing conduct on an already fitted market raises a separate question.
 Which parameters still have an economic interpretation under the new game,
-and which costs or demand parameters must be reconstructed? When a translation
-is available, `model_transition()` describes that relationship and
-`respecify()` applies it. Fitting the target model independently to the
-observations requires a new calibration.
+and which costs or demand parameters must be reconstructed?
+`model_transition(from, to)` describes the translation for a specific pair
+of registered specifications. `respecify()` applies that translation.
+Use `calibrate()` to fit the target model independently to observations.
 
-## Obligations of an extension
+```{r transition-contract}
+flat <- model_spec("logit", "bertrand")
+nested <- model_spec("logit_nests", "bertrand")
+model_transition(flat, nested)[c("required_arguments", "retain", "recompute")]
+```
 
-In the tariff example the extension can reuse demand, ownership and the
-counterfactual sequence while supplying the policy calculation that changes
-the seller's receipts. An extension that introduces a different game may
-need its own equilibrium solver and result methods as well. A subclass
-of `StructuralFit` supplies the following methods for the operations it
-supports. In particular, resuming a path requires a rule for carrying its
-own policy state from one step to the next.
+## Extension contracts
+
+A policy extension can reuse demand, ownership and the counterfactual
+sequence while supplying the calculation that changes seller receipts.
+A new game may also need an equilibrium solver and result methods.
+Implement the following contracts for the operations the extension supports.
 
 | Public contract | Responsibility of the extension |
 |:--|:--|
 | `StructuralFit` subclass | Store valid model identity, primitives, observations and diagnostics. |
-| `simulate()` | Validate the scenario, solve the extension's economics and return its documented result. |
-| `respecify()` | State which primitives are retained or reconstructed; never hide a recalibration. |
-| `validate_counterfactual()` and `simulate_steps()` | Reject unsupported fields and define how solved state persists when a path resumes. |
-| `initialize_baseline_state()` and `advance_market()` | Bind a supported supplied baseline and promote the extension's production, demand and policy state when needed. |
+| `simulate()` | Validate the scenario, solve the extension's equilibrium and return the documented result or path. |
+| `respecify()` | Apply a supported translation and document which primitives it retains or reconstructs. |
+| `validate_counterfactual()` | Reject unsupported fields for the selected fit, including before resuming a path. |
+| `simulate_steps()` | Continue a path from its last solved market and return the new results and any continuation state. |
+| `initialize_baseline_state()` | Bind a supplied baseline for fit classes that support this operation. |
 
-The [fitted-class help](https://github.com/luciu5/antitrust/blob/master/man/StructuralFit-class.Rd),
-`?simulate_steps` and `?validate_counterfactual` give the calling conventions.
-Examples of extensions include `trade` for tariffs and quotas, `vertical`
-for supply-chain bargaining, and `coordination` for price leadership,
-repeated games and strategic roles. The README links to these packages
-and the other companions.
+### Resume a counterfactual path
 
-An extension can also study the same hypothetical industry under several
-models. The public functions `fake_market()` and `realize_market()` separate
-the design of that industry from the economic assumptions used to recover an
-equilibrium. Use `synthetic_market()` to carry out both operations together.
+When creating a resumable `CounterfactualPath`, keep the original fit in
+`diagnostics$fit`. On resume, the path validates the new proposal against
+that fit and dispatches `simulate_steps(object, last_result, steps, ...)`
+on its class. Here `object` is the original fit, `last_result` is the last
+solved market and `steps` are the additional ordered changes.
 
-In observed synthetic mode, the neutral design contains product shares,
-ownership, positive marginal costs, and one proportional reference-product
-margin. It leaves prices unsolved. The model-aware adapter identifies demand
-scale and solves equilibrium prices; it rejects registered models whose
-additional curvature, capacity, or conduct state is not identified. The
-primitives design keeps its separate supplied-price contract.
+Return a list with a `results` element containing one solved object per
+new step, in order. The path appends these to its existing results.
+Additional named elements become continuation state in `diagnostics` and
+are passed by name on the next resume call. Use distinct names for
+extension-specific state and reserve `fit` for the originating fit.
+For example, `trade`'s tariff fit carries policy state in its solved
+results and returns those updated results from its `simulate_steps()` method.
+
+The README links to `trade` for tariffs and quotas, `vertical` for
+supply-chain bargaining and `coordination` for price leadership, repeated
+games and strategic roles.
+
+## Synthetic-market design and realization
+
+`fake_market()` creates a `SyntheticMarket` design. In observed mode,
+the design includes product shares, ownership, positive marginal costs
+and a proportional reference-product margin. Prices remain to be solved.
+Primitives mode follows a separate supplied-price contract.
+
+`realize_market(market, spec)` is an S3 generic that dispatches on the
+design object. The core adapter for `SyntheticMarket` uses standard
+Bertrand Logit, checks the solved prices against shares and pricing
+conditions, and returns a realized `SyntheticMarket`. The
+`synthetic_market()` convenience route creates a design and solves through
+its own model-specific routes, returning an `AntitrustFit` accepted by
+`simulate()`. Check the `observed_synthetic` capability in
+`supportedModels()` and supply any additional model-specific primitives
+required by the chosen route.
+
+## Supported interfaces
 
 Use exported functions, documented S4 classes, result generics, and their
 stated argument contracts as the integration surface. Internal registry
-helpers, promotion functions, solver state, and unnamed attributes can
-change without preserving downstream behavior. The help pages for
-`StructuralFit`, `AntitrustFit`, `simulate_steps`, and
-`validate_counterfactual` describe the callable hooks. Maintainer context
-is in the hosted
+helpers, undocumented attributes and solver internals can change.
+Use `help("StructuralFit-class")` and `help("AntitrustFit-class")` for the
+class contracts, and `?simulate_steps` and `?validate_counterfactual` for the
+callable hooks. Maintainer context is in the hosted
 [architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md).
