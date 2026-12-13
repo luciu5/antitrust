@@ -959,10 +959,10 @@ elasticity makes A's sales and profit grow without bound as B's price rises.
 The merged firm therefore has no finite profit-maximizing price vector in
 this example, even with C still in the market.
 
-Full common ownership also has no finite price equilibrium in the translated
-CES market, for a different reason. With no outside good, a monopolist can
-raise all prices proportionally, keep the same revenue and sell fewer units
-at lower total cost. See the [Logit-to-CES example in the workflow vignette](Workflow.html#choose-the-correct-lifecycle-operation).
+A CES market with positive marginal costs and no outside good also has no
+finite monopoly price equilibrium. A monopolist can raise all prices
+proportionally, keep the same revenue and sell fewer units at lower total
+cost.
 
 ## Implemented models {#find-an-implemented-model}
 

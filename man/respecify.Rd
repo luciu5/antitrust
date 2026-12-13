@@ -42,6 +42,13 @@ parameter, or may match the original demand and its derivatives only at
 the baseline. To fit the target model to observed margins, use
 \code{\link{calibrate}}. Package authors can define a \code{respecify}
 method for their own \code{StructuralFit} subclass.
+
+For Logit-to-CES translations, a zero outside price becomes one before
+converting baseline quantity shares to expenditure shares. For CES-to-Logit
+translations, an outside price of one becomes zero after converting to
+quantity shares. Other outside prices carry across as supplied. These
+conventions apply to flat and nested demand and preserve the presence of
+an outside good.
 }
 \examples{
 fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),

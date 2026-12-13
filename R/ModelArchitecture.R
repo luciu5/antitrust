@@ -1673,6 +1673,13 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
 #' the baseline. To fit the target model to observed margins, use
 #' \code{\link{calibrate}}. Package authors can define a \code{respecify}
 #' method for their own \code{StructuralFit} subclass.
+#'
+#' For Logit-to-CES translations, a zero outside price becomes one before
+#' converting baseline quantity shares to expenditure shares. For CES-to-Logit
+#' translations, an outside price of one becomes zero after converting to
+#' quantity shares. Other outside prices carry across as supplied. These
+#' conventions apply to flat and nested demand and preserve the presence of
+#' an outside good.
 #' @param object An \code{AntitrustFit} returned by \code{calibrate()} or \code{specify()}.
 #' @param demand Optional target demand-system name.
 #' @param conduct Optional target conduct name.
@@ -1756,16 +1763,17 @@ setMethod("respecify", "AntitrustFit", function(object, demand = NULL,
         )
         ## Demand translation builds a target fit through specify(), then
         ## replaces the identifying observations with the translated state.
-        ## Keep the source baseline metadata alongside that state so a target
-        ## fit remains usable by update/respecify adapters without losing
-        ## product labels, orientation, outside-good price, or start values.
+        ## Preserve the translated outside price and carry forward source
+        ## metadata used by downstream adapters.
         result <- .retain_fit_metadata(result)
         source_metadata <- fit@observed
-        for (name in c("labels", "priceOutside", "priceStart", "output",
-                       "insideSize")) {
+        for (name in c("labels", "priceStart", "output", "insideSize")) {
             if (!is.null(source_metadata[[name]])) {
                 result@observed[[name]] <- source_metadata[[name]]
             }
+        }
+        if (is.null(result@observed$priceOutside)) {
+            result@observed$priceOutside <- source_metadata$priceOutside
         }
         result@diagnostics$source <- "respecify"
         result@diagnostics$route <- "respecify"
@@ -1896,6 +1904,9 @@ setMethod("respecify", "AntitrustFit", function(object, demand = NULL,
         ownerPre = owner_pre,
         revenueRetentionPre = getRetention(fit, TRUE)
     )
+    if (target$demand %in% c("logit", "ces")) {
+        specify_args$parameters$normIndex <- fit@model@normIndex
+    }
     ## These are observed baseline quantities used to construct the target
     ## state, not identifying margins.  In particular, margins are deliberately
     ## omitted from the respecification call.

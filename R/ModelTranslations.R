@@ -317,7 +317,7 @@
         if (outside <= 0 || price_outside <= 0) {
             stop("the target nested CES model requires a positive outside-good price")
         }
-        (nest_shares / outside)^(1 / exponent)
+        (nest_shares / outside)^(1 / exponent) * price_outside^(1 - sigma)
     } else {
         reference_nest <- nest_index[reference]
         reference_raw <- prices[reference]^(1 - nest_sigma[reference]) /
@@ -333,16 +333,17 @@
     meanval
 }
 
-.translation_target_price_outside <- function(state, target, has_outside) {
+.translation_target_price_outside <- function(state, target) {
     value <- as.numeric(state$price_outside)[1]
-    if (target %in% c("ces", "ces_nests") && (!is.finite(value) || value <= 0)) {
-        ## Logit's historical default is a zero-priced outside option. CES
-        ## requires a positive outside price for its revenue normalization;
-        ## one is the existing CES normalization in that case.
+    if (state$source_demand %in% c("logit", "logit_nests") &&
+        target %in% c("ces", "ces_nests") && isTRUE(value == 0)) {
         return(1)
     }
-    if (!has_outside) return(if (is.finite(value) && value >= 0) value else 1)
-    if (!is.finite(value) || value < 0) 0 else value
+    if (state$source_demand %in% c("ces", "ces_nests") &&
+        target %in% c("logit", "logit_nests") && isTRUE(value == 1)) {
+        return(0)
+    }
+    value
 }
 
 .translation_target_args <- function(state, target, parameters,
@@ -480,24 +481,36 @@
         }
     }
 
-    shares <- if (target_demand %in% c("ces", "ces_nests")) {
-        state$revenue_shares
-    } else if (target_demand %in% c("linear", "loglin")) {
-        state$quantities / sum(state$quantities)
-    } else {
-        state$quantity_shares
-    }
-    target_has_outside <- if (target_demand %in% c("ces", "ces_nests")) {
+    target_is_ces <- target_demand %in% c("ces", "ces_nests")
+    logit_to_ces <- target_is_ces && source %in% c("logit", "logit_nests")
+    target_price_outside <- .translation_target_price_outside(state, target_demand)
+    target_has_outside <- if (target_is_ces && !logit_to_ces) {
         state$has_outside_revenue
     } else if (target_demand %in% c("linear", "loglin")) {
         FALSE
     } else {
         state$has_outside_quantity
     }
+
+    shares <- if (logit_to_ces && target_has_outside) {
+        if (target_price_outside <= 0) {
+            stop("the target CES model requires a positive outside-good price")
+        }
+        ## Value the same baseline purchases at the target outside price.
+        inside_spending <- state$prices * state$quantity_shares
+        outside_spending <- target_price_outside * (1 - sum(state$quantity_shares))
+        inside_spending / (sum(inside_spending) + outside_spending)
+    } else if (target_is_ces) {
+        state$revenue_shares
+    } else if (target_demand %in% c("linear", "loglin")) {
+        state$quantities / sum(state$quantities)
+    } else {
+        state$quantity_shares
+    }
     if (target_demand %in% c("logit", "logit_nests")) {
         alpha <- .translation_validate_alpha(alpha, state$output)
     }
-    if (target_demand %in% c("ces", "ces_nests")) {
+    if (target_is_ces) {
         gamma <- .translation_validate_gamma(gamma, state$output, shares)
     }
     ## The legacy nested-Logit constructor tests `shareInside < 1` directly,
@@ -508,11 +521,8 @@
         shares <- shares / sum(shares)
         shares[length(shares)] <- 1 - sum(shares[-length(shares)])
     }
-    target_price_outside <- .translation_target_price_outside(
-        state, target_demand, target_has_outside
-    )
     reference <- .translation_reference(state)
-    target_inside_size <- if (target_demand %in% c("ces", "ces_nests")) {
+    target_inside_size <- if (target_is_ces) {
         sum(state$revenues)
     } else {
         sum(state$quantities)
@@ -567,6 +577,9 @@
     } else {
         stop("respecify() does not have a deterministic target construction for '",
              target_demand, "'")
+    }
+    if (target_demand %in% c("logit", "logit_nests", "ces", "ces_nests")) {
+        parameters$normIndex <- if (target_has_outside) NA_integer_ else reference
     }
 
     list(

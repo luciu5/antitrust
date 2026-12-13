@@ -4,6 +4,13 @@ translation_assertions <- function(source, target, target_demand,
     target_is_ces <- target_demand %in% c("ces", "ces_nests")
     source_shares <- if (target_demand %in% c("linear", "loglin")) {
         source_quantities / sum(source_quantities)
+    } else if (target_is_ces &&
+               source@spec$demand %in% c("logit", "logit_nests") &&
+               source@model@priceOutside == 0) {
+        inside_choice_share <- sum(calcShares(source, revenue = FALSE))
+        outside_units <- sum(source_quantities) * (1 / inside_choice_share - 1)
+        inside_revenue <- calcPrices(source) * source_quantities
+        inside_revenue / (sum(inside_revenue) + outside_units)
     } else {
         calcShares(source@model, preMerger = TRUE,
                    revenue = target_is_ces)
@@ -79,14 +86,42 @@ test_that("flat Logit and CES translations require and use target primitives", {
     target <- respecify(source, demand = "ces", gamma = 2)
     translation_assertions(source, target, "ces")
     expect_s4_class(target@model, "CES")
+    expect_equal(target@model@priceOutside, 1)
+    expect_equal(target@observed$priceOutside, 1)
+    expect_equal(as.numeric(calcShares(target)), as.numeric(calcShares(source)))
     expect_equal(target@parameters$gamma, 2, tolerance = 0)
     expect_false(isTRUE(all.equal(source@model@mcPre, target@model@mcPre)))
 
     reverse <- respecify(target, demand = "logit", alpha = -1.5)
     translation_assertions(target, reverse, "logit")
     expect_s4_class(reverse@model, "Logit")
+    expect_equal(reverse@model@priceOutside, 0)
+    expect_equal(reverse@observed$priceOutside, 0)
+    expect_equal(as.numeric(calcShares(reverse)), as.numeric(calcShares(source)))
     expect_equal(reverse@parameters$alpha, -1.5, tolerance = 0)
     expect_equal(source@parameters, source_parameters, tolerance = 0)
+})
+
+test_that("translation keeps the outside option when an inside mean value equals its reference", {
+    logit_source <- specify(
+        "logit", "bertrand", prices = rep(1, 3), ownerPre = 1:3,
+        parameters = list(alpha = -1, meanval = rep(1, 3)), insideSize = 100
+    )
+    ces_target <- respecify(logit_source, demand = "ces", gamma = 2)
+    expect_equal(as.numeric(calcShares(ces_target)), rep(.25, 3))
+
+    ces_source <- specify(
+        "ces", "bertrand", prices = rep(1, 3), ownerPre = 1:3,
+        parameters = list(gamma = 2, meanval = rep(.5, 3), shareInside = .6),
+        insideSize = 100
+    )
+    source_shares <- calcShares(ces_source)
+    alpha <- log(source_shares[1] / (1 - sum(source_shares)))
+    logit_target <- respecify(ces_source, demand = "logit", alpha = alpha)
+    expect_equal(as.numeric(calcShares(logit_target)), rep(.2, 3))
+
+    cournot_target <- respecify(logit_target, conduct = "cournot")
+    expect_equal(as.numeric(calcShares(cournot_target)), rep(.2, 3))
 })
 
 test_that("demand translations retain bargaining primitives", {
@@ -209,6 +244,30 @@ test_that("nested Logit/CES translations preserve nests and derive curvature", {
     expect_equal(unname(logit_target@parameters$sigma),
                  unname((1 - 2) / (1 - ces_target@parameters$sigma)),
                  tolerance = 1e-12)
+})
+
+test_that("nested translations preserve outside substitution and nondefault prices", {
+    for (outside_price in c(0, .7)) {
+        source <- specify(
+            "logit_nests", "bertrand", prices = c(1.8, 2, 2.2, 2.5),
+            shares = c(.25, .20, .20, .15), ownerPre = c("A", "B", "C", "D"),
+            parameters = list(alpha = -1.5, meanval = c(2.4, 2.3, 2.4, 2.5),
+                              sigma = c(.7, .8)),
+            nests = c("N1", "N1", "N2", "N2"), insideSize = 100,
+            priceOutside = outside_price
+        )
+        expect_equal(source@model@priceOutside, outside_price)
+        target <- respecify(source, demand = "ces_nests", gamma = 2)
+        translation_assertions(source, target, "ces_nests")
+        expected_ces_price <- if (outside_price == 0) 1 else outside_price
+        expect_equal(target@model@priceOutside, expected_ces_price)
+        expect_equal(as.numeric(calcShares(target)), as.numeric(calcShares(source)))
+
+        reverse <- respecify(target, demand = "logit_nests", alpha = -1.5)
+        translation_assertions(target, reverse, "logit_nests")
+        expect_equal(reverse@model@priceOutside, outside_price)
+        expect_equal(as.numeric(calcShares(reverse)), as.numeric(calcShares(source)))
+    }
 })
 
 test_that("flat-to-nested transitions require all new structural primitives", {

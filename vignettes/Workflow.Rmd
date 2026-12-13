@@ -319,11 +319,11 @@ summary(path)
 calcPrices(path)
 ```
 
-As costs, ownership and the product set carry forward, `summary(path)` reports
-`cv` and `ps_change` relative to the immediately preceding equilibrium. The
-saving step's CV of −2.04 is a consumer gain relative to the merger alone.
-After both steps, consumers still require 17.73 in compensation relative to
-the original market.
+`summary(path)` reports consumer compensation (`cv`) and the change in
+producer surplus (`ps_change`) at each step relative to the preceding
+equilibrium. The saving reduces required compensation by 2.04 relative to
+the merger alone. Relative to the original market, consumers require 17.73
+after the saving and before entry, and 15.98 after entry.
 
 In `calcPrices(path)`, column `0` shows the starting prices. The first two steps have
 no price for E1 because it has yet to enter. `result_at(path, "Entry")`
@@ -380,12 +380,19 @@ data.frame(product = products,
            row.names = NULL)
 ```
 
-Both fits reproduce the baseline prices and sales shown in the table.
-The translation retains ownership, changes the local elasticities and
-recovers marginal costs consistent with CES demand. A's and B's prices
-rise by 11.4% and 15.6% under Logit, and by 42.6% and 54.7% under CES
-with `gamma = 2`. Use `summary(ces_fit)$diagnostics$translation` to see
-which parts of the baseline carry across.
+Both fits reproduce the baseline prices and unit sales shown in the table
+and retain the same ownership. The translation also preserves the outside
+option's 20% share of baseline units. It converts Logit's zero outside price
+to the CES reference price of one before computing expenditure shares. The
+outside option then accounts for 10.3% of baseline expenditure. In the reverse
+direction, a CES outside price of one becomes zero after computing quantity
+shares. Other outside prices carry across as supplied.
+
+A's and B's prices rise by 11.4% and 15.6% under Logit, and by 31.1% and
+40.3% under CES with `gamma = 2`. The translation changes the demand
+response to prices and recovers marginal costs consistent with CES. Use
+`summary(ces_fit)$diagnostics$translation` to see which parts of the baseline
+carry across.
 
 To find out whether the *observed margins* support CES, fit CES to those
 observations with `calibrate()`. A translated fit has no CES calibration
@@ -484,7 +491,7 @@ to the fitted workflow when updating a script.
 | New observed moments or a new model | Use `update()` to recalibrate the existing specification. Use `calibrate()` to fit a different model from observations or `respecify()` for a registered translation. |
 | `antitrust::vertical.barg()` | Use `vertical::vertical.barg()` for supply-chain bargaining. [vertical package](https://github.com/luciu5/vertical) |
 | Grim-trigger calculations | Use `coordination::calcProducerSurplusGrimTrigger()` to assess the sustainability of coordination. [coordination package](https://github.com/luciu5/coordination) |
-| `antitrust::antitrust_shiny()` | Launch the interactive app with `competitiontoolbox::ct_shiny()`. [competitiontoolbox package](https://github.com/luciu5/competitiontoolbox) |
+| `antitrust::antitrust_shiny()` | Follow the [competitiontoolbox installation instructions](https://github.com/luciu5/competitiontoolbox#installation), then launch the app with `competitiontoolbox::ct_shiny()`. |
 
 When porting `mcDelta`, check the units in the model's help page. Standard
 second-score Logit uses additive cost changes, and legacy `mcDelta` in a

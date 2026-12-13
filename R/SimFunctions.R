@@ -454,7 +454,10 @@ shares = NULL,
     if (length(demand.param$meanval) != nprods || any(is.na(demand.param$meanval))) {
       stop("'meanval' must be a length-k vector of product mean valuations. NAs not allowed.")
     }
-    if (all(demand.param$meanval != 0)) {
+    if ("normIndex" %in% names(demand.param)) {
+      normIndex <- demand.param$normIndex
+      demand.param$normIndex <- NULL
+    } else if (all(demand.param$meanval != 0)) {
       normIndex <- NA_integer_
       if (!sharesProvided) {
         shares <- rep(1 / (nprods + 1), nprods)
@@ -531,7 +534,11 @@ shares = NULL,
       shareInside <- 1
       demand.param$alpha <- NULL
     }
-    normIndex <- which(demand.param$meanval == 1)[1]
+    normIndex <- if ("normIndex" %in% names(demand.param)) {
+      index <- demand.param$normIndex
+      demand.param$normIndex <- NULL
+      index
+    } else which(demand.param$meanval == 1)[1]
     if (is.na(normIndex)) {
       normIndex <- NA_integer_
       if (!sharesProvided) {
@@ -685,6 +692,7 @@ shares = NULL,
       normIndex = normIndex,
       parmsStart = c(demand.param$gamma, parmsStartSigma),
       priceStart = priceStart,
+      priceOutside = priceOutside,
       constraint = constraint,
       shareInside = shareInside, labels = labels
     )
@@ -701,6 +709,7 @@ shares = NULL,
       normIndex = normIndex,
       parmsStart = c(demand.param$alpha, parmsStartSigma),
       priceStart = priceStart,
+      priceOutside = priceOutside,
       constraint = constraint,
       shareInside = shareInside, labels = labels
     )
