@@ -27,7 +27,7 @@ about a different set of mergers than choosing two firms at random.
 
 Work through [one merger](Workflow.html) first. This guide assumes you
 can read a short R function and work with a data frame. Run the code in
-order. The first experiment varies shares and costs. Later experiments
+order. We draw 60 markets at each premerger firm count from three to six. Later experiments
 reuse those draws to change conduct, demand, participation and costs,
 then compare merger screens. The last section gives exercises for
 designing your own study.
@@ -53,7 +53,7 @@ draw_market <- function(seed, firms = 4) {
               cost_rule = "uniform", cost_range = c(60, 90),
               reference_margin = .25)
 }
-d <- draw_market(seed = 154)
+d <- draw_market(seed = 154, firms = 4)
 round(cbind(share_among_buyers = d$shares, cost = d$costs), 3)
 ```
 
@@ -228,41 +228,60 @@ count_warnings <- function(fun) {
 
 `simulate_markets()` passes a seed to the generator for each draw.
 The realizer receives the resulting design and returns a row.
-We make one attempt per draw, the default. Keeping the seed alongside
-each successful result lets us return to an interesting market.
+At each firm count we run all five scenarios on each of 60 draws.
+The reference firm counts as a player, so a merger in a three-firm market leaves
+two independent owners. We draw a fresh set of markets at each size.
+We retain the same seed range for the four-firm group as in the opening
+example and use separate ranges for the other groups.
 
 ```{r run-batch}
 reps <- 60
-batch <- simulate_markets(n = reps, generator = draw_market,
-                          realizer = count_warnings(run_draw), seed = 101)
-print(batch)
-collect <- function(batch) {
-  ok <- !vapply(batch$markets, is.null, logical(1))
-  if (!any(ok)) stop("All draws failed. Inspect batch$diagnostics$rejection_reasons")
-  data.frame(seed = batch$seeds[ok], do.call(rbind, batch$markets[ok]))
+counts <- 3:6
+base_seeds <- c(3000, 101, 5000, 6000)
+run_group <- function(k, seed) {
+  simulate_markets(n = reps, generator = draw_market, firms = k,
+                   realizer = count_warnings(run_draw), seed = seed)
 }
-x <- collect(batch)
+batches <- Map(run_group, counts, base_seeds)
+collect <- function(b, k) {
+  ok <- !vapply(b$markets, is.null, logical(1))
+  if (!any(ok)) stop("All draws failed for ", k, " firms")
+  data.frame(firms = k, seed = b$seeds[ok], do.call(rbind, b$markets[ok]))
+}
+groups <- Map(collect, batches, counts)
+names(groups) <- paste(counts, "firms")
+x <- do.call(rbind, unname(groups))
 ```
+
+### Audit the draws
+
+We make one attempt per draw. The warning count covers accepted rows
+and can include several warnings per market. Check each group before
+pooling. A group with more failures would contribute fewer observations.
 
 ```{r batch-audit}
-c(accepted = nrow(x), solver_warnings = sum(x$warnings),
-  largest_gap = max(x$Gap))
-failed <- which(vapply(batch$markets, is.null, logical(1)))
-if (length(failed)) {
-  print(table(unlist(batch$diagnostics$rejection_reasons)))
-  print(batch$seeds[failed])
+by_size <- function(fun) do.call(rbind, lapply(groups, fun))
+by_size(function(a) c(accepted = nrow(a), rejected = reps - nrow(a),
+                      warnings = sum(a$warnings), max_gap = max(a$Gap)))
+for (i in seq_along(batches)) {
+  b <- batches[[i]]
+  failed <- which(vapply(b$markets, is.null, logical(1)))
+  if (length(failed)) {
+    print(data.frame(firms = counts[i], seed = b$seeds[failed],
+                     reason = unlist(b$diagnostics$rejection_reasons[failed])))
+  }
 }
 ```
 
-The warning count covers accepted rows and can include several warnings
-per market. To inspect a failure, run
-`run_draw(draw_market(batch$seeds[failed[1]]))` when `failed` is nonempty.
-If failures concentrate in markets with large merging firms, summaries
-of successful draws can understate the effects in the intended sample.
+To investigate a failure, supply both the seed and firm count to
+`draw_market()` and pass the design to `run_draw()`. If failures
+concentrate in markets with large merging firms, summaries of
+successful draws can understate the effects in the intended sample.
 
 ### When does a saving protect consumers?
 
 ```{r welfare-count}
+different <- (x$Saving > 0) != (x$Harm > 0)
 table(mean_price_up = x$Saving > 0, consumers_lose = x$Harm > 0)
 ```
 
@@ -271,7 +290,6 @@ blue <- "#225D81"
 red <- "#AD492D"
 teal <- "#177469"
 par(mar = c(4.1, 4.2, .6, .5), las = 1)
-different <- (x$Saving > 0) != (x$Harm > 0)
 plot(x$Saving, x$Harm, type = "n", xlab = "Mean price change for the merging products (%)",
      ylab = "Compensation per potential buyer")
 abline(h = 0, v = 0, col = "grey60", lty = 2)
@@ -288,20 +306,27 @@ if (154 %in% x$seed) {
 In `r sum(different)` of `r nrow(x)` markets, the average price change
 and compensation have opposite signs. Each point in the lower right
 is another version of the opening puzzle. To see which products drive
-a result, look up its seed and repeat the first example.
+a result, recover the draw using both columns that identify the market.
 
 ```{r replay}
-head(x[which(different), c("seed", "Saving", "Harm")], 4)
+head(x[different, c("firms", "seed", "Saving", "Harm")], 4)
+if (any(different)) {
+  i <- which(different)[1]
+  example_design <- draw_market(x$seed[i], firms = x$firms[i])
+  round(calcPriceDelta(simulate(fit_market(example_design), saving)) * 100, 2)
+}
 ```
 
-How precisely have we estimated the frequency of disagreement? Each
-market gives a yes or no answer. For independent draws, the estimated
-standard error of the fraction is $\sqrt{p(1-p)/n}$, where $p$ is the
-sample fraction and $n$ is the number of accepted markets.
+How precisely have we estimated the frequency of disagreement? Within
+each group the estimated standard error is $\sqrt{p(1-p)/n}$, where
+$p$ is the fraction of disagreements and $n$ is the number of accepted
+markets in that group.
 
 ```{r precision}
-p <- mean(different)
-round(100 * c(percent = p, se_in_percentage_points = sqrt(p * (1 - p) / nrow(x))), 1)
+by_size(function(a) {
+  p <- mean((a$Saving > 0) != (a$Harm > 0))
+  round(100 * c(percent = p, se_in_points = sqrt(p * (1 - p) / nrow(a))), 1)
+})
 ```
 
 At this sample size, differences of a few percentage points between
@@ -311,9 +336,12 @@ describes only markets generated under the assumptions we chose.
 
 ## Compare demand, conduct and participation
 
+Each cell gives the median across markets of the two merging products'
+mean percentage price change.
+
 ```{r paired-summary}
 effects <- x[c("Bertrand", "Cournot", "CES", "Outside", "Saving")]
-round(sapply(effects, quantile, probs = c(.25, .50, .75)), 2)
+round(by_size(function(a) sapply(a[names(effects)], median)), 2)
 ```
 
 Medians can be close even when predictions differ widely for the
@@ -341,9 +369,11 @@ take the median of the **paired differences**. Subtracting the two
 column medians can compare different deals.
 
 ```{r paired-differences}
-round(c(conduct = median(x$Cournot - x$Bertrand),
-        demand = median(x$CES - x$Bertrand),
-        participation = median(x$Outside - x$Bertrand)), 2)
+round(by_size(function(a) {
+  c(conduct = median(a$Cournot - a$Bertrand),
+    demand = median(a$CES - a$Bertrand),
+    participation = median(a$Outside - a$Bertrand))
+}), 2)
 ```
 
 These differences are in percentage points. When more consumers take
@@ -353,31 +383,14 @@ reference margin fixed also changes the recovered price sensitivity.
 
 ## Vary the number of competitors
 
-Repeat only the baseline calculation for three and six firms. Redrawing
-the shares changes the size of the merging firms as well as the number
-of rivals. These comparisons describe different populations of mergers.
-To study entry into one existing market, use the
+Compare the baseline Logit–Bertrand mergers across the four groups.
+Redrawing the shares changes the size of the merging firms as well as
+the number of rivals. These comparisons describe different populations
+of mergers. To study entry into one existing market, use the
 [entry counterfactual](Workflow.html#change-the-active-product-set).
 
-```{r market-size}
-structure_draw <- function(d) {
-  fit <- fit_market(d)
-  result <- simulate(fit, deal)
-  c(Bertrand = party(result), Gap = check_solution(fit, result, "Bertrand"))
-}
-by_size <- function(k) {
-  b <- simulate_markets(n = reps, generator = draw_market, firms = k,
-                        realizer = count_warnings(structure_draw), seed = 1000 * k)
-  print(b)
-  collect(b)
-}
-small <- by_size(3)
-large <- by_size(6)
-```
-
-```{r sizes, fig.alt="Box plots compare merging product price changes for three, four and six active firms. The distributions overlap."}
-sizes <- list("3 firms" = small$Bertrand, "4 firms" = x$Bertrand,
-              "6 firms" = large$Bertrand)
+```{r sizes, fig.alt="Price changes for the merging products in markets with three to six active firms. The distributions overlap."}
+sizes <- lapply(groups, function(a) a$Bertrand)
 par(mar = c(2.5, 4, .5, .5), las = 1)
 boxplot(sizes, col = "#D5E8F1", border = "#225D81",
         ylab = "Mean merger price change (%)", outline = FALSE, ylim = range(sizes))
@@ -394,7 +407,7 @@ reference firm each time.
 
 ## Compare merger screens {#screens}
 
-Return to the four-firm Logit–Bertrand mergers without savings.
+Use the Logit–Bertrand mergers without savings at each firm count.
 Which screen best tracks the price changes that matter for your question?
 
 - **HHI** measures premerger concentration using shares among active buyers.
@@ -407,10 +420,44 @@ Which screen best tracks the price changes that matter for your question?
 - The **compensating marginal cost reduction** (CMCR) screen averages the two percentage cost reductions that would
   jointly keep prices at their original levels.
 
+The pooled correlations reflect differences both within and across
+groups. For example, a screen might distinguish three-firm markets
+from six-firm markets while doing little to rank mergers among markets
+with the same number of firms. Check both comparisons.
+
 ```{r screen-correlations}
-screens <- x[c("HHI", "Delta", "GUPPI", "CMCR")]
-round(cor(screens, x[c("Bertrand", "Basket")]), 3)
+compare <- function(a) {
+  screens <- a[c("HHI", "Delta", "GUPPI", "CMCR")]
+  cor(screens, a[c("Bertrand", "Basket")])
+}
+round(compare(x), 3)
+round(by_size(function(a) compare(a)[, "Bertrand"]), 3)
+round(by_size(function(a) compare(a)[, "Basket"]), 3)
 ```
+
+Look at HHI in the basket column. Its pooled correlation is positive,
+yet the correlation is negative within each firm count in this run.
+Markets with fewer firms tend to have both a higher HHI and a larger
+basket price increase. Within a group a high HHI can reflect a large
+rival outside the merging pair. The pooled association alone would
+miss that distinction.
+
+GUPPI tracks the mean percentage price change closely at every firm
+count. But a high correlation can coexist with systematic overprediction.
+If we use the average GUPPI as a price forecast, how far off is it?
+
+```{r guppi-gap}
+round(by_size(function(a) {
+  gap <- a$GUPPI - a$Bertrand
+  c(mean_gap_pp = mean(gap), mean_absolute_gap_pp = mean(abs(gap)))
+}), 2)
+```
+
+The gap is in percentage points. The average overshoot is largest
+in three-firm markets. These results apply to single-product firms
+under flat Logit demand and Bertrand pricing, with both diversion and
+margins known exactly. Both the screen and the outcome weight the two
+products equally.
 
 ```{r screen-plots, echo=FALSE, fig.height=3.4, fig.alt="The same change in concentration is plotted against two outcomes. It tracks the change in basket cost more closely than the simple mean price change."}
 par(mfrow = c(1, 2), mar = c(2.2, 2.6, 2, .6), oma = c(2, 2, 0, 0),
@@ -453,19 +500,23 @@ draw, the batch retains that reason and the seed so we can audit the
 selection rule.
 
 ```{r exclusions}
-eligible <- function(seed) {
-  d <- draw_market(seed)
+eligible <- function(seed, firms) {
+  d <- draw_market(seed, firms)
   if (min(d$shares[1:2]) < .05) stop("Below the party share threshold")
   d
 }
-selected <- simulate_markets(n = reps, generator = eligible, seed = 101)
-print(selected)
-table(unlist(selected$diagnostics$rejection_reasons))
+excluded <- function(k, seed) {
+  b <- simulate_markets(n = reps, generator = eligible, firms = k, seed = seed)
+  c(firms = k, below_threshold = sum(unlist(b$diagnostics$rejection_reasons) ==
+                                      "Below the party share threshold"),
+    rejected = b$diagnostics$n_rejected)
+}
+do.call(rbind, Map(excluded, counts, base_seeds))
 ```
 
 This last call generates designs only. To solve the eligible markets,
 supply `realizer = count_warnings(run_draw)`. For an exact comparison
-with the original run, match accepted rows by seed. Increasing
+with the original run, match accepted rows by firm count and seed. Increasing
 `max_attempts` would replace excluded draws and change that match.
 
 ### Further reading
