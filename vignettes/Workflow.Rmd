@@ -482,6 +482,25 @@ If the file covers several independent markets, repeat the calculation for
 each market with its own denominator. For partial ownership, align both
 axes of the ownership matrix to the product order used for prices and shares.
 
+### From sales data to a multiproduct merger
+
+In the `beer` data, Miller owns two brands before the merger. The proposed
+transaction puts Bud and Old Style under common ownership. The unit shares
+already sum to one, so this example treats all buyers as choosing a beer.
+
+```{r beer-market}
+beer_fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
+beer_deal <- simulate(beer_fit, counterfactual(ownership = beer$ownerPost))
+data.frame(brand = beer$product, before = beer$ownerPre, after = beer$ownerPost,
+           price_change_pct = round(100 * calcPriceDelta(beer_deal), 2))
+```
+
+Bud's price rises by about 6.6% and Old Style's by 3.2%. Under Logit,
+a larger fraction of buyers leaving Bud switch to Old Style than the
+reverse. The merged owner now earns a margin on those diverted sales.
+See `?beer` for the distinction between unit and revenue shares.
+
 ### Units and conventions
 
 The table gives the usual inputs for an output market. A proportional

@@ -28,3 +28,4 @@
 
 ^\.scratch$
 ^_pkgdown\.yml$
+^data-raw$

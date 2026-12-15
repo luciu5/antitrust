@@ -85,7 +85,7 @@
 #' a child class of \code{\linkS4class{Logit}}. \code{auction2nd.logit.nests} returns an instance of \code{\linkS4class{Auction2ndLogitNests}}.
 #' \code{auction2nd.logit.alm} returns an instance of \code{\linkS4class{Auction2ndLogitALM}}.
 #'
-#' @seealso \code{\link{logit}}, \code{\link{ces}},
+#' @seealso \code{\link{procurement}}, \code{\link{logit}}, \code{\link{ces}},
 #'   \code{\link{auction2nd.cap}}, \code{\link{calcPrices}},
 #'   \code{\link{calcMargins}}, \code{\link{calibrate}}, \code{\link{simulate}}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}

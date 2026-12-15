@@ -268,19 +268,14 @@ setMethod(
 #'   margins distinguish different dispersions. If demographic or
 #'   characteristic heterogeneity is known, supply it through
 #'   \code{\link{specify}}.
-#' @seealso \code{\link{supportedModels}}, \code{\link{simulate}},
+#' @seealso \code{\link{beer}}, \code{\link{supportedModels}}, \code{\link{simulate}},
 #'   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
 #'   \code{\link{calcDiagnostics}}
 #' @examples
-#' # Products 1 and 2 share an owner and therefore share a level markup.
-#' prices <- c(2, 2.4, 2.1, 2.5)
-#' shares <- c(.24, .16, .23, .17)
-#' firm_share <- c(.40, .40, .23, .17)
-#' margins <- 1 / (3 * prices * (1 - firm_share))
-#' fit <- calibrate("logit", "bertrand", prices = prices, shares = shares,
-#'   margins = margins, ownerPre = c("A", "A", "B", "C"), insideSize = 80)
-#' calcMC(fit)
-#' coef(fit)$alpha
+#' fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+#'   shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
+#' # A common price coefficient need not reproduce every supplied margin.
+#' cbind(supplied = beer$margins, fitted = calcMargins(fit))
 #' @export
 calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
                       margins = NULL,
@@ -589,7 +584,7 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #' @details Match the model to a row where \code{specify} is TRUE in
 #'   \code{\link{supportedModels}}. The model-specific inputs section
 #'   links to family help for parameters and restrictions.
-#' @seealso \code{\link{supportedModels}}, \code{\link{sim}},
+#' @seealso \code{\link{pnb}}, \code{\link{supportedModels}}, \code{\link{sim}},
 #'   \code{\link{calibrate}}, \code{\link{simulate}},
 #'   \code{\link{calcBLPintegration}}
 #' @examples
@@ -1619,11 +1614,11 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
 #' @return A newly calibrated \code{AntitrustFit}, or a call when \code{evaluate} is
 #'   \code{FALSE}.
 #' @examples
-#' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-#'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-#'   ownerPre = c("A", "B", "C"), insideSize = 100)
-#' revised <- update(fit, margins = c(.38, .35, .30))
-#' coef(revised)$alpha
+#' fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+#'   shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
+#' # Refit without the two residual categories' margins. Keep their sales.
+#' revised <- update(fit, margins = replace(beer$margins, 5:6, NA_real_))
+#' c(full = coef(fit)$alpha, partial = coef(revised)$alpha)
 #' @export
 #' @exportS3Method stats::update AntitrustFit
 update.AntitrustFit <- function(object, ..., evaluate = TRUE) {

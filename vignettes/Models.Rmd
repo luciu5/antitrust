@@ -697,6 +697,29 @@ distribution puts on positive price coefficients in an output market.
 An identical-ownership warning at calibration refers to the unchanged
 baseline owners. The profile itself varies the demand parameters.
 
+### Deposit rates in the Philadelphia National Bank example
+
+What if firms compete to *buy* an input? Banks pay depositors for funds.
+The historical `pnb` example supplies rates and deposit shares for 38 banks.
+The shares leave about 46% for the outside option. With no observed margins
+in this example, use `specify()` and assume two equally common depositor
+types with rate coefficients of 0.7 and 1.3. A higher rate attracts deposits
+for both types.
+
+```{r pnb-rates}
+banks <- with(pnb, specify("blp", "bertrand", prices = prices,
+  shares = shares, ownerPre = ownerPre, labels = product, output = FALSE,
+  parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
+  integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
+deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
+100 * calcPriceDelta(deal, levels = TRUE)[2:3]
+```
+
+The merging banks pay about 9 and 14 basis points less under these
+assumptions. The rates are in percentage points, so multiplying the
+level changes by 100 gives basis points. Both decreases hurt depositors
+who stay with those banks. See `?pnb` for the source and units.
+
 ## Competitive conduct
 
 ### Bertrand, Cournot, Stackelberg and monopolistic competition {#price-setting-quantity-setting-and-an-atomistic-benchmark}
@@ -799,16 +822,26 @@ The CES auction constructors take proportional margins and proportional cost
 changes. Observed-data BLP auction calibration also uses proportional
 margins. [@asker2008; @miller2014]
 
-For the procurement example, reuse the numerical inputs as auction
-observations. Shares are fractions of opportunities on which each product
-wins, and prices are payments conditional on winning. At a winning payment
-of 2, product 1's proportional margin of .40 becomes a conditional level
-margin of .80.
+In Miller's four-bidder example [@miller2014], only bidder 2's cost is
+known. Its conditional margin is $154{,}000 - 101{,}000 = 53{,}000$ dollars.
+Use that margin to calibrate the model and inspect the implied costs
+before merging bidders 2 and 3.
+
+```{r auction-costs}
+auction_fit <- with(procurement, calibrate("logit", "auction2nd",
+  prices = prices, shares = shares, margins = prices - costs,
+  ownerPre = ownerPre, labels = product, normIndex = 2))
+data.frame(bidder = procurement$product, payment = procurement$prices,
+           known_cost = procurement$costs, implied_cost = calcMC(auction_fit))
+```
+
+The warning points to bidder 1. Its implied margin exceeds its entire
+winning payment. Matching bidder 2's cost closely gives us no assurance
+that the other costs are plausible. Investigate the payment data and
+model assumptions before relying on the following predictions.
 
 ```{r auction-outcomes}
-auction_fit <- calibrate("logit", "auction2nd", prices = prices, shares = shares,
-                         margins = prices * margins, ownerPre = owners, insideSize = 100)
-auction_result <- simulate(auction_fit, proposal)
+auction_result <- simulate(auction_fit, counterfactual(ownership = procurement$ownerPost))
 data.frame(
   win_pre = calcShares(auction_result, preMerger = TRUE, revenue = FALSE),
   win_post = calcShares(auction_result, preMerger = FALSE, revenue = FALSE),
@@ -822,7 +855,7 @@ c(
 ```
 
 The merger leaves each product's win probability unchanged and raises the
-payments when A or B wins. With `exAnte = TRUE`, each product's payment is
+payments when bidder 2 or 3 wins. With `exAnte = TRUE`, each product's payment is
 weighted by its win probability. Summing those contributions gives expected
 payments to suppliers per procurement opportunity.
 
@@ -865,6 +898,10 @@ the cost distribution selected.
 [@WaehrP2003]
 
 #### Nash bargaining
+
+To use the same payment and cost data from `procurement` in Logit
+bargaining, convert the known dollar margin to a proportion of the
+payment ($53/154$, about 34%) and supply an assumption about buyer power.
 
 In bilateral bargaining, the gain from reaching a deal depends on what
 each side could earn if talks failed. The buyer may turn to another product,
@@ -1081,7 +1118,7 @@ price change more closely. To study a different market design, check model
 support, rejected draws and residuals before comparing the correlations.
 
 For a larger experiment, see [Monte Carlo experiments](MonteCarlo.html).
-It uses a separate outside option, pairs competing models on the same
+It uses a separate outside option, compares cost and quality changes on the same
 draws and shows how to recover an individual market from its seed.
 
 ## Implemented models {#find-an-implemented-model}

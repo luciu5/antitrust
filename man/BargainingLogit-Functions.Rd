@@ -192,7 +192,7 @@ Miller, Nathan (2014). \dQuote{Modeling the effects of mergers in procurement}
 \emph{International Journal of Industrial Organization} , \bold{37}, pp. 201-208.
 }
 \seealso{
-\code{\link{logit}} for simulating mergers under a Nash-Bertrand pricing game with Logit demand, and \code{\link{auction2nd.logit}}
+\code{\link{procurement}}, \code{\link{logit}} for simulating mergers under a Nash-Bertrand pricing game with Logit demand, and \code{\link{auction2nd.logit}}
 for simulating mergers under a 2nd score auction with Logit demand.
 }
 \author{

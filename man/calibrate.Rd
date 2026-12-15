@@ -108,18 +108,13 @@ Choose a model with \code{\link{supportedModels}}. Its
   \code{\link{specify}}.
 }
 \examples{
-# Products 1 and 2 share an owner and therefore share a level markup.
-prices <- c(2, 2.4, 2.1, 2.5)
-shares <- c(.24, .16, .23, .17)
-firm_share <- c(.40, .40, .23, .17)
-margins <- 1 / (3 * prices * (1 - firm_share))
-fit <- calibrate("logit", "bertrand", prices = prices, shares = shares,
-  margins = margins, ownerPre = c("A", "A", "B", "C"), insideSize = 80)
-calcMC(fit)
-coef(fit)$alpha
+fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
+# A common price coefficient need not reproduce every supplied margin.
+cbind(supplied = beer$margins, fitted = calcMargins(fit))
 }
 \seealso{
-\code{\link{supportedModels}}, \code{\link{simulate}},
+\code{\link{beer}}, \code{\link{supportedModels}}, \code{\link{simulate}},
   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
   \code{\link{calcDiagnostics}}
 }

@@ -95,7 +95,7 @@ fit <- specify("logit", "bertrand", prices = c(2, 2.2, 2.5),
 coef(fit)$alpha
 }
 \seealso{
-\code{\link{supportedModels}}, \code{\link{sim}},
+\code{\link{pnb}}, \code{\link{supportedModels}}, \code{\link{sim}},
   \code{\link{calibrate}}, \code{\link{simulate}},
   \code{\link{calcBLPintegration}}
 }

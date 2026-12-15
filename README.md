@@ -80,6 +80,17 @@ result <- antitrust::logit(
 100 * antitrust::calcPriceDelta(result)
 ```
 
+## Explore the example markets
+
+After loading `library(antitrust)` in version 1.0, run any example below.
+Each help page documents the inputs and the proposed transaction.
+
+| Example | Question |
+| --- | --- |
+| `example(beer)` | Why does Bud's price rise more than Old Style's when their owners merge? |
+| `example(procurement)` | What can one supplier's known cost tell us about the other bidders? |
+| `example(pnb)` | What happens to deposit rates when two banks merge? |
+
 ## Choose a model and inspect results
 
 ```r
@@ -110,8 +121,8 @@ auctions, and bargaining where implemented.
 - [Economic models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd) explains demand and conduct,
   identification, BLP integration, and model-specific welfare and screening.
 - [Monte Carlo experiments](https://github.com/luciu5/antitrust/blob/master/vignettes/MonteCarlo.Rmd)
-  compares the same mergers under different assumptions, checks equilibrium
-  markups and shows how to reproduce an individual draw.
+  examines how market structure, cost savings and product quality affect
+  consumer welfare across simulated mergers.
 - [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd) describes fitted objects,
   sequential paths, result dispatch, and the extension interface.
 

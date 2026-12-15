@@ -111,7 +111,7 @@
 #'   versions return \code{\linkS4class{CESCournot}} and
 #'   \code{\linkS4class{CESCournotALM}}. All hold the baseline and solved
 #'   counterfactual.
-#' @seealso \code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},
+#' @seealso \code{\link{beer}}, \code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},
 #'   \code{\link{bargaining.ces}}, \code{\link{auction2nd.ces}},
 #'   \code{\link{supportedModels}}
 #' @references Anderson, S., de Palma, A. and Thisse, J.-F. (1992).

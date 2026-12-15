@@ -25,6 +25,11 @@ articles:
   - Models
   - Architecture
 reference:
+- title: Example markets
+  contents:
+  - beer
+  - procurement
+  - pnb
 - title: Package and fitted workflow
   contents:
   - antitrust-package

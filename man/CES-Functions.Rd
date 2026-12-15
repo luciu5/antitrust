@@ -281,7 +281,7 @@ Anderson, S., de Palma, A. and Thisse, J.-F. (1992).
   from trade in differentiated products. Working paper.
 }
 \seealso{
-\code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},
+\code{\link{beer}}, \code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},
   \code{\link{bargaining.ces}}, \code{\link{auction2nd.ces}},
   \code{\link{supportedModels}}
 }

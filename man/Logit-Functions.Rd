@@ -363,12 +363,8 @@ dissimilarities are one.
 }
 
 \examples{
-# Construct shares and margins for a market of independent firms.
-p <- c(2, 2.2, 2.5)
-s <- c(.25, .30, .20)
-m <- -1 / (-2.5 * p * (1 - s))
-result <- logit(p, s, m, ownerPre = c("A", "B", "C"),
-  ownerPost = c("A", "A", "C"), insideSize = 100)
+result <- with(beer, logit(prices, shares, margins, ownerPre = ownerPre,
+  ownerPost = ownerPost, labels = product))
 calcPriceDelta(result)
 diversion(result, revenue = FALSE)
 
@@ -384,6 +380,6 @@ Werden, G. and Froeb, L. (1994). The effects of mergers in
   \emph{Journal of Econometrics}, 113, 49--67.
 }
 \seealso{
-\code{\link{ces}}, \code{\link{calcMargins}}, \code{\link{diversion}},
+\code{\link{beer}}, \code{\link{ces}}, \code{\link{calcMargins}}, \code{\link{diversion}},
   \code{\link{CV}}, \code{\link{supportedModels}}, \code{\link{counterfactual}}
 }

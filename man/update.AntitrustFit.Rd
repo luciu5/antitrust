@@ -25,9 +25,9 @@ the target model's ordinary calibration routine.  It is intentionally not a
 class conversion and is available for fits created by \code{calibrate()}.
 }
 \examples{
-fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
-  shares = c(.35, .25, .20), margins = c(.40, .35, .30),
-  ownerPre = c("A", "B", "C"), insideSize = 100)
-revised <- update(fit, margins = c(.38, .35, .30))
-coef(revised)$alpha
+fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
+# Refit without the two residual categories' margins. Keep their sales.
+revised <- update(fit, margins = replace(beer$margins, 5:6, NA_real_))
+c(full = coef(fit)$alpha, partial = coef(revised)$alpha)
 }
