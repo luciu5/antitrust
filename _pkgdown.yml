@@ -77,6 +77,7 @@ reference:
 - title: Equilibrium quantities, prices and welfare
   contents:
   - Prices-Methods
+  - checkEquilibrium
   - PriceDelta-Methods
   - Output-Methods
   - Cost-Methods

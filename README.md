@@ -20,22 +20,24 @@ rendered guides and the source revision used to build them.
 
 ## Installation
 
-Install the published release from CRAN. Its help pages and direct model
-constructors are available from R.
-
-```r
-install.packages("antitrust")
-help(package = "antitrust")
-```
-
-The fitted workflow below uses `antitrust` 1.0. To install from GitHub with
-all four guides available from R, install `knitr` and `rmarkdown`, make Pandoc
-available, and request the vignettes.
+The fitted examples require **antitrust 1.0 or later**. For
+`checkEquilibrium()` and the current development version of `trade`, use
+**1.0.1 or later**. To follow this README while CRAN still has 0.99.33,
+install from GitHub in a fresh R session.
 
 ```r
 install.packages("remotes")
-remotes::install_github("luciu5/antitrust", build_vignettes = TRUE)
+remotes::install_github("luciu5/antitrust")
+packageVersion("antitrust")
 ```
+
+Read the [four rendered guides](https://luciu5.r-universe.dev/antitrust#articles)
+online and check the version shown there. To build them locally, install
+`knitr`, `bookdown`, `rmarkdown` and Pandoc, then add
+`build_vignettes = TRUE` to the GitHub call.
+
+For the published release and the direct constructor example below, use
+`install.packages("antitrust")`.
 
 If you are installing several companion packages together, the
 [shared installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)

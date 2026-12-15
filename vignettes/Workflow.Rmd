@@ -575,6 +575,7 @@ to the fitted workflow when updating a script.
 | Existing script | Reusable fitted workflow |
 |:--|:--|
 | `logit(..., ownerPre, ownerPost, mcDelta, subset)` or a similar direct constructor | Keep the constructor for a one-off result. For repeated analysis, move observations and `ownerPre` to `calibrate()`. Supply `ownerPost` as `counterfactual(ownership = ...)`, `mcDelta` as `costs`, and the selection of products to remove as `exit`. |
+| Product selection and solver starts | In `counterfactual(exit = ...)`, names identify products to remove. For a logical vector, TRUE keeps a product active. Pass starting prices to `simulate(fit, merger, priceStart = prices)`. |
 | `sim(..., supply, demand, demand.param, ownerPre, ownerPost)` | Map `supply` to `conduct` and `demand.param` to `parameters` in `specify()`, then call `simulate()`. Check `supportedModels()` for the supplied-parameter route. |
 | A series of simulations with a common original market | Repeat `simulate(fit, ...)`. To solve changes relative to prior results, use `add_step()` or resume a `CounterfactualPath`. |
 | New observed moments or a new model | Use `update()` to recalibrate the existing specification. Use `calibrate()` to fit a different model from observations or `respecify()` for a registered translation. |

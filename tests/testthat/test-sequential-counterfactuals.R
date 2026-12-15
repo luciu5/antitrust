@@ -633,7 +633,7 @@ test_that("quality resolves cleanly for nested Logit and nested CES Bertrand", {
     ))
     baseline <- fn@model@slopes$meanval[["Prod1"]]
     result <- simulate(fn, counterfactual(quality = c(Prod1 = .10)))
-    expect_equal(result@slopes$meanval[["Prod1"]], baseline * 1.10, tolerance = 1e-10)
+    expect_equal(result@slopes$meanval[["Prod1"]], baseline + fn@model@slopes$sigma[fn@model@nests[1]][[1]] * log1p(.10), tolerance = 1e-10)
     expect_lt(.foc_residual(result), 1e-6)
 
     fc <- suppressWarnings(calibrate(
@@ -656,7 +656,7 @@ test_that("quality resolves cleanly for second-score auction Logit/CES", {
     ))
     baseline <- fa@model@slopes$meanval[["Prod1"]]
     result <- simulate(fa, counterfactual(quality = c(Prod1 = .10)))
-    expect_equal(result@slopes$meanval[["Prod1"]], baseline * 1.10, tolerance = 1e-10)
+    expect_equal(result@slopes$meanval[["Prod1"]], baseline + log1p(.10), tolerance = 1e-10)
 
     fac <- suppressWarnings(calibrate(
         "ces", "auction2nd", prices = c(2, 2.2, 2.5),
@@ -677,7 +677,7 @@ test_that("quality resolves cleanly for bargaining and bargaining2nd Logit/CES",
     ))
     baseline <- fb@model@slopes$meanval[["Prod1"]]
     result <- simulate(fb, counterfactual(quality = c(Prod1 = .10)))
-    expect_equal(result@slopes$meanval[["Prod1"]], baseline * 1.10, tolerance = 1e-10)
+    expect_equal(result@slopes$meanval[["Prod1"]], baseline + log1p(.10), tolerance = 1e-10)
     expect_lt(.foc_residual(result), 1e-6)
 
     fb2 <- suppressWarnings(calibrate(
@@ -687,7 +687,7 @@ test_that("quality resolves cleanly for bargaining and bargaining2nd Logit/CES",
     ))
     baseline2 <- fb2@model@slopes$meanval[["Prod1"]]
     result2 <- simulate(fb2, counterfactual(quality = c(Prod1 = .10)))
-    expect_equal(result2@slopes$meanval[["Prod1"]], baseline2 * 1.10, tolerance = 1e-10)
+    expect_equal(result2@slopes$meanval[["Prod1"]], baseline2 + log1p(.10), tolerance = 1e-10)
 })
 
 test_that("sequential cost shocks compound multiplicatively for nested and bargaining families", {
@@ -888,7 +888,7 @@ test_that("quality is verified for LogitCap Bertrand", {
     )
     baseline <- fc@model@slopes$meanval[["Prod1"]]
     result <- simulate(fc, counterfactual(quality = c(Prod1 = .10)))
-    expect_equal(result@slopes$meanval[["Prod1"]], baseline * 1.10, tolerance = 1e-10)
+    expect_equal(result@slopes$meanval[["Prod1"]], baseline + log1p(.10), tolerance = 1e-10)
     expect_lt(.foc_residual(result), 1e-6)
 })
 
@@ -925,7 +925,7 @@ test_that("entry and quality resolve cleanly for LogitALM and CESALM", {
     ))
     baseline_l <- fit_l@model@slopes$meanval[[1]]
     result_l <- simulate(fit_l, counterfactual(quality = c(Prod1 = .1)))
-    expect_equal(result_l@slopes$meanval[[1]], baseline_l * 1.1, tolerance = 1e-10)
+    expect_equal(result_l@slopes$meanval[[1]], baseline_l + log1p(.10), tolerance = 1e-10)
 
     e1 <- entrant(label = "E1", meanval = fit_l@model@slopes$meanval[[1]] * .5, cost = 1, priceStart = 2)
     result_e1 <- simulate(fit_l, counterfactual(entry = e1))
@@ -1027,4 +1027,18 @@ test_that("quality, entry, and exit resolve cleanly for Bargaining2ndCES", {
     result_x <- simulate(fb2c, counterfactual(exit = "Prod1"))
     expect_equal(result_x@subset, c(FALSE, TRUE, TRUE))
     expect_lt(.foc_residual(result_x), 1e-6)
+})
+
+test_that("a Logit ALM quality improvement raises relative odds after removing price responses", {
+    fit <- suppressWarnings(calibrate(
+        model_spec("logit", "bertrand", "alm"), prices = c(2, 2.5, 3),
+        shares = c(.40, .35, .25), margins = c(.45, .40, .35),
+        ownerPre = LETTERS[1:3], parmsStart = c(-.5, .1)
+    ))
+    result <- simulate(fit, counterfactual(quality = c(Prod3 = .10)))
+    log_odds <- function(x) log(x[[3]] / x[[1]])
+    dp <- calcPrices(result, FALSE) - calcPrices(fit)
+    shift <- log_odds(calcShares(result, FALSE)) - log_odds(calcShares(fit))
+    expect_equal(unname(exp(shift - coef(fit)$alpha * (dp[[3]] - dp[[1]]))),
+                 1.10, tolerance = 1e-6)
 })

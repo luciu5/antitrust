@@ -55,6 +55,22 @@ selecting a calibration or simulation route.
 | [LA-AIDS and PCAIDS](#la-aids-pcaids-and-nested-pcaids) | Budget shares respond to log prices. Diversion restrictions or nest weights govern substitution. | Expenditure shares |
 | [Random-coefficients Logit](#blp-and-the-numerical-integration-rule) | Substitution averages across buyers who can differ in price sensitivity and product tastes. | Unit shares, including a known outside share in `s0` for observed-data BLP |
 
+### What anchors calibration?
+
+For the following Bertrand examples, start with prices, pre-merger ownership
+and the sales measure above. The extra information depends on which
+parameters the analyst wants to recover.
+
+| Specification | Additional information and its role |
+|:--|:--|
+| Flat Logit or CES | With a known market boundary, a usable margin can pin down price sensitivity. Additional margins let you check the fit. Use quantity shares for Logit and expenditure shares for CES. |
+| ALM with an unknown outside share | Inside shares alone leave the size of the outside option open. Use margins that provide independent information and, where supported, a market elasticity to help separate market size from price sensitivity. |
+| Nested Logit | Supply nest assignments and at least one more observed margin than the number of multi-product nests for a known outside share. Within-nest substitution must be distinguishable from substitution across nests. |
+| Observed-data BLP | Supply `s0` and at least two informative margins. The margins must provide distinct information about the level and spread of price sensitivity. |
+
+Meeting an input count alone does not guarantee identification. For example,
+two identical single-product firms can supply the same pricing equation twice.
+
 ### Conduct and merger incentives
 
 | Conduct | What firms choose | What changes after common ownership |

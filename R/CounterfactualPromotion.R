@@ -84,17 +84,6 @@ setMethod(".promote_post_to_pre", "ANY", function(model, step) {
 ## vector for this purpose, unlike entry's ownership/cost-state expansion).
 .quality_supported_classes <- c(.entry_supported_classes, "LogitBLP")
 
-## The legacy specialized Logit constructors store a positive demand index
-## in `meanval`, even though the flat Logit constructor stores utility.  Keep
-## their historical multiplicative quality convention while preserving the
-## utility shift for flat Logit and its Cournot/MonCom descendants.
-.quality_multiplicative_logit_classes <- c(
-    "LogitNests", "LogitNestsALM", "LogitCap", "LogitCapALM",
-    "Auction2ndLogit", "Auction2ndLogitALM",
-    "BargainingLogit", "Bargaining2ndLogit", "BargainingLogitALM",
-    "LogitALM", "LogitCournotALM"
-)
-
 .require_supported_transition <- function(model, supported, action) {
     if (!(class(model)[[1L]] %in% supported)) {
         stop("'", action, "' is only supported for models of exact class ",
@@ -309,23 +298,17 @@ setMethod(".apply_quality", "Logit", function(model, quality) {
         stop("'quality' references product(s) that are not active (exited or not yet entered): ",
              paste(exited, collapse = ", "))
     }
-    if (any(quality <= -1)) {
+    if (any(!is.finite(quality) | quality <= -1)) {
         stop("'quality' values must be greater than -1 for Logit demand")
     }
     meanval <- model@slopes$meanval
     idx <- match(names(quality), model@labels)
-    if (class(model)[[1L]] %in% .quality_multiplicative_logit_classes) {
-        ## These specialized legacy constructors expose a positive demand
-        ## index under the historical meanval name.
-        meanval[idx] <- meanval[idx] * (1 + quality)
-    } else {
-        ## Flat Logit mean values are utilities and are only identified up to
-        ## a normalization.  A proportional change in positive choice weight
-        ## is represented by an additive log(1 + quality) utility shift;
-        ## multiplying a possibly negative or zero utility can reverse the
-        ## intended attractiveness change.
-        meanval[idx] <- meanval[idx] + log1p(quality)
-    }
+    ## Logit stores utility, including in ALM and auction models. Shift
+    ## log choice weights, allowing for the within-nest utility scale.
+    scale <- if (methods::is(model, "LogitNests")) {
+        model@slopes$sigma[model@nests[idx]]
+    } else 1
+    meanval[idx] <- meanval[idx] + scale * log1p(quality)
     model@slopes$meanval <- meanval
     model
 })
@@ -353,7 +336,7 @@ setMethod(".apply_quality", "LogitBLP", function(model, quality) {
         stop("'quality' references product(s) that are not active (exited or not yet entered): ",
              paste(exited, collapse = ", "))
     }
-    if (any(quality <= -1)) {
+    if (any(!is.finite(quality) | quality <= -1)) {
         stop("'quality' values must be greater than -1 for Logit demand")
     }
     sigmaNest <- model@slopes$sigmaNest

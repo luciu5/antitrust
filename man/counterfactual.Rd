@@ -77,8 +77,9 @@ field instead gives proportional changes in bidder capacity.}
 \item{products}{Post-counterfactual product structure for Stackelberg models.}
 
 \item{quality}{A named vector giving the proportional change in each
-product's attractiveness. For standard flat Logit, a change of 0.05
-adds \code{log1p(0.05)} to its utility intercept. In CES it multiplies
+product's attractiveness. For flat Logit, a change of 0.05
+adds \code{log1p(0.05)} to its utility intercept. Nested Logit scales this
+shift by the within-nest dissimilarity parameter. In CES it multiplies
 the product's demand weight by 1.05.}
 
 \item{entry}{An \code{\link{entrant}} or a list of entrants, each
