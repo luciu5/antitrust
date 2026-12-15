@@ -172,9 +172,20 @@ Alongside the five price comparisons, keep consumer compensation
 after the saving and the cost change for the original basket without
 a saving. Record four screens for the merger without savings. Two use
 only shares. The other two use substitution and margin information.
-We interpret them [below](#screens).
+For GUPPI, assume that customers leaving one product choose among
+the remaining alternatives in proportion to their shares. Compute the
+index twice, using prices and margins from each Logit model. Keep the
+diversion rule fixed even when firms choose quantities. We interpret
+the screens [below](#screens).
 
 ```{r one-row}
+share_guppi <- function(fit) {
+  s <- calcShares(fit)[1:2]
+  assumed_diversion <- s[2:1] / (1 - s)
+  pressure <- assumed_diversion * calcMargins(fit, level = TRUE)[2:1]
+  100 * mean(pressure / calcPrices(fit)[1:2])
+}
+
 run_draw <- function(d) {
   fit <- fit_market(d)
   base <- simulate(fit, deal)
@@ -190,13 +201,11 @@ run_draw <- function(d) {
              check_solution(q, quantity, "Cournot"),
              check_solution(cfit, ces, "CES"),
              check_solution(high, outside, "Bertrand"))
-  D <- diversion(fit, revenue = FALSE)
-  pressure <- c(D[1, 2], D[2, 1]) * calcMargins(fit, level = TRUE)[2:1]
   c(Bertrand = party(base), Cournot = party(quantity), CES = party(ces),
     Outside = party(outside), Saving = party(cut), Harm = CV(cut),
     Basket = 100 * calcPriceDelta(base, market = TRUE, index = "laspeyres"),
     HHI = 1e4 * sum(d$shares^2), Delta = 2e4 * prod(d$shares[1:2]),
-    GUPPI = 100 * mean(pressure / calcPrices(fit)[1:2]),
+    GUPPI = share_guppi(fit), QGUPPI = share_guppi(q),
     CMCR = mean(cmcr(base, rel = "cost")), Gap = gap)
 }
 ```
@@ -480,6 +489,147 @@ move the first measure substantially while barely affecting the second.
 That distinction helps explain why the ordering of screens changes
 across columns. Correlations alone tell us little about how many harmful
 mergers a particular cutoff would miss.
+
+## What if the analyst assumes the wrong model? {#misspecification}
+
+Suppose the analyst observes premerger prices, shares and margins but
+knows little about how firms compete. For every market the analyst uses
+the same rule to estimate diversion from product $i$ to product $j$,
+
+$$
+\widehat D_{ij}=\frac{s_j}{1-s_i}, \qquad
+G_i=\widehat D_{ij}\frac{p_j-c_j}{p_i}.
+$$
+
+We compare $100(G_1+G_2)/2$ with the simulated percentage price change.
+Under Logit demand the diversion formula is exact. Switching from
+Bertrand to differentiated Cournot changes the firms' incentives even
+though the analyst still measures demand substitution correctly.
+The column `QGUPPI` uses the Cournot market's own prices and margins.
+
+Now suppose several plants produce **one homogeneous good**. Each
+premerger firm owns one plant. Firms choose quantities and face
+log-linear market demand with elasticity $-2$. A merger gives the
+combined owner control of plants 1 and 2. There is a single market
+price, so the analyst's product-switching story no longer describes
+the market. We deliberately keep the same diversion rule to see how
+well the screen works under misspecification.
+
+### Construct the homogeneous market
+
+Reuse the active firms' sales shares from each draw as plant output
+shares. They sum to one. Market demand accounts for changes in total
+purchases, so there is no separate outside firm or passive share.
+Set the premerger price and total output to 100 each. Supply the market
+elasticity and let `calibrate()` recover the plants' linear marginal
+cost schedules. This experiment preserves the merging pair and relative
+sizes. The differentiated products' costs and reference margin no
+longer apply.
+
+With demand elasticity $\eta<0$, each independent plant earns a
+proportional margin of $s_i/|\eta|$ at an interior equilibrium.
+Since all sellers receive the same price, the analyst computes
+$G_i=s_j^2/[(1-s_i)|\eta|]$. A large partner enters this formula
+twice, through its share of diverted sales and its margin.
+
+```{r loglinear-cournot}
+homogeneous <- function(seed, firms, elasticity = -2) {
+  d <- draw_market(seed, firms)
+  fit <- calibrate("loglin", "cournot", prices = 100,
+                   quantities = matrix(100 * d$shares, ncol = 1),
+                   margins = matrix(NA_real_, firms, 1),
+                   ownerPre = seq_len(firms), mktElast = elasticity)
+  owners <- seq_len(firms)
+  owners[2] <- owners[1]
+  result <- simulate(fit, counterfactual(ownership = owners))
+
+  s <- d$shares[1:2]
+  margins <- calcMargins(result, preMerger = TRUE)[1:2, 1]
+  guppi <- 100 * mean(s[2:1] / (1 - s) * margins[2:1])
+
+  q <- as.vector(calcQuantities(result, preMerger = FALSE))
+  p <- as.numeric(calcPrices(result, preMerger = FALSE))
+  S <- q / sum(q)
+  S[1:2] <- sum(S[1:2])
+  mc <- calcMC(result, preMerger = FALSE)
+  gap <- max(abs(1 + S / elasticity - mc / p))
+  baseline <- max(abs(calcQuantities(result) / 100 - d$shares),
+                  abs(calcPrices(result) / 100 - 1),
+                  abs(margins + s / elasticity))
+  stopifnot(all(q > 0), p > 0, baseline < 1e-4, gap < 1e-4)
+  c(guppi = guppi, price = unname(100 * calcPriceDelta(result)),
+    baseline = baseline, gap = gap)
+}
+h <- t(mapply(homogeneous, x$seed, x$firms))
+apply(h[, c("baseline", "gap")], 2, max)
+```
+
+The check compares each plant's marginal cost with its owner's
+marginal revenue, $p(1+S/\eta)$, where $S$ is the owner's postmerger
+share of output. We stop if the baseline or the scaled optimality
+conditions miss by more than one part in 10,000. This keeps the
+comparison on the same set of markets.
+
+### Compare association and forecast errors
+
+How closely does the screen track variation across mergers? How large
+would the error be if we read the index as a price forecast? The two
+questions can give different answers. Report the correlation and the
+mean signed error in percentage points for each model.
+
+```{r misspecification-results}
+results <- data.frame(
+  firms = x$firms, seed = x$seed,
+  Bertrand = x$Bertrand, Cournot = x$Cournot, Homogeneous = h[, "price"],
+  GB = x$GUPPI, GQ = x$QGUPPI, GH = h[, "guppi"]
+)
+assess <- function(a) {
+  score <- function(g, y) c(correlation = cor(g, y), gap_pp = mean(g - y))
+  rbind(Bertrand = score(a$GB, a$Bertrand),
+        Cournot = score(a$GQ, a$Cournot),
+        Homogeneous = score(a$GH, a$Homogeneous))
+}
+round(assess(results), 3)
+by_count <- lapply(split(results, results$firms), assess)
+round(t(sapply(by_count, function(a) a[, "correlation"])), 3)
+round(t(sapply(by_count, function(a) a[, "gap_pp"])), 2)
+```
+
+```{r guppi-plot, echo=FALSE, fig.height=3.5, fig.alt="Share-based GUPPI and price changes for three models. Points for homogeneous Cournot generally lie below the equality line."}
+par(mfrow = c(1, 3), mar = c(2.1, 2.3, 2, .4), oma = c(2, 2, 0, 0),
+    las = 1, mgp = c(1.6, .35, 0), tcl = -.2)
+bounds <- range(0, results[, 3:8])
+for (j in 1:3) {
+  g <- results[[j + 5]]
+  y <- results[[j + 2]]
+  plot(g, y, xlim = bounds, ylim = bounds, type = "n", xlab = "", ylab = "",
+       main = c("Logit, Bertrand", "Logit, Cournot", "Log-linear, Cournot")[j],
+       cex.main = .97)
+  abline(0, 1, lty = 2, col = "grey45")
+  points(g, y, pch = 16, cex = .75, col = c(blue, red, teal)[j])
+}
+mtext("Mean share-based GUPPI (%)", 1, outer = TRUE, line = .4, las = 1)
+mtext("Simulated price change (%)", 2, outer = TRUE, line = .3, las = 0)
+```
+
+Points below the diagonal indicate overprediction. Consider the
+three-firm market drawn with seed 3021. The parties produce roughly
+75% and 9% of output. For the small plant, the diversion rule assigns
+most lost sales to its much larger partner. The analyst gives that
+product's high index half the weight in the average.
+
+```{r asymmetric-merger}
+round(homogeneous(3021, 3)[c("guppi", "price")], 2)
+```
+
+The analyst obtains about 16.4% while the common price rises about
+3.0%. All buyers face that common price. The discrepancy illustrates
+how applying a differentiated-product screen to a homogeneous market
+can exaggerate predicted harm even when margins are measured accurately.
+These comparisons depend on the chosen demand elasticity and cost
+schedules. Changing from differentiated to homogeneous Cournot also
+changes the market structure, so the difference cannot be attributed
+to demand curvature alone.
 
 ## Design your own experiment
 
