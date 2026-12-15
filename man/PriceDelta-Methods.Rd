@@ -73,8 +73,7 @@ percent. For a nonpositive baseline rate, prefer level changes.}
 
 \item{party}{If TRUE, calculates (post-merger) share-weighted average of metric for merging parties. Default is FALSE.}
 
-\item{isMax}{If TRUE, uses numerical derivatives to determine if
-equilibrium price vector is a local maximum. Default is FALSE.}
+\item{isMax}{If TRUE, report that local profit curvature is unavailable for AIDS price changes. Default is FALSE.}
 
 \item{index}{If "paasche",calculates market-wide price changes using post-merger predicted shares. If  "laspeyres",
 calculates price index using pre-merger shares. Default is "paasche".}

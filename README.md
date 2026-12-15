@@ -109,6 +109,7 @@ auctions, and bargaining where implemented.
 | Supply identified structural parameters | `specify()` |
 | Refit after changing an observed input | `update()` |
 | Carry portable primitives to a registered target model | `respecify()` and `model_transition()` |
+| Check stored equilibria, including optional portfolio gradients and curvature | `checkEquilibrium(result, level = "full")` |
 | Check fitted moments and inspect counterfactual results | `calcDiagnostics()`, `calcShares()`, `elast()`, `diversion()`, `CV()`, `summary()` |
 | Construct and realize a synthetic market | `synthetic_market()`, `fake_market()`, `realize_market()` |
 | Repeat an experiment across markets | `simulate_markets()` |

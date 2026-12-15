@@ -208,6 +208,8 @@ realize_market.SyntheticMarket <- function(market, spec, alpha = NULL,
   diagnostics$foc <- unname(foc)
   diagnostics$foc_residual <- unname(foc_residual)
   diagnostics$foc_tolerance <- foc_tolerance
+  diagnostics$foc_status <- "verified"
+  diagnostics$equilibrium_check <- TRUE
   diagnostics$foc_rank <- foc_solution$rank
   diagnostics$foc_condition_number <- foc_solution$condition_number
   diagnostics$foc_condition_limit <- foc_solution$condition_limit

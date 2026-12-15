@@ -21,8 +21,7 @@
 #' @param party If TRUE, calculates (post-merger) share-weighted average of metric for merging parties. Default is FALSE.
 #' @param index If "paasche",calculates market-wide price changes using post-merger predicted shares. If  "laspeyres",
 #' calculates price index using pre-merger shares. Default is "paasche".
-#' @param isMax If TRUE, uses numerical derivatives to determine if
-#' equilibrium price vector is a local maximum. Default is FALSE.
+#' @param isMax If TRUE, report that local profit curvature is unavailable for AIDS price changes. Default is FALSE.
 #' @param subset A vector of length k where each element equals TRUE if
 #' the product indexed by that element should be included in the
 #' post-merger simulation and FALSE if it should be excluded. Default is a
@@ -230,15 +229,7 @@ setMethod(
       }
     }
 
-    if (isMax) {
-      hess <- genD(FOC, priceDelta_solution) # compute the numerical approximation of the FOC hessian at optimium
-      hess <- hess$D[, 1:hess$p]
-
-
-      if (any(eigen(hess)$values > 0)) {
-        warning("Hessian of first-order conditions is not positive definite. Price vector may not maximize profits. Consider rerunning 'calcPrices' using different starting values")
-      }
-    }
+    if (isMax) .eq_unavailable_max(object)
 
     deltaPrice <- exp(priceDelta_solution) - 1
     names(deltaPrice) <- object@labels

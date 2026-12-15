@@ -1,3 +1,9 @@
+# antitrust 1.0.1
+
+- Check stored outcomes with `checkEquilibrium()`. The full option differentiates each eligible firm's portfolio profit with rival prices fixed.
+- Correct the optional `isMax` check and report unavailable curvature for unsupported objectives.
+- Mark synthetic first-order residuals verified only when they satisfy the reported tolerance.
+
 # antitrust 1.0
 
 The fitted workflow separates market calibration from simulation. Calibrate

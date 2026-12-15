@@ -42,32 +42,7 @@ setGeneric (
 )
 
 .checkAGMax <- function(object, prices, preMerger, subset) {
-  if (length(prices) == 0 || any(!is.finite(prices))) return(invisible(NULL))
-
-  owner <- if (preMerger) object@ownerPre else object@ownerPost
-  mc <- if (preMerger) object@mcPre else object@mcPost
-  owner <- owner[subset, subset, drop = FALSE]
-  mc <- mc[subset]
-  outSign <- ifelse(object@output, 1, -1)
-
-  foc <- function(priceCand) {
-    old <- if (preMerger) object@pricePre else object@pricePost
-    old[subset] <- priceCand
-    if (preMerger) object@pricePre <- old else object@pricePost <- old
-    margin <- calcMargins(object, preMerger = preMerger, level = TRUE)[subset]
-    (priceCand - mc) - outSign * margin
-  }
-
-  hess <- try(numDeriv::genD(foc, prices[subset]), silent = TRUE)
-  if (inherits(hess, "try-error")) return(invisible(NULL))
-  hess <- hess$D[, 1:hess$p]
-  hess <- hess * (owner > 0)
-  if (any(eigen(hess, symmetric = TRUE, only.values = TRUE)$values > 0)) {
-    state <- ifelse(preMerger, "Pre-merger", "Post-merger")
-    warning("Hessian of first-order conditions is not positive definite. ",
-      state, " price vector may not maximize profits. Consider rerunning the solver using different starting values")
-  }
-  invisible(NULL)
+  .eq_warn_max(object, prices[subset], preMerger, subset)
 }
 
 ## compute margins using aggregate games method

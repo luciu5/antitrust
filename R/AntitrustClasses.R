@@ -1,7 +1,6 @@
 #' @importFrom stats constrOptim integrate median model.matrix optim optimize pnorm quantile rnorm runif weighted.mean
 #' @importFrom methods .hasSlot callNextMethod new selectMethod show validObject
 #' @importFrom BB BBoptim BBsolve
-#' @importFrom numDeriv genD
 #' @importFrom nleqslv nleqslv
 #' @importFrom SQUAREM squarem
 #' @title \dQuote{Antitrust} Classes

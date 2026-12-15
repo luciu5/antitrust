@@ -451,6 +451,10 @@ combine_counterfactuals <- function(...) {
 }
 
 .counterfactual_attach <- function(result, fit, cf) {
+    # Entry and quality change the common demand primitives. A baseline
+    # check must evaluate the original market, before those changes.
+    if (any(c("entry", "quality") %in% names(cf@steps[[1L]]@changes)))
+        attr(result, "equilibrium_baseline") <- fit@model
     attr(result, "counterfactual") <- list(
         model_spec = fit@spec,
         fields = cf

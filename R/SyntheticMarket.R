@@ -572,7 +572,7 @@
         share_residual = share_residual, foc_residual = foc_residual,
         cost_residual = cost_residual, foc_rank = solution$foc_rank,
         foc_condition_number = solution$foc_condition_number,
-        equilibrium_status = "verified", equilibrium_check = TRUE)
+        equilibrium_status = "verified", foc_tolerance = 1e-6, foc_status = "verified", equilibrium_check = TRUE)
     fit
 }
 
@@ -1036,9 +1036,10 @@
         market_ownership_residual = market_ownership_residual,
         quantity = oracle$quantity, derivative = oracle$derivative,
         foc = unname(foc), foc_residual = foc_residual, foc_tolerance = 1e-8,
-        foc_status = if (supported) "verified" else "unavailable",
+        foc_status = if (!is.finite(foc_residual)) "unavailable" else if (
+            foc_residual <= 1e-8) "verified" else "failed",
         equilibrium_check = if (supported) {
-            isTRUE(price_residual < 1e-8 && foc_residual < 1e-8 &&
+            isTRUE(price_residual < 1e-8 && foc_residual <= 1e-8 &&
                    (!identical(fit@spec$conduct, "bertrand") ||
                     (ownership_residual < 1e-8 &&
                      market_ownership_residual < 1e-8)))

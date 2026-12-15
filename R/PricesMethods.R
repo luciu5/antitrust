@@ -353,15 +353,7 @@ setMethod(
         stop("CES pricing failed to find a positive equilibrium with a small level-FOC residual")
       }
     }
-    if (isMax) {
-      hess <- genD(FOC, priceEst_solution) # compute the numerical approximation of the FOC hessian at optimium
-      hess <- hess$D[, 1:hess$p]
-      hess <- hess * (owner > 0) # 0 terms not under the control of a common owner
-      state <- ifelse(preMerger, "Pre-merger", "Post-merger")
-      if (any(eigen(hess)$values > 0)) {
-        warning("Hessian of first-order conditions is not positive definite. ", state, " price vector may not maximize profits. Consider rerunning 'calcPrices' using different starting values")
-      }
-    }
+    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
     priceEst[subset] <- priceEst_solution
 
     names(priceEst) <- object@labels
@@ -433,6 +425,7 @@ setMethod(
       }
       prices <- rep(NA_real_, n)
       prices[subset] <- exp(z)
+      if (isMax) .eq_unavailable_max(object)
     } else {
       prices <- callNextMethod(object, preMerger = preMerger,
                               isMax = isMax, subset = subset, ...)
@@ -676,15 +669,7 @@ setMethod(
     }
     priceEst[subset] <- priceEst_solution
     names(priceEst) <- object@labels
-    if (isMax) {
-      hess <- genD(FOC, priceEst_solution) # compute the numerical approximation of the FOC hessian at optimium
-      hess <- hess$D[, 1:hess$p]
-      hess <- hess * (owner > 0) # 0 terms not under the control of a common owner
-      state <- ifelse(preMerger, "Pre-merger", "Post-merger")
-      if (any(eigen(hess)$values > 0)) {
-        warning("Hessian of first-order conditions is not positive definite. ", state, " price vector may not maximize profits. Consider rerunning 'calcPrices' using different starting values")
-      }
-    }
+    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
     return(priceEst)
   }
 )
@@ -977,17 +962,7 @@ setMethod(
     }
 
 
-    if (isMax) {
-      hess <- genD(FOC, priceEst_solution) # compute the numerical approximation of the FOC hessian at optimium
-      hess <- hess$D[, 1:hess$p]
-      hess <- hess * (owner > 0) # 0 terms not under the control of a common owner
-
-      state <- ifelse(preMerger, "Pre-merger", "Post-merger")
-
-      if (any(eigen(hess)$values > 0)) {
-        warning("Hessian of first-order conditions is not positive definite. ", state, " price vector may not maximize profits. Consider rerunning 'calcPrices' using different starting values")
-      }
-    }
+    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
 
 
     priceEst[subset] <- priceEst_solution
@@ -1087,6 +1062,7 @@ setMethod(
             any(share_at(solved$x) <= 0)) next
         result <- rep(NA_real_, nprods)
         result[subset] <- solved$x
+        if (isMax) .eq_warn_max(object, solved$x, preMerger, subset)
         names(result) <- object@labels
         return(result)
       }
@@ -1181,13 +1157,7 @@ setMethod(
     }
 
     # 5 Optional Hessian check for maximization
-    if (isMax) {
-      hess <- numDeriv::jacobian(FOC, priceEst_solution)
-      hess <- hess * (owner[subset, subset] > 0)
-      if (any(eigen(hess)$values > 0)) {
-        warning("Hessian not positive definite at solution.")
-      }
-    }
+    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
 
     # 6 Return final prices
     result <- rep(NA, nprods)

@@ -1,7 +1,7 @@
 Package: antitrust
 Type: Package
 Title: Tools for Antitrust Practitioners
-Version: 1.0
+Version: 1.0.1
 Date: 2026-12-09
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+antitrustr@gmail.com",
                   role = c("aut", "cre")),
@@ -49,6 +49,7 @@ Collate:
     'CMCRMethods.R'
     'CVMethods.R'
     'DiagnosticsMethods.R'
+    'Equilibrium.R'
     'AIDSFunctions.R'
     'AggregateGamesMethods.R'
     'Antitrust_Shiny.R'

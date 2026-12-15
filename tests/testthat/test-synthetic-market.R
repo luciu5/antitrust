@@ -67,6 +67,9 @@ test_that("each implemented conduct reproduces shares, costs, and native FOCs", 
             n_firms = 2, n_products = 2, shares = s, costs = costs,
             reference_margin = margin, seed = 20)
         market <- fit@diagnostics$synthetic_market
+        checks <- checkEquilibrium(fit)
+        expect_true(all(checks$status[checks$check != "curvature"] == "pass"),
+                    info = paste(d, conduct))
         expect_equal(market$costs, costs, info = paste(d, conduct))
         expect_equal(unname(fit@model@mcPre), costs, tolerance = 1e-7,
                      info = paste(d, conduct))
