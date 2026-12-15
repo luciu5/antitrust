@@ -27,10 +27,10 @@ about a different set of mergers than choosing two firms at random.
 
 Work through [one merger](Workflow.html) first. This guide assumes you
 can read a short R function and work with a data frame. Run the code in
-order. We draw 60 markets at each premerger firm count from three to six. Later experiments
-reuse those draws to change conduct, demand, participation and costs,
-then compare merger screens. The last section gives exercises for
-designing your own study.
+order. Start with 50 four-firm mergers. Then compare five scenarios
+on the same draws in markets with three to six firms. The final
+experiment asks how well a screen performs when the analyst assumes
+the wrong model.
 
 ## Start with one market
 
@@ -113,6 +113,38 @@ variation accounts for which products consumers value and how they
 can switch. Here it is about −1.22 per potential buyer. Consumers
 could give up that amount on average and remain as well off as before.
 
+## Run a first Monte Carlo experiment
+
+How typical is the merger **without** a saving? Repeat it in 50
+four-firm markets. The generator draws shares and costs. The realizer
+takes one draw, solves the merger and returns one number, the mean
+percentage price change for the two merging products.
+
+```{r first-experiment, fig.height=2.9, fig.alt="Most mergers in the first 50 draws raise the mean price by less than ten percent. A few increases approach twenty percent."}
+merger_effect <- function(d) {
+  party(simulate(fit_market(d), deal))
+}
+first <- simulate_markets(n = 50, seed = 101, generator = draw_market,
+                          realizer = merger_effect)
+print(first)
+changes <- unlist(first$markets)
+summary(changes)
+par(mar = c(4, 4, .5, .5), las = 1)
+hist(changes, main = "", xlab = "Mean price change (%)", ylab = "Markets",
+     col = "#D5E8F1", border = "#225D81")
+abline(v = median(changes), col = "#AD492D", lwd = 2)
+```
+
+The red line marks the median increase of `r round(median(changes), 1)`%.
+The opening market's increase without savings is
+`r round(party(merged), 1)`%, larger than in
+`r sum(changes < party(merged))` of these `r length(changes)` markets.
+
+Check the number of successful draws before summarizing.
+`unlist()` drops failed draws. A solver warning can also accompany
+a returned result. We reuse these 50 seeds in the four-firm sample
+below and check the pricing equations for every solution.
+
 ## Decide what to record
 
 One row will contain the results for one draw. We use the same costs,
@@ -132,39 +164,6 @@ The first four models each recover their own baseline. In particular,
 the CES comparison changes the interpretation of the observations.
 For a comparison that instead preserves the local demand response, see
 [Demand curvature](Models.html#optional-comparison-of-demand-curvature-around-a-common-baseline).
-
-### Check each solution
-
-For this merger the new owner controls products 1 and 2. Its share
-is the sum of their shares. Each rival still owns one product. We can
-therefore compute the markup each product should earn at the reported
-equilibrium using the [pricing equations](Models.html#equilibrium-margins-and-identification).
-For Logit we use unit shares, and for CES we use expenditure shares.
-The Cournot calculation uses the **postmerger** outside share.
-
-```{r verify-markups}
-check_solution <- function(fit, result, model) {
-  ces <- model == "CES"
-  s <- calcShares(result, preMerger = FALSE, revenue = ces)
-  S <- s
-  S[1:2] <- sum(s[1:2])
-  p <- calcPrices(result, preMerger = FALSE)
-  mc <- calcMC(result, preMerger = FALSE)
-  target <- switch(model,
-    Bertrand = -1 / (coef(fit)$alpha * (1 - S)),
-    Cournot = -(1 + S / (1 - sum(s))) / coef(fit)$alpha,
-    CES = p / (coef(fit)$gamma * (1 - S) + S))
-  gap <- max(abs(p - mc - target) / p)
-  if (!is.finite(gap) || gap > 1e-6 || any(p <= 0) || any(s <= 0) || sum(s) >= 1)
-    stop("Check the postmerger shares, prices or markups")
-  gap
-}
-```
-
-We allow a discrepancy of one millionth of price. A small gap establishes
-agreement with the first-order conditions. Global profit maximization
-and uniqueness require additional checks. If you change the ownership
-pattern, change the calculation of `S` as well.
 
 ### Turn a merger into a row of data
 
@@ -210,7 +209,49 @@ run_draw <- function(d) {
 }
 ```
 
-### Handle warnings and rejected draws
+### Advanced checks for equilibrium and solver warnings {#checks}
+
+The next two functions check the markups in each market and count
+solver warnings. Expand the code and run it once before running the
+batch. The same checks apply to all four firm counts.
+
+<details>
+<summary>Show the numerical checks and warning handler</summary>
+
+**Check each solution.**
+
+For this merger the new owner controls products 1 and 2. Its share
+is the sum of their shares. Each rival still owns one product. We can
+therefore compute the markup each product should earn at the reported
+equilibrium using the [pricing equations](Models.html#equilibrium-margins-and-identification).
+For Logit we use unit shares, and for CES we use expenditure shares.
+The Cournot calculation uses the **postmerger** outside share.
+
+```{r verify-markups}
+check_solution <- function(fit, result, model) {
+  ces <- model == "CES"
+  s <- calcShares(result, preMerger = FALSE, revenue = ces)
+  S <- s
+  S[1:2] <- sum(s[1:2])
+  p <- calcPrices(result, preMerger = FALSE)
+  mc <- calcMC(result, preMerger = FALSE)
+  target <- switch(model,
+    Bertrand = -1 / (coef(fit)$alpha * (1 - S)),
+    Cournot = -(1 + S / (1 - sum(s))) / coef(fit)$alpha,
+    CES = p / (coef(fit)$gamma * (1 - S) + S))
+  gap <- max(abs(p - mc - target) / p)
+  if (!is.finite(gap) || gap > 1e-6 || any(p <= 0) || any(s <= 0) || sum(s) >= 1)
+    stop("Check the postmerger shares, prices or markups")
+  gap
+}
+```
+
+We allow a discrepancy of one millionth of price. A small gap establishes
+agreement with the first-order conditions. Global profit maximization
+and uniqueness require additional checks. If you change the ownership
+pattern, change the calculation of `S` as well.
+
+**Handle warnings and rejected draws.**
 
 The price solver can warn that its steps became small before it met
 its convergence criterion. Count that particular warning so that a
@@ -233,15 +274,17 @@ count_warnings <- function(fun) {
 }
 ```
 
+</details>
+
 ## Run the experiment
 
 `simulate_markets()` passes a seed to the generator for each draw.
 The realizer receives the resulting design and returns a row.
 At each firm count we run all five scenarios on each of 60 draws.
-The reference firm counts as a player, so a merger in a three-firm market leaves
-two independent owners. We draw a fresh set of markets at each size.
-We retain the same seed range for the four-firm group as in the opening
-example and use separate ranges for the other groups.
+The reference firm counts as a competitor. A merger in a three-firm
+market leaves two independent owners. We draw a fresh set of markets at each size.
+The four-firm group includes the opening example and the first 50
+draws. Each other group uses a separate range of seeds.
 
 ```{r run-batch}
 reps <- 60
@@ -379,16 +422,37 @@ column medians can compare different deals.
 
 ```{r paired-differences}
 round(by_size(function(a) {
-  c(conduct = median(a$Cournot - a$Bertrand),
+  c(Cournot_higher_pct = 100 * mean(a$Cournot > a$Bertrand),
+    conduct = median(a$Cournot - a$Bertrand),
     demand = median(a$CES - a$Bertrand),
     participation = median(a$Outside - a$Bertrand))
 }), 2)
 ```
 
-These differences are in percentage points. When more consumers take
-the outside option, fewer buyers leaving one merging product switch
-to its partner. That weakens the recapture incentive. Holding the
-reference margin fixed also changes the recovered price sensitivity.
+The first column reports how often Cournot predicts a larger price
+increase. The other columns report median differences in percentage
+points. Cournot predicts a larger increase in 21 of 60 three-firm
+markets and 59 of 60 six-firm markets.
+
+Why might the ordering change? Under Logit–Bertrand, the incentive to
+raise a price depends on the share of departing buyers who switch to
+the partner. With more firms splitting the same 80% of potential buyers,
+the partners typically capture less of each other's lost business.
+Under Logit–Cournot, a firm cutting output also raises the prices
+received on its other sales. The markup depends on the firm's share
+**relative to the outside share**. Here the outside share stays at 20%
+before the merger, even as the number of firms changes.
+
+Both incentives depend on the size of the merging firms. In these
+draws, the median Bertrand effect falls faster as firm count rises.
+The comparison also lets price sensitivity adjust under each conduct
+assumption to match the reference firm's margin. The ordering need
+not hold under a different calibration.
+
+In the last column, increasing nonparticipation from 20% to 40%
+reduces the fraction of departing customers the partner recaptures.
+Holding the reference margin fixed also changes the recovered price
+sensitivity.
 
 ## Vary the number of competitors
 
@@ -444,12 +508,42 @@ round(by_size(function(a) compare(a)[, "Bertrand"]), 3)
 round(by_size(function(a) compare(a)[, "Basket"]), 3)
 ```
 
+### Why pooling can reverse the result
+
 Look at HHI in the basket column. Its pooled correlation is positive,
 yet the correlation is negative within each firm count in this run.
+This reversal is an example of **Simpson's paradox**. The dashed
+line fits all 240 observations. Each solid line fits just one group
+over the range of HHI values observed for that group.
+
+```{r simpson, echo=FALSE, fig.height=4.2, fig.alt="A rising dashed line across all markets contrasts with downward slopes for each of the four firm counts."}
+palette_hhi <- c("#9E3B27", "#225D81", "#16745D", "#724489")
+par(mar = c(4.1, 4.2, .6, .5), las = 1)
+plot(x$HHI, x$Basket, type = "n", xlab = "Premerger HHI (points)",
+     ylab = "Change in cost of original basket (%)",
+     ylim = range(-.6, x$Basket))
+abline(h = 0, col = "grey85")
+for (j in seq_along(groups)) {
+  a <- groups[[j]]
+  points(a$HHI, a$Basket, pch = c(16, 17, 15, 18)[j], cex = .8,
+         col = adjustcolor(palette_hhi[j], alpha.f = .68))
+  ends <- range(a$HHI)
+  lines(ends, predict(lm(Basket ~ HHI, data = a), data.frame(HHI = ends)),
+        col = palette_hhi[j], lwd = 2.4)
+}
+abline(lm(Basket ~ HHI, data = x), lty = 2, lwd = 2)
+legend("topleft", c(names(groups), "Pooled"), col = c(palette_hhi, "black"),
+       pch = c(16, 17, 15, 18, NA), lty = c(rep(1, 4), 2),
+       lwd = 2, bty = "n", cex = .86)
+```
+
 Markets with fewer firms tend to have both a higher HHI and a larger
 basket price increase. Within a group a high HHI can reflect a large
 rival outside the merging pair. The pooled association alone would
-miss that distinction.
+miss that distinction. These slopes describe this sample. Their signs
+can change when we draw new markets.
+
+### How much does the screen overpredict?
 
 GUPPI tracks the mean percentage price change closely at every firm
 count. But a high correlation can coexist with systematic overprediction.
@@ -545,7 +639,9 @@ homogeneous <- function(seed, firms, elasticity = -2) {
 
   s <- d$shares[1:2]
   margins <- calcMargins(result, preMerger = TRUE)[1:2, 1]
-  guppi <- 100 * mean(s[2:1] / (1 - s) * margins[2:1])
+  indices <- 100 * s[2:1] / (1 - s) * margins[2:1]
+  guppi <- mean(indices)
+  sales_weighted <- weighted.mean(indices, s)
 
   q <- as.vector(calcQuantities(result, preMerger = FALSE))
   p <- as.numeric(calcPrices(result, preMerger = FALSE))
@@ -558,7 +654,7 @@ homogeneous <- function(seed, firms, elasticity = -2) {
                   abs(margins + s / elasticity))
   stopifnot(all(q > 0), p > 0, baseline < 1e-4, gap < 1e-4)
   c(guppi = guppi, price = unname(100 * calcPriceDelta(result)),
-    baseline = baseline, gap = gap)
+    weighted = sales_weighted, baseline = baseline, gap = gap)
 }
 h <- t(mapply(homogeneous, x$seed, x$firms))
 apply(h[, c("baseline", "gap")], 2, max)
@@ -574,8 +670,10 @@ comparison on the same set of markets.
 
 How closely does the screen track variation across mergers? How large
 would the error be if we read the index as a price forecast? The two
-questions can give different answers. Report the correlation and the
-mean signed error in percentage points for each model.
+questions can give different answers. The mean signed error measures
+the average tendency to overpredict or underpredict. The **mean
+absolute error** (MAE) counts an error of two percentage points the
+same way in either direction. Both errors are in percentage points.
 
 ```{r misspecification-results}
 results <- data.frame(
@@ -584,7 +682,9 @@ results <- data.frame(
   GB = x$GUPPI, GQ = x$QGUPPI, GH = h[, "guppi"]
 )
 assess <- function(a) {
-  score <- function(g, y) c(correlation = cor(g, y), gap_pp = mean(g - y))
+  score <- function(g, y) {
+    c(correlation = cor(g, y), gap_pp = mean(g - y), MAE_pp = mean(abs(g - y)))
+  }
   rbind(Bertrand = score(a$GB, a$Bertrand),
         Cournot = score(a$GQ, a$Cournot),
         Homogeneous = score(a$GH, a$Homogeneous))
@@ -593,7 +693,13 @@ round(assess(results), 3)
 by_count <- lapply(split(results, results$firms), assess)
 round(t(sapply(by_count, function(a) a[, "correlation"])), 3)
 round(t(sapply(by_count, function(a) a[, "gap_pp"])), 2)
+round(t(sapply(by_count, function(a) a[, "MAE_pp"])), 2)
 ```
+
+Logit–Cournot has the smallest mean signed error, about 0.50
+percentage points. Overpredictions in markets with fewer firms offset
+underpredictions in markets with more firms. Its mean absolute error is 2.73
+points, compared with 0.75 under Logit–Bertrand.
 
 ```{r guppi-plot, echo=FALSE, fig.height=3.5, fig.alt="Share-based GUPPI and price changes for three models. Points for homogeneous Cournot generally lie below the equality line."}
 par(mfrow = c(1, 3), mar = c(2.1, 2.3, 2, .4), oma = c(2, 2, 0, 0),
@@ -631,45 +737,49 @@ schedules. Changing from differentiated to homogeneous Cournot also
 changes the market structure, so the difference cannot be attributed
 to demand curvature alone.
 
-## Design your own experiment
+### How much does weighting matter?
 
-1. **Change the sampling rule.** Restrict the study to mergers where
-   each party has at least 5% of active sales. How many draws would
-   you exclude? Record these exclusions separately from solver failures.
-2. **Vary the cost saving.** Replace 10% with 5% and 15%, keeping the
-   draws fixed. Plot the fraction of mergers with positive compensation
-   at each saving. Explain why using the same markets helps.
-3. **Check precision.** Repeat the experiment with a different seed
-   and then increase `reps` to 500. For a fraction $p$ estimated from
-   $n$ independent draws, compare the variation across runs with the
-   standard error calculated above.
+The opening puzzle arose because we gave a small product as much
+weight as a large one. The same choice matters for the screen.
+Keep the homogeneous Cournot simulation and the assumed diversion
+rule fixed. Change only how the analyst combines the two indices.
 
-Here is one way to implement the first exercise. The generator raises
-an error for a draw outside the study population. With one attempt per
-draw, the batch retains that reason and the seed so we can audit the
-selection rule.
+- **Equal weights** give each party half the weight. This answers
+  how large the index is for the average merging firm.
+- **Sales weights** give each party its fraction of the pair's
+  premerger sales. At a common price, weighting by revenue gives
+  the same answer as weighting by units.
 
-```{r exclusions}
-eligible <- function(seed, firms) {
-  d <- draw_market(seed, firms)
-  if (min(d$shares[1:2]) < .05) stop("Below the party share threshold")
-  d
+The sales-weighted index is $(s_1G_1+s_2G_2)/(s_1+s_2)$. In the
+three-firm example the smaller plant now receives about 11% of the
+weight. Both indices are compared with the **same common price change**.
+
+```{r weighting}
+round(homogeneous(3021, 3)[c("guppi", "weighted", "price")], 2)
+compare_weights <- function(g, y = h[, "price"]) {
+  c(mean_pct = mean(g), correlation = cor(g, y),
+    gap_pp = mean(g - y), MAE_pp = mean(abs(g - y)),
+    false_positive = sum(g > 5 & y <= 5),
+    false_negative = sum(g <= 5 & y > 5))
 }
-excluded <- function(k, seed) {
-  b <- simulate_markets(n = reps, generator = eligible, firms = k, seed = seed)
-  c(firms = k, below_threshold = sum(unlist(b$diagnostics$rejection_reasons) ==
-                                      "Below the party share threshold"),
-    rejected = b$diagnostics$n_rejected)
-}
-do.call(rbind, Map(excluded, counts, base_seeds))
+round(rbind(Equal = compare_weights(h[, "guppi"]),
+            Sales = compare_weights(h[, "weighted"])), 3)
+mean(h[, "price"])
 ```
 
-This last call generates designs only. To solve the eligible markets,
-supply `realizer = count_warnings(run_draw)`. For an exact comparison
-with the original run, match accepted rows by firm count and seed. Increasing
-`max_attempts` would replace excluded draws and change that match.
+For illustration, flag a merger when the index exceeds 5% and
+compare that decision with whether the simulated price increase
+exceeds 5%. A false positive flags a merger below or at that threshold.
+A false negative misses one above it.
 
-### Further reading
+Sales weighting brings the correlation close to one and reduces
+false positives from 66 to 36. The mean sales-weighted index still
+exceeds the mean price increase by about 1.63 percentage points.
+The weighting convention accounts for part of the original gap.
+Even a screen that tracks differences across markets closely can
+flag many mergers at the wrong cutoff.
+
+## Further reading
 
 The Numerical Simulations tabs in
 [competitiontoolbox](https://github.com/luciu5/competitiontoolbox)
