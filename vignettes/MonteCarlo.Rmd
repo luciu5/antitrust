@@ -11,12 +11,13 @@ vignette: >
 ---
 
 ```{r setup, include=FALSE}
+fmt <- function(x, digits = 2) sprintf("%.*f", digits, x)
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.6,
                       fig.height = 3.6, out.width = "100%")
 ```
 
 Two firms merge and cut both products' marginal costs by 10%. Across
-the two products, the average percentage price increase is 14.8%.
+the two products, the average percentage price change is positive.
 Could consumers still gain? We will reproduce a market where they do,
 then ask how often the two measures disagree.
 
@@ -106,12 +107,15 @@ round(c(mean_price_change_pct = party(efficient),
         compensation = CV(efficient)), 2)
 ```
 
-Product 1 attracts 58.9% of potential buyers. Its price falls 2.0%.
-Product 2 attracts just 1.9%, and its price rises 31.6%. A simple
-average gives the two price changes equal weight. Compensating
-variation accounts for which products consumers value and how they
-can switch. Here it is about −1.22 per potential buyer. Consumers
-could give up that amount on average and remain as well off as before.
+Product 1 attracts `r fmt(100 * calcShares(fit)[1], 1)`% of potential
+buyers. Its price changes by `r fmt(100 * calcPriceDelta(efficient)[1], 1)`%.
+Product 2 attracts `r fmt(100 * calcShares(fit)[2], 1)`% of potential
+buyers, and its price changes by `r fmt(100 * calcPriceDelta(efficient)[2], 1)`%.
+The mean change of `r fmt(party(efficient), 1)`% gives the two products
+equal weight. Compensating variation accounts for which products
+consumers value and how they can switch. Here consumers could give
+up `r fmt(-CV(efficient))` per potential buyer on average and remain
+as well off as before.
 
 ## Run a first Monte Carlo experiment
 
@@ -120,13 +124,23 @@ four-firm markets. The generator draws shares and costs. The realizer
 takes one draw, solves the merger and returns one number, the mean
 percentage price change for the two merging products.
 
-```{r first-experiment, fig.height=2.9, fig.alt="Most mergers in the first 50 draws raise the mean price by less than ten percent. A few increases approach twenty percent."}
+```{r first-experiment}
 merger_effect <- function(d) {
   party(simulate(fit_market(d), deal))
 }
 first <- simulate_markets(n = 50, seed = 101, generator = draw_market,
                           realizer = merger_effect)
 print(first)
+```
+
+**Reading the solver warnings.** A message ending in `termcd: 2`
+means the solver took a very small step before the equation residuals
+met its stopping criterion. The solver still returned prices.
+The [audit below](#audit) checks how closely those prices satisfy
+the pricing equations when we repeat the same draws. Check the
+success count too, since `unlist()` drops failed draws.
+
+```{r first-histogram, fig.height=2.9, fig.alt="Distribution of mean merger price changes in four-firm markets with a red line at the median."}
 changes <- unlist(first$markets)
 summary(changes)
 par(mar = c(4, 4, .5, .5), las = 1)
@@ -139,11 +153,6 @@ The red line marks the median increase of `r round(median(changes), 1)`%.
 The opening market's increase without savings is
 `r round(party(merged), 1)`%, larger than in
 `r sum(changes < party(merged))` of these `r length(changes)` markets.
-
-Check the number of successful draws before summarizing.
-`unlist()` drops failed draws. A solver warning can also accompany
-a returned result. We reuse these 50 seeds in the four-firm sample
-below and check the pricing equations for every solution.
 
 ## Decide what to record
 
@@ -216,7 +225,7 @@ solver warnings. Expand the code and run it once before running the
 batch. The same checks apply to all four firm counts.
 
 <details>
-<summary>Show the numerical checks and warning handler</summary>
+<summary>Required setup, optional derivation</summary>
 
 **Check each solution.**
 
@@ -280,11 +289,11 @@ count_warnings <- function(fun) {
 
 `simulate_markets()` passes a seed to the generator for each draw.
 The realizer receives the resulting design and returns a row.
-At each firm count we run all five scenarios on each of 60 draws.
+At each firm count we run all five scenarios on every draw.
 The reference firm counts as a competitor. A merger in a three-firm
 market leaves two independent owners. We draw a fresh set of markets at each size.
-The four-firm group includes the opening example and the first 50
-draws. Each other group uses a separate range of seeds.
+By default the four-firm group includes the opening example and the
+first batch. Each other group uses a separate range of seeds.
 
 ```{r run-batch}
 reps <- 60
@@ -305,7 +314,7 @@ names(groups) <- paste(counts, "firms")
 x <- do.call(rbind, unname(groups))
 ```
 
-### Audit the draws
+### Audit the draws {#audit}
 
 We make one attempt per draw. The warning count covers accepted rows
 and can include several warnings per market. Check each group before
@@ -324,6 +333,19 @@ for (i in seq_along(batches)) {
   }
 }
 ```
+
+```{r first-audit}
+four <- groups[["4 firms"]]
+repeated <- four[four$seed %in% first$seeds, ]
+nrow(repeated)
+if (nrow(repeated)) max(repeated$Gap)
+```
+
+Of the `r length(first$seeds)` initial draws, `r nrow(repeated)`
+appear in the checked sample. Every retained row passed the markup
+check in all five scenarios, including the original merger without
+savings. The reported gap is the largest discrepancy as a fraction
+of price across the repeated draws.
 
 To investigate a failure, supply both the seed and firm count to
 `draw_market()` and pass the design to `run_draw()`. If failures
@@ -431,8 +453,11 @@ round(by_size(function(a) {
 
 The first column reports how often Cournot predicts a larger price
 increase. The other columns report median differences in percentage
-points. Cournot predicts a larger increase in 21 of 60 three-firm
-markets and 59 of 60 six-firm markets.
+points. Cournot predicts a larger increase in
+`r with(groups[["3 firms"]], sum(Cournot > Bertrand))` of
+`r nrow(groups[["3 firms"]])` three-firm markets and
+`r with(groups[["6 firms"]], sum(Cournot > Bertrand))` of
+`r nrow(groups[["6 firms"]])` six-firm markets.
 
 Why might the ordering change? Under Logit–Bertrand, the incentive to
 raise a price depends on the share of departing buyers who switch to
@@ -443,11 +468,14 @@ received on its other sales. The markup depends on the firm's share
 **relative to the outside share**. Here the outside share stays at 20%
 before the merger, even as the number of firms changes.
 
-Both incentives depend on the size of the merging firms. In these
-draws, the median Bertrand effect falls faster as firm count rises.
-The comparison also lets price sensitivity adjust under each conduct
-assumption to match the reference firm's margin. The ordering need
-not hold under a different calibration.
+Calibration also matters. Let $s_r$ and $m_r$ be the reference
+firm's share of potential buyers and dollar markup, and let $s_0$
+be the outside share. Matching the same reference markup implies
+$|\alpha_B|=1/[m_r(1-s_r)]$ under Bertrand and
+$|\alpha_C|=(1+s_r/s_0)/m_r$ under Cournot. As firm count rises, the
+reference firm's expected share falls. The two models therefore
+adjust price sensitivity differently even though the reference
+margin stays at 25%. The ordering can change with the calibration.
 
 In the last column, increasing nonparticipation from 20% to 40%
 reduces the fraction of departing customers the partner recaptures.
@@ -510,11 +538,14 @@ round(by_size(function(a) compare(a)[, "Basket"]), 3)
 
 ### Why pooling can reverse the result
 
-Look at HHI in the basket column. Its pooled correlation is positive,
-yet the correlation is negative within each firm count in this run.
-This reversal is an example of **Simpson's paradox**. The dashed
-line fits all 240 observations. Each solid line fits just one group
-over the range of HHI values observed for that group.
+The pooled correlation between HHI and the change in basket cost is
+`r fmt(cor(x$HHI, x$Basket), 3)`. Within each firm count the correlations
+range from `r fmt(min(by_size(function(a) cor(a$HHI, a$Basket))), 3)`
+to `r fmt(max(by_size(function(a) cor(a$HHI, a$Basket))), 3)`.
+When every group has the opposite sign from the pooled sample, the
+reversal is an example of **Simpson's paradox**. The dashed line fits
+all `r nrow(x)` observations. Each solid line fits one group over its
+observed range of HHI values.
 
 ```{r simpson, echo=FALSE, fig.height=4.2, fig.alt="A rising dashed line across all markets contrasts with downward slopes for each of the four firm counts."}
 palette_hhi <- c("#9E3B27", "#225D81", "#16745D", "#724489")
@@ -537,11 +568,36 @@ legend("topleft", c(names(groups), "Pooled"), col = c(palette_hhi, "black"),
        lwd = 2, bty = "n", cex = .86)
 ```
 
-Markets with fewer firms tend to have both a higher HHI and a larger
-basket price increase. Within a group a high HHI can reflect a large
-rival outside the merging pair. The pooled association alone would
-miss that distinction. These slopes describe this sample. Their signs
-can change when we draw new markets.
+Why can the sign reverse? Markets with fewer firms tend to have
+both higher concentration and larger basket price increases. At a
+fixed firm count, however, a high HHI can reflect a large rival
+outside the merging pair.
+
+To see how the sampling rule matters, consider all possible pairs
+of the $K$ active firms. Their shares sum to one. Expanding
+$(\sum_i s_i)^2$ gives
+
+$$
+\sum_{i<j} 2s_i s_j = 1-\sum_i s_i^2.
+$$
+
+Each term on the left, multiplied by 10,000, is the change in HHI
+from merging one pair. Dividing the total by the number of pairs
+gives the average change. Our symmetric share distribution makes
+the labels interchangeable, even conditional on HHI and $K$. Hence
+the prespecified pair has the same expected change as a random pair,
+
+$$
+E[\Delta HHI\mid HHI,K]
+=\frac{10{,}000-HHI}{\binom{K}{2}}.
+$$
+
+At fixed $K$, higher HHI therefore implies a smaller expected
+$\Delta HHI$. Selecting the two largest firms instead would break
+the random-pair argument. The identity concerns concentration.
+It helps explain the price pattern because $\Delta HHI$ tracks
+basket price changes closely here, but it does not determine the
+sign of the price relationship.
 
 ### How much does the screen overpredict?
 
@@ -596,7 +652,10 @@ G_i=\widehat D_{ij}\frac{p_j-c_j}{p_i}.
 $$
 
 We compare $100(G_1+G_2)/2$ with the simulated percentage price change.
-Under Logit demand the diversion formula is exact. Switching from
+Under Logit demand, $s_i$ uses all potential buyers as its denominator.
+The remaining share $1-s_i$ includes nonbuyers, so some departing
+customers can choose the outside option. The diversion formula is
+exact for this demand system. Switching from
 Bertrand to differentiated Cournot changes the firms' incentives even
 though the analyst still measures demand substitution correctly.
 The column `QGUPPI` uses the Cournot market's own prices and margins.
@@ -612,11 +671,17 @@ well the screen works under misspecification.
 ### Construct the homogeneous market
 
 Reuse the active firms' sales shares from each draw as plant output
-shares. They sum to one. Market demand accounts for changes in total
-purchases, so there is no separate outside firm or passive share.
+shares. Here the denominator is total active output. The shares
+sum to one, and the assumed diversion rule allocates all lost
+units to other plants. Market demand captures changes in total
+purchases separately.
 Set the premerger price and total output to 100 each. Supply the market
 elasticity and let `calibrate()` recover the plants' linear marginal
-cost schedules. This experiment preserves the merging pair and relative
+cost schedules. The default marginal cost passes through the origin,
+$MC_i(q_i)=q_i/k_i$, where calibration determines each plant's
+$k_i$. Cutting output therefore lowers marginal cost. This restriction
+affects how much output each plant supplies after the merger.
+The experiment preserves the merging pair and relative
 sizes. The differentiated products' costs and reference margin no
 longer apply.
 
@@ -674,6 +739,10 @@ questions can give different answers. The mean signed error measures
 the average tendency to overpredict or underpredict. The **mean
 absolute error** (MAE) counts an error of two percentage points the
 same way in either direction. Both errors are in percentage points.
+For this exercise we translate each percentage point of GUPPI into
+one percentage point of predicted price change. GUPPI measures an
+incentive at the original prices. This one-for-one translation is an
+extra forecasting assumption.
 
 ```{r misspecification-results}
 results <- data.frame(
@@ -689,17 +758,19 @@ assess <- function(a) {
         Cournot = score(a$GQ, a$Cournot),
         Homogeneous = score(a$GH, a$Homogeneous))
 }
-round(assess(results), 3)
+scores <- assess(results)
+round(scores, 3)
 by_count <- lapply(split(results, results$firms), assess)
 round(t(sapply(by_count, function(a) a[, "correlation"])), 3)
 round(t(sapply(by_count, function(a) a[, "gap_pp"])), 2)
 round(t(sapply(by_count, function(a) a[, "MAE_pp"])), 2)
 ```
 
-Logit–Cournot has the smallest mean signed error, about 0.50
-percentage points. Overpredictions in markets with fewer firms offset
-underpredictions in markets with more firms. Its mean absolute error is 2.73
-points, compared with 0.75 under Logit–Bertrand.
+For Logit–Cournot the mean signed error is
+`r fmt(scores["Cournot", "gap_pp"])` percentage points. Errors of
+opposite signs offset one another in that average. The mean absolute
+error is `r fmt(scores["Cournot", "MAE_pp"])` points, compared with
+`r fmt(scores["Bertrand", "MAE_pp"])` under Logit–Bertrand.
 
 ```{r guppi-plot, echo=FALSE, fig.height=3.5, fig.alt="Share-based GUPPI and price changes for three models. Points for homogeneous Cournot generally lie below the equality line."}
 par(mfrow = c(1, 3), mar = c(2.1, 2.3, 2, .4), oma = c(2, 2, 0, 0),
@@ -719,17 +790,21 @@ mtext("Simulated price change (%)", 2, outer = TRUE, line = .3, las = 0)
 ```
 
 Points below the diagonal indicate overprediction. Consider the
-three-firm market drawn with seed 3021. The parties produce roughly
-75% and 9% of output. For the small plant, the diversion rule assigns
-most lost sales to its much larger partner. The analyst gives that
-product's high index half the weight in the average.
+three-firm market drawn with seed 3021.
 
 ```{r asymmetric-merger}
-round(homogeneous(3021, 3)[c("guppi", "price")], 2)
+pair <- draw_market(3021, 3)$shares[1:2]
+example <- homogeneous(3021, 3)
+round(example[c("guppi", "price")], 2)
 ```
 
-The analyst obtains about 16.4% while the common price rises about
-3.0%. All buyers face that common price. The discrepancy illustrates
+The parties produce roughly `r round(100 * pair[1])`% and
+`r round(100 * pair[2])`% of output. For the small plant, the
+diversion rule assigns most lost sales to its much larger partner.
+The analyst gives the smaller plant's high index half the weight.
+The resulting forecast is `r fmt(example["guppi"], 1)`% while the
+common price rises `r fmt(example["price"], 1)`%.
+All buyers face that common price. The discrepancy illustrates
 how applying a differentiated-product screen to a homogeneous market
 can exaggerate predicted harm even when margins are measured accurately.
 These comparisons depend on the chosen demand elasticity and cost
@@ -751,33 +826,43 @@ rule fixed. Change only how the analyst combines the two indices.
   the same answer as weighting by units.
 
 The sales-weighted index is $(s_1G_1+s_2G_2)/(s_1+s_2)$. In the
-three-firm example the smaller plant now receives about 11% of the
+three-firm example the smaller plant now receives about
+`r round(100 * min(pair) / sum(pair))`% of the
 weight. Both indices are compared with the **same common price change**.
 
 ```{r weighting}
-round(homogeneous(3021, 3)[c("guppi", "weighted", "price")], 2)
+round(example[c("guppi", "weighted", "price")], 2)
 compare_weights <- function(g, y = h[, "price"]) {
   c(mean_pct = mean(g), correlation = cor(g, y),
     gap_pp = mean(g - y), MAE_pp = mean(abs(g - y)),
     false_positive = sum(g > 5 & y <= 5),
     false_negative = sum(g <= 5 & y > 5))
 }
-round(rbind(Equal = compare_weights(h[, "guppi"]),
-            Sales = compare_weights(h[, "weighted"])), 3)
+weights_table <- rbind(Equal = compare_weights(h[, "guppi"]),
+                       Sales = compare_weights(h[, "weighted"]))
+round(weights_table, 3)
 mean(h[, "price"])
 ```
 
-For illustration, flag a merger when the index exceeds 5% and
-compare that decision with whether the simulated price increase
-exceeds 5%. A false positive flags a merger below or at that threshold.
-A false negative misses one above it.
+For illustration, flag a merger when the index exceeds 5%. Under
+the one-for-one translation this is a forecast that the common price
+will rise by more than 5%. A false positive flags a merger whose
+simulated price increase is at most 5%. A false negative misses one
+above 5%.
 
-Sales weighting brings the correlation close to one and reduces
-false positives from 66 to 36. The mean sales-weighted index still
-exceeds the mean price increase by about 1.63 percentage points.
-The weighting convention accounts for part of the original gap.
-Even a screen that tracks differences across markets closely can
-flag many mergers at the wrong cutoff.
+Of `r nrow(h)` mergers, `r sum(h[, "price"] > 5)` exceed the simulated
+price threshold. Equal weighting gives
+`r weights_table["Equal", "false_positive"]` false positives and sales
+weighting gives `r weights_table["Sales", "false_positive"]`.
+The sales-weighted index has a correlation of
+`r fmt(weights_table["Sales", "correlation"], 3)` with price changes
+and a mean signed error of `r fmt(weights_table["Sales", "gap_pp"])`
+percentage points.
+
+The comparison shows how weighting affects decisions **at this
+cutoff**. The error counts also depend on the one-for-one translation
+and the chosen threshold. They cannot tell us how many errors arise
+from misspecifying diversion alone.
 
 ## Further reading
 
