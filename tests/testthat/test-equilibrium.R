@@ -24,6 +24,13 @@ test_that("portfolio curvature uses profits and bad stored roots cannot hide beh
     expect_true(all(chk$status[chk$stage == "pre"] == "pass"))
     bad@pricePost[1] <- NA_real_
     expect_true(any(checkEquilibrium(bad)$status == "fail"))
+    # A path containing wrapped games must check each solved post-state.
+    wrapped <- fit
+    wrapped@model <- bad
+    path <- new("CounterfactualPath", initial = fit@model, results = list(result, wrapped))
+    steps <- checkEquilibrium(path, "full")
+    expect_true(any(steps$stage == "step_2" & steps$status == "fail"))
+    expect_true(all(steps$status[steps$stage == "step_1"] == "pass"))
     expect_error(checkEquilibrium(result, tolerance = NA_real_), "tolerance")
 })
 

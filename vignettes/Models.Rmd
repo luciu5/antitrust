@@ -29,8 +29,7 @@ and monopolistic competition. The [workflow vignette](Workflow.html) walks
 through fitting and simulating a merger under Bertrand pricing.
 
 **Reading guide.** Basic R and intermediate microeconomics are enough
-for the [conduct comparison](#compare-conduct-using-the-same-market-observations)
-and [exercises](#model-exercises). The derivations use partial derivatives.
+for the [conduct comparison](#compare-conduct-using-the-same-market-observations). The derivations use partial derivatives.
 For a class on model choice, follow the conduct comparison with
 [demand curvature](#optional-comparison-of-demand-curvature-around-a-common-baseline).
 For an application, use the tables below to select a model. Run the first
@@ -403,19 +402,6 @@ A CES market with positive marginal costs and no outside good also has no
 finite monopoly price equilibrium. A monopolist can raise all prices
 proportionally, keep the same revenue and sell fewer units at lower total
 cost.
-
-### Exercises {#model-exercises}
-
-1. **Conduct.** Use the margin table to recover the Logit price
-   coefficient under each of the three retail models from A's dollar
-   margin of 0.80. Check against `coef()`. Why can the models agree on
-   A's cost and disagree on B's?
-2. **Calibration.** Compare the two Cournot predictions for A.
-   Use `calcMargins()` to check which fit reproduces A's observed margin.
-   What information does the other fit preserve?
-3. **Optimality.** Try several prices for B between its stationary
-   price and 10 using `merged_profit()`. How many profitable deviations
-   do you need to rule out the proposed equilibrium?
 
 ## Demand specifications
 

@@ -24,8 +24,7 @@ merger with and without a cost saving.
 **Reading guide.** The first example assumes basic R and familiarity with
 prices, costs and profit margins. For a first simulation, work through
 [diversion](#check-what-calibration-matched). For a class on merger policy,
-continue through [welfare and screening](#measure-welfare-and-screen-the-merger)
-and try the [exercises](#exercises). The remaining examples cover entry,
+continue through [welfare and screening](#measure-welfare-and-screen-the-merger). The remaining examples cover entry,
 staged changes, alternative models and data preparation. They reuse the
 original fit. Existing users can go directly to the
 [migration table](#migrate-existing-scripts).
@@ -305,30 +304,6 @@ The hypothetical monopolist raises A's and B's prices by 10.9% and 15.1%.
 The two-product set passes both screens. Each product taken alone fails the
 2023 price screen at 5%. The price increases for the pair are smaller than
 the full merger effects because the test holds C's price fixed.
-
-## Exercises {#exercises}
-
-1. **Diversion.** Of every 100 buyers who leave B after a small price
-   increase, how many choose A? Use A's share divided by the share of
-   buyers who did not choose B. Check your answer with
-   `quantity_diversion[2, 1]`. Why does the reverse calculation differ?
-2. **Merger partners.** Predict whether A would raise its price more
-   after buying B or C. Replace `Prod2` with `Prod3` in the ownership
-   change and simulate both deals from `fit`. Explain your result using
-   diversion and each partner's dollar margin.
-3. **Efficiencies.** Suppose both merging products receive the same
-   percentage cost reduction. Adapt `merger_with_saving()` using
-   `costs = c(-saving, -saving, 0)`. Find a range over which `CV()`
-   changes sign and solve for the saving that restores consumer welfare.
-   What happens to each price at that saving?
-4. **Market definition.** Compare the price changes for A and B in the
-   hypothetical monopolist test with those in the merger. Which firm's
-   response explains the difference? Would the pair pass a 12% test
-   under the 2023 option?
-5. **Policy memo.** The parties claim a 10% cost saving on B. Write a
-   one-page recommendation comparing the merger with and without that
-   saving. Distinguish consumer and total surplus and identify one piece
-   of evidence that could change your recommendation.
 
 ## Entry, exit and product quality {#change-the-active-product-set}
 

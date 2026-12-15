@@ -201,8 +201,12 @@ setGeneric("checkEquilibrium", function(object, level = c("basic", "full"),
         }
         if (methods::is(object, "StructuralFit")) return(check(object@model, TRUE, "pre"))
         if (methods::is(object, "CounterfactualPath")) {
-            steps <- lapply(seq_along(object@results), function(i)
-                check(object@results[[i]], FALSE, paste0("step_", i)))
+            steps <- lapply(seq_along(object@results), function(i) {
+                # Extensions may store a solved game inside a fit wrapper.
+                result <- object@results[[i]]
+                if (methods::is(result, "StructuralFit")) result <- result@model
+                check(result, FALSE, paste0("step_", i))
+            })
             return(do.call(rbind, c(list(check(object@initial, TRUE, "pre")), steps)))
         }
         baseline <- attr(object, "equilibrium_baseline", exact = TRUE)
