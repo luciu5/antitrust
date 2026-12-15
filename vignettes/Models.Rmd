@@ -1080,6 +1080,10 @@ price change more closely, while CMCR tracks the merging products' average
 price change more closely. To study a different market design, check model
 support, rejected draws and residuals before comparing the correlations.
 
+For a larger experiment, see [Monte Carlo experiments](MonteCarlo.html).
+It uses a separate outside option, pairs competing models on the same
+draws and shows how to recover an individual market from its seed.
+
 ## Implemented models {#find-an-implemented-model}
 
 Use the table to find a model that answers your economic question and accepts

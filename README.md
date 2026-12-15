@@ -13,6 +13,7 @@ the likely effects of common ownership.
 
 Run your first merger in [Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd),
 compare theory and conduct in [Models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd),
+design [Monte Carlo experiments](https://github.com/luciu5/antitrust/blob/master/vignettes/MonteCarlo.Rmd),
 or learn to extend the package in [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd).
 The [R-universe package page](https://luciu5.r-universe.dev/antitrust) has the
 rendered guides and the source revision used to build them.
@@ -28,7 +29,7 @@ help(package = "antitrust")
 ```
 
 The fitted workflow below uses `antitrust` 1.0. To install from GitHub with
-the three guides available from R, install `knitr` and `rmarkdown`, make Pandoc
+all four guides available from R, install `knitr` and `rmarkdown`, make Pandoc
 available, and request the vignettes.
 
 ```r
@@ -99,6 +100,7 @@ auctions, and bargaining where implemented.
 | Carry portable primitives to a registered target model | `respecify()` and `model_transition()` |
 | Check fitted moments and inspect counterfactual results | `calcDiagnostics()`, `calcShares()`, `elast()`, `diversion()`, `CV()`, `summary()` |
 | Construct and realize a synthetic market | `synthetic_market()`, `fake_market()`, `realize_market()` |
+| Repeat an experiment across markets | `simulate_markets()` |
 
 ## Documentation and migration
 
@@ -107,6 +109,9 @@ auctions, and bargaining where implemented.
   section maps older constructors, `sim()`, and relocated functions.
 - [Economic models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd) explains demand and conduct,
   identification, BLP integration, and model-specific welfare and screening.
+- [Monte Carlo experiments](https://github.com/luciu5/antitrust/blob/master/vignettes/MonteCarlo.Rmd)
+  compares the same mergers under different assumptions, checks equilibrium
+  markups and shows how to reproduce an individual draw.
 - [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd) describes fitted objects,
   sequential paths, result dispatch, and the extension interface.
 

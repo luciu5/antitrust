@@ -19,6 +19,7 @@ articles:
   navbar: ~
   contents:
   - Workflow
+  - MonteCarlo
 - title: Models and extensions
   contents:
   - Models

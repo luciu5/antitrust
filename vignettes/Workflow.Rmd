@@ -529,6 +529,9 @@ residuals check this inversion, not empirical recovery or statistical coverage.
 `?synthetic_market` explains identification inputs and the separate passive
 outside option in ALM models.
 
+To repeat a merger across markets with different shares, costs and firm
+counts, see [Monte Carlo experiments](MonteCarlo.html).
+
 The [economic models vignette](Models.html) explains which assumptions and
 measurements change across models. For model-specific limits on a scenario
 see `?counterfactual` and `?supportedModels`.
