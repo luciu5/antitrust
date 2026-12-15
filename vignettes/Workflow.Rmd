@@ -98,8 +98,18 @@ against the observed 40%, 35% and 30%. A's fitted margin is about 2.6
 percentage points higher than observed. That gap comes from fitting one
 coefficient to three conflicting observations, so it persists even with a
 tighter solver tolerance. A statistical standard error would require a
-sampling model. Use `summary(fit)` and `calcDiagnostics(fit)` to inspect
-the fit before simulating another scenario.
+sampling model. Use `calcDiagnostics(fit)` to inspect the fit.
+
+Could a firm raise profit by changing its own prices slightly?
+
+```{r check-pricing}
+checks <- checkEquilibrium(merged, level = "full")
+with(checks, table(stage, status))
+```
+
+All checks pass before and after the merger. With rivals' prices fixed,
+the results support a local profit maximum for each firm. The 2.6 percentage
+point calibration gap remains. See `?checkEquilibrium` for the individual tests.
 
 To understand why the ownership change matters, look at where A's customers
 go when its price rises. The elasticity matrix reports the percentage change

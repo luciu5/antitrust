@@ -1067,34 +1067,27 @@ the change in HHI at baseline shares and the merging products' mean CMCR
 with two outcomes. One averages the merging products' percentage price
 changes, and the other measures the change in the cost of the original basket.
 
-The batch records generation and simulation errors as rejected draws. Since
-a solver can also return prices with a warning, we check the largest
-absolute pricing residual after scaling each product's residual by its
-solved share. The residual adds the gain on retained sales to the change
-in portfolio profit from sales gained and lost, all expressed per
-potential buyer.
+A solver can return prices with a warning. For each draw we check the
+post-merger pricing equations and record the largest gap between the
+actual and implied markup, scaled by the largest of one, absolute price
+and absolute marginal cost. A failed check rejects the draw.
 
 ```{r synthetic-batch}
-post_owners <- c(1, 1, 3, 4)
-common_ownership <- outer(post_owners, post_owners, "==")
 merge_first_two <- counterfactual(ownership = c(Prod2 = 1))
 
 screen_market <- function(fit) {
   shares_pre <- calcShares(fit)
   result <- simulate(fit, merge_first_two)
-  shares_post <- calcShares(result, preMerger = FALSE)
-  prices_post <- calcPrices(result, preMerger = FALSE)
-  margins_post <- calcMargins(result, preMerger = FALSE, level = TRUE)
-  share_derivatives <- diag(shares_post) %*% elast(result, preMerger = FALSE) %*%
-    diag(1 / prices_post)
-  gradient <- shares_post +
-    drop(crossprod(common_ownership * share_derivatives, margins_post))
+  checks <- checkEquilibrium(result)
+  pricing <- subset(checks, stage == "post" & check == "stationarity")
+  if (!nrow(pricing) || any(pricing$status != "pass"))
+    stop("Post-merger pricing conditions failed or were unavailable")
 
   c(delta_hhi = 2 * shares_pre[[1]] * shares_pre[[2]] * 10000,
     merging_price_pct = 100 * mean(calcPriceDelta(result)[1:2]),
     market_price_pct = 100 * calcPriceDelta(result, market = TRUE, index = "laspeyres"),
     cmcr_pct = mean(cmcr(result, rel = "cost")),
-    max_scaled_foc = max(abs(gradient / shares_post)))
+    max_scaled_foc = max(pricing$value))
 }
 
 batch <- simulate_markets(

@@ -62,6 +62,8 @@ fit <- calibrate("logit", "bertrand",
 calcDiagnostics(fit)[, "Margins", drop = FALSE]
 }
 \seealso{
+For a comparison with \code{\link{checkEquilibrium}}, see \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+
 \code{\link{calibrate}}, \code{\link{summary-methods}},
   \code{\link{profileBLP}}
 }

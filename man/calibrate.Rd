@@ -114,6 +114,8 @@ fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
 cbind(supplied = beer$margins, fitted = calcMargins(fit))
 }
 \seealso{
+See \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+
 \code{\link{beer}}, \code{\link{supportedModels}}, \code{\link{simulate}},
   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
   \code{\link{calcDiagnostics}}

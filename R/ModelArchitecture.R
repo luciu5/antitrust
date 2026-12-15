@@ -268,7 +268,8 @@ setMethod(
 #'   margins distinguish different dispersions. If demographic or
 #'   characteristic heterogeneity is known, supply it through
 #'   \code{\link{specify}}.
-#' @seealso \code{\link{beer}}, \code{\link{supportedModels}}, \code{\link{simulate}},
+#' @seealso See \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+#' \code{\link{beer}}, \code{\link{supportedModels}}, \code{\link{simulate}},
 #'   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
 #'   \code{\link{calcDiagnostics}}
 #' @examples
@@ -1313,7 +1314,8 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #' @details The availability of scenario fields and solver options depends
 #'   on the fitted model. Use \code{\link{supportedModels}} to look up
 #'   its constructor or adapter and the corresponding family help.
-#' @seealso \code{\link{calibrate}}, \code{\link{specify}},
+#' @seealso See \dQuote{Simultaneous and staged counterfactuals} in \code{vignette("Workflow", package = "antitrust")}.
+#' \code{\link{calibrate}}, \code{\link{specify}},
 #'   \code{\link{counterfactual}}, \code{\link{add_step}},
 #'   \code{\link{calcPriceDelta}}, \code{\link{supportedModels}}
 #' @examples

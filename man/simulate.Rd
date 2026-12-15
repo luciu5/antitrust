@@ -125,6 +125,8 @@ data.frame(before = calcPrices(fit), after = calcPrices(result, preMerger = FALS
            change = calcPriceDelta(result, levels = TRUE))
 }
 \seealso{
+See \dQuote{Simultaneous and staged counterfactuals} in \code{vignette("Workflow", package = "antitrust")}.
+
 \code{\link{calibrate}}, \code{\link{specify}},
   \code{\link{counterfactual}}, \code{\link{add_step}},
   \code{\link{calcPriceDelta}}, \code{\link{supportedModels}}

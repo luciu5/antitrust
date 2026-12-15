@@ -176,6 +176,8 @@
 #' status and message. Only \code{pass} denotes a passed check. Other statuses
 #' are \code{fail}, \code{error}, \code{inconclusive}, \code{not_run} and
 #' \code{unavailable}. Unsupported models report unavailable.
+#' @seealso For a comparison with \code{\link{calcDiagnostics}}, see \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+#' For batch screening, see \dQuote{Merger screens across synthetic markets} in \code{vignette("Models", package = "antitrust")}.
 #' @examples
 #' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
 #'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),

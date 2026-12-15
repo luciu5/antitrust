@@ -36,7 +36,8 @@
 #'   changes or an aggregate index. Inactive or unmatched products can
 #'   yield missing values. The ordinary proportional method returns
 #'   missing product changes for nonpositive baseline prices.
-#' @seealso \code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
+#' @seealso See \dQuote{Market calibration and merger simulation} in \code{vignette("Workflow", package = "antitrust")}.
+#' \code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
 #'   \code{\link{summary-methods}}
 #' @details This comparison requires a solved proposal. With a fitted
 #'   market, first call \code{\link{simulate}} on the fit and the counterfactual.

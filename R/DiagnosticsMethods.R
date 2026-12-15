@@ -24,7 +24,8 @@
 #'   inside shares, margins and market elasticity. Missing observations
 #'   yield missing comparisons. Monopolistic competition adds a
 #'   \code{"moncom"} attribute with diagnostics specific to its pricing rule.
-#' @seealso \code{\link{calibrate}}, \code{\link{summary-methods}},
+#' @seealso For a comparison with \code{\link{checkEquilibrium}}, see \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+#' \code{\link{calibrate}}, \code{\link{summary-methods}},
 #'   \code{\link{profileBLP}}
 #' @examples
 #' fit <- calibrate("logit", "bertrand",

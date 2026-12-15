@@ -113,6 +113,8 @@ This comparison requires a solved proposal. With a fitted
   market, first call \code{\link{simulate}} on the fit and the counterfactual.
 }
 \seealso{
+See \dQuote{Market calibration and merger simulation} in \code{vignette("Workflow", package = "antitrust")}.
+
 \code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
   \code{\link{summary-methods}}
 }

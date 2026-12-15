@@ -110,6 +110,8 @@ Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
   outcomes, use the model returned by \code{\link{simulate}}.
 }
 \seealso{
+Compare observed and fitted margins under \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+
 \code{\link{calcMC}}, \code{\link{calcDiagnostics}},
   \code{\link{calcProducerSurplus}}
 }

@@ -26,7 +26,8 @@
 #'   retention; see \code{\link{calcMC}}. Calibration can imply margins
 #'   different from the observed moments. Compare like units when checking
 #'   the fit.
-#' @seealso \code{\link{calcMC}}, \code{\link{calcDiagnostics}},
+#' @seealso Compare observed and fitted margins under \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
+#' \code{\link{calcMC}}, \code{\link{calcDiagnostics}},
 #'   \code{\link{calcProducerSurplus}}
 #' @details Pass an \code{\linkS4class{AntitrustFit}} to evaluate the
 #'   baseline with the underlying model's usual options. For post-merger
