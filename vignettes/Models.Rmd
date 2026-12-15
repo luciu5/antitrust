@@ -28,6 +28,16 @@ fits the same retail observations under price competition, quantity competition
 and monopolistic competition. The [workflow vignette](Workflow.html) walks
 through fitting and simulating a merger under Bertrand pricing.
 
+**Reading guide.** Basic R and intermediate microeconomics are enough
+for the [conduct comparison](#compare-conduct-using-the-same-market-observations)
+and [exercises](#model-exercises). The derivations use partial derivatives.
+For a class on model choice, follow the conduct comparison with
+[demand curvature](#optional-comparison-of-demand-curvature-around-a-common-baseline).
+For an application, use the tables below to select a model. Run the first
+code block in the conduct comparison to define the retail data and
+`fit_b` before trying the [wage](#wages) or [bargaining](#buyer-power)
+examples. If running code outside this guide, first load `library(antitrust)`.
+
 ## Model selection {#choosing-demand-and-conduct-from-your-data}
 
 Start with what the observations measure and how firms compete. Check the
@@ -250,6 +260,21 @@ After the acquisition, A's price rises by 10.7% under Bertrand and 3.4% under
 differentiated Cournot. Under monopolistic competition its price stays fixed,
 since A's pricing condition still concerns only its own product.
 
+The [workflow example](Workflow.html#check-what-calibration-matched)
+also uses B's and C's margins. Here we set both to `NA`, which explains
+why even the Bertrand prediction for A changes from 11.4% to 10.7%.
+
+```{r conduct-figure, echo=FALSE, fig.width=6.3, fig.height=3.3, fig.alt="Price increases for A and B are largest under Bertrand and zero under monopolistic competition."}
+effects <- 100 * rbind(calcPriceDelta(merger_b), calcPriceDelta(merger_c),
+                       calcPriceDelta(merger_m))
+par(mar = c(3, 4, 1, 1))
+barplot(t(effects), beside = TRUE, names.arg = c("Bertrand", "Cournot", "Atomistic"),
+        col = c("#245b87", "#a43c37", "#437745"), ylab = "Price change (%)",
+        legend.text = c("A", "B", "C"), args.legend = list(bty = "n"),
+        ylim = range(0, effects) * 1.12)
+abline(h = 0, col = "grey50")
+```
+
 An analyst who already accepts the Bertrand demand estimate may want to
 change the conduct assumption while retaining that demand curve. The
 registered translation to Cournot does this by recovering the costs that
@@ -267,6 +292,114 @@ translated_merger <- simulate(cournot_translation, proposal)
 
 With the translated demand curve, Cournot competition gives a 6.1% increase
 in A's price, compared with 3.4% when Cournot is calibrated directly.
+
+## Demand curvature around a common baseline {#optional-comparison-of-demand-curvature-around-a-common-baseline}
+
+Two demand curves can agree on prices, quantities and their local responses
+to price changes, then diverge away from that point. Holding Bertrand
+conduct and the merger fixed, translate the Logit fit into Linear and
+Log-linear demand. Both translations reproduce the baseline prices,
+quantities, elasticities and marginal costs to numerical precision.
+Compare baseline quantities directly because the models normalize shares
+differently. [@Crooke1999]
+
+```{r curvature-comparison}
+fit_lin <- respecify(fit_b, demand = "linear")
+fit_loglin <- respecify(fit_b, demand = "loglin")
+merger_lin <- simulate(fit_lin, proposal)
+
+baseline_gaps <- function(translated_fit) {
+  c(price = max(abs(calcPrices(translated_fit) - calcPrices(fit_b))),
+    quantity = max(abs(calcQuantities(translated_fit) - calcQuantities(fit_b))),
+    elasticity = max(abs(elast(translated_fit) - elast(fit_b))),
+    cost = max(abs(calcMC(translated_fit) - calcMC(fit_b))))
+}
+rbind(Linear = baseline_gaps(fit_lin), Log_linear = baseline_gaps(fit_loglin))
+
+100 * c(
+  Linear = calcPriceDelta(merger_lin, market = TRUE, index = "laspeyres"),
+  Logit = calcPriceDelta(merger_b, market = TRUE, index = "laspeyres")
+)
+```
+
+To see where the curves differ, vary B's price alone. The three curves
+share a tangent at the observed price of 2.20. As B's price rises, the
+linear model keeps losing the same number of sales per dollar, while the
+other two curves flatten. These are demand responses with rival prices
+fixed. The merger simulation lets all three prices adjust.
+
+```{r curvature-figure, echo=FALSE, fig.width=6.3, fig.height=3.7, fig.alt="B's demand curves meet at 2.20. At higher prices linear demand falls fastest and log-linear demand retains the most sales."}
+p <- calcPrices(fit_b)[[2]]
+q <- calcQuantities(fit_b)[[2]]
+e <- elast(fit_b)[2, 2]
+grid <- seq(.8 * p, 1.3 * p, length.out = 101)
+weight <- exp(coef(fit_b)$alpha * (grid - p))
+curves <- q * cbind(Linear = 1 + e * (grid / p - 1),
+                    Logit = weight / (1 + shares[2] * (weight - 1)),
+                    "Log-linear" = (grid / p)^e)
+cols <- c("#245b87", "#a43c37", "#437745")
+par(mar = c(4, 4, 1, 1))
+matplot(grid, curves, type = "l", lty = 1:3, col = cols, lwd = 2,
+        xlab = "Price of B", ylab = "Units of B sold")
+points(p, q, pch = 16)
+legend("topright", colnames(curves), col = cols, lty = 1:3, lwd = 2, bty = "n")
+```
+
+The merger raises the cost of the original basket by 11.59% under Linear
+and 9.34% under Logit. The Log-linear solver returns a stationary price
+vector that would raise the basket cost by 50.37%. To check whether those
+prices maximize profit, hold A's and C's prices fixed and try raising B's
+price. Constant elasticities let us compute quantities at the new prices
+from the baseline quantities and the ratios of new to baseline prices.
+
+```{r log-linear-deviation}
+stationary <- simulate(fit_loglin, proposal)
+stationary_prices <- calcPrices(stationary, preMerger = FALSE)
+baseline_prices <- calcPrices(fit_loglin)
+baseline_quantities <- calcQuantities(fit_loglin)
+elasticities <- elast(fit_loglin)
+marginal_costs <- calcMC(fit_loglin)
+merged_products <- 1:2
+
+merged_profit <- function(candidate_prices) {
+  log_price_changes <- log(candidate_prices / baseline_prices)
+  quantities <- baseline_quantities * exp(drop(elasticities %*% log_price_changes))
+  product_profit <- (candidate_prices - marginal_costs) * quantities
+  sum(product_profit[merged_products])
+}
+
+deviation_prices <- stationary_prices
+deviation_prices[2] <- 10
+data.frame(
+  B_price = c(stationary_prices[2], deviation_prices[2]),
+  merged_profit = c(merged_profit(stationary_prices), merged_profit(deviation_prices)),
+  row.names = c("Stationary prices", "Higher B price")
+)
+```
+
+Raising B's price alone increases merged profit from 70.92 to 126.43. At a
+fixed price for A above its marginal cost, the positive cross-price
+elasticity makes A's sales and profit grow without bound as B's price rises.
+The merged firm therefore has no finite profit-maximizing price vector in
+this example, even with C still in the market.
+
+A CES market with positive marginal costs and no outside good also has no
+finite monopoly price equilibrium. A monopolist can raise all prices
+proportionally, keep the same revenue and sell fewer units at lower total
+cost.
+
+### Exercises {#model-exercises}
+
+1. **Conduct.** Use the margin table to recover the Logit price
+   coefficient under each of the three retail models from A's dollar
+   margin of 0.80. Check against `coef()`. Why can the models agree on
+   A's cost and disagree on B's?
+2. **Calibration.** Compare the two Cournot predictions for A.
+   Use `calcMargins()` to check which fit reproduces A's observed margin.
+   What information does the other fit preserve?
+3. **Optimality.** Try several prices for B between its stationary
+   price and 10 using `merged_profit()`. How many profitable deviations
+   do you need to rule out the proposed equilibrium?
 
 ## Demand specifications
 
@@ -614,6 +747,31 @@ $S_i=\sum_r w_r s_{ir}$. Ownership alone leaves these prices unchanged
 because each pricing decision depends on that product's own margin.
 Costs can still affect prices.
 
+### Employer mergers and wages {#wages}
+
+Suppose A, B and C are employers offering hourly wages of 20, 22 and 25.
+Use the same shares as in the retail example. Of every 100 potential
+workers, 35 work for A, 25 for B, 20 for C and 20 take an outside option.
+With `output = FALSE`, a higher wage attracts workers. A's additional
+worker produces 24 per hour in revenue, so its wage markdown relative
+to the wage is $(24-20)/20=0.20$.
+
+```{r employer-merger}
+jobs <- calibrate("logit", "bertrand", output = FALSE,
+                  prices = c(20, 22, 25), shares = shares,
+                  margins = c(.20, NA, NA), ownerPre = owners, insideSize = 80)
+employers <- simulate(jobs, counterfactual(ownership = c(Prod2 = "A")))
+round(cbind(wage = calcPrices(jobs),
+            new_wage = calcPrices(employers, preMerger = FALSE),
+            change_per_hour = calcPriceDelta(employers, levels = TRUE)), 2)
+```
+
+When A cuts its wage, some workers leave for B. After the acquisition
+the combined employer still earns a return on their work at B. This
+weakens the incentive to bid for workers. Hourly pay falls by 1.07 at A,
+1.61 at B and 0.20 at C. The wage cuts hurt workers even though the
+reported price changes are negative.
+
 ### Procurement auctions and bargaining
 
 #### Second-score auctions
@@ -717,6 +875,36 @@ where $\beta$ is the buyer's bargaining power. Acquiring a close substitute
 can improve the seller's fallback position even with bargaining power fixed.
 Logit and CES bargaining use their demand systems to value the alternatives.
 Second-score bargaining splits the gains over the next-best competing offer.
+
+#### Buyer power and the merger premium {#buyer-power}
+
+Would a stronger buyer pay less after A buys B? Would the merger itself
+raise A's price by less? To separate these questions, start with the
+Bertrand demand estimates and recover costs at the observed prices
+assuming buyer power of 0.25. This step uses the bargaining equations
+to infer costs. It does not refit demand to A's observed margin.
+
+```{r buyer-power}
+negotiated <- specify("logit", "bargaining", parameters = coef(fit_b),
+                      prices = prices, ownerPre = owners, insideSize = 100,
+                      bargpowerPre = rep(.25, 3), baseline = "observed")
+price_A <- function(beta, firms) {
+  deal <- counterfactual(ownership = firms, bargaining = rep(beta, 3))
+  calcPrices(simulate(negotiated, deal), preMerger = FALSE)[[1]]
+}
+power <- c(.25, .50, .75)
+separate <- vapply(power, price_A, numeric(1), firms = owners)
+together <- vapply(power, price_A, numeric(1), firms = c("A", "A", "C"))
+round(data.frame(power, separate, together, increase = together - separate), 3)
+```
+
+Read across each row to isolate the merger effect at a given bargaining
+power. Demand and costs stay fixed throughout. As buyer power rises from
+0.25 to 0.75, A's negotiated price under common ownership falls from
+2.185 to 1.728. The merger still raises A's price at both ends of the
+range, by 0.185 and 0.114 respectively. Comparing 1.728 with the original
+price of 2 would mix the change in ownership with the increase in buyer
+power.
 
 ## Welfare and screening
 
@@ -891,78 +1079,6 @@ conditions. In this batch, concentration changes track the market-basket
 price change more closely, while CMCR tracks the merging products' average
 price change more closely. To study a different market design, check model
 support, rejected draws and residuals before comparing the correlations.
-
-## Demand curvature around a common baseline {#optional-comparison-of-demand-curvature-around-a-common-baseline}
-
-Two demand curves can agree on prices, quantities and their local responses
-to price changes, then diverge away from that point. Holding Bertrand
-conduct and the merger fixed, translate the Logit fit into Linear and
-Log-linear demand. Both translations reproduce the baseline prices,
-quantities, elasticities and marginal costs to numerical precision.
-Compare baseline quantities directly because the models normalize shares
-differently. [@Crooke1999]
-
-```{r curvature-comparison}
-fit_lin <- respecify(fit_b, demand = "linear")
-fit_loglin <- respecify(fit_b, demand = "loglin")
-merger_lin <- simulate(fit_lin, proposal)
-
-baseline_gaps <- function(translated_fit) {
-  c(price = max(abs(calcPrices(translated_fit) - calcPrices(fit_b))),
-    quantity = max(abs(calcQuantities(translated_fit) - calcQuantities(fit_b))),
-    elasticity = max(abs(elast(translated_fit) - elast(fit_b))),
-    cost = max(abs(calcMC(translated_fit) - calcMC(fit_b))))
-}
-rbind(Linear = baseline_gaps(fit_lin), Log_linear = baseline_gaps(fit_loglin))
-
-100 * c(
-  Linear = calcPriceDelta(merger_lin, market = TRUE, index = "laspeyres"),
-  Logit = calcPriceDelta(merger_b, market = TRUE, index = "laspeyres")
-)
-```
-
-The merger raises the cost of the original basket by 11.59% under Linear
-and 9.34% under Logit. The Log-linear solver returns a stationary price
-vector that would raise the basket cost by 50.37%. To check whether those
-prices maximize profit, hold A's and C's prices fixed and try raising B's
-price. Constant elasticities let us compute quantities at the new prices
-from the baseline quantities and the ratios of new to baseline prices.
-
-```{r log-linear-deviation}
-stationary <- simulate(fit_loglin, proposal)
-stationary_prices <- calcPrices(stationary, preMerger = FALSE)
-baseline_prices <- calcPrices(fit_loglin)
-baseline_quantities <- calcQuantities(fit_loglin)
-elasticities <- elast(fit_loglin)
-marginal_costs <- calcMC(fit_loglin)
-merged_products <- 1:2
-
-merged_profit <- function(candidate_prices) {
-  log_price_changes <- log(candidate_prices / baseline_prices)
-  quantities <- baseline_quantities * exp(drop(elasticities %*% log_price_changes))
-  product_profit <- (candidate_prices - marginal_costs) * quantities
-  sum(product_profit[merged_products])
-}
-
-deviation_prices <- stationary_prices
-deviation_prices[2] <- 10
-data.frame(
-  B_price = c(stationary_prices[2], deviation_prices[2]),
-  merged_profit = c(merged_profit(stationary_prices), merged_profit(deviation_prices)),
-  row.names = c("Stationary prices", "Higher B price")
-)
-```
-
-Raising B's price alone increases merged profit from 70.92 to 126.43. At a
-fixed price for A above its marginal cost, the positive cross-price
-elasticity makes A's sales and profit grow without bound as B's price rises.
-The merged firm therefore has no finite profit-maximizing price vector in
-this example, even with C still in the market.
-
-A CES market with positive marginal costs and no outside good also has no
-finite monopoly price equilibrium. A monopolist can raise all prices
-proportionally, keep the same revenue and sell fewer units at lower total
-cost.
 
 ## Implemented models {#find-an-implemented-model}
 

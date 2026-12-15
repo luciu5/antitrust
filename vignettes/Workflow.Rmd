@@ -1,6 +1,9 @@
 ---
 title: "Workflow and counterfactual analysis"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
 vignette: >
   %\VignetteIndexEntry{Workflow and counterfactual analysis}
   %\VignetteEngine{knitr::rmarkdown}
@@ -17,6 +20,15 @@ a marginal cost saving would offset the increase? Both questions start with
 the same pre-merger prices, sales and margins. We use those observations to
 fit a market, see where customers switch when prices rise and simulate the
 merger with and without a cost saving.
+
+**Reading guide.** The first example assumes basic R and familiarity with
+prices, costs and profit margins. For a first simulation, work through
+[diversion](#check-what-calibration-matched). For a class on merger policy,
+continue through [welfare and screening](#measure-welfare-and-screen-the-merger)
+and try the [exercises](#exercises). The remaining examples cover entry,
+staged changes, alternative models and data preparation. They reuse the
+original fit. Existing users can go directly to the
+[migration table](#migrate-existing-scripts).
 
 ## Market calibration and merger simulation {#fit-a-market-and-simulate-the-merger}
 
@@ -184,15 +196,15 @@ where the simulated price change for B switches sign. For comparison,
 price vector optimal under the new ownership.
 
 ```{r efficiency-break-even}
-saving_for_B <- uniroot(function(saving) {
-  scenario <- simulate(fit, counterfactual(
+merger_with_saving <- function(saving) {
+  simulate(fit, counterfactual(
     ownership = merged_owners, costs = c(Prod2 = -saving)
   ))
-  calcPriceDelta(scenario)[2]
+}
+saving_for_B <- uniroot(function(saving) {
+  calcPriceDelta(merger_with_saving(saving))[2]
 }, interval = c(.25, .40), tol = 1e-8)$root
-restored_B <- simulate(fit, counterfactual(
-  ownership = merged_owners, costs = c(Prod2 = -saving_for_B)
-))
+restored_B <- merger_with_saving(saving_for_B)
 round(c(saving_pct = 100 * saving_for_B,
         A_price_change_pct = 100 * calcPriceDelta(restored_B)[1],
         consumer_compensation = CV(restored_B)), 2)
@@ -208,6 +220,27 @@ round(cmcr(merged, rel = "cost"), 2)
 - **Consumer welfare when B's price is restored.** At the 30.3% saving,
   consumers still require 12.58 in compensation. Making consumers whole
   would require compensation to fall to zero.
+
+How much further would B's cost have to fall to offset the loss to
+consumers? At a 90% saving, consumers are better off than before the
+merger. Between that point and the saving that restores B's price,
+we can find the saving at which aggregate compensation is zero.
+
+```{r welfare-break-even}
+saving_for_consumers <- uniroot(function(saving) {
+  CV(merger_with_saving(saving))
+}, interval = c(saving_for_B, .90), tol = 1e-8)$root
+restored_welfare <- merger_with_saving(saving_for_consumers)
+round(c(saving_pct = 100 * saving_for_consumers,
+        100 * calcPriceDelta(restored_welfare),
+        compensation = CV(restored_welfare)), 2)
+```
+
+B's marginal cost must fall by 67.9% in this example. A's price rises
+26.6%, B's falls 15.7% and C's is unchanged. Consumers who prefer A
+can still lose. The savings on B are large enough to offset those losses
+in aggregate. Whether the firms could achieve such a saving is a separate
+question requiring evidence about production costs.
 
 ## Welfare and merger screens {#measure-welfare-and-screen-the-merger}
 
@@ -262,6 +295,30 @@ The hypothetical monopolist raises A's and B's prices by 10.9% and 15.1%.
 The two-product set passes both screens. Each product taken alone fails the
 2023 price screen at 5%. The price increases for the pair are smaller than
 the full merger effects because the test holds C's price fixed.
+
+## Exercises {#exercises}
+
+1. **Diversion.** Of every 100 buyers who leave B after a small price
+   increase, how many choose A? Use A's share divided by the share of
+   buyers who did not choose B. Check your answer with
+   `quantity_diversion[2, 1]`. Why does the reverse calculation differ?
+2. **Merger partners.** Predict whether A would raise its price more
+   after buying B or C. Replace `Prod2` with `Prod3` in the ownership
+   change and simulate both deals from `fit`. Explain your result using
+   diversion and each partner's dollar margin.
+3. **Efficiencies.** Suppose both merging products receive the same
+   percentage cost reduction. Adapt `merger_with_saving()` using
+   `costs = c(-saving, -saving, 0)`. Find a range over which `CV()`
+   changes sign and solve for the saving that restores consumer welfare.
+   What happens to each price at that saving?
+4. **Market definition.** Compare the price changes for A and B in the
+   hypothetical monopolist test with those in the merger. Which firm's
+   response explains the difference? Would the pair pass a 12% test
+   under the 2023 option?
+5. **Policy memo.** The parties claim a 10% cost saving on B. Write a
+   one-page recommendation comparing the merger with and without that
+   saving. Distinguish consumer and total surplus and identify one piece
+   of evidence that could change your recommendation.
 
 ## Entry, exit and product quality {#change-the-active-product-set}
 
