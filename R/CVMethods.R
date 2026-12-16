@@ -95,12 +95,24 @@ setMethod(
     pricePre <- object@pricePre
     pricePost <- object@pricePost
 
-    result <- ifelse(demand == "linear",
-      .5 * (pricePost - pricePre) * (quantityPre - quantityPost),
-      exp(intercepts) / (slopes + 1) * (quantityPre^(slopes + 1) - quantityPost^(slopes + 1)) - (quantityPre - quantityPost) * pricePre
-    )
-
-    result <- result + (pricePost - pricePre) * quantityPost
+    result <- .5 * (pricePost - pricePre) * (quantityPre + quantityPost)
+    logDemand <- demand == "log"
+    if (any(logDemand)) {
+      # Integrate inverse demand from post- to pre-merger output.
+      q0 <- quantityPre[logDemand]
+      q1 <- quantityPost[logDemand]
+      power <- slopes[logDemand] + 1
+      # At unit elasticity the primitive is logarithmic. Near it, avoid
+      # subtracting two powers that both round to nearly one.
+      area <- log(q0 / q1)
+      near <- power != 0 & abs(power) < 0.5 & q0 > 0 & q1 > 0
+      area[near] <- q1[near]^power[near] *
+        expm1(power[near] * area[near]) / power[near]
+      other <- power != 0 & !near
+      area[other] <- (q0[other]^power[other] - q1[other]^power[other]) / power[other]
+      result[logDemand] <- exp(intercepts[logDemand]) * area -
+        pricePre[logDemand] * q0 + pricePost[logDemand] * q1
+    }
     names(result) <- object@labels[[2]]
     return(result)
   }

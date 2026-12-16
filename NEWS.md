@@ -1,5 +1,6 @@
 # antitrust 1.0.1
 
+- Compute Cournot consumer welfare at and near unit elasticity using the logarithmic limit.
 - Honor `mktElast` in observed synthetic PCAIDS markets. Plain and nested PCAIDS calibration warn when assuming -1.
 - Warn when an entrant defaults to buyer power 0.5 and any incumbent differs.
 

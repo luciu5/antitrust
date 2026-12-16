@@ -1,0 +1,12 @@
+test_that("Cournot consumer harm stays continuous at unit elasticity in mixed markets", {
+  model <- new("Cournot")
+  model@demand <- c("linear", "log", "log", "log")
+  model@intercepts <- c(7, rep(log(10), 3))
+  model@slopes <- c(-1, -1, -1 + 1e-12, -1 - 1e-12)
+  model@quantityPre <- matrix(rep(5, 4), nrow = 1)
+  model@quantityPost <- matrix(rep(4, 4), nrow = 1)
+  model@pricePre <- c(2, 10 * 5^model@slopes[-1])
+  model@pricePost <- c(3, 10 * 4^model@slopes[-1])
+  model@labels <- list("plant", letters[1:4])
+  expect_equal(unname(CV(model)), c(4.5, rep(10 * log(5 / 4), 3)), tolerance = 1e-9)
+})
