@@ -12,6 +12,7 @@ Authors@R: c(person("Charles", "Taragin", email = "ctaragin+antitrustr@gmail.com
                   )
 Maintainer: Charles Taragin <ctaragin+antitrustr@gmail.com>
 Author: Charles Taragin [aut, cre], Michael Sandfort [ctb], Shlok Goyal [ctb]
+Depends: R (>= 2.10)
 Imports: methods, BB, numDeriv, nleqslv, SQUAREM
 Suggests: MASS, ggplot2, knitr, bookdown, rmarkdown, testthat
 VignetteBuilder: knitr

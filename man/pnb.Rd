@@ -5,42 +5,50 @@
 \alias{pnb}
 \title{Philadelphia National Bank deposit market}
 \format{
-A data frame with 38 rows and 5 columns.
+A data frame with 39 rows and 6 columns.
 \describe{
-  \item{\code{product}}{Bank label assigned by row position in the original example.}
-  \item{\code{ownerPre}}{Bank identifier before the transaction.}
-  \item{\code{ownerPost}}{Bank identifier under common ownership of banks 2 and 3.}
-  \item{\code{prices}}{Deposit rate in percentage points, so 2.46 denotes 2.46 percent.}
-  \item{\code{shares}}{Deposit share including the outside option in the denominator.}
+  \item{\code{bank}}{Bank name.}
+  \item{\code{ownerPre}}{Premerger top holder RSSD ID, stored as text.}
+  \item{\code{ownerPost}}{Postmerger holder ID under the proposed acquisition.}
+  \item{\code{prices}}{Annual deposit interest divided by total deposits, in percentage points.}
+  \item{\code{quantities}}{Total deposits in millions of dollars.}
+  \item{\code{margins}}{Operating input markdown divided by the deposit rate. This ratio can exceed one.}
 }
 }
 \source{
-Philadelphia National Bank example from the \pkg{antitrust}
-\code{sim} documentation (revision e6ca9d5). The original example
-provides rates and shares without bank names or observed margins.
+Philadelphia in 1960, event 1 in the
+\href{https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657}{mergerBayes banking application}.
+See \code{data-raw/pnb.R} in the source repository for the extraction.
+}
+\usage{
+pnb
 }
 \description{
 Banks compete for deposits by offering interest rates. Depositors supply
 an input to banks, so lower rates reduce what depositors receive.
 }
 \details{
-The historical package example joins rows 2 and 3. Preserve the original
-share denominator. The remaining 46.362 percent represents the outside
-option. Renormalizing the bank shares would remove that option.
+The 39 banks are sorted by deposits. The merger assigns Girard Trust
+Corn Exchange Bank to Philadelphia National Bank. The attributes
+\code{acquirer} and \code{target} give their original holding company IDs.
+The \code{insideSize} attribute gives total inside deposits in dollars.
 
-The example supplies the original BLP parameters and approximates
-heterogeneity with two equally weighted types. Their rate coefficients
-are 0.7 and 1.3. These are illustrative assumptions. The simulation
-predicts changes in basis points relative to the pre-merger rates.
-A negative change means the bank pays less for deposits.
+Choose the outside share separately. The example retains the historical
+assumption of 46.362 percent and supplies two equally weighted depositor
+types with rate coefficients 0.7 and 1.3. The observed accounting margins
+are not used to estimate these parameters. Negative changes in basis points
+mean that depositors receive lower rates.
 }
 \examples{
+s0 <- .46362
 banks <- with(pnb, specify("blp", "bertrand", prices = prices,
-  shares = shares, ownerPre = ownerPre, labels = product, output = FALSE,
+  shares = (1 - s0) * quantities / sum(quantities),
+  ownerPre = ownerPre, labels = bank, output = FALSE,
   parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
   integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
 deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
-100 * calcPriceDelta(deal, levels = TRUE)[2:3]
+parties <- pnb$ownerPre \%in\% c(attr(pnb, "acquirer"), attr(pnb, "target"))
+100 * calcPriceDelta(deal, levels = TRUE)[parties]
 }
 \seealso{
 \code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}

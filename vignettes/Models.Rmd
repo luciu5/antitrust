@@ -729,19 +729,25 @@ baseline owners. The profile itself varies the demand parameters.
 ### Deposit rates in the Philadelphia National Bank example
 
 What if firms compete to *buy* an input? Banks pay depositors for funds.
-The historical `pnb` example supplies rates and deposit shares for 38 banks.
-The shares leave about 46% for the outside option. With no observed margins
-in this example, use `specify()` and assume two equally common depositor
-types with rate coefficients of 0.7 and 1.3. A higher rate attracts deposits
-for both types.
+The shared `pnb` data contain all 39 banks in the 1960 Philadelphia
+snapshot from the mergerBayes paper. Rates measure annual interest per
+dollar of total deposits. An outside share is a modeling assumption.
+Keep the historical example's 46.362% outside share, then allocate the
+remaining share in proportion to deposits. We specify two equally common
+depositor types with rate coefficients of 0.7 and 1.3. A higher rate
+attracts deposits for both types. This exercise leaves the accounting
+margins unused.
 
 ```{r pnb-rates}
+s0 <- .46362
 banks <- with(pnb, specify("blp", "bertrand", prices = prices,
-  shares = shares, ownerPre = ownerPre, labels = product, output = FALSE,
+  shares = (1 - s0) * quantities / sum(quantities),
+  ownerPre = ownerPre, labels = bank, output = FALSE,
   parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
   integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
 deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
-100 * calcPriceDelta(deal, levels = TRUE)[2:3]
+parties <- pnb$ownerPre %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
+100 * calcPriceDelta(deal, levels = TRUE)[parties]
 ```
 
 The merging banks pay about 9 and 14 basis points less under these

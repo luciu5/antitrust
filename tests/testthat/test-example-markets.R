@@ -27,13 +27,26 @@ test_that("one conditional dollar margin predicts the auction payment change", {
                tolerance = 1e-4)
 })
 
-test_that("deposit inversion retains the outside share and common ownership lowers rates", {
+# A (permanent): omitting an inside bank or normalizing away the outside
+# option changes the deposit inversion and the merger incentive.
+test_that("Philadelphia ownership and the outside share survive deposit inversion", {
+  expect_equal(nrow(pnb), 39L)
+  expect_equal(sum(pnb$quantities), 4845.345)
+  expect_equal(pnb$quantities[pnb$ownerPre == "312217"], 71.872)
+  expect_equal(attr(pnb, "insideSize"), sum(pnb$quantities) * 1e6)
+  expect_equal(pnb$ownerPre[pnb$ownerPre != pnb$ownerPost], "889018")
+  expect_equal(pnb$ownerPost[pnb$ownerPre == "889018"], "298816")
+  expect_equal(pnb$prices[pnb$ownerPre == "298816"], .3511555, tolerance = 1e-6)
+  expect_equal(sum(pnb$margins > 1), 32L)
+  s0 <- .46362
   banks <- with(pnb, specify("blp", "bertrand", prices = prices,
-    shares = shares, ownerPre = ownerPre, labels = product, output = FALSE,
+    shares = (1 - s0) * quantities / sum(quantities),
+    ownerPre = ownerPre, labels = bank, output = FALSE,
     parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
     integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
-  expect_equal(1 - sum(calcShares(banks)), .46362, tolerance = 1e-7)
   deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
+  parties <- pnb$ownerPre %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
+  expect_equal(1 - sum(calcShares(banks)), s0, tolerance = 1e-7)
   bp <- 100 * calcPriceDelta(deal, levels = TRUE)
-  expect_setequal(which(bp < -1) |> unname(), 2:3)
+  expect_setequal(unname(which(bp < -1)), which(parties))
 })

@@ -1,5 +1,7 @@
 # antitrust 1.0.1
 
+- The shared PNB application now includes all 39 banks, annual rates on total deposits and operating markdowns. Use `bank` for labels and compute shares from quantities and an explicit outside share. Ownership uses holding company IDs.
+
 - Use `calibrate_model()` and `specify_model()` to dispatch on model specifications. Saved update calls now identify their calibration package.
 
 - Convert statutory rates to buyer-price fractions with `tariff_rate()`. A 25% statutory duty is a 20% share of the buyer price.

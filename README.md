@@ -97,7 +97,7 @@ Each help page documents the inputs and the proposed transaction.
 | --- | --- |
 | `example(beer)` | Why does Bud's price rise more than Old Style's when their owners merge? |
 | `example(procurement)` | What can one supplier's known cost tell us about the other bidders? |
-| `example(pnb)` | What happens to deposit rates when two banks merge? |
+| `example(pnb)` | What happens to deposit rates when PNB acquires Girard? The 39-bank snapshot is shared with antitrustBayes. |
 
 ## Choose a model and inspect results
 
