@@ -70,6 +70,7 @@ getRetention <- function(object, preMerger = TRUE) {
     owner <- matrix(owner, nrow = length(retention),
                     ncol = length(retention))
   }
+  if (all(retention == 1)) return(owner)
   sweep(sweep(owner, 2L, retention, "*"), 1L, retention, "/")
 }
 
@@ -78,6 +79,7 @@ getRetention <- function(object, preMerger = TRUE) {
     owner <- matrix(owner, nrow = length(retention),
                     ncol = length(retention))
   }
+  if (all(retention == 1)) return(owner)
   sweep(sweep(owner, 1L, retention, "*"), 2L, retention, "/")
 }
 

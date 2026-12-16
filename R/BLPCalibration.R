@@ -39,7 +39,9 @@ setClass(
         priceUtility
     }
     utility <- sweep(utility, 2, delta, "+")
-    max_utility <- apply(utility, 1, max)
+    # The nested kernel replaces nonfinite maxima with zero. Preserve
+    # the flat contraction's original handling of nonfinite utilities.
+    max_utility <- if (all(is.finite(utility))) .blp_row_max(utility) else apply(utility, 1, max)
     max_utility <- if (outside) pmax(0, max_utility) else max_utility
     exp_inside <- exp(utility - max_utility)
     denominator <- rowSums(exp_inside)

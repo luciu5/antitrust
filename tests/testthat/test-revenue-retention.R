@@ -192,3 +192,39 @@ test_that("auction retention accepts vector ownership used by downstream models"
     expect_error(calcShares(post_mixed, FALSE),
                  "mixed revenue retention within an auction firm")
 })
+
+# A (permanent). With unequal retention, recovering costs after fitting an
+# unweighted gamma can reproduce prices while missing the observed margins.
+test_that("CES calibration recovers retained-profit margins and merger prices", {
+    prices <- c(2, 2.2, 2.5, 2.3)
+    shares <- c(.25, .20, .20, .15)
+    owner <- c("A", "A", "B", "C")
+    merged <- c("A", "A", "A", "C")
+    keep <- c(.6, 1, .85, .9)
+    gamma <- 5
+    quality <- shares * prices^(gamma - 1) / (1 - sum(shares))
+
+    # Exact portfolio margins at unit expenditure. Check them independently
+    # by perturbing own prices, holding physical costs and quality fixed.
+    margins <- c(83/240, 23/80, 5/21, 5/22)
+    cost <- keep * prices * (1 - margins)
+    gradient <- function(p, owners) {
+        vapply(seq_along(p), function(i) {
+            profit <- function(x) {
+                candidate <- p
+                candidate[i] <- x
+                weight <- quality * candidate^(1 - gamma)
+                q <- weight / (1 + sum(weight)) / candidate
+                sum((owners == owners[i]) * (keep * candidate - cost) * q)
+            }
+            numDeriv::grad(profit, p[i])
+        }, numeric(1))
+    }
+    expect_lt(max(abs(gradient(prices, owner))), 1e-8)
+    fit <- calibrate("ces", "bertrand", prices = prices, shares = shares,
+                     margins = margins, ownerPre = owner, revenueRetentionPre = keep)
+    expect_lt(abs(coef(fit)$gamma - gamma), 1e-4)
+    expect_lt(max(abs(calcMargins(fit) - margins)), 1e-5)
+    result <- simulate(fit, ownerPost = merged)
+    expect_lt(max(abs(gradient(result@pricePost, merged))), 1e-6)
+})

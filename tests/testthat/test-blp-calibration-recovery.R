@@ -349,3 +349,17 @@ test_that("no-demographics price-random-coefficient calibration works under both
         expect_lt(fit@diagnostics$maxAbsResidual, 2e-5)
     }
 })
+
+# A (permanent). A common utility shift of either sign can overflow or
+# underflow a whole draw. The outside good must retain its own normalization.
+test_that("flat BLP preserves weighted choice probabilities at extreme utilities", {
+    probabilities <- function(outside) {
+        antitrust:::.blp_stable_shares(
+            delta = c(1, 0), prices = c(1, 1), alpha = c(-1000, 1000),
+            draws = c(-1, 1), weights = c(.7, .3), outside = outside
+        )$aggregate
+    }
+    inside <- c(plogis(1), plogis(-1))
+    expect_equal(probabilities(TRUE), .3 * inside, tolerance = 1e-14)
+    expect_equal(probabilities(FALSE), inside, tolerance = 1e-14)
+})

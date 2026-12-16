@@ -2349,6 +2349,9 @@ setMethod(
 
     nprods <- length(shares)
 
+    ## Scale cross-product profits by retention[j] / retention[i] once.
+    retainedOwner <- .retention_owner_bertrand(ownerPre, getRetention(object, TRUE))
+
     ## Concentrated optimization: for any gamma, compute meanval analytically
     ## such that predicted shares exactly match observed shares.
     ## Then optimize over gamma alone to match margins.
@@ -2365,14 +2368,9 @@ setMethod(
       elasticity <- (gamma - 1) * matrix(predshares, ncol = nprods, nrow = nprods, byrow = TRUE)
       diag(elasticity) <- -gamma + diag(elasticity)
 
-      elastInv <- try(solve(t(elasticity) * ownerPre), silent = TRUE)
-      if (any(class(elastInv) == "try-error")) {
-        elastInv <- MASS::ginv(t(elasticity) * ownerPre)
-      }
-
-      ## Bertrand FOC: margin = output * (E^T * O)^{-1} * (r * diag(O)) / r
-      outSign <- ifelse(output, -1, 1)
-      marginsCand <- outSign * as.vector(elastInv %*% (predshares * diag(ownerPre))) / predshares
+      marginsCand <- .bertrand_revenue_margins(
+        elasticity, retainedOwner, predshares, if (output) -1 else 1
+      )
 
       m1 <- prod_weights * ((marginsCand - margins) / prices)
       if (!is.na(mktElast)) {

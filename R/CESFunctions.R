@@ -187,15 +187,16 @@ ces <- function(prices, shares, margins, diversions,
   result@ownerPre <- ownerToMatrix(result, TRUE)
   result@ownerPost <- ownerToMatrix(result, FALSE)
 
-  ## Calculate Demand Slope Coefficients
-  result <- calcSlopes(result)
+  .fit_ces_bertrand(result, solver, isMax, ...)
+}
 
-  ## Calculate marginal cost
+# Consume the calibration argument before forwarding solver controls.
+.fit_ces_bertrand <- function(result, solver, isMax, ..., revenueRetentionPre = NULL) {
+  if (!is.null(revenueRetentionPre)) result <- setRetention(result, revenueRetentionPre)
+  result <- calcSlopes(result)
   result@mcPre <- calcMC(result, TRUE)
   result@mcPost <- calcMC(result, FALSE)
 
-
-  ## Solve Non-Linear System for Price Changes
   if (solver == "ag") {
     result@pricePre  <- calcPricesAG(result, preMerger = TRUE, isMax = isMax)
     result@pricePost <- calcPricesAG(result, preMerger = FALSE, isMax = isMax)

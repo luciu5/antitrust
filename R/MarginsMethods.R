@@ -43,6 +43,18 @@ setGeneric(
   }
 )
 
+# Solve for revenue times proportional margins, using retention-adjusted
+# ownership. CES calibration and price evaluation use the same FOCs.
+.bertrand_revenue_margins <- function(elasticity, owner, revenue, outSign) {
+  system <- t(elasticity) * owner
+  rhs <- revenue * diag(owner)
+  weighted <- try(solve(system, rhs), silent = TRUE)
+  if (inherits(weighted, "try-error")) {
+    weighted <- MASS::ginv(system) %*% rhs
+  }
+  outSign * as.vector(weighted) / revenue
+}
+
 ## compute margins
 #' @rdname Margins-Methods
 #' @export
@@ -113,10 +125,7 @@ setMethod(
     revenue <- calcShares(object, preMerger, revenue = TRUE)[subset]
     elast <- elast(object, preMerger)[subset, subset]
 
-    margins <- try(output * as.vector(solve(t(elast) * owner) %*% (revenue * diag(owner))) / revenue, silent = TRUE)
-    if (any(class(margins) == "try-error")) {
-      margins <- output * as.vector(MASS::ginv(t(elast) * owner) %*% (revenue * diag(owner))) / revenue
-    }
+    margins <- .bertrand_revenue_margins(elast, owner, revenue, output)
 
 
     if (level) {
@@ -499,14 +508,7 @@ setMethod(
         elast <- elast(object, preMerger)
         elast <- elast[unconstrained, unconstrained]
         outSign <- ifelse(object@output, -1, 1)
-        marginCalc <- try(outSign * as.vector(solve(t(elast) * owner) %*%
-                                             (revenue * diag(owner))) / revenue,
-                          silent = TRUE)
-        if (inherits(marginCalc, "try-error")) {
-          marginCalc <- outSign * as.vector(MASS::ginv(t(elast) * owner) %*%
-                                            (revenue * diag(owner))) / revenue
-        }
-        margins[unconstrained] <- marginCalc
+        margins[unconstrained] <- .bertrand_revenue_margins(elast, owner, revenue, outSign)
       }
     }
 
