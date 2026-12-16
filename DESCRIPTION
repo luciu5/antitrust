@@ -6,12 +6,12 @@ Date: 2026-12-09
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+antitrustr@gmail.com",
                   role = c("aut", "cre")),
              person("Michael", "Sandfort",
-                  role = c("aut")),
+                  role = c("ctb")),
              person("Shlok", "Goyal",
                   role = c("ctb"))     
                   )
 Maintainer: Charles Taragin <ctaragin+antitrustr@gmail.com>
-Author: Charles Taragin [aut, cre], Michael Sandfort [aut], Shlok Goyal [ctb]
+Author: Charles Taragin [aut, cre], Michael Sandfort [ctb], Shlok Goyal [ctb]
 Imports: methods, BB, numDeriv, nleqslv, SQUAREM
 Suggests: MASS, ggplot2, knitr, bookdown, rmarkdown, testthat
 VignetteBuilder: knitr
@@ -93,3 +93,4 @@ Collate:
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
 Config/antitrust/qa-canonical-r: 4.6.1
+RoxygenNote: 7.3.2

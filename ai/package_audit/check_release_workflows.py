@@ -244,14 +244,21 @@ def selector_expected(package: str, package_root: Path) -> dict[str, str] | None
             SHA_RE.fullmatch(value) for value in pins.values()
         ) else None
     if package == "trade":
-        return {key: remotes[key] for key in ("antitrust", "coordination")}
+        dependencies = {"antitrust", "coordination"}
+        selected = pins if (package_root / "ci/release-dependencies.json").is_file() else remotes
+        if set(selected) != dependencies or not all(
+            SHA_RE.fullmatch(value) for value in selected.values()
+        ):
+            return None
+        return selected
     if package == "vertical":
-        combined = {"antitrust": remotes["antitrust"], "trade": remotes["trade"], **pins}
-        return {
-            "antitrust_ref": combined["antitrust"],
-            "coordination_ref": combined["coordination"],
-            "trade_ref": combined["trade"],
-        } if all(SHA_RE.fullmatch(value) for value in combined.values()) else None
+        dependencies = ("antitrust", "coordination", "trade")
+        combined = {**remotes, **pins}
+        if set(combined) != set(dependencies) or not all(
+            SHA_RE.fullmatch(value) for value in combined.values()
+        ):
+            return None
+        return {f"{name}_ref": combined[name] for name in dependencies}
     return None
 
 
@@ -337,6 +344,8 @@ def smoke_selector(sources_root: Path, package: str) -> str:
     )
     if not step or not isinstance(step.get("run"), str):
         fail(f"{package}: automatic release selector {selector!r} is missing")
+    if package == "trade" and step.get("shell") == "bash":
+        shell_kind = "bash"
     expected = selector_expected(package, package_root)
     if shell_kind == "rscript" and not shutil.which("Rscript"):
         return f"{package}: skipped selector execution (Rscript is unavailable)"

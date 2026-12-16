@@ -43,7 +43,7 @@ staging_dir <- file.path(build_dir, "source")
 staging_archive <- file.path(build_dir, "source.tar")
 stage_status <- system2("tar", c(
     "-cf", staging_archive,
-    "--exclude=.git", "--exclude=.R-devel-build", "--exclude=.Rlib",
+    "--exclude=.git", "--exclude=.Rproj.user", "--exclude=.R-devel-build", "--exclude=.Rlib",
     "--exclude=.R-devel-install", "--exclude=.R-devel-src",
     "--exclude=..Rcheck", "--exclude=antitrust.Rcheck",
     "--exclude=antitrust_*.tar.gz", "--exclude=.codex",
@@ -55,22 +55,31 @@ if (identical(stage_status, 0L)) {
                             stdout = FALSE, stderr = FALSE)
 }
 oldwd <- setwd(build_dir)
-build_timeout <- Sys.getenv("ANTITRUST_QA_BUILD_TIMEOUT", "30")
-build_status <- tryCatch(
-    system2("timeout",
-            c(paste0(build_timeout, "s"), file.path(R.home("bin"), "R"),
-              "CMD", "build", "--no-build-vignettes", "--no-manual",
-              "--no-resave-data", "--md5", staging_dir),
-            stdout = build_log, stderr = build_log),
-    error = function(e) 127L
-)
+build_timeout <- Sys.getenv("ANTITRUST_QA_BUILD_TIMEOUT", "300")
+build_status <- stage_status
+if (identical(build_status, 0L)) {
+    build_status <- tryCatch(
+        system2("timeout",
+                c(paste0(build_timeout, "s"), shQuote(file.path(R.home("bin"), "R")),
+                  "CMD", "build", "--no-manual",
+                  "--no-resave-data", "--md5", shQuote(staging_dir)),
+                stdout = build_log, stderr = build_log),
+        error = function(e) 127L
+    )
+}
 tarballs <- list.files(build_dir, pattern = "^antitrust_.*\\.tar\\.gz$", full.names = TRUE)
-tarball <- if (length(tarballs)) tarballs[[1]] else {
-    # A pre-existing package archive is still useful evidence when a local
-    # filesystem prevents R CMD build from completing; build_status records
-    # that distinction explicitly.
-    existing <- list.files(root, pattern = "^antitrust_.*\\.tar\\.gz$", full.names = TRUE)
-    if (length(existing)) existing[[which.max(file.info(existing)$mtime)]] else NA_character_
+tarball <- NA_character_
+if (identical(build_status, 0L)) {
+    vignettes <- tools::pkgVignettes(dir = staging_dir)$names
+    expected <- paste0("antitrust/inst/doc/", vignettes, ".html")
+    if (length(tarballs) && length(vignettes) &&
+        all(expected %in% utils::untar(tarballs[[1L]], list = TRUE))) {
+        tarball <- tarballs[[1L]]
+    } else {
+        cat("The build did not produce an archive containing the rendered antitrust vignettes.\n",
+            file = build_log, append = TRUE)
+        build_status <- 1L
+    }
 }
 tarball_hash <- if (!is.na(tarball)) unname(tools::md5sum(tarball)) else NA_character_
 setwd(oldwd)
@@ -201,4 +210,5 @@ report <- c(
 writeLines(report, file.path(output_dir, "report.md"))
 cat(paste(test_output, collapse = "\n"), "\n", sep = "")
 cat("QA outputs: ", normalizePath(output_dir), "\n", sep = "")
+if (build_status != 0L) quit(status = build_status)
 if (test_status != 0L) quit(status = test_status)
