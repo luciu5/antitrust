@@ -105,25 +105,46 @@ test_that("all documented sim demand/supply combinations have formal coverage", 
     qa_assert_finite(ces_nest_parms, "CESNests nesting parameters")
 })
 
-test_that("LogitCap solves binding-capacity KKT conditions", {
-    qa_skip_unless_tier("extended")
+# A (permanent). Feasible prices alone can mask a failed merger solve.
+# Check the pricing equations independently, then corrupt the stored root.
+test_that("LogitCap prices satisfy slack and binding output constraints", {
     prices <- c(2, 2.2, 2.5)
-    capacities <- c(25, 20, 15)
-    shares <- capacities / 100
-    meanval <- prices + log(shares / (1 - sum(shares)))
+    capacity <- c(25, 20, 15)
+    s <- capacity / 100
+    delta <- prices + log(s / (1 - sum(s)))
+    fit <- qa_value(specify("logit_cap", "bertrand", prices = prices,
+        parameters = list(alpha = -1, meanval = delta, mktSize = 100),
+        capacities = capacity, margins = rep(.30, 3),
+        ownerPre = c("A", "B", "C")), "LogitCap binding KKT")
+    post <- c(25, 20, 12)
+    owners <- c("A", "A", "C")
+    model <- simulate(fit, ownerPost = owners, capacitiesPost = post)
+    expect_equal(unname(model@slopes$alpha), -1, tolerance = 1e-12)
+    expect_true(all(model@pricePost > model@pricePre))
 
-    captured <- qa_capture(sim(
-        prices, supply = "bertrand", demand = "LogitCap",
-        demand.param = list(alpha = -1, meanval = meanval, mktSize = 100),
-        capacities = capacities, margins = rep(.30, 3),
-        ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C")
-    ), "LogitCap binding KKT", disposition = "capacity-boundary")
-    fit <- captured$value
+    # The third product is owned separately and is capacity constrained.
+    weight <- exp(delta - model@pricePost)
+    q <- 100 * weight / (1 + sum(weight))
+    expect_equal(unname(calcQuantities(model, FALSE)), unname(q), tolerance = 1e-7)
+    expect_true(all(q[1:2] < post[1:2]))
+    expect_lt(abs(q[3] - post[3]), 1e-6)
+    derivative <- tcrossprod(q) / 100 - diag(q)
+    portfolio <- outer(owners, owners, "==")
+    gradient <- q + drop((derivative * portfolio) %*% (model@pricePost - model@mcPost))
+    expect_lt(max(abs(gradient[1:2])), 1e-6)
+    expect_lt(gradient[3], 0)
 
-    testthat::expect_equal(unname(fit@slopes$alpha), -1, tolerance = 1e-12)
-    testthat::expect_true(all(fit@pricePost > fit@pricePre))
-    testthat::expect_true(all(calcQuantities(fit, FALSE) <= capacities + 1e-7))
-    testthat::expect_true(max(abs(calcQuantities(fit, FALSE) - capacities)) > 1e-3)
+    # Stored equilibrium diagnostics were introduced in 1.0.1.
+    if ("checkEquilibrium" %in% getNamespaceExports("antitrust")) {
+        checks <- checkEquilibrium(model)
+        post_checks <- checks[checks$stage == "post", ]
+        expect_equal(sum(post_checks$check == "complementarity" & post_checks$status == "pass"), 3)
+        model@pricePost <- 1.01 * model@pricePost
+        checks <- checkEquilibrium(model)
+        post_checks <- checks[checks$stage == "post", ]
+        expect_equal(sum(post_checks$check == "capacity" & post_checks$status == "pass"), 3)
+        expect_true(any(post_checks$check == "complementarity" & post_checks$status == "fail"))
+    }
 })
 
 test_that("LogitCap direct simulation accepts structurally consistent meanval", {

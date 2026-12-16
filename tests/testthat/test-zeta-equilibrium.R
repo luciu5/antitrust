@@ -60,11 +60,27 @@ test_that("input-market price updates use markdowns under Logit and CES demand",
             args <- list(fit, c("A", "A", "A", "C"), mcDelta = rep(-.01, 4))
             if (demand == "logit") args$price_domain <- "real"
             result <- do.call(simulate, c(args, list(solver = "zeta")))
+            # Keep the reference solve on the interior root without an
+            # expensive BBsolve retry. The fallback has a separate test.
+            if (demand == "ces" && conduct == "bertrand")
+                args$priceStart <- c(1.5, 1.65, 1.2, 2.6)
             ref <- do.call(simulate, args)
             expect_equal(.zeta_prices(result), ref@pricePost, tolerance = 1e-6)
             expect_equal(result@pricePost, ref@pricePost, tolerance = 1e-6)
         }
     }
+})
+
+# A (permanent). Price parity alone cannot detect a bypassed zeta solver.
+test_that("a successful zeta simulation avoids the general price solver", {
+    fit <- zeta_fixture("logit", "bertrand")
+    post <- c("AB", "AB", "AB", "C")
+    reference <- simulate(fit, post)
+    testthat::local_mocked_bindings(
+        calcPrices = function(...) stop("unexpected general solver"),
+        .package = "antitrust")
+    solved <- simulate(fit, post, solver = "zeta")
+    expect_equal(solved@pricePost, reference@pricePost, tolerance = 1e-6)
 })
 
 test_that("a failed fixed-point iteration restarts at the canonical price", {

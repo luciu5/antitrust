@@ -120,9 +120,28 @@
 }
 
 
-test_that("BLP calibration recovers price heterogeneity under all supported conducts", {
+# A (permanent). The extended Bertrand diagnostics below also own its
+# recovery assertions. Nightly adds the three other conduct models.
+.expect_blp_recovery <- function(fit, fixture, conduct) {
+    expect_equal(fit@parameters$alphaMean, fixture$alphaMean,
+                 tolerance = 2e-3, info = conduct)
+    expect_equal(fit@parameters$sigma, fixture$sigma,
+                 tolerance = 2e-3, info = conduct)
+    expect_equal(unname(calcShares(fit@model, preMerger = TRUE)),
+                 fixture$shares, tolerance = 1e-10, info = conduct)
+    expect_equal(fit@diagnostics$maxAbsResidual, 0, tolerance = 2e-6,
+                 info = conduct)
+    expect_equal(fit@diagnostics$preMergerFOCResidual,
+                 fit@diagnostics$maxAbsResidual, tolerance = 0,
+                 info = conduct)
+    expect_equal(fit@diagnostics$integration$weights,
+                 fixture$weights / sum(fixture$weights), tolerance = 0,
+                 info = conduct)
+}
+
+test_that("BLP calibration recovers price heterogeneity under Cournot, auctions and bargaining", {
     qa_skip_if_not_nightly()
-    for (conduct in c("bertrand", "cournot", "auction2nd", "bargaining")) {
+    for (conduct in c("cournot", "auction2nd", "bargaining")) {
         fixture <- .blp_recovery_fixture(conduct)
         fit <- calibrate(
             demand = "blp", conduct = conduct,
@@ -135,20 +154,7 @@ test_that("BLP calibration recovers price heterogeneity under all supported cond
             optimizer_control = list(maxit = 150, factr = 1e3, pgtol = 1e-8)
         )
 
-        expect_equal(fit@parameters$alphaMean, fixture$alphaMean,
-                     tolerance = 2e-3, info = conduct)
-        expect_equal(fit@parameters$sigma, fixture$sigma,
-                     tolerance = 2e-3, info = conduct)
-        expect_equal(unname(calcShares(fit@model, preMerger = TRUE)),
-                     fixture$shares, tolerance = 1e-10, info = conduct)
-        expect_equal(fit@diagnostics$maxAbsResidual, 0, tolerance = 2e-6,
-                     info = conduct)
-        expect_equal(fit@diagnostics$preMergerFOCResidual,
-                     fit@diagnostics$maxAbsResidual, tolerance = 0,
-                     info = conduct)
-        expect_equal(fit@diagnostics$integration$weights,
-                     fixture$weights / sum(fixture$weights), tolerance = 0,
-                     info = conduct)
+        .expect_blp_recovery(fit, fixture, conduct)
     }
 })
 
@@ -176,7 +182,7 @@ test_that("BLP calibration retains the sigma-zero boundary", {
 })
 
 
-test_that("BLP diagnostics expose the fixed outside share and contraction state", {
+test_that("Bertrand BLP recovers heterogeneity and reports the outside share and contraction state", {
     qa_skip_unless_tier("extended")
     fixture <- .blp_recovery_fixture("bertrand")
     fit <- calibrate(
@@ -188,6 +194,7 @@ test_that("BLP diagnostics expose the fixed outside share and contraction state"
         integrationWeights = fixture$weights,
         optimizer_control = list(maxit = 150, factr = 1e3, pgtol = 1e-8)
     )
+    .expect_blp_recovery(fit, fixture, "bertrand")
     expect_equal(fit@diagnostics$s0, fixture$s0, tolerance = 1e-12)
     expect_equal(fit@diagnostics$marginMoments, 3)
     expect_true(fit@diagnostics$contraction$converged)

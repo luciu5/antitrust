@@ -27,14 +27,20 @@ ANTITRUST_TEST_TIER=nightly Rscript ai/package_audit/run_qa.R . qa-output-nightl
 | Master behavioral oracle | `test-refactor-oracle.R` | Independent economics/oracles | Legacy parity by model family |
 | Counterfactual construction | `test-counterfactual.R` | Representative path continuation | `test-sequential-counterfactuals.R` family matrix |
 | Demand translations | `test-local-demand-translations.R` | BLP/price-leadership integration | Broad legacy translations |
-| BLP integration | BLP derivative and dimension contracts | Integration reuse and representative recovery | All-conduct and multi-rule recovery |
-| Solver alternatives | Independent FOC and KKT tests | Representative nleqslv/AG parity | Solver regression fixtures and grids |
+| BLP integration | BLP derivative and dimension contracts | Bertrand recovery and diagnostics share one fit in `test-blp-calibration-recovery.R` | Additional conducts, multistart and multiple integration rules |
+| Standalone Bertrand screens | `test-upp-cmcr.R` checks percentage units, diversion direction and savings bases | | |
+| Missing data | | `test-missing-data-alm.R` recovers known outside shares, slopes and margins | |
+| Solver alternatives | `test-model-combinations.R` checks binding and slack capacity. `test-zeta-equilibrium.R` checks dispatch and fallback | Representative nleqslv/AG parity | Solver regression fixtures and grids |
 | Public methods and economics | Independent/oracle/invariant tests | Specialized model parity | Exhaustive model combinations |
 
 Before deleting or merging an assertion, update this table or the relevant
 test comment to identify the surviving canonical owner. Historical regression
 tests retain their named context even when their implementation is routed to a
 slower tier.
+
+Demand translation fixtures record identical-ownership and ignored-share
+notices in the QA warning log. Other warnings remain visible in testthat.
+Use the QA runner above to review the full warning history.
 
 ## CI source provenance
 

@@ -299,12 +299,17 @@ test_that("quality does not mutate the source Fit", {
     expect_equal(fit@model@slopes$meanval, baseline_meanval, tolerance = 0)
 })
 
-test_that("quality is rejected for unsupported model families", {
-    fit <- calibrate(
+# These rejection paths only need a Linear fit, not slope estimation.
+.seq_linear_fit <- function() {
+    qa_value(specify(
         "linear", "bertrand", prices = c(2, 2.2, 2.5),
-        quantities = c(40, 35, 25), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C")
-    )
+        quantities = c(40, 35, 25), ownerPre = LETTERS[1:3],
+        parameters = qa_fixture_linear_parameters()
+    ), "unsupported Linear scenario")
+}
+
+test_that("quality is rejected for unsupported model families", {
+    fit <- .seq_linear_fit()
     expect_error(simulate(fit, counterfactual(quality = c(Prod1 = .1))), "does not support")
 })
 
@@ -512,11 +517,7 @@ test_that("duplicate entrant labels error", {
 })
 
 test_that("entry is rejected for unsupported model families", {
-    fit <- calibrate(
-        "linear", "bertrand", prices = c(2, 2.2, 2.5),
-        quantities = c(40, 35, 25), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C")
-    )
+    fit <- .seq_linear_fit()
     e1 <- entrant(label = "E1", meanval = .1, cost = 1, priceStart = 2)
     expect_error(simulate(fit, counterfactual(entry = e1)), "does not support")
 })
@@ -624,13 +625,20 @@ test_that("a mixed entry, quality, merger, and exit sequence resolves and tracks
     max(abs(margins_actual - margins_pred), na.rm = TRUE)
 }
 
-test_that("quality resolves cleanly for nested Logit and nested CES Bertrand", {
-    qa_skip_if_not_nightly()
-    fn <- suppressWarnings(calibrate(
+# Keep the optimizer away from near-zero random nesting starts so the
+# quality, cost, exit and entry checks exercise the same calibrated market.
+.seq_nested_logit_fit <- function() {
+    qa_value(calibrate(
         "logit_nests", "bertrand", prices = c(2, 2.2, 2.5),
         shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), nests = c("N1", "N1", "N2"), insideSize = 100
-    ))
+        ownerPre = c("A", "B", "C"), nests = c("N1", "N1", "N2"),
+        insideSize = 100, parmsStart = c(-1.5, .7)
+    ), "nested Logit with a singleton nest")
+}
+
+test_that("quality resolves cleanly for nested Logit and nested CES Bertrand", {
+    qa_skip_if_not_nightly()
+    fn <- .seq_nested_logit_fit()
     baseline <- fn@model@slopes$meanval[["Prod1"]]
     result <- simulate(fn, counterfactual(quality = c(Prod1 = .10)))
     expect_equal(result@slopes$meanval[["Prod1"]], baseline + fn@model@slopes$sigma[fn@model@nests[1]][[1]] * log1p(.10), tolerance = 1e-10)
@@ -692,11 +700,7 @@ test_that("quality resolves cleanly for bargaining and bargaining2nd Logit/CES",
 
 test_that("sequential cost shocks compound multiplicatively for nested and bargaining families", {
     qa_skip_if_not_nightly()
-    fn <- suppressWarnings(calibrate(
-        "logit_nests", "bertrand", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), nests = c("N1", "N1", "N2"), insideSize = 100
-    ))
+    fn <- .seq_nested_logit_fit()
     cf <- counterfactual(costs = c(-.1, 0, 0))
     cf <- add_step(cf, costs = c(-.1, 0, 0))
     path <- simulate(fn, cf)
@@ -747,11 +751,7 @@ test_that("sequential cost shocks compound additively for Auction2ndLogit but mu
 
 test_that("exit resolves cleanly for nested Logit/CES and second-score auction/bargaining2nd", {
     qa_skip_if_not_nightly()
-    fn <- suppressWarnings(calibrate(
-        "logit_nests", "bertrand", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), nests = c("N1", "N1", "N2"), insideSize = 100
-    ))
+    fn <- .seq_nested_logit_fit()
     result <- simulate(fn, counterfactual(exit = "Prod1"))
     expect_equal(result@subset, c(FALSE, TRUE, TRUE))
     expect_lt(.foc_residual(result), 1e-6)
@@ -837,11 +837,7 @@ test_that("entry into bargaining defaults bargpower to 0.5 or honors a supplied 
 
 test_that("entry into a nested Logit/CES model requires extras$nest and joins or creates a nest", {
     qa_skip_if_not_nightly()
-    fn <- suppressWarnings(calibrate(
-        "logit_nests", "bertrand", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), nests = c("N1", "N1", "N2"), insideSize = 100
-    ))
+    fn <- .seq_nested_logit_fit()
     e1_no_nest <- entrant(label = "E1", meanval = fn@model@slopes$meanval[[1]] * .5, cost = 1, priceStart = 2)
     expect_error(simulate(fn, counterfactual(entry = e1_no_nest)), "nest")
 

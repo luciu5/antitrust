@@ -1,39 +1,40 @@
-test_that("logit.alm recovers unobserved outside share s0 from multiple margins", {
+# A (permanent). With one product per firm, known unconditional shares
+# give analytical margins. Only conditional shares go into calibration.
+test_that("ALM recovers outside mass and demand from inside shares and margins", {
   qa_skip_unless_tier("extended")
-  prices <- c(2.0, 2.5, 3.0)
-  shares_inside <- c(0.40, 0.35, 0.25) # Inside shares sum to 1.0
-  margins <- c(0.45, 0.40, 0.35)       # 3 observed margins
-  ownerPre <- c("A", "B", "C")
-  ownerPost <- c("A", "A", "C")
+  prices <- c(2, 2.5, 3)
+  inside <- c(.55, .30, .15)
+  outside <- .25
+  shares <- inside * (1 - outside)
+  pre <- c("A", "B", "C")
+  post <- c("A", "A", "C")
 
-  fit_alm <- logit.alm(prices = prices, shares = shares_inside, margins = margins,
-                       ownerPre = ownerPre, ownerPost = ownerPost)
+  alpha <- -1.5
+  gamma <- 4
+  power <- c(.2, .4, .6)
+  logit_margins <- -1 / (alpha * prices * (1 - shares))
+  ces_margins <- 1 / (gamma - (gamma - 1) * shares)
+  bargaining_margins <- (1 - power) * ces_margins
 
-  # ALM must estimate an outside share shareInside < 1
-  expect_true(fit_alm@shareInside < 1.0)
-  expect_true(fit_alm@shareInside > 0.0)
+  logit_fit <- logit.alm(prices, inside, logit_margins, ownerPre = pre,
+                         ownerPost = post, parmsStart = c(-1, .4))
+  ces_fit <- ces.alm(prices, inside, ces_margins, ownerPre = pre,
+                     ownerPost = post, parmsStart = c(3, .4))
+  bargaining_fit <- bargaining.ces.alm(prices, inside, bargaining_margins,
+      ownerPre = pre, ownerPost = post, bargpowerPre = power, parmsStart = c(3, .4))
 
-  # Pre-merger price diagnostic error must be near zero
-  diag <- calcDiagnostics(fit_alm)
-  expect_true(all(abs(diag$Prices) < 1.0))
-})
-
-test_that("ces.alm recovers unobserved outside share from multiple margins", {
-  qa_skip_unless_tier("extended")
-  prices <- c(2.0, 2.5, 3.0)
-  shares_inside <- c(0.40, 0.35, 0.25)
-  margins <- c(0.45, 0.40, 0.35)
-  ownerPre <- c("A", "B", "C")
-  ownerPost <- c("A", "A", "C")
-
-  fit_ces_alm <- ces.alm(prices = prices, shares = shares_inside, margins = margins,
-                         ownerPre = ownerPre, ownerPost = ownerPost)
-
-  expect_true(fit_ces_alm@shareInside <= 1.0)
-  expect_true(fit_ces_alm@shareInside > 0.0)
-
-  diag <- calcDiagnostics(fit_ces_alm)
-  expect_true(all(abs(diag$Prices) < 1.0))
+  check_recovery <- function(fit, margins, revenue) {
+    expect_lt(abs(1 - fit@shareInside - outside), 1e-4)
+    expect_equal(unname(calcShares(fit, revenue = revenue)), shares, tolerance = 1e-4)
+    expect_equal(unname(calcMargins(fit)), margins, tolerance = 1e-4)
+    expect_lt(max(abs(calcDiagnostics(fit)$Prices)), 1e-4)
+  }
+  expect_lt(abs(logit_fit@slopes$alpha - alpha), 1e-4)
+  expect_lt(abs(ces_fit@slopes$gamma - gamma), 1e-4)
+  expect_lt(abs(bargaining_fit@slopes$gamma - gamma), 1e-4)
+  check_recovery(logit_fit, logit_margins, FALSE)
+  check_recovery(ces_fit, ces_margins, TRUE)
+  check_recovery(bargaining_fit, bargaining_margins, TRUE)
 })
 
 test_that("Partial margin calibration (N-1 missing margins) recovers implied margins for all products", {
@@ -58,19 +59,4 @@ test_that("Partial margin calibration (N-1 missing margins) recovers implied mar
 
   # First product margin must match observed margin 0.40 exactly
   expect_equal(unname(pre_margins[1]), 0.40, tolerance = 1e-5)
-})
-
-test_that("bargaining.ces.alm estimates unobserved outside share under Nash Bargaining", {
-  qa_skip_unless_tier("extended")
-  prices <- c(1.5, 2.0, 2.5)
-  shares_inside <- c(0.50, 0.30, 0.20)
-  margins <- c(0.30, 0.25, 0.20)
-  ownerPre <- c("A", "B", "C")
-  ownerPost <- c("A", "A", "C")
-
-  fit_barg_alm <- bargaining.ces.alm(prices = prices, shares = shares_inside, margins = margins,
-                                     ownerPre = ownerPre, ownerPost = ownerPost)
-
-  expect_false(is.na(fit_barg_alm@slopes$gamma))
-  expect_true(fit_barg_alm@shareInside <= 1.0)
 })
