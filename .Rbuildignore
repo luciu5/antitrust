@@ -14,3 +14,7 @@
 ^\.Rhistory$
 ^antitrust_.*[.]tar[.]gz$
 ^cran-comments\.md$
+^vignettes/Reference[.](html|R)$
+^vignettes/Thumbs[.]db$
+^renv[.]lock$
+^qa-output$

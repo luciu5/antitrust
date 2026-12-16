@@ -33,8 +33,9 @@ Default is ``cost''. Ignored when levels is TRUE.}
 \item{...}{Additional arguments to pass to \code{cmcr}.}
 }
 \value{
-\code{cmcr} returns a vector of length k equal to CMCR for the
-merging parties' products and 0 for all other products.
+For Cournot models, the plant-by-product reductions for merging
+plants or the aggregate reduction per product. Aggregation weights
+each plant by its baseline output before converting to percentages.
 }
 \description{
 Calculate the marginal cost reductions necessary to restore

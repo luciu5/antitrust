@@ -49,25 +49,21 @@ if (identical(stage_status, 0L)) {
                             stdout = FALSE, stderr = FALSE)
 }
 oldwd <- setwd(build_dir)
-build_timeout <- Sys.getenv("ANTITRUST_QA_BUILD_TIMEOUT", "30")
-build_status <- tryCatch(
-    system2("timeout",
-            c(paste0(build_timeout, "s"), file.path(R.home("bin"), "R"),
-              "CMD", "build", "--no-build-vignettes", "--no-manual",
-              "--no-resave-data", "--md5", staging_dir),
-            stdout = build_log, stderr = build_log),
-    error = function(e) 127L
-)
-tarballs <- list.files(build_dir, pattern = "^antitrust_.*\\.tar\\.gz$", full.names = TRUE)
-tarball <- if (length(tarballs)) tarballs[[1]] else {
-    # A pre-existing package archive is still useful evidence when a local
-    # filesystem prevents R CMD build from completing; build_status records
-    # that distinction explicitly.
-    existing <- list.files(root, pattern = "^antitrust_.*\\.tar\\.gz$", full.names = TRUE)
-    if (length(existing)) existing[[which.max(file.info(existing)$mtime)]] else NA_character_
-}
-tarball_hash <- if (!is.na(tarball)) unname(tools::md5sum(tarball)) else NA_character_
+build_timeout <- Sys.getenv("ANTITRUST_QA_BUILD_TIMEOUT", "600")
+build_status <- system2(file.path(R.home("bin"), "R"),
+    c("CMD", "build", "--no-manual", "--no-resave-data", "--md5", shQuote(staging_dir)),
+    stdout = build_log, stderr = build_log, timeout = as.integer(build_timeout))
 setwd(oldwd)
+tarball <- list.files(build_dir, pattern = "^antitrust_.*[.]tar[.]gz$", full.names = TRUE)
+if (build_status != 0L || length(tarball) != 1L) {
+    stop("Fresh source build failed. See ", build_log)
+}
+guides <- list.files(file.path(staging_dir, "vignettes"), pattern = "[.]Rmd$")
+required_guides <- paste0("antitrust/inst/doc/", tools::file_path_sans_ext(guides), ".html")
+if (!length(guides) || !all(required_guides %in% utils::untar(tarball, list = TRUE))) {
+    stop("Missing rebuilt vignette in ", tarball)
+}
+tarball_hash <- unname(tools::md5sum(tarball))
 
 warning_log <- file.path(output_dir, "warnings.csv")
 if (file.exists(warning_log)) unlink(warning_log)

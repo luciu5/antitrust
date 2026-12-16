@@ -373,13 +373,13 @@ setClass(
     }
 
 
-    if (any(!is.finite(object@capacitiesPre) | object@capacitiesPre < 0)) {
-      stop("'capacitiesPre' values must be positive numbers")
+    if (any(is.na(object@capacitiesPre) | object@capacitiesPre < 0)) {
+      stop("'capacitiesPre' values must be non-negative or +Inf")
     }
 
 
-    if (any(!is.finite(object@capacitiesPost) | object@capacitiesPost < 0)) {
-      stop("'capacitiesPost' values must be positive numbers")
+    if (any(is.na(object@capacitiesPost) | object@capacitiesPost < 0)) {
+      stop("'capacitiesPost' values must be non-negative or +Inf")
     }
 
     if (length(object@insideSize) != 1 || !is.finite(object@insideSize) ||

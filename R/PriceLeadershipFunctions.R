@@ -781,9 +781,10 @@ setMethod(
         } else {
           denom <- insideIV
         }
-        predShares <- as.vector(crossprod(drawWeights, expUtil / denom))
+        # Multiply each within-nest probability by the inside probability.
+        predShares <- as.vector(crossprod(drawWeights, (expUtil / sumExpUtil) * (insideIV / denom)))
 
-        return(delta + log(shares) - log(predShares))
+        return(delta + sigmaNest * (log(shares) - log(predShares)))
       }
 
       # Initial guess

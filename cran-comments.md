@@ -1,15 +1,22 @@
-## Submission Summary (v0.99.35)
-This release adds CES bargaining models and an optional aggregative-games price solver, repairs simulation dispatch and CES bargaining calibration, preserves positional compatibility for existing constructors, and corrects the CES Cournot margin sign and bibliography formatting.
+## antitrust 0.99.36
 
-## Test Environments
-* Local Ubuntu 22.04.5 LTS, R 4.6.1
-* Local R-devel (`R Under development (unstable) 2026-06-06 r90114`)
+This maintenance update from 0.99.33 preserves the vertical bargaining
+and coordination interfaces. It fixes nested BLP inversion, auction
+accounting, pricing pressure, Cournot calibration, cost reductions and
+welfare at unit elasticity. Unbounded Logit quota objects remain valid.
+The deprecated GUI launcher no longer requires an archived package.
 
-## R CMD check Results
-There were 0 ERRORS and 0 WARNINGS in the clean source tarball check.
+The two published reverse dependencies, mergersim 0.2.0 and trade 0.8.6,
+both passed R CMD check unchanged. The vertical merger vignette in
+mergersim rebuilt without a patch. The separate synthetic QA run passed.
+The price leadership test intentionally requests slack without timing
+parameters and reports the immediate payoff difference.
 
-There was 1 NOTE:
-* Standard local environment note regarding missing system 'tidy' utility.
+## Verification on 2026-12-16
 
-## Downstream Dependencies
-No downstream packages were tested in this local validation.
+R-devel r91103, Debian 13, x86_64. R CMD check --as-cran with online
+incoming checks enabled. No errors, warnings or notes. The reference manual was rebuilt from its R Markdown source.
+
+Tested archive SHA-256
+
+`1c6a1328599cbfb5478e50b2751044544f1be111b46e5afd390ad43752bd6b3b`

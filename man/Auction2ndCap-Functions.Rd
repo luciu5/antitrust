@@ -112,7 +112,10 @@ Weibull are two parameter distributions, and the Gumbel and Frechet
 are 3 parameter distributions. Accordingly, sufficient price, margin,
 reserve, and outside share information must be supplied in order to
 calibrate the parameters of the specified
-distribution. \code{auction2nd.cap} returns an error if insufficient
+distribution. Conditional win shares are proportional to adjusted
+capacities summed by surviving bidder. Acquired rows have missing outcomes.
+Ex ante shares also include the probability of purchase.
+\code{auction2nd.cap} returns an error if insufficient
 information is supplied.
 }
 \examples{

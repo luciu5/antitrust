@@ -2,15 +2,13 @@
 % Please edit documentation in R/Antitrust_Shiny.R
 \name{antitrust_shiny-deprecated}
 \alias{antitrust_shiny-deprecated}
-\title{A Shiny Interface to the Antitrust Package}
+\title{Retired Shiny launcher}
 \description{
-A Shiny Interface to the Antitrust Package
+This function issues a deprecation warning and returns invisibly.
 }
 \details{
-\code{antitrust_shiny} launches a shiny interface for
-the antitrust package. The shiny interface provides users with
-the ability to calibrate and simulate horizontal mergers using
-many of the supply and demand models included in the antitrust package.
+Install the separate competitiontoolbox package and call
+\code{competitiontoolbox::ct_shiny()} to launch the interface.
 }
 \seealso{
 \code{\link{antitrust-deprecated}}

@@ -65,12 +65,21 @@ setMethod(
     pricePre <- object@pricePre
     pricePost <- object@pricePost
 
-    result <- ifelse(demand == "linear",
-      .5 * (pricePost - pricePre) * (quantityPre - quantityPost),
-      exp(intercepts) / (slopes + 1) * (quantityPre^(slopes + 1) - quantityPost^(slopes + 1)) - (quantityPre - quantityPost) * pricePre
-    )
-
-    result <- result + (pricePost - pricePre) * quantityPost
+    result <- .5 * (pricePost - pricePre) * (quantityPre + quantityPost)
+    nonlinear <- demand != "linear"
+    if (any(nonlinear)) {
+      # Integrate inverse demand. At slope -1 the primitive is logarithmic.
+      power <- slopes[nonlinear] + 1
+      q0 <- quantityPre[nonlinear]
+      q1 <- quantityPost[nonlinear]
+      area <- ifelse(power == 0, log(q0 / q1),
+                     (q0^power - q1^power) / power)
+      positive <- power != 0 & q0 > 0 & q1 > 0
+      area[positive] <- q1[positive]^power[positive] *
+        expm1(power[positive] * log(q0[positive] / q1[positive])) / power[positive]
+      result[nonlinear] <- exp(intercepts[nonlinear]) * area -
+        pricePre[nonlinear] * q0 + pricePost[nonlinear] * q1
+    }
     names(result) <- object@labels[[2]]
     return(result)
   }

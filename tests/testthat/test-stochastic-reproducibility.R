@@ -1,6 +1,7 @@
 test_that("fixed BLP draws are repeatable and preserve caller RNG state", {
     f <- qa_fixture_market()
     params <- qa_fixture_blp_parameters()
+    params$meanval <- c(.5, .3, .1)
     RNGkind("Mersenne-Twister", "Inversion", "Rejection")
     set.seed(20260830)
     before <- .Random.seed
@@ -26,7 +27,7 @@ test_that("seeded generated BLP draws are repeatable", {
         set.seed(918273)
         qa_value(sim(
             f$prices, shares = f$shares, demand = "BLP",
-            demand.param = list(alpha = -1, sigma = .1, sigmaNest = 1,
+            demand.param = list(alpha = -1, sigma = .1, sigmaNest = 1, meanval = c(.5, .3, .1),
                                 integration = "monte-carlo", nDraws = 12),
             ownerPre = f$ownerPre, ownerPost = f$ownerPost, insideSize = 100
         ), "seeded generated BLP")

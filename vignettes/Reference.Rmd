@@ -15,7 +15,7 @@ output:
 vignette: >
   %\VignetteIndexEntry{antitrust Reference Manual}
   %\VignetteEngine{knitr::rmarkdown}
-  \usepackage[utf8]{inputenc}
+  %\VignetteEncoding{UTF-8}
 header-includes:
    - \usepackage{amsmath}
 bibliography: ["antitrustbib.bib"]
@@ -62,7 +62,7 @@ source platform will facilitate discussion and collaboration among practitioners
 <!-- %also modify and extend the software as they see fit. -->
 
 
-Third, `antitrust` includes a web interface built using `shiny`. While this interface does not give users access to the full array of functionality in `antitrust`, it is simple to use and may provide first-time users, particularly those who are unfamiliar with **R**, a gentler introduction to `antitrust`. The interface may be invoked using the `ct_shiny` function in the `competitiontoolbox` package.   
+Third, the optional graphical interface is distributed separately. After installing `competitiontoolbox`, run `competitiontoolbox::ct_shiny()` to open it.
 
 <!-- %This document provides an introduction to the fundamental concepts -->
 <!-- %underlying the `antitrust` package:  {\bf calibration}, and -->
@@ -452,9 +452,9 @@ equations is just-identified, which means that prices, quantities, and
 margins must be observed for all products. Also, note that when
 'symmetry' is FALSE, linear demand is unlikely to be consistent with
 consumer choice theory, and welfare measures such as compensating
-variation cannot be calculated.^[The `CV` method used to
-  compute compensating variation checks to
-see if $B$ is symmetric and returns an error if it isn't.]
+variation cannot be calculated. For aggregate results, supply `insideSize` at construction when
+available. CES derives market size from inside expenditure and its share.
+LA-AIDS uses inside expenditure to scale the welfare change.
 
 ### Log-Linear Demand
 The Bertrand model with log-linear demand  may be implemented using the
@@ -852,8 +852,7 @@ available in the market.^[Formally, each consumer chooses the
   $\epsilon_i$ are random variables independently and identically
   distributed according to the Type I Extreme Value distribution.]
 
-The assumptions underlying CES demand imply that the probability that a consumer
-purchases product $i \in n$ is given by
+With no outside good, the CES revenue share of product $i$ is
 \begin{align*}
   r_i=& \frac{V_i}{\sum\limits_{k \in n}V_k}& \mbox{for all $i \in n$},
 \end{align*}
@@ -1037,9 +1036,8 @@ marginal costs.
 
 ## Simulating Merger Effects
 For most of the demand systems included in `antitrust`'s Bertrand model, a closed-form
-solution in prices to the FOCs equation does not exist. We therefore employ
-the non-linear equation solver  `BBsolve` from the `BB` package to find
-equilibrium prices. It is worth noting that the FOCs in equation \@ref(eq:FOC1)
+solution in prices to the FOCs equation does not exist. For smooth Bertrand problems, the default solver first tries
+`nleqslv` and can fall back to `BB::BBsolve`. It is worth noting that the FOCs in equation \@ref(eq:FOC1)
 are necessary but not sufficient conditions for finding a price equilibrium to the Bertrand
 model. Unfortunately, there does not appear to be any theoretical
 result guaranteeing that, for many of the demand systems discussed here,
@@ -1163,11 +1161,9 @@ post-merger simulation and FALSE otherwise. By default, 'subset' is equal to a
 length-$n$ vector of TRUEs.
 
 ### Measuring Changes In Consumer Welfare
-All of the demand models included in `antitrust`'s Bertrand model have a `CV` method
-which may be used to
-calculate compensating variation. Compensating variation is the amount of money needed to
-make a consumer as well off as they were before the merger increased
-prices.  Table \@ref(tab:cvFormula) lists the formula for calculating compensating
+For supported demand models, `CV()` reports the compensation needed to
+restore pre-merger welfare at post-merger prices. It is unavailable
+for log-linear demand. Table \@ref(tab:cvFormula) lists the formula for calculating compensating
 variation for the demand models included in `antitrust`. The last column in
 this table indicates whether the formula for compensating variation
 returns compensating variation in levels (e.g. dollars) or as a percent of the
@@ -1197,10 +1193,9 @@ demand is calibrated without prices. This occurs because prices are
 needed to uncover estimates of the LA-AIDS demand intercepts, which are
 needed to compute compensating variation.
 
-Finally, it is worth noting that since none of the demand models
-included in `antitrust` contain income effects, it can be shown that compensating variation
-equals two other measures of consumer welfare: equivalent variation
-and consumer surplus.^[See @Willig1976.]
+With quasilinear utility, compensating variation and equivalent
+variation coincide with the loss in consumer surplus. With income effects
+these measures can differ. See @Willig1976.
 
 ### Defining Antitrust Markets
 
@@ -1273,9 +1268,9 @@ is sufficient data to employ econometric methods to estimate demand
 parameters), `antitrust` contains the `sim` function. The `sim` 
 function serves as a unified wrapper, allowing users to simulate price effects not only under Bertrand competition, but also Cournot and Auction environments, using advanced demand systems like CES and BLP.
 
-The `sim` function requires users to specify a vector of market prices, the strategic environment (`supply = c("bertrand", "cournot", "auction", "bargaining", "bargaining2nd")`), the demand form (`demand = c("Linear", "AIDS", "LogLin", "Logit", "CES", "LogitNests", "CESNests", "LogitCap", "BLP")`), a list containing the known demand parameters (`demand.param`), and pre-/post-merger ownership matrices. 
+The `sim` function requires users to specify a vector of market prices, the strategic environment (`supply = c("bertrand", "cournot", "auction2nd", "bargaining", "bargaining2nd")`), the demand form (`demand = c("Linear", "AIDS", "LogLin", "Logit", "CES", "LogitNests", "CESNests", "LogitCap", "BLP")`), a list containing the known demand parameters (`demand.param`), and pre-/post-merger ownership matrices.
 
-For instance, users can simulate a Cournot game with BLP demand by specifying `supply = "cournot"` and `demand = "BLP"`, or a second-score auction with CES demand by specifying `supply = "auction"` and `demand = "CES"`. See the `sim` help page for detailed examples and necessary parameter inputs.
+For instance, users can simulate a Cournot game with BLP demand by specifying `supply = "cournot"` and `demand = "BLP"`, or a second-score auction with CES demand by specifying `supply = "auction2nd"` and `demand = "CES"`. See the `sim` help page for detailed examples and necessary parameter inputs.
 
 ## Gotchas
 This section alerts users to some instances where `antitrust` may produce
@@ -1283,11 +1278,11 @@ seemingly surprising results, and provides some potential explanations
 for these behaviors.
 
 ### Market Definition
-As discussed above, `HypoMon` method is a post-simulation
+As discussed above, `HypoMonTest` method is a post-simulation
 command and therefore is run only after the user has
 assumed i) which firms (and products) are playing a differentiated
 Bertrand pricing game, and ii) the demand system. As a result,
-`HypoMon` and `diversionHypoMon` can never be applied to a set
+`HypoMonTest` and `diversionHypoMon` can never be applied to a set
 of products that includes any product excluded from the merger simulation.
 
 <!-- %Moreover, for some -->
@@ -1366,10 +1361,10 @@ subject to
   & q^r = \sum_{j \in J_k} q_j^r &\\
 \end{align*}
 
-where $p_j$, the price sold of product $i$,  is assumed to
-be a twice differentiable function of *all* firm quantities with $\frac{\partial p_j}{\partial q_j^r}< 0$ for all plants and firms. Likewise, additively separable plant variable costs, $c^r$, assumed to be twice differentiable with $\frac{\partial c^r}{\partial q_j^r}> 0$ .
-
-Differentiating profits with respect to each $q_j^r$  yields the following first order conditions (FOCs):
+Each product has its own inverse demand $p_j(Q_j)$, where $Q_j$ is
+total output of product $j$ across plants. Plant $r$ incurs variable cost
+$c^r(q^r)$ on its total output. For positive output and slack capacity,
+the first-order condition is
 
 \begin{align}
   \partial q_j^r&\equiv p_j + \sum_{l\in n_k}q_j^l\frac{\partial p_j}{\partial q_j^r} - \frac{\partial c^r}{\partial q_j^r}=0& \mbox{ for all $j\in J_k$, $r\in n_k$}
@@ -1381,7 +1376,7 @@ Differentiating profits with respect to each $q_j^r$  yields the following first
 
 The Cournot model can yield different equilibrium quantity and price predictions depending on 1) the curvature of plant variable costs and 2) the curvature of demand. `antitrust` allows users to explore the consequences of different cost and demand assumptions.
 
-Currently, `cournot` contains two different ways to specify plant costs. First, users can set the 'cost' option equal to a $n$-length character vector whose values are either equal to "linear" for linear marginal costs ($\frac{\partial c^r}{\partial q_j^r}= 0.5\gamma_r\sum_{j\in n_r}q_j^r$) or "constant" for constant marginal costs ($\frac{\partial c^r}{\partial q_j^r}= \gamma_r$) . When the 'cost' option is employed, `cournot`'s `calcSlopes` method uses observed costs (implied by predicted margins and prices) and prices to calibrate plant-level cost parameters $\gamma_r$.    
+Currently, `cournot` contains two different ways to specify plant costs. First, users can set the 'cost' option equal to a $n$-length character vector whose values are either equal to "linear" for linear marginal costs ($\frac{\partial c^r}{\partial q_j^r}= q^r/\gamma_r$) or "constant" for constant marginal costs ($\frac{\partial c^r}{\partial q_j^r}= \gamma_r$) . When the 'cost' option is employed, `cournot`'s `calcSlopes` method uses observed costs (implied by predicted margins and prices) and prices to calibrate plant-level cost parameters $\gamma_r$.
 
 Alternatively, users can specify both plant-level marginal and variable costs. Marginal costs may be specified by setting   the 'mcfunPre' argument equal to a length $n$ list of functions that each take as an input the vector of product quantities produced at a plant and then return the marginal cost associated with producing that level of output at that plant. Likewise, the 'vcfunPre' argument can be similarly used to specify plant-level variable costs. Note that when marginal costs and variable costs are specified in this manner, `cournot` makes no attempt to calibrate any parameters on the cost side. 
 
@@ -1390,19 +1385,21 @@ Currently, `cournot` allows users to specify that product demand is either linea
 
 ## Cournot with Logit Demand 
 A Cournot quantity setting game with constant marginal costs and Logit demand  may be implemented using the
-`logit.cournot` function. Except for a different equilibrium margin for product $k$, $m_k=-\alpha^{-1}(1+\frac{ \sum_{j\in J_k}s_j}{s_0})$, `logit.cournot` works the same as the other functions in the `logit.*` family. See Chapter \@ref(nblogit) for further details.
+`logit.cournot` function. Except for a different equilibrium margin in price units for product $k$, $m_k=-\alpha^{-1}(1+\frac{ \sum_{j\in J_k}s_j}{s_0})$, `logit.cournot` works the same as the other functions in the `logit.*` family. See Chapter \@ref(nblogit) for further details.
 
 ## Cournot with CES Demand
-The `cournot` function may also be used to simulate a Cournot quantity game when demand is Constant Elasticity of Substitution (CES). As discussed in the section on CES demand, under CES the representative consumer spends a fixed proportion of their budget on one of the $n$ products. 
+Use `ces.cournot()` for CES demand. In an output market, the
+proportional margin on product $i$ sold by firm $f$ is
 
-The assumption of CES demand yields the following equilibrium margin equation for product $i$:
+$$
+m_i=\frac{1}{\gamma}+
+\frac{(\gamma-1)(1+\alpha)}{\gamma(1+\gamma\alpha)}R_f,
+$$
 
-\begin{align*}
-  m_i =& \frac{1}{\gamma} \left( 1 + (\gamma - 1)r_i \right),& \gamma > 1
-\end{align*}
-
-where $r_i$ is the revenue share of product $i$ and $\gamma$ is the CES price coefficient. Because revenue shares are a function of price, the Cournot CES model is calibrated using observed revenue shares and prices. Like the Logit-Cournot model, it does not calibrate plant-level cost parameters, and instead relies on the assumption of constant marginal costs ($\frac{\partial c^r}{\partial q_i^r}=\gamma_r$).
-
+where $R_f$ is the firm's total revenue share. The firm accounts for
+the price effects on all its products. With $\alpha=0$ and one product
+per firm, the expression reduces to $[1+(\gamma-1)r_i]/\gamma$,
+where $r_i$ is product $i$'s revenue share.
 
 ## Simulating Merger Effects
 ### Summarizing Results
@@ -1670,14 +1667,9 @@ of distribution parameters plus the reservation price (if not supplied).
 
 ### Simulating Merger Effects  (experimental) {#nbsummary}
 #### Summarizing Results {-}
-The auction model's `summary` method may be used to summarize the results of a
-merger between two firms for a given cost distribution. By default, the `summary` method
-reports pre- and post-merger equilibrium prices and *quantity*
-shares, conditional on *some* firm winning the auction. The unconditional
-pre- and post-merger equilibrium prices and quantities may be reported by setting  `summary`'s
-'exAnte' argument equal to TRUE. Calibrated distribution parameters may be reported by setting
-`summary`'s 'parameters' argument equal to TRUE. The number of significant digits can be
-altered using the 'digits' argument.
+The default `summary` reports market outcomes. Use `market = FALSE` for
+bidder prices and shares conditional on purchase. Set `exAnte = TRUE`
+for unconditional results or `parameters = TRUE` for distribution parameters.
 
 #### Simulating Price Effects With Efficiencies {-}
 By default, `auction2nd.cap` assumes that a merger places the
@@ -1825,14 +1817,14 @@ The equilibrium margin for firm $i$ under a second-score auction with CES demand
 where $r_i$ is firm $i$'s revenue share (probability of winning the auction) and $\gamma$ captures the elasticity of substitution. As before, calibration relies on observed margins or elasticities to uncover $\gamma$, after which pre-merger marginal costs are recovered.
 
 # The Nash Bargaining Game (experimental)
-Unlike 2nd-price procurement (score) auction models (chapter \@ref(auction-models)), where buyers pay the difference in surplus between their two best options in order to induce sellers to reveal their costs (match values), Nash bargaining models assume that buyers and sellers bilaterally negotiate prices so as to maximize their joint surplus. The Nash bargaining model described here allows buyers and sellers to vary in three important ways. First, buyers maximize utility while sellers maximize profits. Second, buyers and sellers differ in their *disagreement payoffs*: if a bargain cannot be reached, buyers select their next best option, which may be owned by the same seller. Finally, buyers and sellers negotiate a linear price over a single unit sold.
 
-This bargaining model may be executed using `antitrust`'s `bargaining.logit` function. Related Logit-based bargaining variants are available through `bargaining.logit.alm` and `bargaining2nd.logit`.
+The buyer and seller choose a price that maximizes the weighted Nash
+product of their gains over disagreement. If negotiations fail, the buyer
+can choose another product, possibly from the same seller.
 
-
-# The Bargaining Game
-
-The implemented bargaining constructors are experimental and currently focus on Logit demand.
+The derivation below uses Logit demand. The constructors are
+`bargaining.logit`, `bargaining.logit.alm` and `bargaining2nd.logit`.
+For CES demand, use `bargaining.ces`, `bargaining.ces.alm` or `bargaining2nd.ces`.
 
 Suppose that there are $N$ products produced $J\le N$ firms. Let $W_j$ denote the set of products produced by firm $j\in J$. Each product is produced using constant marginal cost technology $c_n$. There are $M$ buyers, and each buyer ultimately selects a single product, with buyer $i\in M$ 
 valuing each product $n \in N$ as $V_{n}^i=\delta_n +\alpha p_n +\epsilon_{in},\alpha<0$, 
@@ -2113,7 +2105,7 @@ surplus from the Bertrand game for all subsequent
 periods. Mathematically, this condition can be written as:
 
 \begin{align}
-  \nonumber\underbrace{\sum_{t=1}^{\infty}\sum_{j=1}^{n} \tau_j^{t-1}\Pi^b_{jzt}}_\text{collusion
+  \nonumber\underbrace{\sum_{t=1}^{\infty}\sum_{j=1}^{n} \tau_j^{t-1}\Pi^c_{jzt}}_\text{collusion
     surplus} &\ge \underbrace{\sum_{j=1}^{n}\Pi^d_{jzt}}_\text{defection surplus} +
   \underbrace{\sum_{t=2}^{\infty}\sum_{j=1}^{n}\tau_j^{t-1}\Pi^b_{jzt}}_\text{reversion
     surplus}
@@ -2129,7 +2121,7 @@ Since we are assuming that outside of the  merger firms cannot enter or exit, or
 Inequality \@ref(eq:IC) indicates that five pieces of information must be
 identified in order to determine if firm $z\in Z$ has an incentive to
 collude under the model here: the set of products involved in the $Z$ coalition,
-the discount rates $\tau_j$ for all products produced by firms with at least one
+the discount factors $\tau_j$ for all products produced by firms with at least one
 product in the coalition (i.e. for each $j\in n_z$); the surplus firm
 $z$ earns from each product  $j\in n_z$ from
 colluding ($\Pi^c_{jzt}$) in period $t$, the surplus firm $z$ earns
@@ -2141,12 +2133,12 @@ all firms have "punished" by reverting to Bertrand pricing $\Pi^b_{jzt}$.
 
 The `calcProducerSurplusGrimTrigger` method assumes that the
 user has supplied the indices for all products involved in the coalition
-to the 'coalition' argument, as well as the discount rates $\tau_j$ to
+to the 'coalition' argument, as well as the discount factors $\tau_j$ to
 the 'discount' argument. This method then computes 'preMerger' product
 profits $\Pi^c_{jzt}$, $\Pi^d_{jzt}$, and  $\Pi^b_{jzt}$ for
 products owned by firms participating in the 'coalition'
 and then returns a data
-frame containing the inputted discount rates, these surplus
+frame containing the inputted discount factors, these surplus
 calculations, and a field labeled "IC" which equals TRUE if
 inequality \@ref(eq:IC) holds and FALSE otherwise. Note that "IC"
 is a firm-level calculation whose value will be replicated across all
@@ -2333,7 +2325,7 @@ Table: (\#tab:selectMethods) Selected `antitrust` methods. While all of the abov
 | Nested CES | $\exp\left\{\frac{1}{(1+\alpha)(1-\gamma)}\log\left(\frac{\sum\limits_{h\in H}\left(\sum\limits_{i\in h}\delta_i p_{i,post}^{1-\sigma_h}\right)^\frac{1-\gamma}{1-\sigma_h}}{\sum\limits_{h\in H}\left(\sum\limits_{i\in h}\delta_i p_{i,pre}^{1-\sigma_h}\right)^\frac{1-\gamma}{1-\sigma_h}}\right)\right\}-1$ | proportion |
 | Logit | $\frac{1}{\alpha}\log\left(\frac{\sum\limits_{i\in n}\exp(\delta_i+\alpha     p_{i,post})}{\sum\limits_{i\in n}\exp(\delta_i+\alpha     p_{i,pre})}\right)$ | level |
 | Nested Logit | $\frac{1}{\alpha}\log\left(\frac{\sum\limits_{h\in H}\left(\sum\limits_{i\in h}\exp(\frac{\delta_i+\alpha     p_{i,post}}{\sigma_h})\right)^{\sigma_h}}{\sum\limits_{h\in H}\left(\sum\limits_{i\in h}\exp(\frac{\delta_i+\alpha     p_{i,pre}}{\sigma_h})\right)^{\sigma_h}}\right)$ | level |
-Table: (\#tab:cvFormula) Compensating variation formulas. Note: The 'Reports' column indicates whether the compensating
+Table: (\#tab:cvFormula) Compensating variation formulas for an unchanged choice set. The Logit rows assume no outside good. With an outside good, include its exponential utility in both inclusive values. The 'Reports' column indicates whether the compensating
 variation formula returns compensating variation in levels (e.g. dollar
 amounts) or as a proportion of aggregate income. For CES, $p_0$ is the normalized outside price and $I_0$ equals 1 when an outside alternative is included and 0 otherwise.
 

@@ -21,7 +21,8 @@ jobs:
           r-version: ${{ matrix.r }}
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: any::testthat, any::pkgload, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM
+          packages: any::testthat, any::pkgload, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, any::ggplot2, any::knitr, any::bookdown, any::rmarkdown
+          install-pandoc: true
       - name: Run formal synthetic QA
         run: Rscript ai/package_audit/run_qa.R . qa-output
       - name: Upload QA evidence
@@ -41,7 +42,7 @@ jobs:
           r-version: '4.6.1'
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: any::testthat, any::pkgload, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::knitr, any::bookdown, any::rmarkdown
+          packages: any::testthat, any::pkgload, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, any::ggplot2, any::knitr, any::bookdown, any::rmarkdown
           install-pandoc: true
       - name: Run reproducibility runner
         run: Rscript ai/package_audit/run_qa.R . qa-output

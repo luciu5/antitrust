@@ -184,20 +184,20 @@ setMethod(
     sellerCostBounds <- object@sellerCostBounds
 
 
-    if (preMerger) {
-      capacities <- object@capacities
-      r <- object@reservePre
-    } else {
-      capacities <- tapply(object@capacities * (1 + object@mcDelta), object@ownerPost, sum)
-      r <- object@reservePost
-    }
-
-    totCap <- sum(capacities)
-
+    capacities <- .auction_capacities(object, preMerger)
+    r <- if (preMerger) object@reservePre else object@reservePost
+    totCap <- sum(capacities, na.rm = TRUE)
+    active <- !is.na(capacities)
     if (missing(t)) {
       t <- capacities
+    } else if (length(t) > 1L) {
+      if (length(t) == sum(active)) {
+        capacities[active] <- t
+        t <- capacities
+      } else if (length(t) == length(capacities)) {
+        t[!active] <- NA_real_
+      } else stop("Supply one capacity, one per active bidder, or one per original bidder")
     }
-
 
     ## The expected production cost
     ecIntegrand <- function(c, t) {
@@ -219,6 +219,7 @@ setMethod(
     result <- sapply(
       t,
       function(t.i) {
+        if (is.na(t.i)) return(NA_real_)
         if (r < sellerCostBounds[2]) {
           retval <- integrate(ecIntegrand, lower = sellerCostBounds[1], upper = r, stop.on.error = FALSE, t = t.i)$value
         } else {
@@ -230,16 +231,10 @@ setMethod(
     )
 
 
-    if (!preMerger && length(t) > 1) {
-      temp <- rep(NA, length(object@ownerPre))
-      temp[object@ownerPre == object@ownerPost] <- result
-      result <- temp
-    }
-
     if (!exAnte) {
-      result <- result / calcShares(object, preMerger = preMerger, exAnte = TRUE)
+      win <- t / totCap * cdfG(object, preMerger = preMerger)
+      result <- ifelse(win > 0, result / win, NA_real_)
     }
-
     return(result)
   }
 )

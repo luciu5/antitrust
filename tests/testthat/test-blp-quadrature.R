@@ -1,4 +1,6 @@
 blp_quadrature_market <- function(demand.param) {
+    # Integration tests need draws and weights, not a fresh inversion each time.
+    if (is.null(demand.param$meanval)) demand.param$meanval <- c(.5, .3, .1)
     qa_value(sim(
         prices = c(2.00, 2.20, 2.50),
         shares = c(.35, .25, .20),

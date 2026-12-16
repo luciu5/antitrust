@@ -17,8 +17,9 @@
 #' @details \code{upp} uses the results from the merger simulation and
 #' calibration to compute the upwards pricing pressure of the merger on
 #' each merging parties' products.
-#' @return \code{upp} returns a vector of length k equal to the  net UPP for the
-#' merging parties' products and 0 for all other products.
+#' @return For Bertrand models, the change in the portfolio profit gradient
+#' for each merging product at baseline prices, per potential buyer.
+#' The sign is reversed in input markets.
 #'
 #' @seealso \code{\link{upp.bertrand}} calculates net UPP
 #' without the need to first calibrate a demand system and simulate a merger.
@@ -41,37 +42,34 @@ setMethod(
   signature= "Bertrand",
   definition=function(object){
 
-    isParty     <- rowSums( abs(object@ownerPost  - object@ownerPre) ) > 0
-    
-    output <- object@output
-
-    ownerPre    <- object@ownerPre
-    ownerPost   <- object@ownerPost
-
-
-    elastPre       <- elast(object,preMerger=TRUE)
-    pricesPre       <- object@pricePre
-    sharesPre      <- calcShares(object,preMerger=TRUE)
-
-    mcPre       <- object@mcPre
-    mcPost      <- object@mcPost
-
-
-    if(output){
-     marginsPre      <-  1 - mcPre/pricesPre
-      marginsPost      <- 1 - mcPost/pricesPre
+    ownerPre <- object@ownerPre
+    ownerPost <- object@ownerPost
+    isParty <- rowSums(abs(ownerPost - ownerPre)) > 0
+    p <- object@pricePre
+    shares <- calcShares(object, preMerger = TRUE, revenue = FALSE)
+    # Scale quantities and their derivatives by the same baseline market size.
+    if (methods::is(object, "LogitBLP")) {
+      derivative <- elast(object, TRUE, partial = TRUE)
+    } else if (any(p == 0, na.rm = TRUE) && methods::is(object, "Logit") && !methods::is(object, "CES")) {
+      derivative <- numDeriv::jacobian(function(price) {
+        changed <- object
+        changed@pricePre <- price
+        calcShares(changed, TRUE, revenue = FALSE)
+      }, p)
+    } else if (any(p == 0, na.rm = TRUE) && methods::is(object, "Linear") &&
+               !methods::is(object, "LogLin") && !methods::is(object, "AIDS")) {
+      derivative <- object@slopes / sum(calcQuantities(object, TRUE))
+    } else {
+      derivative <- sweep(elast(object, TRUE) * shares, 2L, p, "/")
     }
-    else{
-      marginsPre      <-  mcPre/pricesPre  - 1
-      marginsPost      <- mcPost/pricesPre - 1
-      
+
+    gradient <- function(owner, cost) {
+      shares * diag(owner) +
+        drop((t(derivative) * owner) %*% (p - cost))
     }
-    focPre  <-  sharesPre*diag(ownerPre) +(t(elastPre)*ownerPre)  %*% (sharesPre*marginsPre)
-    focPost <-  sharesPre*diag(ownerPost)+(t(elastPre)*ownerPost) %*% (sharesPre*marginsPost)
-
-
-    result <- as.vector(focPost-focPre) #Generalized Pricing Pressure
-
+    direction <- if (object@output) 1 else -1
+    result <- direction * (gradient(ownerPost, object@mcPost) -
+                           gradient(ownerPre, object@mcPre))
     names(result) <- object@labels
 
     return(result[isParty])

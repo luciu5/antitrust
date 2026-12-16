@@ -20,8 +20,9 @@
 \item{object}{An instance of one of the classes listed above.}
 }
 \value{
-\code{upp} returns a vector of length k equal to the  net UPP for the
-merging parties' products and 0 for all other products.
+For Bertrand models, the change in the portfolio profit gradient
+for each merging product at baseline prices, per potential buyer.
+The sign is reversed in input markets.
 }
 \description{
 Calculate the Upwards Pricing Pressure Index
