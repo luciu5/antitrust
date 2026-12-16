@@ -1,0 +1,95 @@
+diff --git a/vignettes/vertical-merger-simulations.Rmd b/vignettes/vertical-merger-simulations.Rmd
+--- a/vignettes/vertical-merger-simulations.Rmd
++++ b/vignettes/vertical-merger-simulations.Rmd
+@@ -28,7 +28,6 @@
+
+ library(BB)
+ library(rootSolve)
+-library(antitrust)
+ library(numDeriv)  # for jacobian() function
+ ```
+
+@@ -495,9 +494,11 @@
+ ```
+
+
+-# Comparison to 'antitrust' package
+-
+-We can also show that the R package 'antitrust' can be used to recover the same true demand parameters.
++# Comparing vertical merger simulations
++
++Use the same market inputs to compare the recovered demand parameters and
++retail price changes. The margins below are fractions of the respective
++downstream and upstream prices.
+
+ ```{r}
+ shareDown <- as.numeric(shares1)
+@@ -507,30 +508,48 @@
+ ownerPreUp <- own_up_pre
+ priceOutSide <- 0
+
+-# Downstream margin as a percent
++# Downstream margin as a fraction
+ marginDown <- (priceDown - c_R_vec - priceUp)/ priceDown
+-# Upstream margin as a percent
++# Upstream margin as a fraction
+ marginUp <- (priceUp - c_W_vec) / priceUp
+
+ ## Simulate a vertical merger
+ ownerPostUp <- own_up_post
+ ownerPostDown <- own_down_post
+
+-simres_vert <- vertical.barg(sharesDown =shareDown,
+-                             pricesDown = priceDown,
+-                             marginsDown = as.numeric(marginDown),
+-                             ownerPreDown = ownerPreDown,
+-                             ownerPostDown = ownerPostDown,
+-                             pricesUp = priceUp,
+-                             marginsUp = as.numeric(marginUp),
+-                             ownerPreUp = ownerPreUp,
+-                             ownerPostUp = ownerPostUp,
+-                             priceOutside = priceOutSide)
+-
+-summary(simres_vert)
+-
+-simres_vert@down@slopes
+-
+-(simres_vert@down@pricePost - simres_vert@down@pricePre) / simres_vert@down@pricePre
+-```
+-
++comparison_inputs <- list(sharesDown = shareDown,
++                          pricesDown = priceDown,
++                          marginsDown = as.numeric(marginDown),
++                          ownerPreDown = ownerPreDown,
++                          ownerPostDown = ownerPostDown,
++                          pricesUp = priceUp,
++                          marginsUp = as.numeric(marginUp),
++                          ownerPreUp = ownerPreUp,
++                          ownerPostUp = ownerPostUp,
++                          priceOutside = priceOutSide)
++
++compare_vertical <- function(simulator) {
++  result <- do.call(simulator, comparison_inputs)
++  antitrust::summary(result)
++  print(result@down@slopes)
++  (result@down@pricePost - result@down@pricePre) / result@down@pricePre
++}
++```
++
++Starting with antitrust 1.0, the vertical bargaining model lives in the
++separate vertical package. If you have vertical installed, run this comparison
++interactively.
++
++```r
++compare_vertical(vertical::vertical.barg)
++```
++
++For earlier versions of antitrust, the equivalent comparison runs below
++when the package is available.
++
++```{r}
++if (requireNamespace("antitrust", quietly = TRUE) &&
++    utils::packageVersion("antitrust") < "1.0.0") {
++  compare_vertical(antitrust::vertical.barg)
++}
++```

@@ -3,15 +3,26 @@
 The published antitrust release is 0.99.33. The development branch documents
 the fitted workflow, counterfactual paths, supported model registry, and
 synthetic-market tools being prepared for a subsequent CRAN release. The
-Workflow, Models, and Architecture vignettes are included in normal source
-builds. The help pages explain model-specific conventions and how to migrate
-older scripts.
+Workflow, Models, Monte Carlo and Architecture vignettes are included in
+normal source builds. The help pages explain model-specific conventions
+and how to migrate older scripts.
 
 Vertical bargaining and grim-trigger analysis now live in vertical and
 coordination, respectively. The optional graphical interface remains
 available separately through competitiontoolbox. The deprecated wrapper only
 issues a migration message, so competitiontoolbox is no longer a suggested
 package.
+
+The 1.0.1 source archive credits Michael Sandfort as a contributor.
+On December 15, 2026, the local CRAN-style check with remote incoming
+queries disabled reported one note for clock verification. All four
+vignettes and both manuals rebuilt successfully. DNS resolution blocked
+the online incoming check.
+
+The vertical merger vignette in mergersim 0.2.0 still calls the defunct
+antitrust vertical bargaining function. A proposed migration patch passed
+local tests with antitrust 0.99.33 and 1.0.1. Upstream coordination remains
+open. The patch and test results are in `artifacts/cran_release_2026-12-15/`.
 
 The documentation audit and local verification evidence are recorded in
 'artifacts/documentation_audit_2026-12-07.md' in the source repository.
