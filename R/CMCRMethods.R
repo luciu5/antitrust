@@ -165,7 +165,7 @@ setMethod(
 
 
     Bpost      <- divPre * sharesPre * ownerPost
-    marginPost <- -1 * as.vector(MASS::ginv(Bpost) %*% (diag(ownerPost)/diag(elastPre))
+    marginPost <- -1 * as.vector(ginv(Bpost) %*% (diag(ownerPost)/diag(elastPre))
     )
 
     cmcr <- marginPost - marginPre

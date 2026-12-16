@@ -7,4 +7,5 @@
 - Allow unlimited quotas in Logit capacity objects. The optional GUI is installed separately.
 - Keep the legacy vertical bargaining and coordinated-effects interfaces available.
 - Handle the unit-elastic limit in Cournot consumer welfare.
+- Require MASS for generalized inverses and declare rmarkdown and bookdown as builders for the reference vignette.
 - Add GitHub issue reporting and release notes.

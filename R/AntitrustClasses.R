@@ -1,6 +1,7 @@
 #' @importFrom stats constrOptim integrate model.matrix optim optimize quantile rnorm runif weighted.mean
 #' @importFrom methods .hasSlot callNextMethod new selectMethod show
 #' @importFrom BB BBoptim BBsolve
+#' @importFrom MASS ginv
 #' @importFrom numDeriv genD
 #' @importFrom nleqslv nleqslv
 #' @importFrom SQUAREM squarem
