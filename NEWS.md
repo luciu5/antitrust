@@ -1,5 +1,7 @@
 # antitrust 1.0.1
 
+- Use `calibrate_model()` and `specify_model()` to dispatch on model specifications. Saved update calls now identify their calibration package.
+
 - Convert statutory rates to buyer-price fractions with `tariff_rate()`. A 25% statutory duty is a 20% share of the buyer price.
 - Compute Cournot consumer welfare at and near unit elasticity using the logarithmic limit.
 - Honor `mktElast` in observed synthetic PCAIDS markets. Plain and nested PCAIDS calibration warn when assuming -1.

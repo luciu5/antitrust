@@ -47,6 +47,7 @@ reference:
   - antitrust-package
   - supportedModels
   - model_spec
+  - calibrate_model
   - calibrate
   - specify
   - update.AntitrustFit

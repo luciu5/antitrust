@@ -23,6 +23,7 @@ License: CC0
 LazyLoad: yes
 LazyData: true
 Collate: 
+    'ModelConstruction.R'
     'AntitrustClasses.R'
     'BertrandClasses.R'
     'BertrandRUMClasses.R'

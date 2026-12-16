@@ -1658,7 +1658,7 @@ update.AntitrustFit <- function(object, ..., evaluate = TRUE) {
         calibration_args[names(replacements)] <- replacements
     }
     if (!isTRUE(evaluate)) {
-        return(as.call(c(list(quote(calibrate)), calibration_args)))
+        return(as.call(c(list(quote(antitrust::calibrate)), calibration_args)))
     }
     do.call(calibrate, calibration_args)
 }

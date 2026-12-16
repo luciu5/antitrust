@@ -227,3 +227,17 @@ that fraction unchanged. The policy package computes its economic effects.
 
 Qualify model constructors such as `antitrust::calibrate()` when several
 packages are attached. The fit determines dispatch for simulations.
+
+## Dispatch on a model specification
+
+`calibrate_model(spec, ...)` and `specify_model(spec, ...)` dispatch on
+the S3 class of the specification. To extend them, define a package-specific
+specification class, import and re-export both generics, and register methods
+using `S3method` in the extension's namespace. Forward named inputs to the
+existing constructor. Reject unsupported operations explicitly. No central
+list of extensions or loading hook is required.
+
+The resulting S4 fit retains its own validation and simulation methods.
+Qualify the specification builder when several packages export `model_spec()`.
+For a deserialized specification, load its defining namespace before dispatch.
+Calls saved by `update(fit, evaluate = FALSE)` name the calibration package.

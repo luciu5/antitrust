@@ -105,6 +105,17 @@ summary(merged, digits = 4)
 summary(merged, market = TRUE, digits = 4)
 ```
 
+When several packages are attached, select the package when you create
+the specification. The shared constructor then uses that specification
+regardless of attachment order. Give each observation a name.
+
+```{r typed-construction}
+model <- antitrust::model_spec("logit", "bertrand")
+same_fit <- calibrate_model(model, prices = prices, shares = shares,
+  margins = margins, ownerPre = owners, insideSize = 100)
+stopifnot(isTRUE(all.equal(calcMC(fit), calcMC(same_fit))))
+```
+
 The product summary marks the merging products with an asterisk and shows
 prices and revenue shares before and after the merger. A's price rises by
 about 11% and B's by about 16%. As demand shifts toward C, its best-response
