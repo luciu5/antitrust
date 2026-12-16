@@ -114,10 +114,14 @@ units and methods.
 For result objects, `calcPrices()` and `calcMargins()` are the public price
 and margin interfaces. Other important generics include `calcShares()`,
 `calcQuantities()`, `elast()`, `diversion()`, `upp()`, `cmcr()`, `CV()`,
-`HypoMonTest()`, and `calcDiagnostics()`. Which methods are available depends
-on the model class: `elast()` for `Logit`, for instance, uses different demand
-equations from `elast()` for `CES`. The help page for each generic gives its
-argument and output conventions.
+and `HypoMonTest()`. Use `calcDiagnostics()` to compare fitted and observed
+values. Use `checkEquilibrium()` to inspect the stored baseline of a fit,
+both stages of a result, or the successive outcomes of a path without
+solving again.
+
+Available methods depend on the model class. For instance, `elast()` for
+`Logit` uses different demand equations from `elast()` for `CES`. The help
+page for each generic gives its argument and output conventions.
 
 ## Model registry and transitions {#how-model-identity-selects-behavior}
 
@@ -191,7 +195,8 @@ conditions, and returns a realized `SyntheticMarket`. The
 its own model-specific routes, returning an `AntitrustFit` accepted by
 `simulate()`. Check the `observed_synthetic` capability in
 `supportedModels()` and supply any additional model-specific primitives
-required by the chosen route.
+required by the chosen route. The [Monte Carlo vignette](MonteCarlo.html)
+shows how to compare several merger scenarios on each synthetic market.
 
 ## Supported interfaces
 
@@ -200,5 +205,6 @@ stated argument contracts as the integration surface. Internal registry
 helpers, undocumented attributes and solver internals can change.
 Use `help("StructuralFit-class")` and `help("AntitrustFit-class")` for the
 class contracts, and `?simulate_steps` and `?validate_counterfactual` for the
-callable hooks. Maintainer context is in the hosted
-[architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md).
+callable hooks. The [architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md)
+explain the package design. The generated [model map](https://github.com/luciu5/antitrust/blob/master/MODEL_MAP.md)
+lists the S4 methods that each registered model uses.

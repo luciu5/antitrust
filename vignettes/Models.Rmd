@@ -205,11 +205,20 @@ that match the same observations almost equally well. Check the objective,
 vary starting values or perturb uncertain inputs to see whether those
 differences matter for predictions.
 
-**Equilibrium verification.** Most Bertrand demand systems require a numerical
-price solve. A small first-order residual shows that the solver found a
-stationary point. Assess local optimality with `isMax` where supported, and
-try different `priceStart` values to see whether the solver finds other
-stationary points. Global optimality and uniqueness require separate evidence.
+**Equilibrium verification.** After a numerical price solve, use
+`checkEquilibrium(result)` to inspect the stored outcomes at both stages.
+The basic checks depend on the model. For an interior Bertrand solution,
+small first-order residuals support stationarity. Under unconstrained
+Bertrand pricing, `checkEquilibrium(result, level = "full")` also examines
+the gradient and curvature of profit for each wholly owned portfolio,
+holding rivals' prices fixed. Inspect the `status` column. For example,
+`not_run` means the basic check skipped curvature, while `inconclusive`
+means the largest eigenvalue of the profit Hessian was too close to zero
+to establish a strict local maximum.
+
+Where supported, use `isMax = TRUE` to check local optimality during the
+solve. Try different `priceStart` values to look for other stationary
+points. Global optimality and uniqueness require separate evidence.
 Quantifying statistical uncertainty about the original observations requires
 a sampling model.
 

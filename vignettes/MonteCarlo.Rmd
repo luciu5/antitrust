@@ -71,23 +71,28 @@ fit_market <- function(d) {
     shares = d$shares, costs = d$costs,
     reference_margin = d$observed$reference_margin,
     passive_outside_share = .20)
-  obs <- market@observed
-  fit <- specify("logit", "bertrand", prices = obs$prices,
-    parameters = coef(market), ownerPre = obs$ownerPre,
-    priceOutside = obs$priceOutside, insideSize = .80, baseline = "observed")
-  stopifnot(summary(market)$diagnostics$synthetic$equilibrium_check,
+  diagnostics <- summary(market)$diagnostics
+  realized <- diagnostics$synthetic_market
+  fit <- specify("logit", "bertrand", prices = realized$prices,
+    parameters = coef(market), ownerPre = realized$products$firm_id,
+    priceOutside = realized$reference_price, insideSize = .80,
+    baseline = "observed")
+  stopifnot(diagnostics$synthetic$equilibrium_check,
             max(abs(calcShares(fit) - .8 * d$shares)) < 1e-7,
             max(abs(calcMC(fit) - d$costs)) < 1e-5)
-  fit
+  list(fit = fit, prices = realized$prices)
 }
-fit <- fit_market(d)
+baseline <- fit_market(d)
+fit <- baseline$fit
 ```
 
-Why use `specify()` here? The synthetic market supplies prices and
-demand parameters. Passing them to standard flat Logit preserves the
-reference price used to measure utility and lets us express quality
-changes as shifts in willingness to pay. The checks verify that we
-recover the original sales shares and costs.
+Why use `specify()` here? We transfer the synthetic market's prices,
+ownership and demand parameters to flat Logit so we can express quality
+changes as shifts in willingness to pay. The reference product's price
+anchors utility in the synthetic market. Passing that price as
+`priceOutside` keeps the outside option on the same scale. We check that
+the fit recovers the original shares and costs, then save the baseline
+prices to check each merger without solving again.
 
 ```{r one-merger}
 deal <- counterfactual(ownership = c(Prod2 = 1),
@@ -131,7 +136,8 @@ Two conventions let us compare all the outcomes in money units.
   of the price comparison.
 
 ```{r evaluate}
-evaluate <- function(fit, saving = 0, wtp = 0) {
+evaluate <- function(baseline, saving = 0, wtp = 0) {
+  fit <- baseline$fit
   a <- -unname(coef(fit)$alpha)
   deal <- counterfactual(ownership = c(Prod2 = 1),
     costs = c(Prod1 = -saving, Prod2 = -saving),
@@ -140,7 +146,7 @@ evaluate <- function(fit, saving = 0, wtp = 0) {
   s <- calcShares(result, preMerger = FALSE)
   gain <- log(.20 / (1 - sum(s))) / a
   price <- 100 * mean(calcPriceDelta(result)[1:2])
-  gap <- check_result(fit, result, s, a, wtp, gain)
+  gap <- check_result(baseline, result, s, a, wtp, gain)
   data.frame(saving, wtp, price, gain, gap)
 }
 ```
@@ -156,14 +162,14 @@ back its price change. With unchanged quality the welfare measure
 must agree with `-CV(result)`.
 
 ```{r checks}
-check_result <- function(fit, result, s, a, wtp, gain) {
+check_result <- function(baseline, result, s, a, wtp, gain) {
   dp <- calcPriceDelta(result, levels = TRUE)
-  p <- fit@observed$prices + dp
+  p <- baseline$prices + dp
   mc <- calcMC(result, preMerger = FALSE)
   S <- s
   S[1:2] <- sum(s[1:2])
   gap <- max(abs(p - mc - 1 / (a * (1 - S))) / p)
-  shift <- log((s / (1 - sum(s))) / (calcShares(fit) / .20)) / a + dp
+  shift <- log((s / (1 - sum(s))) / (calcShares(baseline$fit) / .20)) / a + dp
   target <- replace(numeric(length(s)), 2, wtp)
   stopifnot(all(p > 0), all(s > 0), sum(s) < 1, gap < 1e-6,
             max(abs(shift - target)) < 1e-5)
@@ -182,10 +188,10 @@ draw so that difficult markets cannot silently disappear from the sample.
 ```{r batch}
 savings <- (0:4) / 20
 run_draw <- function(d) {
-  fit <- fit_market(d)
+  baseline <- fit_market(d)
   values <- if (length(d$shares) == 4) seq(-10, 10, 5) else 0
   grid <- expand.grid(saving = savings, wtp = values)
-  rows <- Map(function(r, w) evaluate(fit, r, w), grid$saving, grid$wtp)
+  rows <- Map(function(r, w) evaluate(baseline, r, w), grid$saving, grid$wtp)
   do.call(rbind, rows)
 }
 run_group <- function(k, seed) {

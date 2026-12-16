@@ -89,7 +89,8 @@ result <- antitrust::logit(
 
 ## Explore the example markets
 
-After loading `library(antitrust)` in version 1.0 or later, run any example below.
+These examples require antitrust version 1.0 or later. Run
+`library(antitrust)` before trying them.
 Each help page documents the inputs and the proposed transaction.
 
 | Example | Question |
@@ -162,4 +163,4 @@ Link a fix to its issue with `Fixes #123` in the pull request description.
 GitHub closes the issue when the pull request merges into `master`.
 
 Contributor tests and extended numerical tiers are described in the
-[test audit](TEST_SUITE_AUDIT.md).
+[test audit](https://github.com/luciu5/antitrust/blob/master/TEST_SUITE_AUDIT.md).

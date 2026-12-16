@@ -521,10 +521,10 @@ already sum to one, so this example treats all buyers as choosing a beer.
 beer_fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
 beer_deal <- simulate(beer_fit, counterfactual(ownership = beer$ownerPost))
-data.frame(brand = beer$product, before = beer$ownerPre, after = beer$ownerPost,
-           price_change_pct = round(100 * calcPriceDelta(beer_deal), 2))
+summary(beer_deal)
 ```
 
+Asterisks mark the merging parties' brands. In the `priceDelta` column,
 Bud's price rises by about 6.6% and Old Style's by 3.2%. Under Logit,
 a larger fraction of buyers leaving Bud switch to Old Style than the
 reverse. The merged owner now earns a margin on those diverted sales.
@@ -599,12 +599,15 @@ see `?counterfactual` and `?supportedModels`.
 
 ## Gotchas and model limits
 
-- **Equilibrium checks.** Use `calcDiagnostics()` to compare the baseline
-  fit with observations and check the solver's first-order residuals for the
-  simulated equilibrium. Small residuals check stationarity for an interior
-  solution. Try different `priceStart` values to look for other equilibria
-  and use `isMax = TRUE` where supported to check local optimality.
-  Global optimality and uniqueness require separate evidence.
+- **Equilibrium checks.** Use `calcDiagnostics(fit)` to compare the baseline
+  with observations. Use `checkEquilibrium(merged)` to check stored outcomes
+  before and after the merger without solving again. For an interior solution,
+  small first-order residuals support stationarity. For unconstrained Bertrand
+  models with wholly owned portfolios, `level = "full"` also checks whether
+  each firm's profit is locally maximized with rivals' prices fixed.
+  Where supported, `isMax = TRUE` checks local optimality during the solve.
+  Try different `priceStart` values to look for other solutions. Global
+  optimality and uniqueness require separate evidence.
 - **Candidate markets.** `HypoMonTest()` and `diversionHypoMon()` can use
   only products represented in the fitted market. To test a candidate set
   with an additional substitute, include that product in the underlying fit.
@@ -620,13 +623,16 @@ see `?counterfactual` and `?supportedModels`.
   the same sign convention. `CV()` may report a currency amount for the
   whole market or per buyer, or an expenditure percentage for some models
   when spending is unknown. Check the units before comparing CV with
-  producer surplus. [Willig (1976)](https://courses.cit.cornell.edu/econ4260/out/willig%20cs.pdf)
+  producer surplus. For the relationship between surplus and welfare,
+  see Willig, R. D. (1976). Consumer's Surplus Without Apology.
+  *American Economic Review*, 66(4), 589–597.
 
 ## Common methods
 
 | Question | Methods |
 |:--|:--|
 | How well does the baseline match the observations? | `summary(fit)`, `calcDiagnostics(fit)` |
+| Do the stored outcomes satisfy the model's equilibrium conditions? | `checkEquilibrium(result)`, `checkEquilibrium(result, level = "full")` |
 | What prices, costs and margins does the model imply? | `calcPrices()`, `calcPriceDelta()`, `calcMC()`, `calcMargins()` |
 | How much does each product sell, and where do buyers switch? | `calcShares()`, `calcQuantities()`, `calcRevenues()`, `elast()`, `diversion()` |
 | What do the merger screens show? | `upp()`, `cmcr()`, `HHI()` or `hhi()`, `HypoMonTest()`, `diversionHypoMon()` |
