@@ -71,6 +71,41 @@ jobs:
             qa-output
             ${{ runner.temp }}/antitrust-source-revisions.txt
 
+  windows-vignettes:
+    name: Windows vignette build and install
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, any::ggplot2, any::knitr, any::bookdown, any::rmarkdown
+          dependencies: '"hard"'
+          install-pandoc: false
+      - name: Build source package with vignettes
+        run: R.exe CMD build --no-manual --no-resave-data .
+      - name: Verify all four vignettes are installed and listed
+        shell: Rscript {0}
+        run: |
+          archive <- list.files(pattern = "^antitrust_.*\\.tar\\.gz$")
+          stopifnot(length(archive) == 1L)
+          lib <- tempfile("antitrust-library-")
+          dir.create(lib)
+          install.packages(archive, lib = lib, repos = NULL, type = "source")
+          index <- utils::vignette(package = "antitrust", lib.loc = lib)$results
+          print(index)
+          topics <- c("Architecture", "Models", "MonteCarlo", "Workflow")
+          missing <- setdiff(topics, index[, "Item"])
+          if (length(missing)) {
+            stop("Vignettes missing from the installed index: ", paste(missing, collapse = ", "))
+          }
+          html <- file.path(lib, "antitrust", "doc", paste0(topics, ".html"))
+          stopifnot(all(file.exists(html)))
+
   canonical-check:
     name: Canonical R 4.6.1 check --as-cran
     if: github.event_name == 'push' || github.event_name == 'pull_request'

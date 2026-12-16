@@ -32,9 +32,33 @@ packageVersion("antitrust")
 ```
 
 Read the [four rendered guides](https://luciu5.r-universe.dev/antitrust#articles)
-online and check the version shown there. To build them locally, install
-`knitr`, `bookdown`, `rmarkdown` and Pandoc, then add
-`build_vignettes = TRUE` to the GitHub call.
+online and check the version shown there. To install from GitHub with
+all four guides available from R, install the rendering dependencies and
+request the vignettes. RStudio includes Pandoc. In another R session, check
+that `rmarkdown::pandoc_available()` returns `TRUE` before installing.
+
+```r
+install.packages(c("remotes", "knitr", "bookdown", "rmarkdown"))
+remotes::install_github("luciu5/antitrust", build_vignettes = TRUE)
+vignette(package = "antitrust")
+```
+
+If you previously installed the same GitHub revision without the guides,
+add `force = TRUE` to `install_github()` to rebuild it.
+
+If you are working from a local checkout, an ordinary development install
+can skip vignette generation and leave the installed index empty. From the
+project directory, build and install the checkout with the guides explicitly.
+
+```r
+devtools::install(build = TRUE, build_vignettes = TRUE)
+vignette(package = "antitrust")
+```
+
+The index should list `Architecture`, `Models`, `MonteCarlo` and `Workflow`.
+If the checkout contains a local R-devel build, use a clean checkout for
+this command. Some versions of `R CMD build` copy the source directory before
+applying `.Rbuildignore`.
 
 For the published release and the direct constructor example below, use
 `install.packages("antitrust")`.

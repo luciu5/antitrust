@@ -40,8 +40,9 @@ examples. If running code outside this guide, first load `library(antitrust)`.
 ## Model selection {#choosing-demand-and-conduct-from-your-data}
 
 Start with what the observations measure and how firms compete. Check the
-complete pairing in the [model registry](#find-an-implemented-model) before
-selecting a calibration or simulation route.
+complete pairing in the [model registry](#find-an-implemented-model), then
+check the [calibration inputs](#calibration-inputs) for the models you are
+considering.
 
 ### Demand and substitution
 
@@ -590,7 +591,18 @@ can reflect both production cost and the value of scarce capacity. An
 unconstrained pricing equation alone cannot separate them. Supply an observed
 margin for each product whose baseline sales equal its capacity, as required by
 the constructor. Use `Inf` for a product whose supply is unrestricted.
-[@Froeb2003]
+
+For a finite capacity $t_i$, let $g_i$ be the usual pricing residual and
+$d_i=(q_i-t_i)/\mathrm{insideSize}$ the scaled excess over capacity.
+The solver uses the smoother complementarity equation from @Froeb2003.
+
+$$
+g_i+d_i+\sqrt{g_i^2+d_i^2}=0.
+$$
+
+The equation allows either slack capacity and a zero pricing residual or
+a binding capacity with a nonpositive pricing residual. At unrestricted
+products the solver uses the ordinary pricing equation.
 
 ### BLP and the numerical integration rule
 
@@ -979,14 +991,33 @@ output price by a small amount. The increase in total compensation per
 unit of price change should be close to the baseline quantity sold,
 $w_i E_0/p_i$ for CES.
 
-The units of `CV()` depend on the available information. Without a market
-size, Logit reports compensation per potential buyer. CES and LA-AIDS can
-express the change as a percentage of expenditure when its level is unknown.
-Some models require additional data to compute welfare. Symmetric linear
-demand integrates demand, and general Cournot reports the result by
-homogeneous market. In a second-score Logit auction, buyer welfare depends
-on winning surplus and the payment set by the next-best independent offer.
-Input CES and second-score CES price indices retain their historical scaling.
+### CV formulas and units
+
+In the table, $\Delta f$ means the post value minus the pre value, and $M$
+is the number of potential buyers. For nested Logit, $L$ uses the group
+inclusive values described above. For BLP, $L_r$ is the log inclusive value
+for type $r$, with its own price coefficient $\alpha_r$ and weight $w_r$.
+
+| Demand | Output-market formula | Units returned by `CV()` |
+|:--|:--|:--|
+| Symmetric linear | $a^\top\Delta p+\tfrac12\Delta(p^\top Bp)$ | Currency on the scale of the quantity inputs. |
+| Flat or nested Logit | $M\,\Delta L/\alpha$ | Currency for the market, or per buyer when $M$ is unknown. |
+| BLP | $M\sum_r w_r\,\Delta L_r/\alpha_r$ | Currency for the market, or per buyer when $M$ is unknown. |
+| Flat or nested CES, posted prices | $E_0(P_1/P_0-1)$ | Currency for the market, or $100(P_1/P_0-1)$ when baseline expenditure $E_0$ is unknown. |
+| LA-AIDS or PCAIDS, with prices | $E_1(\exp(D)-1)$, where $D=a^\top\Delta\ell+\tfrac12\Delta(\ell^\top B\ell)$ and $\ell=\log p$ | Currency using estimated post-merger inside expenditure $E_1$, or $100D$ when expenditure is unknown. |
+
+Here $a$ and $B$ are the intercepts and slopes of quantities for linear
+demand and of budget shares for LA-AIDS. For flat CES, $P_t^{1-\gamma}$
+sums the inside terms $a_i p_{it}^{1-\gamma}$ and the outside term
+$p_0^{1-\gamma}$ when present. Nested CES replaces the inside terms with
+the corresponding group weights $H_{g,t}^{(1-\gamma)/(1-\sigma_g)}$.
+
+Log-linear demand has no CV calculation. General Cournot reports surplus
+loss by homogeneous market.
+In a second-score Logit auction, buyer welfare depends on winning surplus
+and the payment set by the next-best independent offer. The posted-price
+CES formula applies to output prices. Input CES and second-score CES
+retain their historical price-index scaling.
 
 ### Producer and total surplus
 
@@ -1115,6 +1146,36 @@ support, rejected draws and residuals before comparing the correlations.
 For a larger experiment, see [Monte Carlo experiments](MonteCarlo.html).
 It uses a separate outside option, compares cost and quality changes on the same
 draws and shows how to recover an individual market from its seed.
+
+## Calibration inputs
+
+For an observed-data fit, supply baseline ownership and the price and sales
+observations indicated for each modeled participant. The margin column
+describes the evidence needed to identify demand, which can come from a
+subset of participants. Even when you meet a minimum count, the observed
+margins need to impose independent restrictions.
+
+| Demand / conduct | Prices | Sales observations | Margin or elasticity evidence | Additional inputs |
+|:--|:--|:--|:--|:--|
+| `linear` or `loglin` / `bertrand` | Product prices | Unit quantities | Proportional margins for at least one firm's full portfolio with symmetric linear demand. One per product with asymmetric linear or log-linear demand. | Optional quantity diversion matrix. |
+| `aids` / `bertrand` | Optional for proportional price changes | Expenditure shares | Proportional margins, generally at least two when estimating market elasticity | Optional budget-share diversion or supplied `mktElast`. |
+| `pcaids` or `pcaids_nests` / `bertrand` | Optional for proportional price changes | Expenditure shares | Own-price and market elasticity anchors. Nested PCAIDS also needs margins for the nest-pair weights. | Optional budget-share diversion for plain PCAIDS. Nest assignments for nested PCAIDS. |
+| `logit` or `ces` / `bertrand`, `cournot` or `moncom` | Product prices | Unit shares for Logit, expenditure shares for CES | At least one informative proportional margin for a price or substitution coefficient | See the ALM convention below when the outside share is unknown. |
+| `logit_nests` or `ces_nests` / `bertrand` | Product prices | Unit shares for Logit, expenditure shares for CES | Margins that distinguish substitution within and across nests | Nest assignments. |
+| `logit_cap` / `bertrand` | Product prices | Unit shares and inside unit sales | Proportional margins, including margins for binding products | Product capacities. Use `Inf` for unrestricted products. |
+| `blp` / supported conduct models | Product prices or conditional winning payments | Unit or win shares, with known outside share `s0` | At least two informative proportional margins | An integration rule can be supplied. For bargaining, supply baseline buyer bargaining powers. |
+| `logit` or `ces` / `bargaining` or `bargaining2nd` | Transaction prices or conditional winning payments | Unit or win shares for Logit, expenditure shares for CES | Proportional margins, except conditional level margins for Logit `bargaining2nd` | Baseline buyer bargaining powers. |
+| `logit` or `ces` / `auction2nd` | Conditional winning payments | Win shares for Logit, expenditure shares for CES | Conditional level margins for Logit, proportional for CES | An inside win count or inside expenditure scales aggregate results. |
+| `auction2nd_cap` / `auction2nd` | Conditional winning payments where available | Purchase frequency where available | Proportional bidder margins | Bidder capacities, a cost distribution and enough moments to identify its parameters and the reserve if unknown. |
+| `linear` or `loglin` / `cournot` or `stackelberg` | One price per homogeneous market | Plant-by-market quantities | Plant margins or market elasticities to anchor inverse demand | Plant capacities or cost functions when applicable. Leadership assignments for Stackelberg. |
+
+For supported `variant = "alm"` combinations, supply shares conditional on
+an inside purchase or win, along with the additional identifying evidence
+needed to recover the outside share. The registry lists where this variant
+is available. To fit AIDS or PCAIDS without observed prices through
+`calibrate()`, pass a vector of missing prices. Supply price levels to
+calculate CV. The family help pages listed in `?supportedModels` give the
+exact inputs for each route.
 
 ## Implemented models {#find-an-implemented-model}
 
