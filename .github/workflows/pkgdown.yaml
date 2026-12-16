@@ -19,6 +19,7 @@ jobs:
       pages: read
     outputs:
       publish: ${{ steps.pages.outputs.publish }}
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-pandoc@v2
@@ -42,6 +43,7 @@ jobs:
       - run: sed -i 's| src="https://luciu5.github.io/antitrust/NA"||g' .scratch/pkgdown/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: .scratch/pkgdown
           retention-days: 7
       - id: pages
@@ -67,3 +69,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
