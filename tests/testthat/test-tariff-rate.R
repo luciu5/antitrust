@@ -1,0 +1,13 @@
+test_that("a statutory subsidy or duty preserves net receipts and product positions", {
+    d <- matrix(c(-.5,0,.25,1,2,5), 2, dimnames = list(c("x","y"), LETTERS[1:3]))
+    t <- tariff_rate(d)
+    expect_equal(t, 1 - 1/(1+d))
+    expect_equal(tariff_rate(t, "buyer_price"), d)
+    expect_equal(tariff_rate(c(import = .25)), c(import = .2))
+    expect_identical(tariff_rate(d, to = "statutory"), d)
+    expect_equal(counterfactual(tariff = t)@steps[[1]]@changes$tariff, t)
+    for (bad in list(-1, -2, NA_real_, Inf, 1e30, "25%", numeric()))
+        expect_error(tariff_rate(bad))
+    expect_error(tariff_rate(1, "buyer_price"), "below 1")
+    expect_error(tariff_rate(.2, "stat"), "from")
+})

@@ -208,3 +208,22 @@ class contracts, and `?simulate_steps` and `?validate_counterfactual` for the
 callable hooks. The [architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md)
 explain the package design. The generated [model map](https://github.com/luciu5/antitrust/blob/master/MODEL_MAP.md)
 lists the S4 methods that each registered model uses.
+
+## Shared operations across packages
+
+`antitrust` defines `StructuralFit`, `Entrant`, `CounterfactualStep`,
+`Counterfactual` and `CounterfactualPath`. Import these classes and the
+existing generics when adding a model. Extend `validate_counterfactual()`,
+`simulate()` and `simulate_steps()` for supported fits. Use the shared
+`summary()`, `calcPrices()`, `checkEquilibrium()` and `respecify()` methods
+where applicable. An extension can reject unsupported changes when it
+knows which fit will execute them.
+
+Use `counterfactual()` for a proposal, `combine_counterfactuals()` for
+simultaneous changes and `add_step()` to sequence them. Convert statutory
+duties once, at input. For example, `tariff_rate(.25)` gives .20 for a
+proposal that taxes a quarter of the seller's receipts. The proposal stores
+that fraction unchanged. The policy package computes its economic effects.
+
+Qualify model constructors such as `antitrust::calibrate()` when several
+packages are attached. The fit determines dispatch for simulations.

@@ -1,5 +1,6 @@
 # antitrust 1.0.1
 
+- Convert statutory rates to buyer-price fractions with `tariff_rate()`. A 25% statutory duty is a 20% share of the buyer price.
 - Compute Cournot consumer welfare at and near unit elasticity using the logarithmic limit.
 - Honor `mktElast` in observed synthetic PCAIDS markets. Plain and nested PCAIDS calibration warn when assuming -1.
 - Warn when an entrant defaults to buyer power 0.5 and any incumbent differs.

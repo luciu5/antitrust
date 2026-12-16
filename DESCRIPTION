@@ -66,6 +66,7 @@ Collate:
     'CMCRBertrandFunctions.R'
     'CMCRCournotFunctions.R'
     'Counterfactual.R'
+    'TariffRate.R'
     'CounterfactualPath.R'
     'CounterfactualPromotion.R'
     'CournotFunctions.R'

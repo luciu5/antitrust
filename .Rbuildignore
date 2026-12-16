@@ -31,3 +31,4 @@
 ^data-raw$
 ^benchmarks$
 ^MODEL_MAP[.]md$
+^ci$

@@ -58,6 +58,7 @@ reference:
 - title: Counterfactuals and paths
   contents:
   - counterfactual
+  - tariff_rate
   - simulate
   - entrant
   - advance_market
