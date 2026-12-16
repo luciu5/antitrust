@@ -9,59 +9,38 @@ data are too limited for a full simulation, measures of diversion, pricing
 pressure and compensating marginal cost reductions can still help evaluate
 the likely effects of common ownership.
 
-## Where to start
-
-Run your first merger in [Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd),
-compare theory and conduct in [Models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd),
-design [Monte Carlo experiments](https://github.com/luciu5/antitrust/blob/master/vignettes/MonteCarlo.Rmd),
-or learn to extend the package in [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd).
-The [R-universe package page](https://luciu5.r-universe.dev/antitrust) has the
-rendered guides and the source revision used to build them.
-
 ## Installation
 
-The fitted examples require **antitrust 1.0 or later**. For
-`checkEquilibrium()` and the current development version of `trade`, use
-**1.0.1 or later**. To follow this README while CRAN still has 0.99.33,
-install from GitHub in a fresh R session.
+Install the released version from CRAN in a fresh R session.
+
+```r
+install.packages("antitrust")
+packageVersion("antitrust")
+```
+
+Start with the [workflow guide](https://luciu5.github.io/antitrust/articles/Workflow.html)
+or browse the [package reference](https://luciu5.github.io/antitrust/reference/index.html).
+To read the guides for your installed version, run `vignette(package = "antitrust")`.
+
+The fitted examples below require version 1.0 or later. For
+`checkEquilibrium()`, use version 1.0.1 or later. If your CRAN version
+predates the feature you need, you can use the
+[direct constructor](#direct-constructor) or install the development
+version in a fresh session.
 
 ```r
 install.packages("remotes")
 remotes::install_github("luciu5/antitrust")
-packageVersion("antitrust")
 ```
 
-Read the [four rendered guides](https://luciu5.r-universe.dev/antitrust#articles)
-online and check the version shown there. To install from GitHub with
-all four guides available from R, install the rendering dependencies and
-request the vignettes. RStudio includes Pandoc. In another R session, check
-that `rmarkdown::pandoc_available()` returns `TRUE` before installing.
+The [documentation site](https://luciu5.github.io/antitrust/) follows
+the development branch. To build those guides locally, install Pandoc
+(included with RStudio) and run
 
 ```r
-install.packages(c("remotes", "knitr", "bookdown", "rmarkdown"))
-remotes::install_github("luciu5/antitrust", build_vignettes = TRUE)
-vignette(package = "antitrust")
+install.packages(c("knitr", "bookdown", "rmarkdown"))
+remotes::install_github("luciu5/antitrust", build_vignettes = TRUE, force = TRUE)
 ```
-
-If you previously installed the same GitHub revision without the guides,
-add `force = TRUE` to `install_github()` to rebuild it.
-
-If you are working from a local checkout, an ordinary development install
-can skip vignette generation and leave the installed index empty. From the
-project directory, build and install the checkout with the guides explicitly.
-
-```r
-devtools::install(build = TRUE, build_vignettes = TRUE)
-vignette(package = "antitrust")
-```
-
-The index should list `Architecture`, `Models`, `MonteCarlo` and `Workflow`.
-If the checkout contains a local R-devel build, use a clean checkout for
-this command. Some versions of `R CMD build` copy the source directory before
-applying `.Rbuildignore`.
-
-For the published release and the direct constructor example below, use
-`install.packages("antitrust")`.
 
 If you are installing several companion packages together, the
 [shared installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)
@@ -94,7 +73,9 @@ supply, repeat the ownership change from `fit` with
 `costs = c(0, -.10, 0)` in the counterfactual. This represents a 10%
 reduction in B's marginal cost.
 
-With CRAN 0.99.33, the following direct constructor fits the same observed
+### Direct constructor
+
+The direct constructor also works with version 0.99.33. It fits the same
 market and solves the merger in one call.
 
 ```r
@@ -108,7 +89,7 @@ result <- antitrust::logit(
 
 ## Explore the example markets
 
-After loading `library(antitrust)` in version 1.0, run any example below.
+After loading `library(antitrust)` in version 1.0 or later, run any example below.
 Each help page documents the inputs and the proposed transaction.
 
 | Example | Question |
@@ -142,15 +123,15 @@ auctions, and bargaining where implemented.
 
 ## Documentation and migration
 
-- [Workflow](https://github.com/luciu5/antitrust/blob/master/vignettes/Workflow.Rmd) follows one market from observed margins to
+- [Workflow](https://luciu5.github.io/antitrust/articles/Workflow.html) follows one market from observed margins to
   prices, diversion, welfare, HMT and efficiency sensitivity. Its migration
   section maps older constructors, `sim()`, and relocated functions.
-- [Economic models](https://github.com/luciu5/antitrust/blob/master/vignettes/Models.Rmd) explains demand and conduct,
+- [Economic models](https://luciu5.github.io/antitrust/articles/Models.html) explains demand and conduct,
   identification, BLP integration, and model-specific welfare and screening.
-- [Monte Carlo experiments](https://github.com/luciu5/antitrust/blob/master/vignettes/MonteCarlo.Rmd)
+- [Monte Carlo experiments](https://luciu5.github.io/antitrust/articles/MonteCarlo.html)
   examines how market structure, cost savings and product quality affect
   consumer welfare across simulated mergers.
-- [Architecture](https://github.com/luciu5/antitrust/blob/master/vignettes/Architecture.Rmd) describes fitted objects,
+- [Architecture](https://luciu5.github.io/antitrust/articles/Architecture.html) describes fitted objects,
   sequential paths, result dispatch, and the extension interface.
 
 Use `help("antitrust", package = "antitrust")` for the package overview and
