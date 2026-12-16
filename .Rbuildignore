@@ -29,3 +29,5 @@
 ^\.scratch$
 ^_pkgdown\.yml$
 ^data-raw$
+^benchmarks$
+^MODEL_MAP[.]md$

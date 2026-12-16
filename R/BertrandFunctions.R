@@ -211,3 +211,37 @@ bertrand.alm <- function(
 
   return(result)
 }
+
+# Flat Logit and CES use retention in their observed margin equations.
+.fit_flat_bertrand <- function(result, solver, isMax, ..., revenueRetentionPre = NULL) {
+  if (!is.null(revenueRetentionPre)) result <- setRetention(result, revenueRetentionPre)
+  .fit_bertrand_prices(result, isMax, ..., .solver = solver)
+}
+
+# Shared by the unconstrained Bertrand Logit and CES constructors, including
+# their nested and ALM variants. Only calibrate() requests a baseline fit.
+.fit_bertrand_prices <- function(result, isMax, ..., .solver = "nleqslv",
+                                 .baseline_only = FALSE) {
+  result@ownerPre <- ownerToMatrix(result, TRUE)
+  result@ownerPost <- ownerToMatrix(result, FALSE)
+  result <- calcSlopes(result)
+  result@mcPre <- calcMC(result, TRUE)
+
+  # A legacy caller can supply arbitrary arguments through ... . Never reuse
+  # a baseline for a change in ownership, costs or the active product set.
+  baseline <- isTRUE(.baseline_only) &&
+    identical(result@ownerPre, result@ownerPost) &&
+    all(result@mcDelta == 0) && all(result@subset)
+  result@mcPost <- if (baseline) result@mcPre else calcMC(result, FALSE)
+
+  solve_prices <- function(object, pre) {
+    if (.solver == "ag") {
+      calcPricesAG(object, preMerger = pre, isMax = isMax)
+    } else {
+      calcPrices(object, preMerger = pre, isMax = isMax, ...)
+    }
+  }
+  result@pricePre <- solve_prices(result, TRUE)
+  result@pricePost <- if (baseline) result@pricePre else solve_prices(result, FALSE)
+  result
+}

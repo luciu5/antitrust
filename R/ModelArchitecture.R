@@ -481,6 +481,8 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
     # These constructors use retained revenue in the observed margin equations.
     calibrates_retention <- entry$calibrator %in% c("logit", "ces")
     if (calibrates_retention) constructor_args$revenueRetentionPre <- revenueRetentionPre
+    # Set this only on the constructor call. update() stores the observed inputs.
+    if (isTRUE(entry$baseline_only)) constructor_args$.baseline_only <- TRUE
     constructor_args <- c(constructor_args, dots)
 
     captured <- .capture_architecture_conditions(

@@ -205,28 +205,7 @@ logit <- function(prices, shares, margins, diversions,
     result@control.equ <- control.equ
   }
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-  ## Calculate Demand Slope Coefficients
-  if (!is.null(revenueRetentionPre)) result <- setRetention(result, revenueRetentionPre)
-  result <- calcSlopes(result)
-
-  ## Calculate marginal cost
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-  ## Solve Non-Linear System for Price Changes
-  if (solver == "ag") {
-    result@pricePre  <- calcPricesAG(result, preMerger = TRUE, isMax = isMax)
-    result@pricePost <- calcPricesAG(result, preMerger = FALSE, isMax = isMax)
-  } else {
-    result@pricePre  <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-    result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-  }
-
-  return(result)
+  .fit_flat_bertrand(result, solver, isMax, ..., revenueRetentionPre = revenueRetentionPre)
 }
 
 
@@ -444,25 +423,7 @@ logit.nests <- function(prices, shares, margins, diversions,
     result@control.equ <- control.equ
   }
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-
-  ## Calculate Demand Slope Coefficients
-  result <- calcSlopes(result)
-
-  ## Calculate marginal cost
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-
-  ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-
-
-  return(result)
+  .fit_bertrand_prices(result, isMax, ...)
 }
 
 #' @rdname Logit-Functions
@@ -536,23 +497,7 @@ logit.nests.alm <- function(prices, shares, margins,
   }
 
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-  ## Calculate Demand Slope Coefficients
-  result <- calcSlopes(result)
-
-  ## Calculate marginal cost
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-
-  ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-
-  return(result)
+  .fit_bertrand_prices(result, isMax, ...)
 }
 
 
@@ -673,23 +618,7 @@ logit.alm <- function(prices, shares, margins,
     result@control.equ <- control.equ
   }
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-  ## Calculate Demand Slope Coefficients
-  result <- calcSlopes(result)
-
-  ## Calculate marginal cost
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-
-  ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-
-  return(result)
+  .fit_bertrand_prices(result, isMax, ...)
 }
 
 

@@ -100,3 +100,51 @@ cat("generics:", length(generics), "\n")
 cat("methods:", nrow(method_rows), "\n")
 cat("formal rows:", sum(inventory$status == "formal-test"), "\n")
 cat("documented exclusions:", sum(inventory$status == "documented-exclusion"), "\n")
+
+# Render links from the loaded source so inherited methods point to the
+# implementing class. Installed packages may lack source references.
+if (requireNamespace("pkgload", quietly = TRUE)) {
+    source_link <- function(label, fun) {
+        file <- getSrcFilename(fun)
+        line <- getSrcLocation(fun)
+        if (!length(file) || !length(line) || !file.exists(file.path("R", file)))
+            stop("Missing source for ", label, ". Run this script from the source root.")
+        sprintf("[`%s`](R/%s#L%d)", label, file, line)
+    }
+    method_link <- function(generic, cls) {
+        method <- selectMethod(generic, cls, optional = TRUE,
+                               fdef = getGeneric(generic, where = ns))
+        if (is.null(method)) return("—")
+        source_link(paste0(generic, "(", method@defined[[1L]], ")"), method)
+    }
+    registry <- get(".model_registry", ns)()
+    rows <- vapply(registry, function(entry) {
+        cls <- entry$class
+        constructor <- if (entry$demand == "blp") ".calibrate_blp_fit" else entry$calibrator
+        plants <- cls %in% c("Cournot", "Stackelberg")
+        demand <- if (plants) "calcPrices" else "calcShares"
+        conduct <- if (cls == "Auction2ndCap") "calcOptimalReserve" else "calcMargins"
+        equilibrium <- if (plants) "calcQuantities" else if (extends(cls, "AIDS"))
+            "calcPriceDelta" else "calcPrices"
+        columns <- c(paste0("`", entry$id, "`"), cls,
+            source_link(constructor, get(constructor, ns, inherits = FALSE)),
+            method_link(demand, cls), method_link(conduct, cls),
+            method_link(equilibrium, cls), method_link("CV", cls),
+            method_link("calcProducerSurplus", cls))
+        paste0("| ", paste(columns, collapse = " | "), " |")
+    }, character(1))
+    single_solve <- names(Filter(function(x) isTRUE(x$baseline_only), registry))
+    writeLines(c(
+        "# Model implementation map", "",
+        "Regenerate from the repository root with `Rscript ai/package_audit/generate_api_inventory.R`.",
+        "Each row comes from the registry. Method links name the class selected by S4 dispatch.",
+        "A dash means no matching method. The equilibrium column shows the default path.", "",
+        paste("Calibration solves only the baseline for",
+              paste(sprintf("`%s`", single_solve), collapse = ", "),
+              "through", paste0(source_link(".fit_bertrand_prices", get(".fit_bertrand_prices", ns)), ".")),
+        "", paste("For stored equilibrium checks, see", source_link("checkEquilibrium", get("checkEquilibrium", ns)),
+              "and", source_link(".eq_family", get(".eq_family", ns)), "for model coverage."), "",
+        "| Model | Result class | Calibration | Demand | Conduct | Equilibrium | Consumer welfare | Producer welfare |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |", rows
+    ), "MODEL_MAP.md")
+}

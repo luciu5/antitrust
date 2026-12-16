@@ -183,29 +183,7 @@ ces <- function(prices, shares, margins, diversions,
     result@control.equ <- control.equ
   }
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-  .fit_ces_bertrand(result, solver, isMax, ...)
-}
-
-# Consume the calibration argument before forwarding solver controls.
-.fit_ces_bertrand <- function(result, solver, isMax, ..., revenueRetentionPre = NULL) {
-  if (!is.null(revenueRetentionPre)) result <- setRetention(result, revenueRetentionPre)
-  result <- calcSlopes(result)
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-  if (solver == "ag") {
-    result@pricePre  <- calcPricesAG(result, preMerger = TRUE, isMax = isMax)
-    result@pricePost <- calcPricesAG(result, preMerger = FALSE, isMax = isMax)
-  } else {
-    result@pricePre  <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-    result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-  }
-
-  return(result)
+  .fit_flat_bertrand(result, solver, isMax, ...)
 }
 
 
@@ -270,23 +248,7 @@ ces.alm <- function(prices, shares, margins,
     result@control.equ <- control.equ
   }
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-  ## Calculate Demand Slope Coefficients
-  result <- calcSlopes(result)
-
-  ## Calculate marginal cost
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-
-  ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-
-  return(result)
+  .fit_bertrand_prices(result, isMax, ...)
 }
 
 
@@ -347,23 +309,7 @@ ces.nests <- function(prices, shares, margins,
     result@control.equ <- control.equ
   }
 
-  ## Convert ownership vectors to ownership matrices
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-
-  ## Calculate Demand Slope Coefficients
-  result <- calcSlopes(result)
-
-  ## Calculate marginal cost
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
-  ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
-
-
-  return(result)
+  .fit_bertrand_prices(result, isMax, ...)
 }
 
 
