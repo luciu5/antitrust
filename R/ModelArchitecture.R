@@ -234,7 +234,8 @@ setMethod(
 #'   outside share. Second-score auctions use the conduct identifier
 #'   \code{"auction2nd"}.
 #' @param knownElast A known own-price elasticity for PCAIDS calibration.
-#' @param mktElast A known market own-price elasticity for PCAIDS calibration.
+#' @param mktElast Market own-price elasticity for plain or nested PCAIDS.
+#'   Omitting it assumes unit elasticity (-1) and issues a warning.
 #' @param s0 A known outside-good share for price-only BLP calibration. It
 #'   must lie in \code{[0, 1)} and product shares must sum to \code{1 - s0}.
 #' @param revenueRetentionPre Optional positive seller revenue-retention vector
@@ -342,6 +343,11 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
         dots$mktElast <- mktElast
     }
 
+    if (spec$demand %in% c("pcaids", "pcaids_nests") && is.null(mktElast)) {
+        warning("Assuming 'mktElast = -1' for PCAIDS. Supply the market elasticity explicitly to confirm or change it.",
+                call. = FALSE)
+        mktElast <- -1
+    }
     observed_extra <- list()
 
     if (spec$demand %in% c("linear", "loglin") &&
@@ -363,7 +369,6 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
         if (is.null(knownElast)) {
             stop("'knownElast' must be supplied when calibrating PCAIDS demand.")
         }
-        if (is.null(mktElast)) mktElast <- -1
         constructor_args <- list(
             shares = shares,
             knownElast = knownElast,
@@ -381,7 +386,6 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
         if (is.null(margins)) {
             stop("'margins' must be supplied when calibrating nested PCAIDS demand.")
         }
-        if (is.null(mktElast)) mktElast <- -1
         if (is.null(dots$nests)) {
             stop("'nests' must be supplied when calibrating nested PCAIDS demand.")
         }

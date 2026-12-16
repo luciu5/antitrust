@@ -111,7 +111,9 @@ two products per nest. Linear and log-linear Bertrand require a relative
 an explicit unsupported or underidentification error. Primitives mode
 retains \code{prices} and \code{reference_price}.
 PCAIDS Bertrand uses its legacy proportional-to-share diversion rule and
-aggregate market elasticity of -1; the reference margin identifies the
+defaults to aggregate market elasticity -1. Supply \code{mktElast} in
+\code{...} to change it in observed mode. Its magnitude must be less
+than the reciprocal of the reference margin. The margin identifies the
 reference own-price elasticity.
 Logit and CES ALM Bertrand, Cournot, second-score auction, and bargaining
 routes use a separate passive outside-option share.

@@ -1,5 +1,8 @@
 # antitrust 1.0.1
 
+- Honor `mktElast` in observed synthetic PCAIDS markets. Plain and nested PCAIDS calibration warn when assuming -1.
+- Warn when an entrant defaults to buyer power 0.5 and any incumbent differs.
+
 - Correct quality changes in specialized Logit models. A positive shock now increases choice weight even when baseline utility is negative or zero. Nested Logit uses the within-nest scale.
 - Check stored outcomes with `checkEquilibrium()`. The full option differentiates each eligible firm's portfolio profit with rival prices fixed.
 - Correct the optional `isMax` check and report unavailable curvature for unsupported objectives.

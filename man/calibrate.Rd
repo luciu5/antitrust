@@ -56,7 +56,8 @@ outside share. Second-score auctions use the conduct identifier
 
 \item{knownElast}{A known own-price elasticity for PCAIDS calibration.}
 
-\item{mktElast}{A known market own-price elasticity for PCAIDS calibration.}
+\item{mktElast}{Market own-price elasticity for plain or nested PCAIDS.
+Omitting it assumes unit elasticity (-1) and issues a warning.}
 
 \item{s0}{A known outside-good share for price-only BLP calibration. It
 must lie in \code{[0, 1)} and product shares must sum to \code{1 - s0}.}
@@ -115,7 +116,6 @@ cbind(supplied = beer$margins, fitted = calcMargins(fit))
 }
 \seealso{
 See \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
-
 \code{\link{beer}}, \code{\link{supportedModels}}, \code{\link{simulate}},
   \code{\link{update.AntitrustFit}}, \code{\link{respecify}},
   \code{\link{calcDiagnostics}}

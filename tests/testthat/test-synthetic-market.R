@@ -430,3 +430,21 @@ test_that("primitives mode still passes supplied parameters", {
     expect_equal(unname(calcShares(fit@model, TRUE)),
                  fit@diagnostics$synthetic_market$shares, tolerance = 1e-10)
 })
+
+test_that("observed PCAIDS respects the industry elasticity in inversion and pricing", {
+    s <- c(.2, .1, .15, .25, .3)
+    costs <- c(40, 50, 60, 70, 80)
+    draw <- function(e) synthetic_market("pcaids", n_firms = 2, n_products = 2,
+        shares = s, costs = costs, reference_margin = .2, mktElast = e)
+    fit <- draw(-2)
+    market <- fit@diagnostics$synthetic_market
+    expect_equal(fit@model@mktElast, -2)
+    expect_equal(market$prices[5], 100)
+    expect_false(isTRUE(all.equal(market$prices, draw(-1)@diagnostics$synthetic_market$prices)))
+    # Reference own elasticity -5 fixes the proportional diversion scale.
+    B <- -(4 - s[5]) / (1 - s[5]) * (diag(s) - tcrossprod(s))
+    E <- sweep(B, 1, s, "/") - diag(5) - matrix(s, 5, 5, byrow = TRUE)
+    margin <- 1 - costs / market$prices
+    expect_lt(max(abs(s + (t(E) * market$ownership) %*% (s * margin))), 1e-7)
+    expect_error(draw(-5), "mktElast")
+})

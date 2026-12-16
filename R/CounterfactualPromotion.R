@@ -228,7 +228,14 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
     ## slots rather than inheriting the virtual `Bargaining` container.
     if (all(c("bargpowerPre", "bargpowerPost") %in% methods::slotNames(model))) {
         bargpower <- entrant@extras$bargpower
-        if (is.null(bargpower)) bargpower <- .5
+        if (is.null(bargpower)) {
+            if (any(model@bargpowerPre != .5, na.rm = TRUE)) {
+                warning("Entrant '", entrant@label,
+                        "' defaults to bargpower = 0.5, which differs from incumbent power. Set 'bargpower' in entrant() to confirm or change it.",
+                        call. = FALSE)
+            }
+            bargpower <- .5
+        }
         if (length(bargpower) != 1L || !is.numeric(bargpower) ||
             !is.finite(bargpower) || bargpower < 0 || bargpower > 1) {
             stop("entrant extra 'bargpower' must be a finite number in [0, 1]")

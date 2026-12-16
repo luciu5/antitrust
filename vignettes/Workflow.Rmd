@@ -31,6 +31,12 @@ scenarios such as a merger with and without efficiencies. For a graphical
 entry point, launch the companion app with `competitiontoolbox::ct_shiny()`.
 [Competition Toolbox](https://github.com/luciu5/competitiontoolbox)
 
+When using several packages together, qualify constructors such as
+`antitrust::calibrate()` and `antitrust::counterfactual()` so that the order
+of `library()` calls cannot change which model you request. Use `NA` for
+an unknown margin where partial information is allowed. Zero means that
+price equals marginal cost.
+
 Prices, shares and especially margins can be measured with error. Refit the
 model over a plausible range of inputs and report how the predictions vary.
 That range measures sensitivity to the inputs you chose. Standard errors and
@@ -358,6 +364,10 @@ summary(exit_result, digits = 4)
 summary(entrant_result, digits = 4)
 ```
 
+In a bargaining model, specify the entrant's buyer power explicitly, for
+example `entrant("New", meanval = 0, cost = 1, bargpower = .25)`. The default
+is .5 even when incumbent power differs, in which case simulation warns.
+
 Product 3 keeps its place in the price vector after exit, with a value of
 `NA`. Read the entrant's solved price and share in the post columns. Any
 pre values printed on that row reflect the constructed reference, since
@@ -533,6 +543,19 @@ marginal cost by 10%.
 | AIDS or PCAIDS | `shares` as revenue shares of the modeled goods, summing to one | Inside expenditure | Proportional for AIDS and nested PCAIDS. Plain PCAIDS uses elasticity anchors. | Proportional by product |
 | Homogeneous-product Cournot | `quantities` as a matrix with plants in rows and product markets in columns | `quantities` supply the scale | Proportional by plant and market where observed | Proportional by plant at a given output |
 | Second-score Logit auction | `shares` as win probabilities per opportunity, including outside wins in the denominator | Number of inside wins | Expected price less cost conditional on winning, in currency per unit | Additive by product, in currency per unit |
+
+For a second-score bid of 10 with a conditional markup of 2, enter
+`margins = 2` for that product in the standalone Logit auction. The linked
+retailer in `vertical` takes the proportional margin, `2 / 10`, after
+deducting the wholesale payment.
+
+For ordinary Bertrand results, `calcPriceDelta()` returns a proportion
+(.06 means 6%). Default `cmcr()` and the discrepancies in
+`calcDiagnostics()` are already percentages. Positive `CV()` measures
+consumer loss. Reverse its sign to report a gain in the same units.
+
+When extending a path, pass only the new steps to `simulate(path, ...)`.
+Replaying an earlier 10% proportional cost cut compounds the two cuts to 19%.
 
 In an ALM calibration, supply shares conditional on an inside purchase or
 win so calibration can estimate the outside share. For observed-data BLP,

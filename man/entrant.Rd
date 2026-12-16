@@ -23,7 +23,8 @@ the mean of current active prices, with a small positive lower bound.}
 \item{...}{Additional entrant characteristics required by the model.
 Supply \code{nest} for a nested model and \code{capacity} for
 capacity-constrained Logit. In supported bargaining models,
-\code{bargpower} sets buyer bargaining power (default 0.5).}
+\code{bargpower} sets buyer bargaining power (default 0.5).
+Omitting it warns if any incumbent has a different bargaining power.}
 }
 \value{
 An \code{Entrant} describing the new product.

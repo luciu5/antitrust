@@ -132,6 +132,7 @@ setClass(
 #'   Supply \code{nest} for a nested model and \code{capacity} for
 #'   capacity-constrained Logit. In supported bargaining models,
 #'   \code{bargpower} sets buyer bargaining power (default 0.5).
+#'   Omitting it warns if any incumbent has a different bargaining power.
 #' @return An \code{Entrant} describing the new product.
 #' @examples
 #' fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),

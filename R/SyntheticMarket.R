@@ -59,7 +59,8 @@
 .antitrust_synthetic_observed_solution <- function(spec, market,
                                                    bargpowerPre = NULL,
                                                    parameters = list(),
-                                                   nests = NULL) {
+                                                   nests = NULL,
+                                                   mktElast = NULL) {
     shares <- market$shares
     costs <- market$observed$costs
     margin <- market$observed$reference_margin
@@ -224,11 +225,16 @@
                               passive_outside_share = s0)
         }
     } else if (handler == "pcaids_bertrand") {
+        if (is.null(mktElast)) mktElast <- -1
+        if (!is.numeric(mktElast) || length(mktElast) != 1L ||
+            !is.finite(mktElast) || mktElast >= 0 || mktElast <= -1 / margin) {
+            stop("'mktElast' must be finite, negative and smaller in magnitude than the reference own-price elasticity.")
+        }
         known_elasticity <- -1 / margin
         probe <- calibrate("pcaids", "bertrand", shares = shares,
             prices = rep(reference_price, length(shares)),
             knownElast = known_elasticity, knownElastIndex = ref,
-            mktElast = -1, ownerPre = market$products$firm_id)
+            mktElast = mktElast, ownerPre = market$products$firm_id)
         all_margin <- as.numeric(calcMargins(probe@model, TRUE))
         if (any(!is.finite(all_margin)) ||
             any(all_margin <= 0 | all_margin >= 1) ||
@@ -246,7 +252,7 @@
             stop("PCAIDS ownership-adjusted elasticity system is singular or ill-conditioned")
         }
         parameter <- list(knownElast = known_elasticity,
-                          mktElast = -1, slopes = probe@model@slopes)
+                          mktElast = mktElast, slopes = probe@model@slopes)
     } else if (handler == "loglin_bertrand") {
         shape <- parameters$slopes
         n <- length(shares)
@@ -1141,7 +1147,9 @@
 #' an explicit unsupported or underidentification error. Primitives mode
 #' retains \code{prices} and \code{reference_price}.
 #' PCAIDS Bertrand uses its legacy proportional-to-share diversion rule and
-#' aggregate market elasticity of -1; the reference margin identifies the
+#' defaults to aggregate market elasticity -1. Supply \code{mktElast} in
+#' \code{...} to change it in observed mode. Its magnitude must be less
+#' than the reciprocal of the reference margin. The margin identifies the
 #' reference own-price elasticity.
 #' Logit and CES ALM Bertrand, Cournot, second-score auction, and bargaining
 #' routes use a separate passive outside-option share.
@@ -1274,7 +1282,8 @@ synthetic_market <- function(
             seed = seed)
         solution <- .antitrust_synthetic_observed_solution(
             spec, design, bargpowerPre = dots$bargpowerPre,
-            parameters = parameters, nests = dots$nests)
+            parameters = parameters, nests = dots$nests,
+            mktElast = dots[["mktElast"]])
         if (spec$demand %in% c("linear", "loglin", "pcaids")) {
             meanval <- NULL
         } else if (spec$demand == "logit_nests") {
@@ -1358,7 +1367,7 @@ synthetic_market <- function(
             fit <- calibrate("pcaids", "bertrand", shares = design$shares,
                 prices = solution$prices,
                 knownElast = solution$parameters$knownElast,
-                knownElastIndex = n, mktElast = -1,
+                knownElastIndex = n, mktElast = solution$parameters$mktElast,
                 ownerPre = design$products$firm_id)
         } else {
             fit <- do.call(specify, c(list(

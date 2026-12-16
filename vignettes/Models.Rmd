@@ -475,6 +475,12 @@ calibration equations.
 Proportionally calibrated AIDS (PCAIDS) instead takes the own-price elasticity
 of one product and the industry elasticity as inputs. It assumes that spending
 diverted to other products is allocated in proportion to their shares.
+For both PCAIDS models, give `calibrate()` the market elasticity explicitly.
+Omitting `mktElast` assumes $-1$ and triggers a warning. To study a more
+elastic market in an observed PCAIDS synthetic example, set
+`mktElast = -2` with `reference_margin = .2`. The reference own-price
+elasticity stays at $-5$ while the other markups adjust.
+
 Nested PCAIDS allows diversion to depend on the groups to which the two
 products belong. There are $G(G-1)/2$ distinct pairs of groups for $G$ nests,
 so estimating those pair weights calls for additional margin information.
