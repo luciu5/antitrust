@@ -186,9 +186,17 @@ test_that("capacity Logit input rates satisfy level FOCs and capacity bounds", {
   initial_path <- simulate(fit,
     add_step(counterfactual(ownership = c("A", "B", "C")),
              costs = rep(0, 3)))
-  resumed <- suppressWarnings(simulate(initial_path,
+  # A small rate step can leave slack products short of stationarity.
+  expect_no_warning(resumed <- simulate(initial_path,
     counterfactual(costs = rep(-.2, 3)), price_domain = "real"))
-  expect_true(any(final_result(resumed)@pricePost < 0))
+  final <- final_result(resumed)
+  rates <- unname(final@pricePost)
+  expect_true(any(rates < 0))
+  weights <- shares / .1 * exp(.8 * (rates - prices))
+  s <- weights / (1 + sum(weights))
+  expect_true(all(100 * s < final@capacitiesPost))
+  expect_lt(max(abs(100 * s * (1 - .8 * (1 - s) * (final@mcPost - rates)))),
+            final@control.equ$tol)
   legacy <- initial_path
   legacy@diagnostics$price_domain <- NULL
   legacy@diagnostics$fit@model@control.equ$price_domain <- "positive"

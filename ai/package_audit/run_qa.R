@@ -10,6 +10,7 @@ output_dir <- if (length(args) >= 2) args[[2]] else {
     file.path(root, "ai", "package_audit", "latest")
 }
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+output_dir <- normalizePath(output_dir, mustWork = TRUE)
 setwd(root)
 
 required <- c("testthat", "pkgload")

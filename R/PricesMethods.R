@@ -630,6 +630,8 @@ setMethod(
     minResult <- nleqslv::nleqslv(priceStart, FOC,
       method = "Broyden",
       control = list(
+        # Signed input rates can stagnate before the level FOCs reach ftol.
+        xtol = if (output) 1e-8 else 1e-10,
         ftol = object@control.equ$tol,
         maxit = nleqslv_maxit
       )
