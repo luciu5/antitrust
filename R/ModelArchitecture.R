@@ -995,13 +995,15 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         model@subset <- subset
     }
     if (!is.null(capacitiesPost)) {
-        if (methods::is(model, "Stackelberg")) {
+        if (methods::is(model, "Cournot")) {
+            if (!is.numeric(capacitiesPost) || anyNA(capacitiesPost) || any(capacitiesPost < 0))
+                stop("Plant capacities must be nonnegative numbers.")
             if (length(capacitiesPost) != nrow(model@quantities)) {
                 stop("'capacitiesPost' must have the same length as the fitted plants.")
             }
         } else {
             if (!methods::is(model, "LogitCap")) {
-                stop("'capacitiesPost' is only supported for LogitCap or Stackelberg fits.")
+                stop("'capacitiesPost' is only supported for LogitCap or homogeneous quantity games.")
             }
             if (length(capacitiesPost) != nprods) {
                 stop("'capacitiesPost' must have the same length as the fitted prices.")
@@ -1288,7 +1290,7 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   counterfactual equilibrium.
 #' @param priceStart Optional price starting values.
 #' @param capacitiesPost Optional post-counterfactual capacities for LogitCap
-#'   or plant capacities for Stackelberg.
+#'   or plant capacities for homogeneous Cournot and Stackelberg.
 #' @param bargpowerPost Optional post-counterfactual bargaining powers for
 #'   bargaining models.
 #' @param revenueRetentionPost Optional positive seller revenue-retention

@@ -128,9 +128,9 @@ order, defaulting to \code{as.vector(quantities)}.}
 passed to the calibration routine optimizer
 (typically the \code{calcSlopes} method).}
 
-\item{control.equ}{A list of  \code{\link[BB]{BBsolve}} control parameters
-passed to the non-linear equation solver
-(typically the \code{calcQuantities} method).}
+\item{control.equ}{Solver controls. \code{tol} and \code{maxit} govern the
+scaled equilibrium equations. Additional controls apply to the
+\code{\link[BB]{BBsolve}} fallback.}
 
 \item{labels}{A list with 2 elements. The first element is a
 vector of firm names, while the second element is a vector of products names.
@@ -184,10 +184,17 @@ the cost of that output, and Stackelberg calculations also use derivatives
 of marginal cost. With the built-in costs, \code{cost} chooses constant
 or linear marginal cost for each plant.
 
-The solver evaluates the quantity first-order conditions under the
-specified ownership and capacity constraints. Check the predicted
-plant outputs as well as market prices, particularly when a plant is at
-capacity or supplies several products.
+Calibration and simulation account for how followers respond jointly
+to a leader's output. With two independent constant-cost followers and
+linear inverse demand, each cuts output by one third of an extra unit
+produced by the leader. A follower at a strictly binding capacity has
+no such adjustment in a single market.
+
+The solver constrains quantities to be nonnegative and each plant's
+total output to stay within capacity. A binding capacity can leave
+marginal revenue above physical marginal cost. Use
+\code{\link{checkEquilibrium}} to inspect the local conditions. A solution
+need not be globally optimal across different follower regimes.
 }
 \examples{
 # Three plants supply one product at a common price.

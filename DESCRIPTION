@@ -53,6 +53,7 @@ Collate:
     'DiagnosticsMethods.R'
     'Equilibrium.R'
     'QuantityEquilibrium.R'
+    'QuantitySolver.R'
     'AIDSFunctions.R'
     'AggregateGamesMethods.R'
     'Antitrust_Shiny.R'

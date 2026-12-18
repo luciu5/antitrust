@@ -208,7 +208,7 @@ setClass(
 
     if(
       !length(object@dmcfunPost) %in% c(nplants,0)) {stop("'dmcfunPost' must be a list of functions whose length equals the number of plants")}
-    if(length(object@dmcfunPost) >0 && any(sapply(object@dmfunPost,class) != "function"))
+    if(length(object@dmcfunPost) >0 && any(sapply(object@dmcfunPost,class) != "function"))
     {stop("'dmcfunPost' must be a list of functions")}
 
 

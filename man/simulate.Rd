@@ -55,7 +55,7 @@ counterfactual equilibrium.}
 \item{priceStart}{Optional price starting values.}
 
 \item{capacitiesPost}{Optional post-counterfactual capacities for LogitCap
-or plant capacities for Stackelberg.}
+or plant capacities for homogeneous Cournot and Stackelberg.}
 
 \item{bargpowerPost}{Optional post-counterfactual bargaining powers for
 bargaining models.}

@@ -53,6 +53,24 @@ setMethod(
   f = "calcSlopes",
   signature = "Cournot",
   definition = function(object) {
+    .calibrate_plants(object)
+  }
+)
+
+# Keep coefficients at full precision, including after a change in units.
+.plant_costs <- function(k, linear) {
+  force(k)
+  if (linear) {
+    list(mc = function(q) sum(q, na.rm = TRUE) / k,
+         vc = function(q) sum(q, na.rm = TRUE)^2 / (2 * k),
+         dmc = function(q) 1 / k)
+  } else {
+    list(mc = function(q) k, vc = function(q) sum(q, na.rm = TRUE) * k,
+         dmc = function(q) 0)
+  }
+}
+
+.calibrate_plants <- function(object) {
     prices <- object@prices
     quantities <- object@quantities
     quantities[is.na(quantities)] <- 0
@@ -82,7 +100,10 @@ setMethod(
 
     quantTot <- colSums(quantities, na.rm = TRUE)
     quantPlants <- rowSums(quantities, na.rm = TRUE)
-    quantOwner <- owner %*% quantities
+    quantOwner <- crossprod(owner, quantities)
+    stack <- methods::is(object, "Stackelberg")
+    leader <- if (stack) object@isLeaderPre & products else NULL
+    leadership <- stack && any(leader)
 
     isConstrained <- quantPlants >= cap
 
@@ -92,6 +113,12 @@ setMethod(
       })
     }
 
+    if (stack && !noCosts) {
+      if (length(object@dmcfunPre) != nplants)
+        stop("Supply one marginal cost derivative per Stackelberg plant.")
+      dmcPre <- vapply(seq_len(nplants), function(i)
+        object@dmcfunPre[[i]](quantities[i, ]), numeric(1))
+    }
     sharesOwner <- t(t(quantOwner) / quantTot)
 
     minDemand <- function(theta) {
@@ -99,6 +126,7 @@ setMethod(
         thiscap <- theta[1:nplants]
         theta <- theta[-(1:nplants)]
         mcPre <- ifelse(isLinearC, quantPlants / thiscap, thiscap)
+        dmcPre <- ifelse(isLinearC, 1 / thiscap, 0)
       }
 
       thisints <- theta[1:nprods]
@@ -114,48 +142,44 @@ setMethod(
       )
 
 
-      thisFOC <- (t(quantities) * thisPartial) %*% owner + thisprices
-      thisFOC <- t(thisFOC) / mcPre - 1
-      thisFOC <- thisFOC[!isConstrained, ]
-
-      dist <- c(thisFOC, thisprices / prices - 1, (1 / mktElast) / (thisPartial * quantTot / prices) - 1)
-
-      if (noCosts) {
-        dist <- c(dist, mcPre / mc - 1)
+      d2p <- ifelse(isLinearD, 0, (thisslopes - 1) * thisPartial / quantTot)
+      mr <- .plant_mr(quantities, thisprices, thisPartial, d2p, owner,
+                      leader, products, isConstrained, dmcPre)
+      interior <- products & !isConstrained
+      if (leadership) {
+        # Retain the leader model's level-moment objective.
+        dist <- c((mr - mcPre)[interior], thisprices - prices)
+        if (noCosts) dist <- c(dist, (mcPre - mc)[products])
+      } else {
+        dist <- c((mr / mcPre - 1)[interior], thisprices / prices - 1,
+                  (1 / mktElast) / (thisPartial * quantTot / prices) - 1)
+        if (noCosts) dist <- c(dist, (mcPre / mc - 1)[products])
       }
-
       return(sum((dist * 10)^2, na.rm = TRUE))
     }
 
 
-    margGuess <- margins
-    margGuess[is.na(margGuess)] <- -t(t(sharesOwner) / mktElast)[is.na(margGuess)]
-
-    bStart <- ifelse(isLinearD,
-      colMeans(outSign * (prices * margGuess) / (sharesOwner * quantTot), na.rm = TRUE),
-      colMeans(outSign * margGuess / sharesOwner, na.rm = TRUE)
-    )
-    intStart <- ifelse(isLinearD,
-      prices - bStart * quantTot,
-      log(prices / (quantTot^bStart))
-    )
-    intStart <- -1 * outSign * abs(intStart)
-
+    implied <- margins / sharesOwner
+    implied[!products | !is.finite(implied)] <- NA_real_
+    elasticity <- outSign * colMeans(implied, na.rm = TRUE)
+    missing <- !is.finite(elasticity) | elasticity == 0
+    elasticity[missing] <- 1 / mktElast[missing]
+    bStart <- ifelse(isLinearD, elasticity * prices / quantTot, elasticity)
+    intStart <- ifelse(isLinearD, prices - bStart * quantTot,
+                       log(prices) - bStart * log(quantTot))
     parmStart <- c(intStart, bStart)
 
-    if (output) {
-      lowerB <- c(rep(0, nprods), rep(-Inf, nprods))
-      upperB <- c(rep(Inf, nprods), rep(0, nprods))
-    } else {
-      lowerB <- c(rep(-Inf, nprods), rep(0, nprods))
-      upperB <- c(rep(0, nprods), rep(Inf, nprods))
-    }
+    lowerB <- c(ifelse(isLinearD & output, 0, -Inf), rep(if (output) -Inf else 0, nprods))
+    upperB <- c(ifelse(isLinearD & !output, 0, Inf), rep(if (output) 0 else Inf, nprods))
 
     if (noCosts) {
-      margStart <- matrix(rowMeans(outSign * (sharesOwner * quantTot) / (prices / bStart), na.rm = TRUE), ncol = nprods, nrow = nplants)
-      margStart[, !isLinearD] <- rowMeans(outSign * sharesOwner * bStart, na.rm = TRUE)
-
-      mcStart <- abs(prices * (margStart + 1))
+      mcStart <- rowMeans(mc, na.rm = TRUE)
+      guess <- sweep(1 + sweep(sharesOwner, 2, elasticity, "*"), 2, prices, "*")
+      guess[!products] <- NA_real_
+      absent <- !is.finite(mcStart)
+      mcStart[absent] <- rowMeans(guess, na.rm = TRUE)[absent]
+      if (any(!is.finite(mcStart) | mcStart <= 0))
+        stop("Cannot initialize positive plant costs. Check margins and elasticities.")
       capStart <- ifelse(isLinearC, quantPlants / mcStart, mcStart)
       parmStart <- c(capStart, parmStart)
 
@@ -179,58 +203,30 @@ setMethod(
     } else {
       lowerB[slope_index] <- slope_floor
     }
-    bestParms <- optim(
-      parmStart, minDemand, method = "L-BFGS-B", lower = lowerB, upper = upperB,
-      control = list(
-        parscale = ifelse(parmStart == 0, 1, abs(parmStart)),
-        ndeps = rep(1e-6, length(parmStart)), maxit = 1000
-      )
-    )$par
-
-    if (isTRUE(all.equal(bestParms[1:nplants], rep(0, nplants), check.names = FALSE))) {
-      warning("Some plant-level cost parameters are close to 0.")
-    }
-    if (isTRUE(all.equal(bestParms[-(1:nplants)], rep(0, nprods), check.names = FALSE))) {
-      warning("Some demand parameters are close to 0.")
-    }
-
-
-    ## if no marginal cost functions are supplied
-    ## assume that plant i's marginal cost is
-    ## q_i/k_i, where k_i is calculated from FOC
-
+    control <- list(parscale = ifelse(parmStart == 0, 1, abs(parmStart)),
+                    ndeps = rep(1e-6, length(parmStart)), maxit = 1000, factr = 1e3)
+    controls <- object@control.slopes
+    controls$reltol <- NULL
+    control[names(controls)] <- controls
+    fit <- optim(parmStart, minDemand, method = "L-BFGS-B",
+                 lower = lowerB, upper = upperB, control = control)
+    if (fit$convergence != 0 && fit$value > 1e-8)
+      warning("Plant calibration did not converge: ", fit$message)
+    bestParms <- fit$par
     if (noCosts) {
-      mcparm <- bestParms[1:nplants]
-      bestParms <- bestParms[-(1:nplants)]
-
-
-      mcdef <- ifelse(isLinearC, "function(q,mcparm = %f){ val <- sum(q, na.rm=TRUE) / mcparm; return(val)}",
-        "function(q,mcparm = %f){ val <- mcparm; return(val)}"
-      )
-      mcdef <- sprintf(mcdef, mcparm)
-      mcdef <- lapply(mcdef, function(x) {
-        eval(parse(text = x))
-      })
-
-      object@mcfunPre <- mcdef
-      names(object@mcfunPre) <- object@labels[[1]]
-
-      vcdef <- ifelse(isLinearC, "function(q,mcparm = %f){  val <-  sum(q, na.rm=TRUE)^2 / (mcparm * 2); return(val)}",
-        "function(q,mcparm = %f){  val <-  sum(q, na.rm=TRUE) * mcparm; return(val)}"
-      )
-      vcdef <- sprintf(vcdef, mcparm)
-      vcdef <- lapply(vcdef, function(x) {
-        eval(parse(text = x))
-      })
-
-      object@vcfunPre <- vcdef
-      names(object@vcfunPre) <- object@labels[[1]]
+      functions <- lapply(seq_len(nplants), function(i)
+        .plant_costs(bestParms[i], isLinearC[i]))
+      names(functions) <- object@labels[[1]]
+      object@mcfunPre <- lapply(functions, "[[", "mc")
+      object@vcfunPre <- lapply(functions, "[[", "vc")
+      if (stack) object@dmcfunPre <- lapply(functions, "[[", "dmc")
+      bestParms <- bestParms[-seq_len(nplants)]
     }
     if (length(object@mcfunPost) == 0) {
       object@mcfunPost <- object@mcfunPre
       object@vcfunPost <- object@vcfunPre
+      if (stack) object@dmcfunPost <- object@dmcfunPre
     }
-
     intercepts <- bestParms[1:nprods]
     slopes <- bestParms[-(1:nprods)]
 
@@ -239,10 +235,8 @@ setMethod(
     object@slopes <- slopes
 
 
-    return(object)
-  }
-)
-
+    object
+}
 
 .product_weights <- function(object) {
   sqrt(pmax(object@weights, 0))
@@ -259,175 +253,7 @@ setMethod(
   f = "calcSlopes",
   signature = "Stackelberg",
   definition = function(object) {
-    prices <- object@prices
-    quantities <- object@quantities
-    quantities[is.na(quantities)] <- 0
-    margins <- object@margins
-
-    mc <- t(t(1 - margins) * prices)
-
-    products <- object@productsPre
-    demand <- object@demand
-    owner <- object@ownerPre
-    vcfunPre <- object@vcfunPre
-    nprods <- ncol(quantities)
-    nplants <- nrow(quantities)
-
-    noCosts <- length(vcfunPre) == 0
-    isLeader <- object@isLeaderPre
-    isLinearD <- demand == "linear"
-    isLinearC <- object@cost == "linear"
-
-    quantTot <- colSums(quantities, na.rm = TRUE)
-    quantPlants <- rowSums(quantities, na.rm = TRUE)
-    quantOwner <- owner %*% quantities
-
-
-    sharesOwner <- t(t(quantOwner) / quantTot)
-
-    ## if variable cost function is missing
-    ## assume vc_i = q_i^2/k_i for plant i
-    ## adding create functions for mc and dmc
-    if (!noCosts) {
-      mcPre <- sapply(1:nplants, function(i) {
-        object@mcfunPre[[i]](quantities[i, ])
-      })
-      dmcPre <- sapply(1:nplants, function(i) {
-        object@dmcfunPre[[i]](quantities[i, ])
-      })
-    }
-
-    minParms <- function(theta) {
-      if (noCosts) {
-        thiscap <- theta[1:nplants]
-        theta <- theta[-(1:nplants)]
-        mcPre <- ifelse(isLinearC, quantPlants / thiscap, thiscap)
-        dmcPre <- ifelse(isLinearC, 1 / thiscap, 0)
-      }
-
-      thisints <- theta[1:nprods]
-      thisslopes <- theta[-(1:nprods)]
-
-      thisprices <- ifelse(isLinearD, thisints + thisslopes * quantTot,
-        exp(thisints) * quantTot^thisslopes
-      )
-
-      thisPartial <- ifelse(isLinearD,
-        thisslopes,
-        exp(thisints) * thisslopes * quantTot^(thisslopes - 1)
-      )
-
-      dthisPartial <- ifelse(isLinearD,
-        0,
-        exp(thisints) * thisslopes * (thisslopes - 1) * quantTot^(thisslopes - 2)
-      )
-
-
-      demPass <- dthisPartial * t(!isLeader * quantOwner)
-      thisPass <- -t((thisPartial + demPass) /
-        (2 * thisPartial + t(t(demPass) - dmcPre)))
-
-      thisPass[isLeader] <- 0
-
-      thisFOC <- (t(quantities) * thisPartial + t(isLeader * quantities) * thisPartial * colSums(thisPass)) %*% owner + thisprices
-      thisFOC <- t(thisFOC) - mcPre
-
-
-      dist <- c(thisFOC, thisprices - prices)
-
-      if (noCosts) {
-        dist <- c(dist, mcPre - mc)
-      }
-
-      return(sum(dist^2, na.rm = TRUE))
-    }
-
-
-    bStart <- ifelse(isLinearD,
-      colMeans(-(prices * margins) / (sharesOwner * quantTot), na.rm = TRUE),
-      colMeans(-margins / sharesOwner, na.rm = TRUE)
-    )
-    intStart <- ifelse(isLinearD,
-      prices - bStart * quantTot,
-      log(prices / (quantTot^bStart))
-    )
-    intStart <- abs(intStart)
-
-    parmStart <- c(intStart, bStart)
-
-    if (noCosts) {
-      if (isLinearD) {
-        margStart <- rowMeans(-(sharesOwner * quantTot) / (prices / bStart), na.rm = TRUE)
-      } else {
-        margStart <- rowMeans(-sharesOwner * bStart, na.rm = TRUE)
-      }
-
-      mcStart <- abs(prices * (margStart - 1))
-      capStart <- ifelse(isLinearC, quantPlants / mcStart, mcStart)
-      parmStart <- c(capStart, parmStart)
-    }
-
-    bestParms <- optim(parmStart, minParms)$par
-
-    ## if no variable cost functions are supplied
-    ## assume that plant i's varialbe cost is
-    ## q_i^2/(2*k_i), where k_i is calculated from FOC
-
-    if (noCosts) {
-      mcparm <- bestParms[1:nplants]
-      bestParms <- bestParms[-(1:nplants)]
-
-
-      dmcdef <- ifelse(isLinearC, "function(q,mcparm = %f){ val <-   1/mcparm; return(val)}",
-        "function(q,mcparm = %f){ val <-   0; return(val)}"
-      )
-      dmcdef <- sprintf(dmcdef, mcparm)
-      dmcdef <- lapply(dmcdef, function(x) {
-        eval(parse(text = x))
-      })
-
-      object@dmcfunPre <- dmcdef
-      names(object@dmcfunPre) <- object@labels[[1]]
-
-      mcdef <- ifelse(isLinearC, "function(q,mcparm = %f){ val <- sum(q, na.rm=TRUE) / mcparm; return(val)}",
-        "function(q,mcparm = %f){ val <- mcparm; return(val)}"
-      )
-      mcdef <- sprintf(mcdef, mcparm)
-      mcdef <- lapply(mcdef, function(x) {
-        eval(parse(text = x))
-      })
-
-      object@mcfunPre <- mcdef
-      names(object@mcfunPre) <- object@labels[[1]]
-
-      vcdef <- ifelse(isLinearC, "function(q,mcparm = %f){  val <-  sum(q, na.rm=TRUE)^2 / (mcparm * 2); return(val)}",
-        "function(q,mcparm = %f){  val <-  sum(q, na.rm=TRUE) * mcparm; return(val)}"
-      )
-      vcdef <- sprintf(vcdef, mcparm)
-      vcdef <- lapply(vcdef, function(x) {
-        eval(parse(text = x))
-      })
-
-      object@vcfunPre <- vcdef
-      names(object@vcfunPre) <- object@labels[[1]]
-    }
-
-
-    intercepts <- bestParms[1:nprods]
-    slopes <- bestParms[-(1:nprods)]
-
-
-    if (length(object@vcfunPost) == 0) {
-      object@dmcfunPost <- object@dmcfunPre
-      object@mcfunPost <- object@mcfunPre
-      object@vcfunPost <- object@vcfunPre
-    }
-
-    object@intercepts <- intercepts
-    object@slopes <- slopes
-
-
-    return(object)
+    .calibrate_plants(object)
   }
 )
 

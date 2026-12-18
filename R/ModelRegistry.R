@@ -629,7 +629,7 @@ print.antitrust_model_spec <- function(x, ...) {
         ownership = TRUE,
         costs = TRUE,
         exit = cls != "Auction2ndCap",
-        capacity = cls %in% c("LogitCap", "LogitCapALM", "Stackelberg"),
+        capacity = cls %in% c("LogitCap", "LogitCapALM", "Cournot", "Stackelberg"),
         bargaining = spec$conduct %in% c("bargaining", "bargaining2nd"),
         leader = cls == "Stackelberg",
         core = FALSE,

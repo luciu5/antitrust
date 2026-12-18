@@ -126,11 +126,10 @@ Use `supportedModels()` to check which changes a model accepts and what
 `validation` and `full_check` cover. For a sequence, run
 `checkEquilibrium(path)` to inspect the baseline and every step.
 
-For homogeneous Cournot and Stackelberg, `quantity_kkt` uses physical
-marginal cost. The examples in `?cournot` exceed the default tolerance.
-The solver adds boundary penalties, and its leader calculation can differ
-from the joint follower response. Inspect the residuals before interpreting
-these merger estimates.
+For homogeneous Cournot and Stackelberg, `quantity_kkt` checks physical
+marginal costs, including at zero output and binding capacity. Stackelberg
+leaders anticipate how followers jointly adjust their output. See
+`?cournot` for a three-plant merger example.
 
 ## Documentation and migration
 

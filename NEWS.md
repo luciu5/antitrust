@@ -1,5 +1,7 @@
 # antitrust 1.0.1
 
+- Solve homogeneous Cournot and Stackelberg games subject to output and plant capacity constraints. Report physical marginal costs. Stackelberg calibration and simulation now account for joint follower responses. Recalibrate existing fits before comparing merger estimates.
+
 - Check homogeneous Cournot and Stackelberg output against physical costs and dispatch path diagnostics to each solved model.
 - The shared PNB application now includes all 39 banks, annual rates on total deposits and operating markdowns. Use `bank` for labels and compute shares from quantities and an explicit outside share. Ownership uses holding company IDs.
 

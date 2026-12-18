@@ -162,14 +162,14 @@
 #' differentiated Bertrand models (Logit, CES, nested, BLP, Linear and LogLin),
 #' differentiated Cournot and monopolistic competition, and Logit capacity limits.
 #' Homogeneous Cournot and Stackelberg checks compare stored prices to inverse
-#' demand and test plant output against physical marginal costs, excluding
-#' numerical boundary penalties. These penalties can leave economic residuals
-#' above tolerance even after solver convergence. Tariffs reduce retained
+#' demand and test plant output against physical marginal costs.
+#' Tariffs reduce retained
 #' marginal revenue. At capacity, positive outputs must earn the same
 #' nonnegative marginal profit and zero outputs may earn no more. Stackelberg
-#' leaders anticipate the joint local response of interior followers. Binding
-#' follower constraints, shared leader-follower ownership or a singular system
-#' make this response unavailable.
+#' leaders anticipate followers' joint local response. A strict zero or a
+#' binding single-product follower has locally fixed output. At a kink, with
+#' joint follower capacity, shared leader-follower ownership or a singular
+#' response system, the independent leader check reports unavailable.
 #' For differentiated second-score auctions and bargaining, the payment
 #' identity compares stored payments with the model-implied level margin.
 #' It does not test strategic deviations. Compatible trade models use

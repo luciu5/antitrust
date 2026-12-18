@@ -63,9 +63,9 @@
 #' @param control.slopes A list of  \code{\link[stats]{optim}}  control parameters
 #' passed to the calibration routine optimizer
 #' (typically the \code{calcSlopes} method).
-#' @param control.equ A list of  \code{\link[BB]{BBsolve}} control parameters
-#' passed to the non-linear equation solver
-#' (typically the \code{calcQuantities} method).
+#' @param control.equ Solver controls. \code{tol} and \code{maxit} govern the
+#' scaled equilibrium equations. Additional controls apply to the
+#' \code{\link[BB]{BBsolve}} fallback.
 #' @param labels A list with 2 elements. The first element is a
 #' vector of firm names, while the second element is a vector of products names.
 #' Default is \sQuote{O1:On}, and \sQuote{P1:Pk}.
@@ -90,10 +90,17 @@
 #' of marginal cost. With the built-in costs, \code{cost} chooses constant
 #' or linear marginal cost for each plant.
 #'
-#' The solver evaluates the quantity first-order conditions under the
-#' specified ownership and capacity constraints. Check the predicted
-#' plant outputs as well as market prices, particularly when a plant is at
-#' capacity or supplies several products.
+#' Calibration and simulation account for how followers respond jointly
+#' to a leader's output. With two independent constant-cost followers and
+#' linear inverse demand, each cuts output by one third of an extra unit
+#' produced by the leader. A follower at a strictly binding capacity has
+#' no such adjustment in a single market.
+#'
+#' The solver constrains quantities to be nonnegative and each plant's
+#' total output to stay within capacity. A binding capacity can leave
+#' marginal revenue above physical marginal cost. Use
+#' \code{\link{checkEquilibrium}} to inspect the local conditions. A solution
+#' need not be globally optimal across different follower regimes.
 #' @return \code{cournot} returns an instance of class \code{\linkS4class{Cournot}}.
 #' \code{stackelberg} returns an instance of class \code{\linkS4class{Stackelberg}}.
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}

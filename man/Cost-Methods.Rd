@@ -59,8 +59,8 @@ TRUE for capacity auctions and FALSE for second-score Logit.}
 \code{calcMC()} returns numeric costs in product order for
   differentiated products, in plant order for general Cournot, and by
   bidder (or supplied exposure) for capacity auctions. Ordinary marginal
-  costs are in currency per unit. The general Cournot value includes the
-  solver's adjustments near zero output and capacity. For ex ante auction
+  costs are in currency per unit. Plant marginal costs exclude the
+  scarcity value of binding capacity. For ex ante auction
   costs the unit is currency per procurement opportunity.
   \code{calcVC()} returns one total variable cost per plant, in currency.
   \code{calcdMC()} returns the change in each plant's marginal cost per

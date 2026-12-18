@@ -50,8 +50,8 @@
 #' @return \code{calcMC()} returns numeric costs in product order for
 #'   differentiated products, in plant order for general Cournot, and by
 #'   bidder (or supplied exposure) for capacity auctions. Ordinary marginal
-#'   costs are in currency per unit. The general Cournot value includes the
-#'   solver's adjustments near zero output and capacity. For ex ante auction
+#'   costs are in currency per unit. Plant marginal costs exclude the
+#'   scarcity value of binding capacity. For ex ante auction
 #'   costs the unit is currency per procurement opportunity.
 #'   \code{calcVC()} returns one total variable cost per plant, in currency.
 #'   \code{calcdMC()} returns the change in each plant's marginal cost per
@@ -330,32 +330,12 @@ setMethod(
     if (preMerger) {
       quantity <- object@quantityPre
       mcfun <- object@mcfunPre
-      cap <- object@capacitiesPre
     } else {
       quantity <- object@quantityPost
       mcfun <- object@mcfunPost
-      cap <- object@capacitiesPost
     }
-
-    plantQuant <- rowSums(quantity, na.rm = TRUE)
-
-
-    nplants <- nrow(quantity)
-
-    mc <- rep(NA, nplants)
-
-    for (f in 1:nplants) {
-      mc[f] <- mcfun[[f]](quantity[f, ])
-    }
-
-    if (!preMerger) {
-      mc <- mc * (1 + object@mcDelta)
-    }
-
-    mc <- mc + 1 / (100 * (pmax(cap - plantQuant, 1e-16))) + 1 / (100 * (pmax(1e-16, plantQuant)))
-    # mc <- ifelse(plantQuant <= cap & plantQuant >= 0 , mc, max(mc,na.rm=TRUE) * 1e3)
-
-
+    mc <- vapply(seq_len(nrow(quantity)), function(i) mcfun[[i]](quantity[i, ]), numeric(1))
+    if (!preMerger) mc <- mc * (1 + object@mcDelta)
     names(mc) <- object@labels[[1]]
 
     return(mc)
