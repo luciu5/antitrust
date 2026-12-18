@@ -9,3 +9,9 @@ tolerance 1e-7. Omit the filename for standalone checks.
 Run `Rscript --vanilla ci/attachments.R` against the candidates. Use
 `--baseline` only when testing older packages with distinct proposal wrappers.
 It skips the new re-export checks. Each attachment order runs in a new process.
+
+The standalone economics run requires model-specific checks at every expected
+stage, tests default and explicit promotion routes, and compares selected
+leadership and PCAIDS results to numerical benchmarks. The standard tariff
+route reports effective costs. The accounting route reports physical costs.
+Only the latter is the default for the Logit Bertrand fixture.

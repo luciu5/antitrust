@@ -70,8 +70,13 @@ f <- antitrust::calibrate("logit","bertrand",prices=c(2,2.2,2.5),
 cf <- counterfactual(ownership=c("A","A","C"))
 y <- simulate(f,cf)
 stopifnot(all(is.finite(calcPrices(y,FALSE))),calcPrices(y,FALSE)[1]>2,
-          length(checkEquilibrium(y))>0)
+          all(c("pre", "post") %in% subset(checkEquilibrium(y),
+              check == "stationarity" & status == "pass")$stage),
+          !any(checkEquilibrium(y)$status %in% c("fail", "error")))
 invisible(capture.output(summary(y)))
 path <- simulate(f,add_step(cf,costs=rep(-.01,3)))
-stopifnot(length(path@steps)==2L)
+d <- checkEquilibrium(path)
+stopifnot(length(path@steps)==2L,
+          all(c("pre", "step_1", "step_2") %in% d$stage[d$check == "stationarity"]),
+          all(d$status[d$check == "stationarity"] == "pass"))
 cat(paste(args[1:4], collapse=" "), "calibrate:", which_calibrate, "\n")

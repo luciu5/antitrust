@@ -1,7 +1,11 @@
 # Only use a price Hessian for unconstrained price setters. In particular,
 # Cournot, bargaining and auction objects also inherit from Logit.
 .eq_family <- function(x) {
-    cls <- class(x)[1L]
+    .eq_class_family(class(x)[1L])
+}
+
+.eq_class_family <- function(cls) {
+    if (cls %in% c("Cournot", "Stackelberg", "TariffCournot")) return("quantity")
     if (cls %in% c("Logit", "LogitALM", "LogitNests", "LogitNestsALM", "LogitBLP", "CES",
                    "CESALM", "CESNests", "Linear", "LogLin", "TariffLogit",
                    "TariffCES", "TariffLogitBLP")) return("price")
@@ -112,6 +116,7 @@
 
 .eq_state <- function(x, pre, level, tol) {
     family <- .eq_family(x)
+    if (family == "quantity") return(.eq_quantity(x, pre, tol))
     if (family == "unsupported")
         return(.eq_row("stationarity", status = "unavailable",
                        message = paste("Unsupported model", class(x)[1L])))
@@ -156,6 +161,15 @@
 #' supplies its initial state and each successive outcome. Checks cover
 #' differentiated Bertrand models (Logit, CES, nested, BLP, Linear and LogLin),
 #' differentiated Cournot and monopolistic competition, and Logit capacity limits.
+#' Homogeneous Cournot and Stackelberg checks compare stored prices to inverse
+#' demand and test plant output against physical marginal costs, excluding
+#' numerical boundary penalties. These penalties can leave economic residuals
+#' above tolerance even after solver convergence. Tariffs reduce retained
+#' marginal revenue. At capacity, positive outputs must earn the same
+#' nonnegative marginal profit and zero outputs may earn no more. Stackelberg
+#' leaders anticipate the joint local response of interior followers. Binding
+#' follower constraints, shared leader-follower ownership or a singular system
+#' make this response unavailable.
 #' For differentiated second-score auctions and bargaining, the payment
 #' identity compares stored payments with the model-implied level margin.
 #' It does not test strategic deviations. Compatible trade models use
@@ -201,13 +215,21 @@ setGeneric("checkEquilibrium", function(object, level = c("basic", "full"),
         }
         if (methods::is(object, "StructuralFit")) return(check(object@model, TRUE, "pre"))
         if (methods::is(object, "CounterfactualPath")) {
-            steps <- lapply(seq_along(object@results), function(i) {
-                # Extensions may store a solved game inside a fit wrapper.
-                result <- object@results[[i]]
-                if (methods::is(result, "StructuralFit")) result <- result@model
-                check(result, FALSE, paste0("step_", i))
-            })
-            return(do.call(rbind, c(list(check(object@initial, TRUE, "pre")), steps)))
+            stage_checks <- function(result, which, label) {
+                rows <- checkEquilibrium(result, level, tolerance)
+                # Some extensions store solved results in baseline-only fit wrappers.
+                if (which == "post" && !any(rows$stage == which) &&
+                    methods::is(result, "StructuralFit"))
+                    rows <- checkEquilibrium(result@model, level, tolerance)
+                rows <- rows[rows$stage == which, , drop = FALSE]
+                if (!nrow(rows)) rows <- .eq_row("evaluation", status = "error",
+                    message = paste("Missing", which, "diagnostics"))
+                rows$stage <- label
+                rows
+            }
+            steps <- lapply(seq_along(object@results), function(i)
+                stage_checks(object@results[[i]], "post", paste0("step_", i)))
+            return(do.call(rbind, c(list(stage_checks(object@initial, "pre", "pre")), steps)))
         }
         baseline <- attr(object, "equilibrium_baseline", exact = TRUE)
         if (is.null(baseline)) baseline <- object

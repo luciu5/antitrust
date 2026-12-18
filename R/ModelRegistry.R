@@ -113,12 +113,23 @@ model_spec <- function(demand, conduct, variant = "standard") {
 #' economics and the executable conduct comparison.
 #' @seealso \code{\link{model_spec}}, \code{\link{calibrate}},
 #'   \code{\link{specify}}, \code{\link{synthetic_market}}
+#'   The logical columns \code{path}, \code{ownership}, \code{costs},
+#'   \code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
+#'   indicate support for sequential scenarios and individual changes.
+#'   \code{welfare} indicates consumer compensating variation for a solved
+#'   scenario with suitable inputs. Flags do not guarantee every combination.
+#'   \code{validation} identifies the main economic condition checked by
+#'   \code{checkEquilibrium()}. \code{full_check} names the extra test for
+#'   eligible cases or \code{none}. Neither column certifies a particular solution.
+#'   Payment identities check accounting only. Quantity games use plant optimality conditions.
 #' @examples
 #' head(supportedModels()[c("demand", "conduct", "calibrate", "specify", "simulate")])
 #' @export
 supportedModels <- function() {
     registry <- .model_registry()
     do.call(rbind, lapply(registry, function(entry) {
+        flags <- .model_counterfactual_capabilities(entry)
+        family <- .eq_class_family(entry$class)
         data.frame(
             demand = entry$demand,
             conduct = entry$conduct,
@@ -129,6 +140,13 @@ supportedModels <- function() {
             specify = entry$specify,
             simulate = entry$simulate,
             observed_synthetic = entry$observed_synthetic,
+            path = entry$simulate,
+            as.list(flags[c("ownership", "costs", "entry", "exit", "quality", "tariff", "quota")]),
+            welfare = !entry$class %in% c("LogLin", "Auction2ndCap"),
+            validation = switch(family, price = "stationarity", margin = "stationarity",
+                quantity = "quantity_kkt", capacity = "complementarity",
+                payment = "payment_identity", "unavailable"),
+            full_check = if (family == "price") "curvature" else "none",
             stringsAsFactors = FALSE,
             row.names = entry$id
         )
@@ -603,7 +621,8 @@ print.antitrust_model_spec <- function(x, ...) {
 ## explicit rejection.
 
 .model_counterfactual_capabilities <- function(spec) {
-    entry <- .model_registry_entry(spec$demand, spec$conduct, spec$variant)
+    variant <- if (is.null(spec$variant)) "standard" else spec$variant
+    entry <- .model_registry_entry(spec$demand, spec$conduct, variant)
     if (is.null(entry)) return(stats::setNames(logical(), character()))
     cls <- entry$class
     c(

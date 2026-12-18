@@ -122,6 +122,16 @@ auctions, and bargaining where implemented.
 | Construct and realize a synthetic market | `synthetic_market()`, `fake_market()`, `realize_market()` |
 | Repeat an experiment across markets | `simulate_markets()` |
 
+Use `supportedModels()` to check which changes a model accepts and what
+`validation` and `full_check` cover. For a sequence, run
+`checkEquilibrium(path)` to inspect the baseline and every step.
+
+For homogeneous Cournot and Stackelberg, `quantity_kkt` uses physical
+marginal cost. The examples in `?cournot` exceed the default tolerance.
+The solver adds boundary penalties, and its leader calculation can differ
+from the joint follower response. Inspect the residuals before interpreting
+these merger estimates.
+
 ## Documentation and migration
 
 - [Workflow](https://luciu5.github.io/antitrust/articles/Workflow.html) follows one market from observed margins to

@@ -52,6 +52,7 @@ Collate:
     'CVMethods.R'
     'DiagnosticsMethods.R'
     'Equilibrium.R'
+    'QuantityEquilibrium.R'
     'AIDSFunctions.R'
     'AggregateGamesMethods.R'
     'Antitrust_Shiny.R'

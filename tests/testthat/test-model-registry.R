@@ -82,7 +82,11 @@ test_that("the registry covers generalized and migrated model combinations", {
     expected$observed_synthetic <- rep("unsupported", nrow(expected))
     expected$observed_synthetic[match(names(handlers), row.names(expected))] <-
         unname(handlers)
-    expect_equal(registry, expected)
+    expect_equal(registry[names(expected)], expected)
+    expect_false(registry["loglin::bertrand", "welfare"])
+    expect_equal(registry["linear::stackelberg", "validation"], "quantity_kkt")
+    expect_equal(registry["logit::auction2nd", "validation"], "payment_identity")
+    expect_false(registry["blp::bertrand", "entry"])
 })
 
 test_that("model specifications normalize names and reject unsupported combinations", {
