@@ -1,7 +1,7 @@
 Package: antitrust
 Type: Package
 Title: Tools for Antitrust Practitioners
-Version: 1.0.1
+Version: 1.0.1.9001
 Date: 2026-12-09
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+antitrustr@gmail.com",
                   role = c("aut", "cre")),
@@ -95,6 +95,7 @@ Collate:
     'SyntheticMarketDesign.R'
     'antitrust-deprecated.R'
     'realize_market.R'
+    'Comparison.R'
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
 Config/antitrust/qa-canonical-r: 4.6.1

@@ -68,6 +68,7 @@ reference:
   - Counterfactual-class
   - CounterfactualStep-class
   - CounterfactualPath-class
+  - compare
   - Entrant-class
 - title: Demand and conduct constructors
   contents:

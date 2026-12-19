@@ -281,6 +281,15 @@ rbind(Bertrand = 100 * calcPriceDelta(merger_b),
 )
 ```
 
+For final predictions, each model weights prices by its own final quantities.
+Use `reference = "initial"` for within-model changes on a fixed basket.
+
+```{r compare-final}
+runs <- list(Bertrand = merger_b, Cournot = merger_c, Atomistic = merger_m)
+compare(runs)
+compare(runs, reference = "initial", index = "laspeyres", outcomes = "price")
+```
+
 After the acquisition, A's price rises by 10.7% under Bertrand and 3.4% under
 differentiated Cournot. Under monopolistic competition its price stays fixed,
 since A's pricing condition still concerns only its own product.

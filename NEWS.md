@@ -1,3 +1,7 @@
+# antitrust 1.0.1.9001
+
+- Add `compare()` for final predictions and within-model counterfactual changes.
+
 # antitrust 1.0.1
 
 - Solve homogeneous Cournot and Stackelberg games subject to output and plant capacity constraints. Report physical marginal costs. Stackelberg calibration and simulation now account for joint follower responses. Recalibrate existing fits before comparing merger estimates.
