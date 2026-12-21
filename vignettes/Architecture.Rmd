@@ -11,13 +11,15 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-This guide is for package authors extending `antitrust`. For example,
-`trade` can reuse a fitted demand system to study a tariff that changes
-how much of each sale a seller receives. An extension needs to know how
-the fit stores demand and costs, which method solves the equilibrium,
-and which changes persist when another policy follows. The
-[workflow vignette](Workflow.html) shows the same lifecycle in an applied
-merger analysis.
+If a tariff follows a merger, how do you measure the price change due to
+the tariff alone? The postmerger market becomes the starting point for
+the tariff, while the original fit remains available to measure the
+combined effect.
+
+For package authors extending `antitrust`, this guide shows where a fit
+stores demand and costs, how R selects the equilibrium solver and which
+changes carry forward. The [workflow vignette](Workflow.html) illustrates
+a sequence of ownership, cost and entry counterfactuals.
 
 ## Fitted-market lifecycle {#objects-in-the-lifecycle}
 

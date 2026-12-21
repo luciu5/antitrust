@@ -16,20 +16,23 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ## Introduction
 
-`antitrust` is an open-source R package for analyzing horizontal mergers.
-It combines demand models with assumptions about how firms compete, such as
-setting prices, choosing quantities, bargaining or bidding. Comparing
-predictions on a common platform helps you see which results depend on the
-model and choose a specification your data can support. You can also run
-standalone screens for pricing pressure, compensating cost reductions and
-concentration, or test a candidate market using a fitted model.
+If A buys B, how far would B's marginal cost have to fall to restore
+its original price? Would that saving also leave consumers as well off
+as before? Buyers can switch products, so the two answers can differ.
 
-A typical analysis uses `calibrate()` to fit a pre-merger market,
-`counterfactual()` to describe a proposed change, and `simulate()` to solve
-for the new equilibrium. Keeping the baseline separate lets you compare
-scenarios such as a merger with and without efficiencies. For a graphical
-entry point, launch the companion app with `competitiontoolbox::ct_shiny()`.
+With `antitrust`, you can use the same market to study a horizontal
+merger, a cost change, entry, exit or product repositioning. Here three
+firms set prices. We compare the merger alone with a merger that cuts
+costs, then see what happens when a new competitor enters. Other models
+let firms choose quantities, bargain or bid. The changes you can simulate
+depend on the model.
+
+Use `calibrate()` to fit the baseline, `counterfactual()` to describe a
+change and `simulate()` to solve for the new equilibrium. You can also
+screen for pricing pressure, compensating cost reductions and concentration,
+or test a candidate market. For a graphical introduction, launch
 [Competition Toolbox](https://github.com/luciu5/competitiontoolbox)
+with `competitiontoolbox::ct_shiny()`.
 
 When using several packages together, qualify constructors such as
 `antitrust::calibrate()` and `antitrust::counterfactual()` so that the order

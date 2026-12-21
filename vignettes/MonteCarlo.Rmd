@@ -20,16 +20,17 @@ Two firms merge. They cut marginal costs by 10% on both products.
 The average of their two percentage price changes is **+14.8%**, yet
 consumers gain. How often does that happen?
 
-We will reproduce this merger, then compare it with mergers in markets
-with three to six competitors. We ask how much consumers lose when
-ownership alone changes, how often cost savings offset that loss, and
-what happens if the acquired product improves or deteriorates.
+The [workflow vignette](Workflow.html) compares separate and common
+ownership in one market. Here we repeat that comparison across markets
+with three to six firms.
+Within each market, we start from the same premerger prices and costs
+and vary the savings on both products. How often do those savings
+offset the loss to consumers from common ownership alone?
 
-The [workflow vignette](Workflow.html) introduces a single merger.
-Here we repeat the calculation using `simulate_markets()`. Each draw
-gives us a different market. Within a draw we keep the same buyers,
-firms and premerger costs so we can isolate each change. All firms
-set prices under Logit demand throughout.
+In four-firm markets we also vary the acquired product's quality.
+This lets us ask how much consumers value an improvement even when
+the merger delivers no cost savings. Each draw from `simulate_markets()`
+represents a market with Logit demand and firms that set prices.
 
 ## One merger, two measures
 
@@ -131,9 +132,9 @@ Two conventions let us compare all the outcomes in money units.
   With a fixed outside option, Logit consumer gain is
   $\log(s_0^{pre}/s_0^{post})/a$. A more attractive set of offers
   draws buyers away from the outside option. This calculation captures
-  quality and price changes together. Calling `CV()` on a model with
-  changed quality uses the changed utility intercepts on both sides
-  of the price comparison.
+  quality and price changes together. For these flat Logit counterfactuals,
+  `CV()` also compares the original and new quality levels. The outside
+  shares give us an independent way to compute the gain per buyer.
 
 ```{r evaluate}
 evaluate <- function(baseline, saving = 0, wtp = 0) {

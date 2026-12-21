@@ -17,11 +17,12 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(antitrust)
 ```
 
-Two analysts can agree on pre-merger prices, shares and margins and still
-predict different merger effects. The demand model determines where customers
-switch and how price sensitivity changes away from the baseline. The conduct
-model determines how firms act on those incentives when they set prices,
-choose quantities, bargain or bid.
+Why might two models match today's prices, shares and observed margin
+yet predict different price changes after an acquisition? The same
+question arises when a firm's costs fall or a new product enters.
+Demand determines where customers switch and how sensitive they are
+to prices away from the baseline. Conduct determines how firms respond
+when they set prices, choose quantities, bargain or bid.
 
 The [conduct comparison](#compare-conduct-using-the-same-market-observations)
 fits the same retail observations under price competition, quantity competition
