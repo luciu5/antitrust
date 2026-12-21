@@ -1,13 +1,13 @@
 # antitrust
 
-`antitrust` is a suite of tools for assessing the implications of horizontal
-mergers. The package calibrates supply and demand models from market
-observations and simulates the effects of a merger in different strategic
-environments. For example, an analyst can compare what buyers would pay if
-firms set prices, chose quantities, or bid for a contract. When the available
-data are too limited for a full simulation, measures of diversion, pricing
-pressure and compensating marginal cost reductions can still help evaluate
-the likely effects of common ownership.
+Would a new product offset the price increase from a horizontal merger?
+How much would marginal costs have to fall to leave buyers as well off?
+
+`antitrust` lets you compare counterfactuals against the same baseline market.
+Change ownership or marginal costs, add or remove products, or reposition a
+product by changing its attractiveness to buyers. Compare the results when
+firms set prices, choose quantities, or bid for contracts. The available
+changes depend on the model.
 
 ## Installation
 

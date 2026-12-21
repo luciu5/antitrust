@@ -1,6 +1,6 @@
 Package: antitrust
 Type: Package
-Title: Tools for Antitrust Practitioners
+Title: Counterfactual Analysis of Mergers, Entry, Exit, Repositioning, and Costs
 Version: 1.0.1.9002
 Date: 2026-12-09
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+antitrustr@gmail.com",
@@ -17,7 +17,12 @@ Imports: methods, BB, numDeriv, nleqslv, SQUAREM
 Suggests: MASS, ggplot2, knitr, bookdown, rmarkdown, testthat
 VignetteBuilder: knitr
 Encoding: UTF-8
-Description: A collection of tools for antitrust practitioners, including the ability to calibrate different consumer demand systems and simulate the effects of mergers under different competitive regimes.
+Description: Simulate how horizontal mergers, product entry and exit, product
+    repositioning, and changes in marginal costs affect prices, quantities,
+    and consumer welfare. Calibrate a market from observed data or specify
+    demand parameters directly. Compare counterfactual outcomes under
+    alternative models of price competition, quantity competition, and
+    auctions.
 URL: https://github.com/luciu5/antitrust
 BugReports: https://github.com/luciu5/antitrust/issues
 License: CC0

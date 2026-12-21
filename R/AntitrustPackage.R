@@ -3,11 +3,12 @@
 #' @title \packageTitle{antitrust}
 #' @description \packageDescription{antitrust}
 #'
-#' @details Suppose two suppliers propose a merger. To predict what buyers
-#' will pay afterwards, the analyst needs to know both how buyers substitute
-#' between products and how suppliers set prices, choose quantities or bid
-#' for sales. \code{\link{supportedModels}} lists the combinations of demand
-#' and conduct implemented in the fitted workflow.
+#' @details Compare a horizontal merger with alternatives such as product
+#' entry, exit, repositioning or a change in marginal cost. For example,
+#' hold ownership fixed after a merger and vary the attractiveness of
+#' a rival product to see how buyers respond. The analyst specifies
+#' these changes. The model solves for the resulting market outcomes.
+#' Use \code{\link{supportedModels}} to check which changes each model supports.
 #'
 #' With observed prices, shares and margins, use \code{\link{calibrate}} to
 #' fit the baseline market. With demand parameters from another source, use
