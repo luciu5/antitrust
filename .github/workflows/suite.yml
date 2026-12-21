@@ -1,39 +1,12 @@
 name: Modern package integration
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '43 5 * * 1'
+  push:
+    branches: [master]
 permissions:
   contents: read
 jobs:
   integration:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: master
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          dependencies: '"hard"'
-          extra-packages: any::MASS
-      - name: Install modern branches and check economic behavior and attachment order
-        shell: bash
-        run: |
-          set -eu
-          export R_LIBS="$RUNNER_TEMP/suite"
-          mkdir -p "$R_LIBS"
-          git rev-parse HEAD
-          R CMD INSTALL -l "$R_LIBS" .
-          for repo in coordination trade vertical; do
-            ref=main
-            if [ "$repo" = trade ]; then ref=master; fi
-            dest="$RUNNER_TEMP/$repo"
-            git clone --depth 1 -b "$ref" "https://github.com/luciu5/$repo.git" "$dest"
-            git -C "$dest" rev-parse HEAD
-            R CMD INSTALL -l "$R_LIBS" "$dest"
-          done
-          Rscript --vanilla ci/economics.R
-          Rscript --vanilla ci/attachments.R
+    uses: oligopod/ioverse/.github/workflows/suite.yml@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+    with:
+      antitrust_sha: ${{ github.sha }}

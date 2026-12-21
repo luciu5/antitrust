@@ -1,13 +1,13 @@
 #!/usr/bin/env Rscript
 
 # Reproducibility runner for the litigation-oriented synthetic QA suite.
-# Usage: Rscript ai/package_audit/run_qa.R [repository-root] [output-directory]
+# Usage: Rscript ci/qa/run_qa.R [repository-root] [output-directory]
 
 args <- commandArgs(trailingOnly = TRUE)
 root <- if (length(args)) args[[1]] else normalizePath(getwd(), mustWork = TRUE)
 root <- normalizePath(root, mustWork = TRUE)
 output_dir <- if (length(args) >= 2) args[[2]] else {
-    file.path(root, "ai", "package_audit", "latest")
+    file.path(root, "ci", "qa", "latest")
 }
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 output_dir <- normalizePath(output_dir, mustWork = TRUE)
@@ -142,7 +142,7 @@ if (!nrow(recorded_warnings)) {
 test_warnings <- expectations[grepl("warning", expectations$expectation_class,
                                      ignore.case = TRUE), c("file", "test", "message")]
 if (nrow(test_warnings)) {
-    patterns <- read.csv(file.path(root, "ai", "package_audit", "warning_dispositions.csv"),
+    patterns <- read.csv(file.path(root, "ci", "qa", "warning_dispositions.csv"),
                          stringsAsFactors = FALSE)
     test_warnings$context <- paste(test_warnings$file, test_warnings$test, sep = "::")
     test_warnings$class <- vapply(test_warnings$message, function(msg) {
@@ -206,7 +206,7 @@ report <- c(
     "Warnings are recorded rather than fatal under the QA policy. Every warning is retained in `warnings.csv`; an unclassified warning is a review item.", "",
     if (nrow(recorded_warnings)) paste0("- `", recorded_warnings$class, "` — ", recorded_warnings$context, ": ", recorded_warnings$message) else "- None", "",
     "## Reproduction", "",
-    "Run `Rscript ai/package_audit/run_qa.R .` from a clean checkout. The runner builds a temporary tarball, runs the formal testthat suite, records fixture hashes and session details, and writes machine-readable outputs to the selected output directory."
+    "Run `Rscript ci/qa/run_qa.R .` from a clean checkout. The runner builds a temporary tarball, runs the formal testthat suite, records fixture hashes and session details, and writes machine-readable outputs to the selected output directory."
 )
 writeLines(report, file.path(output_dir, "report.md"))
 cat(paste(test_output, collapse = "\n"), "\n", sep = "")

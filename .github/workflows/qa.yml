@@ -61,7 +61,7 @@ jobs:
           dependencies: '"hard"'
           install-pandoc: false
       - name: Run formal synthetic QA
-        run: Rscript ai/package_audit/run_qa.R . qa-output
+        run: Rscript ci/qa/run_qa.R . qa-output
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -141,7 +141,7 @@ jobs:
           dependencies: '"hard"'
           install-pandoc: false
       - name: Run reproducibility runner
-        run: Rscript ai/package_audit/run_qa.R . qa-output
+        run: Rscript ci/qa/run_qa.R . qa-output
       - name: Build package
         run: R CMD build --no-manual --no-resave-data .
       - name: Verify source archive excludes CI checkout data
@@ -205,7 +205,7 @@ jobs:
           dependencies: '"hard"'
           install-pandoc: false
       - name: Run selected reproducibility runner
-        run: Rscript ai/package_audit/run_qa.R . "qa-output-${ANTITRUST_TEST_TIER}"
+        run: Rscript ci/qa/run_qa.R . "qa-output-${ANTITRUST_TEST_TIER}"
       - name: Build package
         run: R CMD build --no-manual --no-resave-data .
       - name: Verify source archive excludes CI checkout data

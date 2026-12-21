@@ -32,7 +32,7 @@ export_rows <- data.frame(
         )
     ),
     exclusion_reason = ifelse(
-        user_exports == "antitrust_shiny", "Interactive optional UI; exercised by R CMD check examples when available.",
+        user_exports == "antitrust_shiny", "Deprecated compatibility warning. The graphical interface lives in competitiontoolbox.",
         ifelse(user_exports == "plot", "Graphics device output is environment-dependent; documented examples remain the smoke check.", "")
     ), stringsAsFactors = FALSE
 )

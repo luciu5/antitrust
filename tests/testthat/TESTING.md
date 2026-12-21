@@ -15,9 +15,9 @@ a file contains both cheap contract checks and expensive recovery cases.
 Run locally:
 
 ```sh
-Rscript ai/package_audit/run_qa.R . qa-output-fast
-ANTITRUST_TEST_TIER=extended Rscript ai/package_audit/run_qa.R . qa-output-extended
-ANTITRUST_TEST_TIER=nightly Rscript ai/package_audit/run_qa.R . qa-output-nightly
+Rscript ci/qa/run_qa.R . qa-output-fast
+ANTITRUST_TEST_TIER=extended Rscript ci/qa/run_qa.R . qa-output-extended
+ANTITRUST_TEST_TIER=nightly Rscript ci/qa/run_qa.R . qa-output-nightly
 ```
 
 | Contract | Fast canonical owner | Extended evidence | Nightly evidence |

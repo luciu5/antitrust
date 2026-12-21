@@ -22,7 +22,7 @@ a formal test or has a non-empty documented exclusion reason.
 Run the complete evidence-producing workflow with:
 
 ```sh
-Rscript ai/package_audit/run_qa.R . ai/package_audit/latest
+Rscript ci/qa/run_qa.R . ci/qa/latest
 ```
 
 The runner records the commit, package tarball hash (or the build disposition
