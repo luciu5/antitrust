@@ -11,12 +11,16 @@ the likely effects of common ownership.
 
 ## Installation
 
-Install the released version from CRAN in a fresh R session.
+In a fresh R session, install from [R-universe](https://oligopod.r-universe.dev/packages).
 
 ```r
-install.packages("antitrust")
-packageVersion("antitrust")
+install.packages("antitrust", repos = c(
+  oligopod = "https://oligopod.r-universe.dev",
+  CRAN = "https://cloud.r-project.org"
+))
 ```
+
+For the CRAN release, use `install.packages("antitrust")`.
 
 Start with the [workflow guide](https://luciu5.github.io/antitrust/articles/Workflow.html)
 or browse the [package reference](https://luciu5.github.io/antitrust/reference/index.html).
@@ -43,7 +47,7 @@ remotes::install_github("luciu5/antitrust", build_vignettes = TRUE, force = TRUE
 ```
 
 If you are installing several companion packages together, the
-[shared installer](https://github.com/luciu5/competitiontoolbox/blob/master/tools/install_iovrse.R)
+[shared installer](https://github.com/oligopod/ioverse)
 also supports installing a compatible set.
 
 ## Simulate a merger
