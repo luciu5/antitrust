@@ -854,7 +854,8 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
 
 .resolve_step_ownership <- function(model, ownership) {
     if (is.matrix(ownership) && methods::is(model, "Bertrand")) {
-        n <- length(model@labels)
+        # Cournot stores plant and market labels separately. Ownership is by plant.
+        n <- if (methods::is(model, "Cournot")) nrow(model@productsPre) else length(model@labels)
         if (any(dim(ownership) != n)) {
             stop("'ownership' matrix must be ", n, " x ", n,
                  " for the current products, including entrants and inactive products; got ",

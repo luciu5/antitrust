@@ -89,12 +89,12 @@ setMethod("comparison_data", "CounterfactualPath", function(object, request) {
     if (request$market && "consumer_welfare" %in% request$outcomes) {
         for (j in seq_along(steps)) {
             model <- object@results[[j]]
-            if (j > 1L && identical(class(model)[1L], "Linear")) {
+            if (j == 1L || any(changed[seq_len(j)])) next
+            if (identical(class(model)[1L], "Linear")) {
                 model@pricePre <- steps[[1L]]$pre$price
                 steps[[j]]$initial_welfare <- -.path_cv(model)
             }
-            if (j > 1L && !any(changed[seq_len(j)]) &&
-                class(model)[1L] %in% c("Logit","LogitCournot","MonComLogit") &&
+            if (class(model)[1L] %in% c("Logit","LogitCournot","MonComLogit") &&
                 isTRUE(model@output) && is.finite(model@mktSize)) {
                 model@pricePre <- steps[[1L]]$pre$price
                 steps[[j]]$initial_welfare <- -CV(model, subsetPre = steps[[1L]]$pre$active)

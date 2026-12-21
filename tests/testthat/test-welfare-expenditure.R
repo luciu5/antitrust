@@ -69,3 +69,33 @@ test_that("CES compensation purchases baseline utility at new prices", {
   nested@pricePost <- flat@pricePost
   expect_equal(CV(nested), CV(flat))
 })
+
+test_that("quality welfare equals the equivalent price change at fixed prices", {
+  # Holding prices fixed isolates the direct welfare gain. A 10% increase
+  # in the first choice weight can also be implemented by changing its price.
+  for (demand in c("logit_nests", "ces_nests", "blp")) {
+    fit <- if (demand == "blp") {
+      specify("blp", "bertrand", prices = c(1.5, 1.8, 2.1), shares = c(.30, .25, .15),
+        ownerPre = LETTERS[1:3], labels = LETTERS[1:3], insideSize = 100,
+        parameters = list(alphaMean = -1.2, sigma = 0, sigmaNest = .5,
+          meanval = c(.5, .2, -.1), integration = "provided",
+          draws = c(-1, 0, 1), drawWeights = c(.25, .5, .25)))
+    } else {
+      suppressWarnings(calibrate(demand, "bertrand", prices = c(2, 2.2, 2.5),
+        shares = c(.35, .25, .2), margins = c(.4, .35, .3), ownerPre = LETTERS[1:3],
+        labels = LETTERS[1:3], nests = c("N1", "N1", "N2"), insideSize = 100,
+        parmsStart = if (demand == "ces_nests") c(2, 4) else c(-1.5, .7)))
+    }
+    quality <- simulate(fit, counterfactual(quality = c(A = .1)))
+    quality@pricePost <- quality@pricePre
+    price <- fit@model
+    price@pricePost <- price@pricePre
+    s <- price@slopes
+    price@pricePost[1] <- switch(demand,
+      ces_nests = price@pricePre[1] * 1.1^(1 / (1 - s$sigma[1])),
+      logit_nests = price@pricePre[1] + s$sigma[1] * log1p(.1) / s$alpha,
+      blp = price@pricePre[1] + .5 * log1p(.1) / -1.2)
+    expect_lt(CV(price), 0)
+    expect_equal(CV(quality), CV(price), tolerance = 1e-8, info = demand)
+  }
+})

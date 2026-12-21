@@ -1,3 +1,11 @@
+# antitrust 1.0.1.9005
+
+- Validate homogeneous Cournot ownership matrices against the number of
+  plants so mergers with more than two plants work again.
+- Preserve pre-shock quality in nested Logit, nested CES and BLP welfare
+  calculations. Only reuse initial prices for linear welfare comparisons
+  when no entry or quality change has intervened.
+
 # antitrust 1.0.1.9004
 
 - Compare linear Bertrand outcomes across steps and report the required

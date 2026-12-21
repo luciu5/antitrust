@@ -69,6 +69,11 @@ setGeneric(
   }
 )
 
+.cv_pre_meanval <- function(object) {
+  before <- attr(object, "antitrust_meanval_pre", exact = TRUE)
+  if (is.null(before)) object@slopes$meanval else before
+}
+
 .cv_pre_subset <- function(object, subsetPre) {
   if (is.null(subsetPre)) {
     subsetPre <- attr(object, "antitrust_subset_pre", exact = TRUE)
@@ -157,8 +162,7 @@ setMethod(
     outVal <- ifelse(is.na(object@normIndex), 1, 0)
     output <- ifelse(object@output, 1, -1)
 
-    baseline <- attr(object, "antitrust_meanval_pre", exact = TRUE)
-    if (is.null(baseline)) baseline <- meanval
+    baseline <- .cv_pre_meanval(object)
     VPre <- sum(exp(baseline + (object@pricePre - object@priceOutside) * alpha)[subsetPre]) + outVal
     uPost <- meanval + (object@pricePost - object@priceOutside) * alpha
     uPost[is.na(uPost)] <- -Inf
@@ -216,7 +220,7 @@ setMethod(
     sigmaNest <- object@slopes$sigmaNest
     if (is.null(sigmaNest)) sigmaNest <- 1
 
-    inclusive <- function(prices, active) {
+    inclusive <- function(prices, active, meanval) {
       utility <- sweep(outer(alphas, prices - object@priceOutside), 2, meanval, "+")
       if (!is.null(char_random)) utility <- utility + char_random
       utility[, !active | is.na(prices)] <- -Inf
@@ -224,8 +228,8 @@ setMethod(
       if (is.na(object@normIndex)) .blp_log1pexp(inside) else inside
     }
 
-    VPre <- inclusive(object@pricePre, .cv_pre_subset(object, NULL))
-    VPost <- inclusive(object@pricePost, object@subset)
+    VPre <- inclusive(object@pricePre, .cv_pre_subset(object, NULL), .cv_pre_meanval(object))
+    VPost <- inclusive(object@pricePost, object@subset, meanval)
     output <- ifelse(object@output, 1, -1)
 
     ## -------- Compensating Variation --------
@@ -305,7 +309,7 @@ setMethod(
 
     outVal <- ifelse(is.na(object@normIndex), exp(alpha * object@priceOutside), 0)
 
-    VPre <- sum(tapply(exp((meanval + object@pricePre * alpha) / sigma[nests]), nests, sum, na.rm = TRUE)^sigma) + outVal
+    VPre <- sum(tapply(exp((.cv_pre_meanval(object) + object@pricePre * alpha) / sigma[nests]), nests, sum, na.rm = TRUE)^sigma) + outVal
     VPost <- sum(tapply(exp((meanval + object@pricePost * alpha) / sigma[nests]), nests, sum, na.rm = TRUE)^sigma) + outVal
 
 
@@ -327,8 +331,7 @@ setMethod(
     subsetPre <- .cv_pre_subset(object, subsetPre)
     mktSize <- object@mktSize
     alpha <- object@slopes$alpha
-    meanvalPre <- attr(object, "antitrust_meanval_pre", exact = TRUE)
-    if (is.null(meanvalPre)) meanvalPre <- object@slopes$meanval
+    meanvalPre <- .cv_pre_meanval(object)
     idx <- object@normIndex
     subset <- object@subset
     output <- object@output
@@ -394,8 +397,7 @@ setMethod(
     if (is.null(object@slopes$alpha)) stop("CES CV requires an identified outside expenditure share")
     power <- 1 - object@slopes$gamma
     outside <- if (is.na(object@normIndex)) object@priceOutside^power else 0
-    baseline <- attr(object, "antitrust_meanval_pre", exact = TRUE)
-    if (is.null(baseline)) baseline <- object@slopes$meanval
+    baseline <- .cv_pre_meanval(object)
     mass <- function(price, active, weights) {
       outside + sum(weights[active] * price[active]^power, na.rm = TRUE)
     }
@@ -425,15 +427,15 @@ setMethod(
     nests <- object@nests
     outside <- if (sum(object@shares) < 1) object@priceOutside^power else 0
 
-    mass <- function(price, active) {
+    mass <- function(price, active, meanval) {
       active <- active & !is.na(price)
-      weight <- object@slopes$meanval[active] * price[active]^within_power[nests[active]]
+      weight <- meanval[active] * price[active]^within_power[nests[active]]
       group <- tapply(weight, nests[active], sum)
       present <- !is.na(group) & group > 0
       outside + sum(group[present]^(power / within_power[present]))
     }
-    pre <- mass(object@pricePre, .cv_pre_subset(object, NULL))
-    post <- mass(object@pricePost, object@subset)
+    pre <- mass(object@pricePre, .cv_pre_subset(object, NULL), .cv_pre_meanval(object))
+    post <- mass(object@pricePost, object@subset, object@slopes$meanval)
     .ces_cv_amount(log(post / pre) / power, object@mktSize)
   }
 )

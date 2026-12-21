@@ -52,3 +52,20 @@ test_that("two product markets share a plant's capacity and shadow price", {
         tolerance = 1e-6)
     expect_true(all(checkEquilibrium(g)$status == "pass"))
 })
+
+test_that("Cournot ownership matrices count plants, not plant and market label lists", {
+    # Four plants in one market, MC = 2. Merging two leaves three firms.
+    # Linear P = 17 - Q gives P = 5.75. With constant elasticity 5/12,
+    # the three-firm Lerner index is 4/5, giving P = 10.
+    firms <- c(1, 1, 3, 4)
+    ownership <- 1 * outer(firms, firms, "==")
+    for (demand in c("linear", "loglin")) {
+        fit <- calibrate(demand, "cournot", prices = 5, quantities = matrix(3, 4, 1),
+            margins = matrix(.6, 4, 1), cost = rep("constant", 4), ownerPre = LETTERS[1:4])
+        expect_error(simulate(fit, counterfactual(ownership = diag(2))), "4 x 4.*2 x 2")
+        merged <- simulate(fit, counterfactual(ownership = ownership))
+        expect_equal(as.numeric(merged@pricePost), if (demand == "linear") 5.75 else 10,
+                     tolerance = 1e-5)
+        expect_true(all(checkEquilibrium(merged)$status == "pass"))
+    }
+})
