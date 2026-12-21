@@ -45,5 +45,4 @@
 #'   ownerPre = c("A", "B", "C"), insideSize = 100)
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
 #' calcPrices(result, preMerger = FALSE)
-#' @include Antitrust_Shiny.R
 "_PACKAGE"
