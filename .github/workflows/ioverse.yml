@@ -1,0 +1,12 @@
+name: Ecosystem integration
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    uses: oligopod/ioverse/.github/workflows/ordinary-use.yml@93aa313aedc54b3d1b94c08c2496bb223c8fa622
+    with:
+      tools_sha: 93aa313aedc54b3d1b94c08c2496bb223c8fa622

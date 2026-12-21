@@ -1,3 +1,7 @@
+# antitrust 1.0.1.9002
+
+- Move integration checks and coordinated release tools to ioverse. Keep the retired GUI entry point as a warning only.
+
 # antitrust 1.0.1.9001
 
 - Add `compare()` for final predictions and within-model counterfactual changes.
