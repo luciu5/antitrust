@@ -7,6 +7,6 @@ permissions:
   contents: read
 jobs:
   integration:
-    uses: oligopod/ioverse/.github/workflows/ordinary-use.yml@994afa1c26e3108928d979713e2edba6be3e79a4
+    uses: oligopod/ioverse/.github/workflows/ordinary-use.yml@8b666e3901a2cff6035d6b38fb1eb2dbe810d84f
     with:
-      tools_sha: 994afa1c26e3108928d979713e2edba6be3e79a4
+      tools_sha: 8b666e3901a2cff6035d6b38fb1eb2dbe810d84f

@@ -42,9 +42,11 @@ comparison_bertrand <- function(object, request) {
                          price_unit = if (x@output) "price" else "input price",
                          margin = calcMargins(x, preMerger = pre, level = FALSE))
     }
-    size <- if (methods::is(object, "AIDS")) object@insideSize else object@mktSize
+    # Linear demand is already expressed in quantities, with no market-size slot.
+    sized <- if (methods::is(object, "Linear")) TRUE else if (methods::is(object, "AIDS"))
+        is.finite(object@insideSize) else is.finite(object@mktSize)
     cv <- if ("consumer_welfare" %in% request$outcomes && request$market &&
-              is.null(base) && isTRUE(object@output) && is.finite(size) &&
+              is.null(base) && isTRUE(object@output) && sized &&
               !(methods::is(object, "CES") && is.null(object@slopes$alpha)))
         -.path_cv(object) else NA_real_
     list(pre = state(if (is.null(base)) object else base, TRUE),
@@ -53,7 +55,7 @@ comparison_bertrand <- function(object, request) {
 
 #' @export
 setMethod("comparison_data", "Bertrand", function(object, request) {
-    if (!class(object)[1L] %in% c("Logit","LogitNests","CES","CESNests","AIDS",
+    if (!class(object)[1L] %in% c("Linear","Logit","LogitNests","CES","CESNests","AIDS",
           "LogitALM","CESALM","LogitCournotALM","CESCournotALM","LogitNestsALM",
           "Auction2ndLogit","Auction2ndLogitALM",
           "LogitCournot","CESCournot","MonComLogit","MonComCES"))
@@ -87,6 +89,10 @@ setMethod("comparison_data", "CounterfactualPath", function(object, request) {
     if (request$market && "consumer_welfare" %in% request$outcomes) {
         for (j in seq_along(steps)) {
             model <- object@results[[j]]
+            if (j > 1L && identical(class(model)[1L], "Linear")) {
+                model@pricePre <- steps[[1L]]$pre$price
+                steps[[j]]$initial_welfare <- -.path_cv(model)
+            }
             if (j > 1L && !any(changed[seq_len(j)]) &&
                 class(model)[1L] %in% c("Logit","LogitCournot","MonComLogit") &&
                 isTRUE(model@output) && is.finite(model@mktSize)) {

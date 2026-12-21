@@ -1,3 +1,8 @@
+# antitrust 1.0.1.9004
+
+- Compare linear Bertrand outcomes across steps and report the required
+  ownership matrix dimensions when the product set changes.
+
 # antitrust 1.0.1.9003
 
 - Use conditional within-nest shares in standard nested Logit calibration.

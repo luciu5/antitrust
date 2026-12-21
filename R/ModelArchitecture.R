@@ -825,7 +825,9 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
     }
     quality <- step@changes$quality
     if (!is.null(quality)) {
+        before <- model@slopes$meanval
         model <- .apply_quality(model, quality)
+        attr(model, "antitrust_meanval_pre") <- before
     }
     model
 }
@@ -851,6 +853,15 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
 }
 
 .resolve_step_ownership <- function(model, ownership) {
+    if (is.matrix(ownership) && methods::is(model, "Bertrand")) {
+        n <- length(model@labels)
+        if (any(dim(ownership) != n)) {
+            stop("'ownership' matrix must be ", n, " x ", n,
+                 " for the current products, including entrants and inactive products; got ",
+                 nrow(ownership), " x ", ncol(ownership),
+                 ". Resize the matrix or update active products by name.")
+        }
+    }
     if (is.null(ownership) || is.matrix(ownership) || is.null(names(ownership))) {
         return(ownership)
     }

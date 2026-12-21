@@ -38,6 +38,8 @@ setMethod(".promote_post_to_pre", "ANY", function(model, step) {
         model@slopes$meanval <- model@slopes$meanval +
             model@slopes$alpha * (delta - outside_delta)
     }
+    # The old quality baseline belongs only to the step that changed it.
+    attr(model, "antitrust_meanval_pre") <- NULL
     slots <- methods::slotNames(model)
     if ("subset" %in% slots) {
         attr(model, "antitrust_subset_pre") <- model@subset

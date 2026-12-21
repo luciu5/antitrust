@@ -157,7 +157,9 @@ setMethod(
     outVal <- ifelse(is.na(object@normIndex), 1, 0)
     output <- ifelse(object@output, 1, -1)
 
-    VPre <- sum(exp(meanval + (object@pricePre - object@priceOutside) * alpha)[subsetPre]) + outVal
+    baseline <- attr(object, "antitrust_meanval_pre", exact = TRUE)
+    if (is.null(baseline)) baseline <- meanval
+    VPre <- sum(exp(baseline + (object@pricePre - object@priceOutside) * alpha)[subsetPre]) + outVal
     uPost <- meanval + (object@pricePost - object@priceOutside) * alpha
     uPost[is.na(uPost)] <- -Inf
     VPost <- sum(exp(uPost)[subset]) + outVal
@@ -325,7 +327,8 @@ setMethod(
     subsetPre <- .cv_pre_subset(object, subsetPre)
     mktSize <- object@mktSize
     alpha <- object@slopes$alpha
-    meanvalPre <- object@slopes$meanval
+    meanvalPre <- attr(object, "antitrust_meanval_pre", exact = TRUE)
+    if (is.null(meanvalPre)) meanvalPre <- object@slopes$meanval
     idx <- object@normIndex
     subset <- object@subset
     output <- object@output
@@ -341,10 +344,11 @@ setMethod(
       mcDeltaOut <- mcDelta[idx]
     }
 
-    meanvalPost <- meanvalPre + alpha * (mcDelta - mcDeltaOut)
+    meanvalPost <- object@slopes$meanval + alpha * (mcDelta - mcDeltaOut)
 
 
     pre_model <- object
+    pre_model@slopes$meanval <- meanvalPre
     if (any(!subsetPre)) {
       pre_model@slopes$meanval[!subsetPre] <- -Inf
       pre_model@ownerPre[!subsetPre, ] <- 0
@@ -390,11 +394,13 @@ setMethod(
     if (is.null(object@slopes$alpha)) stop("CES CV requires an identified outside expenditure share")
     power <- 1 - object@slopes$gamma
     outside <- if (is.na(object@normIndex)) object@priceOutside^power else 0
-    mass <- function(price, active) {
-      outside + sum(object@slopes$meanval[active] * price[active]^power, na.rm = TRUE)
+    baseline <- attr(object, "antitrust_meanval_pre", exact = TRUE)
+    if (is.null(baseline)) baseline <- object@slopes$meanval
+    mass <- function(price, active, weights) {
+      outside + sum(weights[active] * price[active]^power, na.rm = TRUE)
     }
-    pre <- mass(object@pricePre, .cv_pre_subset(object, subsetPre))
-    post <- mass(object@pricePost, object@subset)
+    pre <- mass(object@pricePre, .cv_pre_subset(object, subsetPre), baseline)
+    post <- mass(object@pricePost, object@subset, object@slopes$meanval)
     log_ratio <- log(post / pre) / power
 
     # These models use input rates or conditional second-score payments.
