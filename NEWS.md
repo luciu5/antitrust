@@ -1,3 +1,10 @@
+# antitrust 1.0.1.9003
+
+- Use conditional within-nest shares in standard nested Logit calibration.
+- Solve no-outside-good Logit Cournot prices by portfolio where possible.
+  Check the margin equations and warn when a deal changes the reference
+  portfolio. Stabilize shares for large common price shifts.
+
 # antitrust 1.0.1.9002
 
 - Move integration checks and coordinated release tools to ioverse. Keep the retired GUI entry point as a warning only.

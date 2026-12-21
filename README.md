@@ -77,6 +77,20 @@ supply, repeat the ownership change from `fit` with
 `costs = c(0, -.10, 0)` in the counterfactual. This represents a 10%
 reduction in B's marginal cost.
 
+### Compare scenarios
+
+For several named results, `compare()` shows final price **levels** by default.
+Request `reference = "initial"` for percentage changes from each baseline.
+For a path, `reference = "previous"` isolates each step. A Paasche comparison
+can be missing after entry because the new product has no earlier price.
+
+```r
+savings <- antitrust::simulate(fit, antitrust::counterfactual(
+  ownership = c("A", "A", "C"), costs = c(0, -.10, 0)))
+antitrust::compare(merger = result, efficiencies = savings,
+                   reference = "initial", outcomes = "price")
+```
+
 ### Direct constructor
 
 The direct constructor also works with version 0.99.33. It fits the same

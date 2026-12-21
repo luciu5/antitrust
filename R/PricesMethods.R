@@ -233,6 +233,45 @@ setMethod(
     return(val)
   }
 )
+# With no outside option, Cournot markups depend on portfolio shares
+# relative to one inside product k. For common retention within each firm,
+# let t_f = S_f / s_k. All products of f have p_i = c_i - (1+t_f)/alpha.
+# Logit odds give log(t_f) + t_f = log(sum_i exp(v_i-v_k +
+# alpha*(c_i-c_k))) + t_owner(k). The reference firm's t is explicit.
+.cournot_reference_prices <- function(object, pre, active, cost, owner) {
+    k <- match(object@normIndex, which(active))
+    if (is.na(k)) stop("Logit Cournot requires an active reference product")
+    w <- owner[active, active, drop = FALSE]
+    if (any(!w %in% c(0, 1)) || any(diag(w) != 1)) return(NULL)
+    group <- max.col(w, ties.method = "first")
+    if (!all(w == outer(group, group, "=="))) return(NULL)
+    firms <- split(seq_along(group), group)
+    r <- getRetention(object, pre)[active]
+    if (any(r != r[group])) return(NULL)
+    a <- object@slopes$alpha
+    v <- object@slopes$meanval[active]
+    cost <- cost[active]
+    z <- v - v[k] + a * (cost - cost[k])
+    ref <- sum(exp(z[group == group[k]]))
+    if (!is.finite(ref)) stop("Logit Cournot reference portfolio odds overflow")
+    prices <- cost
+    for (i in firms) {
+        if (k %in% i) {
+            ratio <- ref
+        } else {
+            high <- max(z[i])
+            rhs <- ref + high + log(sum(exp(z[i] - high)))
+            # Solve in log coordinates so tiny portfolio shares stay positive.
+            log_ratio <- stats::uniroot(function(x) x + exp(x) - rhs,
+                lower = min(rhs, 0) - 1, upper = log(max(rhs, 1)) + 1,
+                tol = 1e-13)$root
+            ratio <- exp(log_ratio)
+        }
+        prices[i] <- cost[i] - (1 + ratio) / a
+    }
+    prices
+}
+
 #' @rdname Prices-Methods
 #' @export
 setMethod(
@@ -302,6 +341,27 @@ setMethod(
     }
 
 
+    reference_cournot <- is(object, "LogitCournot") && !is.na(object@normIndex)
+    if (reference_cournot) {
+      candidate <- .cournot_reference_prices(object, preMerger, subset, mc, owner)
+      if (!is.null(candidate)) {
+        residual <- FOC(candidate)
+        if (any(!is.finite(residual)) || max(abs(residual)) > 1e-7)
+          stop("Logit Cournot reference-price solution failed its margin equations")
+        k <- object@normIndex
+        if (!preMerger && any(owner[k, subset] != object@ownerPre[k, subset])) {
+          warning("Logit Cournot without an outside good: ownership changes the ",
+                  "reference product's portfolio. Prices can be highly sensitive ",
+                  "to this normalization. Check the reference choice and fitted margins.",
+                  call. = FALSE)
+        }
+        if (isMax) .eq_warn_max(object, candidate, preMerger, subset)
+        priceEst[subset] <- candidate
+        names(priceEst) <- object@labels
+        return(priceEst)
+      }
+    }
+
     ## CES powers can admit spurious negative-price algebraic roots (in
     ## particular for integer gamma). With positive output costs, a valid
     ## interior price is positive. Solve its level FOCs in log coordinates
@@ -344,6 +404,11 @@ setMethod(
       if (minResult$termcd > 1) {
         warning("'calcPrices' may not have fully converged. 'nleqslv' termcd: ", minResult$termcd)
       }
+    }
+    if (reference_cournot) {
+      residual <- FOC(priceEst_solution)
+      if (any(!is.finite(residual)) || max(abs(residual)) > 1e-7)
+        stop("Logit Cournot failed to solve the reference-product margin equations")
     }
     if (positive_ces) {
       priceEst_solution <- exp(priceEst_solution)

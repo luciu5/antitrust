@@ -37,6 +37,10 @@ or changes from the preceding step. Auto selects final for multiple objects and 
 Supports differentiated Logit and CES Bertrand, Cournot and monopolistic competition,
 nested Bertrand, AIDS, second-score Logit auctions (conditional prices), homogeneous Cournot and Stackelberg, paths and registered extensions.
 Use comparable units and scales. Product identifiers are local to each object.
+With several named results, the default price column gives levels.
+Use \code{reference = "initial"} for percentage changes from each baseline,
+or \code{reference = "previous"} for incremental changes along a path.
+After entry a Paasche index needs the entrant's missing baseline price.
 Final market prices are unit values using each final sales mix. For changes,
 pre and post are weighted mean prices for one fixed basket. A missing required
 price makes the index unavailable. Quantities, variable profits and government
@@ -60,5 +64,6 @@ fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
 deal <- counterfactual(ownership = c(Prod2 = "A"), label = "Merger")
 path <- simulate(fit, add_step(deal, costs = c(Prod2 = -.10), label = "Savings"))
 compare(path)
+compare(deal = result_at(path, 1), savings = final_result(path), reference = "initial")
 compare(deal = result_at(path, 1), savings = final_result(path), market = FALSE)
 }

@@ -1382,7 +1382,8 @@ setMethod(
       ## The following returns the transpose of the elasticity matrix
       elasticity <- diag((1 / sigma - 1) * alpha)
       elasticity <- elasticity[nests, nests]
-      elasticity <- elasticity * matrix(predSharesAcross * prices, ncol = nprods, nrow = nprods)
+      # The within-nest effect uses P(product | nest), not P(nest).
+      elasticity <- elasticity * matrix(predSharesIn * prices, ncol = nprods, nrow = nprods)
       elasticity <- -1 * (elasticity + alpha * matrix(predshares * prices, ncol = nprods, nrow = nprods))
       diag(elasticity) <- diag(elasticity) + (1 / sigma[nests]) * alpha * prices
 
