@@ -22,6 +22,9 @@ Involving Differentiated Products, pp. 80--81 (prices, shares and
 model-derived margins), as transcribed in the
 \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
 }
+\usage{
+beer
+}
 \description{
 This hypothetical US beer merger brings Bud and Old Style under common
 ownership. Miller already sells both regular and light beer. The example
@@ -38,6 +41,8 @@ Compare the two merging products. A larger fraction of customers leaving Bud swi
 Old Style than vice versa under Logit. The predicted percentage price
 increase is larger for Bud. Compare fitted and supplied margins before
 interpreting the estimates. A single price coefficient need not fit all six.
+
+This hypothetical acquisition has no agency decision or decision date.
 }
 \examples{
 fit <- with(beer, calibrate("logit", "bertrand", prices = prices,

@@ -14,6 +14,9 @@ Administrative Complaint, paragraphs 26--28. Sweeting, Balan, Kreisle,
 Panhans and Raval (2020), Economics at the FTC: Fertilizer, Consumer
 Complaints, and Private Label Cereal, \doi{10.1007/s11151-020-09792-w}.
 }
+\usage{
+cerealBounds
+}
 \description{
 Post sought to buy TreeHouse Foods' private-label breakfast cereal
 business. Retailers often choose a single manufacturer to supply a
@@ -25,6 +28,10 @@ The complaint redacts individual shares. The example constructs two
 hypothetical markets with four firms ordered as TreeHouse, Post,
 Gilster-Mary Lee and a residual competitor. Passing both bounds does
 not identify the price effects or the confidential market shares.
+
+The parties announced abandonment on January 13, 2020. The FTC dismissed its
+complaint on January 16, 2020.
+\href{https://www.ftc.gov/legal-library/browse/cases-proceedings/191-0128-post-holdings-inc-matter}{FTC case}.
 }
 \examples{
 screen <- function(s) {

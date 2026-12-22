@@ -9,7 +9,7 @@ A data frame with 4 rows and 6 columns.
 \describe{
   \item{\code{product}}{Bidder label.}
   \item{\code{ownerPre}}{Independent supplier identifier.}
-  \item{\code{ownerPost}}{Supplier identifier after the hypothetical merger.}
+  \item{\code{ownerPost}}{Supplier identifier under common ownership of Bazaarvoice and PowerReviews.}
   \item{\code{prices}}{Average payment in dollars conditional on winning.}
   \item{\code{costs}}{Marginal cost in dollars, \code{NA} where unknown.}
   \item{\code{shares}}{Fraction of contracts won.}
@@ -22,6 +22,9 @@ Backup materials as used in the \pkg{antitrust} second-score Logit
 example (revision e6ca9d5).
 Panhans and Taragin (2022), Consequences of Model Choice in Predicting
 Horizontal Merger Effects, FTC Working Paper 348, Section 5, Table 1.
+}
+\usage{
+procurement
 }
 \description{
 Bazaarvoice acquired PowerReviews in 2012. Both supplied online platforms
@@ -42,6 +45,11 @@ Expect a warning. The implied margin for bidder 1 exceeds its payment,
 so its fitted marginal cost is negative. Check this implication before
 relying on the payment predictions. Common ownership raises payments
 when either merging bidder wins, even though win probabilities stay fixed.
+
+In the Bazaarvoice case, a federal court found the completed acquisition
+unlawful on January 8, 2014. Its December 2, 2014 final judgment required
+divestiture.
+\href{https://www.justice.gov/atr/case/us-v-bazaarvoice-inc}{DOJ case}.
 }
 \examples{
 # Check the negative-cost warning against the implied costs.

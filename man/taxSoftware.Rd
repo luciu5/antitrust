@@ -19,6 +19,9 @@ H&R Block, Inc., 833 F. Supp. 2d 36 (D.D.C. 2011),
 Memorandum Opinion, background and Warren-Boulton simulation results,
 pp. 51 and 76--78. \url{https://www.justice.gov/atr/case-document/file/498141/dl}
 }
+\usage{
+taxSoftware
+}
 \description{
 H&R Block proposed to buy TaxACT in 2010. Both sold software that let US
 taxpayers prepare their own returns, competing with Intuit's TurboTax. The
@@ -30,6 +33,10 @@ The example recovers the HHI increment without
 requiring the residual firms to be separately identified. Aggregating
 those firms overstates the level of the HHI. The two sets of predictions
 are expert estimates, not realized price changes.
+
+A federal court blocked the acquisition on October 31, 2011. The court
+released its public opinion on November 10, 2011.
+\href{https://www.justice.gov/atr/case/us-v-hr-block-inc-et-al}{DOJ case}.
 }
 \examples{
 with(taxSoftware, HHI(shares, ownerPost) - HHI(shares, ownerPre))

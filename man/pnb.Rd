@@ -43,6 +43,11 @@ assumption of 46.362 percent and supplies two equally weighted depositor
 types with rate coefficients 0.7 and 1.3. The observed accounting margins
 are not used to estimate these parameters. Negative changes in basis points
 mean that depositors receive lower rates.
+
+The Supreme Court ruled against the proposed merger on June 17, 1963. The
+district court entered final judgment on July 16, 1963.
+\href{https://www.justice.gov/atr/legacy-antitrust-judgment-the-philadelphia-national-bank-et-al}{DOJ case},
+\href{https://tile.loc.gov/storage-services/service/ll/usrep/usrep374/usrep374321/usrep374321.pdf}{Supreme Court opinion}.
 }
 \examples{
 s0 <- .46362

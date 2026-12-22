@@ -12,6 +12,10 @@
 #' not known population elasticities. Compare the private-label-adjusted log
 #' price changes with the paper's difference-in-differences estimates.
 #'
+#' The transaction closed on December 30, 1998. The cited filing gives the
+#' closing date. No separate public FTC or DOJ decision was identified.
+#' \href{https://www.sec.gov/Archives/edgar/data/1068044/000091205702025114/a2082628zdefm14a.txt}{SEC filing}.
+#'
 #' @format A data frame with 7 rows. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{prices} are dollars per quart and \code{shares} are Table 1 shares.
 #' \code{ownElasticity} is the estimated own-price elasticity.
@@ -48,6 +52,10 @@
 #' not known population elasticities. Compare the private-label-adjusted log
 #' price changes with the paper's difference-in-differences estimates.
 #'
+#' Aurora acquired the business in July 1997. The cited filing gives the
+#' acquisition month. No separate public FTC or DOJ decision was identified.
+#' \href{https://www.sec.gov/Archives/edgar/data/1060024/0000950131-01-000261.txt}{SEC filing}.
+#'
 #' @format A data frame with 5 rows. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{prices} are dollars per pint and \code{shares} are Table 1 shares.
 #' \code{ownElasticity} is the estimated own-price elasticity.
@@ -83,6 +91,10 @@
 #' with two baselines. DISH enters only with the merger in the first comparison
 #' and operates in both states in the second. Neither comparison estimates
 #' the likelihood of entry. No cost savings or divestitures are assumed.
+#'
+#' On April 1, 2020, a federal court entered the DOJ settlement requiring
+#' divestitures to DISH.
+#' \href{https://www.justice.gov/atr/case/us-et-al-v-deutsche-telekom-ag-et-al}{DOJ case}.
 #'
 #' @format A four-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{prices} are monthly revenue per user in dollars in 2016 Q4.
@@ -126,6 +138,8 @@
 #' uses a market elasticity of -0.7 and reports price increases of 4.86
 #' and 26.12 percent for AT&T and MCI. Rounding affects calibration.
 #'
+#' This hypothetical merger has no agency decision or decision date.
+#'
 #' @format A six-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{prices} are dollars per unit, \code{quantities} are billions of units,
 #' \code{shares} are normalized quantities and \code{margins} are proportional
@@ -158,6 +172,12 @@
 #' observation of 2025 output. The published postmerger margins are 83.44
 #' and 88.07 dollars per tonne.
 #'
+#' Canada approved the acquisition subject to conditions on January 9, 2025
+#' (Order in Council P.C. 2025-0002). Transport Canada announced the decision
+#' on January 14, 2025.
+#' \href{https://orders-in-council.canada.ca/attachment.php?attach=46591&lang=en}{Order in Council},
+#' \href{https://www.canada.ca/en/transport-canada/news/2025/01/government-of-canada-announces-approval-of-bunge-global-sas-acquisition-of-viterra-limited.html}{Transport Canada}.
+#'
 #' @format A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{scenario} identifies the capacity plan. \code{quantities} are 90 percent
 #' of annual capacity in millions of tonnes.
@@ -186,6 +206,11 @@
 #' of 10. It cannot recover the trial simulation based on state shares and
 #' confidential margins. Zeros may represent small positive shares.
 #'
+#' A federal court declined to block the acquisition on September 23, 2022. The
+#' Third Circuit affirmed on July 13, 2023.
+#' \href{https://www.justice.gov/atr/case/us-v-united-states-sugars-co-et-al}{DOJ case},
+#' \href{https://www2.ca3.uscourts.gov/opinarch/222806p.pdf}{Appeals opinion}.
+#'
 #' @format A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{narrow} and \code{broad} give the reported 2021 shares by hundredweight.
 #' @source Dov Rothman (2022), United States v. United States Sugar Corporation,
@@ -212,6 +237,10 @@
 #' hypothetical markets with four firms ordered as TreeHouse, Post,
 #' Gilster-Mary Lee and a residual competitor. Passing both bounds does
 #' not identify the price effects or the confidential market shares.
+#'
+#' The parties announced abandonment on January 13, 2020. The FTC dismissed its
+#' complaint on January 16, 2020.
+#' \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/191-0128-post-holdings-inc-matter}{FTC case}.
 #'
 #' @format A one-row data frame with strict lower bounds for the postmerger index
 #' (\code{postHHI}) and the increase (\code{deltaHHI}), both in HHI points.
@@ -242,6 +271,10 @@
 #' The common scale cancels from the percentage change in expected profit.
 #' It estimates the gain relative to the two separate bidders combined.
 #' Flat and nested specifications give about 13 and 46 percent, respectively.
+#'
+#' A federal court blocked the merger on February 8, 2017. The D.C. Circuit
+#' affirmed on April 28, 2017.
+#' \href{https://www.justice.gov/atr/case/us-and-plaintiff-states-v-anthem-inc-and-cigna-corp}{DOJ case}.
 #'
 #' @format A three-row data frame. \code{product} identifies the bidder. \code{shares}
 #' are rounded win probabilities. \code{dollarMargin} is the paper's illustrative
@@ -277,6 +310,10 @@
 #' those firms overstates the level of the HHI. The two sets of predictions
 #' are expert estimates, not realized price changes.
 #'
+#' A federal court blocked the acquisition on October 31, 2011. The court
+#' released its public opinion on November 10, 2011.
+#' \href{https://www.justice.gov/atr/case/us-v-hr-block-inc-et-al}{DOJ case}.
+#'
 #' @format A four-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{shares} are fractions of digital do-it-yourself returns including the
 #' residual. \code{proportional} and \code{switching} give predicted fractional
@@ -308,6 +345,10 @@
 #' system-level retrospective outcomes. Shares alone cannot recover negotiated
 #' hospital prices or insurer bargaining weights.
 #'
+#' The FTC found the acquisition unlawful on August 2, 2007. Its final order of
+#' April 24, 2008 required separate negotiating teams for the hospitals.
+#' \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/0110234-evanston-northwestern-healthcare-corporation-enh-medical-group-inc}{FTC case}.
+#'
 #' @format An eight-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{shares} are the 1999 shares reported by Evanston Northwestern.
 #' The \code{priceEffects} attribute contains fractional price effects for all
@@ -322,3 +363,140 @@
 #' with(evanston, HHI(shares, ownerPost) - HHI(shares, ownerPre))
 #' 100 * range(attr(evanston, "priceEffects"))
 "evanston"
+
+#' JetBlue and Spirit on two Boston routes
+#'
+#' JetBlue proposed to acquire Spirit, an ultra-low-cost airline. Both
+#' served Boston to Orlando and Boston to Las Vegas. A passenger lost by
+#' Spirit could switch to a higher-fare JetBlue ticket.
+#'
+#' The example assumes diversion proportional to passenger shares with no
+#' outside diversion. It recovers the margins consistent with Orlando's
+#' gross upward pricing pressure indices (GUPPIs), then transfers those
+#' margins to Las Vegas. Residual passengers remain in the denominator.
+#' The quarterly airport-pair fares proxy for prices in the trial markets.
+#' The fare data can include connecting itineraries. The resulting margins
+#' are conditional estimates. GUPPIs measure incentives at baseline prices,
+#' not realized fare changes.
+#'
+#' A federal court blocked the acquisition on January 16, 2024. JetBlue
+#' announced abandonment on March 4, 2024.
+#' \href{https://www.justice.gov/atr/case/us-and-plaintiff-states-v-jetblue-airways-corporation-and-spirit-airlines-inc}{DOJ case}.
+#'
+#' @format Four carrier-route rows. \code{route} identifies Boston to
+#' Orlando (BOS-MCO) or Las Vegas (BOS-LAS). \code{carrier} names the airline.
+#' \code{shares} and \code{guppi} are the plaintiffs' passenger fractions
+#' (2021 Q3 through 2022 Q2) and proportional GUPPIs. \code{fare} is the
+#' DOT average fare in dollars for \code{quarter}. \code{fareQuarterShare}
+#' is the corresponding quarterly passenger fraction.
+#' @source US and plaintiff states, JetBlue closing slides, pp. 11-12,
+#' \url{https://www.justice.gov/d9/2024-01/419663.pdf}.
+#' US DOT, Consumer Airfare Report, Table 1a, carriers B6 and NK,
+#' \url{https://data.transportation.gov/d/tfrh-tu9e}.
+#' For airline merger simulation methods see Peters (2006), Evaluating
+#' the Performance of Merger Simulation, \doi{10.1086/505369}.
+#' @seealso \code{\link{upp}}
+#' @examples
+#' # For each carrier, pressure equals diversion times the rival's
+#' # dollar margin divided by the carrier's own fare.
+#' pressure <- function(d, margins) {
+#'   diversion <- rev(d$shares) / (1 - d$shares)
+#'   diversion * rev(margins * d$fare) / d$fare
+#' }
+#' orlando <- subset(jetBlueSpirit, route == "BOS-MCO")
+#' vegas <- subset(jetBlueSpirit, route == "BOS-LAS")
+#' stopifnot(identical(orlando$carrier, vegas$carrier))
+#' margins <- rev(orlando$guppi / pressure(orlando, c(1, 1)))
+#' data.frame(carrier = vegas$carrier, margins,
+#'            predicted = pressure(vegas, margins), reported = vegas$guppi)
+"jetBlueSpirit"
+
+#' Kroger and Albertsons in three Washington grocery markets
+#'
+#' Kroger proposed to buy Albertsons and sell stores to C&S. In Washington
+#' the two chains competed through local supermarket networks. The example
+#' asks how much concentration would remain if the divested stores kept
+#' their sales under an independent owner.
+#'
+#' Rivals outside the transaction retain their shares. Their contributions
+#' cancel when computing changes in concentration. Shares rounded to whole
+#' percentage points need not reproduce the expert's exact HHI changes.
+#' The price effects are approximate readings of a pricing-pressure chart.
+#' The remedy table omits Port Townsend, so the remedy fields are missing.
+#'
+#' On December 10, 2024, a Washington state court permanently blocked the
+#' merger and a federal court granted the FTC a preliminary injunction. The FTC
+#' dismissed its administrative complaint on December 27, 2024.
+#' \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/kroger-companyalbertsons-companies-inc-matter}{FTC case},
+#' \href{https://www.atg.wa.gov/antitrust-cases}{Washington Attorney General}.
+#'
+#' @format One row per \code{market}. \code{albertsons} and \code{kroger}
+#' are premerger sales fractions. \code{postHHI} and \code{deltaHHI}
+#' are the unremedied level and increase in HHI points. \code{retained}
+#' and \code{divested} are the merged firm's and C&S's shares under the
+#' remedy. \code{remedyHHI} and \code{remedyDelta} are the corresponding
+#' level and increase. \code{albertsonsEffect} and \code{krogerEffect}
+#' are proportional predicted price increases without divestitures.
+#' @source Nitin Dua (2024), Washington v. Kroger, direct testimony slides
+#' 33, 36 and 47, \url{https://appliedantitrust.com/14_merger_litigation/cases_state/kroger_alberstons2024wash_merits/01_king_county/kroger_albertsons_king_cty_demonstratives_dua_direct2024_09_23.pdf}.
+#' Fox et al. (2025), Lessons learned from the Kroger-Albertsons merger
+#' case, \doi{10.1016/j.jretai.2025.02.005}.
+#' @seealso \code{\link{HHI}}
+#' @examples
+#' d <- krogerAlbertsons
+#' # Compute only the changing contributions to HHI.
+#' change <- function(a, k, retained, divested) {
+#'   before <- HHI(c(a, k))
+#'   c(merger = HHI(c(a + k)) - before,
+#'     remedy = if (is.na(divested)) NA else HHI(c(retained, divested)) - before)
+#' }
+#' estimates <- with(d, t(mapply(change, albertsons, kroger, retained, divested)))
+#' data.frame(d[c("market", "deltaHHI", "remedyDelta")], estimates)
+"krogerAlbertsons"
+
+#' Altria's exit and minority investment in JUUL
+#'
+#' Altria stopped selling closed-system e-cigarettes and took a 35 percent
+#' interest in JUUL Labs (JLI). The FTC challenged the arrangement.
+#' The example separates the incentive from owning a stake in a rival
+#' from the loss of a product when Altria exits.
+#'
+#' The six reported shares total 0.959. The HHI check excludes the
+#' unreported fringe contribution and uses proportional reallocation.
+#' The illustrative Logit model represents the remainder as one product,
+#' assumes an outside share of 0.2, unit prices and a price slope of -4.
+#' Only Altria values the other firm's profits. The model reports
+#' compensating variation per potential buyer in normalized units.
+#' Neither the price vector nor the market scale needed to reproduce
+#' the expert's annual dollar loss is supplied here.
+#'
+#' On June 30, 2023, after Altria relinquished its stake, the FTC vacated the
+#' administrative law judge's initial decision and dismissed the complaint.
+#' \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/191-0075-altria-groupjuul-labs-matter}{FTC case}.
+#'
+#' @format Six rows with \code{firm}, \code{shares} (unit fractions for
+#' cartridges, pods and disposables from October 2017 through September
+#' 2018), and \code{afterExit} (projected fractions after proportional
+#' reallocation, missing for Altria).
+#' @source FTC Docket 9393, Complaint Counsel's Pre-Trial Brief, Figure 1,
+#' \url{https://www.ftc.gov/system/files/documents/cases/d09393_cc_pre-trial_briefpublic601467.pdf}.
+#' See also Levy et al. (2021), An Analysis of the Altria-Juul Labs Deal,
+#' \doi{10.1093/joclec/nhaa033}.
+#' @seealso \code{\link{counterfactual}}, \code{\link{CV}}
+#' @examples
+#' d <- altriaJuul
+#' s <- d$shares
+#' reallocated <- s[-1] / (1 - s[1])
+#' cbind(reallocated, reported = d$afterExit[-1])
+#' HHI(reallocated) - HHI(s) # Compare with 652 points in Figure 1
+#' firms <- c(d$firm, "Other")
+#' inside <- c(s, 1 - sum(s)) * 0.8
+#' fit <- specify("logit", "bertrand", prices = rep(1, length(firms)),
+#'   ownerPre = firms, labels = firms, priceOutside = 0,
+#'   parameters = list(alpha = -4, meanval = log(inside / 0.2) + 4))
+#' stake <- diag(length(firms))
+#' stake[match("Altria", firms), match("JLI", firms)] <- 0.35
+#' minority <- simulate(fit, counterfactual(ownership = stake))
+#' withdrawal <- simulate(fit, counterfactual(exit = "Altria"))
+#' c(stakeOnly = CV(minority), exitOnly = CV(withdrawal))
+"altriaJuul"

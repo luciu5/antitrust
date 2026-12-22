@@ -14,6 +14,9 @@ Gray, Nolan and Slade (2024), The Economic Impact of the Proposed
 Bunge-Viterra (BV) Merger on the Grain Sector in Western Canada:
 A Preliminary Assessment, Tables 7 and 8.
 }
+\usage{
+canola
+}
 \description{
 Bunge and Viterra operated plants in Western Canada that process canola
 seed into oil and meal. Their merger brought previously competing plants
@@ -27,6 +30,12 @@ demand has an intercept of 300 and a baseline margin of 80. The implied
 elasticity is -80/220. The planned expansion is a scenario, not an
 observation of 2025 output. The published postmerger margins are 83.44
 and 88.07 dollars per tonne.
+
+Canada approved the acquisition subject to conditions on January 9, 2025
+(Order in Council P.C. 2025-0002). Transport Canada announced the decision
+on January 14, 2025.
+\href{https://orders-in-council.canada.ca/attachment.php?attach=46591&lang=en}{Order in Council},
+\href{https://www.canada.ca/en/transport-canada/news/2025/01/government-of-canada-announces-approval-of-bunge-global-sas-acquisition-of-viterra-limited.html}{Transport Canada}.
 }
 \examples{
 sapply(split(canola, canola$scenario), function(d) {

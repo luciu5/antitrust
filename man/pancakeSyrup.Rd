@@ -17,6 +17,9 @@ Weinberg and Hosken (2008), Using Mergers to Test a Model of Oligopoly,
 October 15 draft, Tables 1 and 2, Appendix A, Table 7.
 \url{https://www.ftc.gov/sites/default/files/documents/public_events/first-annual-microeconomics-conference/mweinberg.pdf}
 }
+\usage{
+pancakeSyrup
+}
 \description{
 In 1997 Aurora Foods, which owned Mrs. Butterworth, bought Log Cabin from
 Kraft. The deal combined two of the three leading US pancake syrup brands.
@@ -30,6 +33,10 @@ as expenditure shares. Private label is one composite rival. Market
 elasticity is assumed to be -1. The OLS demand estimates are benchmarks,
 not known population elasticities. Compare the private-label-adjusted log
 price changes with the paper's difference-in-differences estimates.
+
+Aurora acquired the business in July 1997. The cited filing gives the
+acquisition month. No separate public FTC or DOJ decision was identified.
+\href{https://www.sec.gov/Archives/edgar/data/1060024/0000950131-01-000261.txt}{SEC filing}.
 }
 \examples{
 d <- pancakeSyrup

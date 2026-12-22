@@ -15,6 +15,8 @@
 #' increase is larger for Bud. Compare fitted and supplied margins before
 #' interpreting the estimates. A single price coefficient need not fit all six.
 #'
+#' This hypothetical acquisition has no agency decision or decision date.
+#'
 #' @format A data frame with 6 rows and 7 columns.
 #' \describe{
 #'   \item{\code{product}}{Brand or residual category.}
@@ -58,11 +60,16 @@
 #' relying on the payment predictions. Common ownership raises payments
 #' when either merging bidder wins, even though win probabilities stay fixed.
 #'
+#' In the Bazaarvoice case, a federal court found the completed acquisition
+#' unlawful on January 8, 2014. Its December 2, 2014 final judgment required
+#' divestiture.
+#' \href{https://www.justice.gov/atr/case/us-v-bazaarvoice-inc}{DOJ case}.
+#'
 #' @format A data frame with 4 rows and 6 columns.
 #' \describe{
 #'   \item{\code{product}}{Bidder label.}
 #'   \item{\code{ownerPre}}{Independent supplier identifier.}
-#'   \item{\code{ownerPost}}{Supplier identifier after the hypothetical merger.}
+#'   \item{\code{ownerPost}}{Supplier identifier under common ownership of Bazaarvoice and PowerReviews.}
 #'   \item{\code{prices}}{Average payment in dollars conditional on winning.}
 #'   \item{\code{costs}}{Marginal cost in dollars, \code{NA} where unknown.}
 #'   \item{\code{shares}}{Fraction of contracts won.}
@@ -108,6 +115,11 @@
 #' types with rate coefficients 0.7 and 1.3. The observed accounting margins
 #' are not used to estimate these parameters. Negative changes in basis points
 #' mean that depositors receive lower rates.
+#'
+#' The Supreme Court ruled against the proposed merger on June 17, 1963. The
+#' district court entered final judgment on July 16, 1963.
+#' \href{https://www.justice.gov/atr/legacy-antitrust-judgment-the-philadelphia-national-bank-et-al}{DOJ case},
+#' \href{https://tile.loc.gov/storage-services/service/ll/usrep/usrep374/usrep374321/usrep374321.pdf}{Supreme Court opinion}.
 #'
 #' @format A data frame with 39 rows and 6 columns.
 #' \describe{

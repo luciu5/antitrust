@@ -1,3 +1,7 @@
+# antitrust 1.0.1.9008
+
+- Add JetBlue/Spirit, Kroger/Albertsons and Altria/JUUL market examples.
+
 # antitrust 1.0.1.9007
 
 - Add ten market datasets with cited examples and identify the Bazaarvoice

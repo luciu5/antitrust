@@ -14,6 +14,9 @@ trial exhibit, Tables 10 and 14. For the auction model see Miller (2014),
 Modeling the effects of mergers in procurement.
 \url{https://www.justice.gov/atr/media/1259126/dl}
 }
+\usage{
+refinedSugar
+}
 \description{
 US Sugar agreed to acquire Imperial Sugar, a rival supplier of refined
 sugar. United Sugars marketed US Sugar's output, so the example combines
@@ -26,6 +29,11 @@ probabilities and pooling imports are illustrative assumptions. The
 example uses a normalized payment of 100 and an assumed dollar markup
 of 10. It cannot recover the trial simulation based on state shares and
 confidential margins. Zeros may represent small positive shares.
+
+A federal court declined to block the acquisition on September 23, 2022. The
+Third Circuit affirmed on July 13, 2023.
+\href{https://www.justice.gov/atr/case/us-v-united-states-sugars-co-et-al}{DOJ case},
+\href{https://www2.ca3.uscourts.gov/opinarch/222806p.pdf}{Appeals opinion}.
 }
 \examples{
 d <- subset(refinedSugar, narrow > 0)

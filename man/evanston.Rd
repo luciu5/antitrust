@@ -17,6 +17,9 @@ Decision, finding 325. Haas-Wilson and Garmon (2009), Two Hospital Mergers
 on Chicago's North Shore: A Retrospective Study, FTC Working Paper 294,
 Table 4, first row.
 }
+\usage{
+evanston
+}
 \description{
 Evanston Northwestern Healthcare acquired Highland Park Hospital in 2000
 on Chicago's North Shore. The hospitals negotiated payment rates with
@@ -29,6 +32,10 @@ This is one proposed geography. Downtown teaching hospitals and other
 hospitals are grouped, affecting index levels. The price estimates are
 system-level retrospective outcomes. Shares alone cannot recover negotiated
 hospital prices or insurer bargaining weights.
+
+The FTC found the acquisition unlawful on August 2, 2007. Its final order of
+April 24, 2008 required separate negotiating teams for the hospitals.
+\href{https://www.ftc.gov/legal-library/browse/cases-proceedings/0110234-evanston-northwestern-healthcare-corporation-enh-medical-group-inc}{FTC case}.
 }
 \examples{
 with(evanston, HHI(shares, ownerPost) - HHI(shares, ownerPre))

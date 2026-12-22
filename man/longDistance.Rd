@@ -16,6 +16,9 @@ Industries: Logit Demand and Merger Policy. Inputs from Froeb, Pittman,
 Taragin, Tschantz and Werden, Economics at the Antitrust Division:
 2017--2018, Figure 2.
 }
+\usage{
+longDistance
+}
 \description{
 Werden and Froeb studied a hypothetical merger of AT&T and MCI, then the
 two largest US long-distance telephone carriers. A customer facing a
@@ -28,6 +31,8 @@ Use one to check recovery of the other. The exercise checks internal
 consistency, not independent evidence on costs. The published comparison
 uses a market elasticity of -0.7 and reports price increases of 4.86
 and 26.12 percent for AT&T and MCI. Rounding affects calibration.
+
+This hypothetical merger has no agency decision or decision date.
 }
 \examples{
 d <- longDistance

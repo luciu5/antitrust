@@ -18,6 +18,9 @@ in private values open auctions: A nested logit merger model,
 Economics Bulletin 38(4), Section 3.3 and footnote 5.
 \url{https://www.accessecon.com/Pubs/EB/2018/Volume38/EB-18-V38-I4-P209.pdf}
 }
+\usage{
+anthemCigna
+}
 \description{
 Anthem proposed to acquire Cigna, a rival in bidding to provide health
 benefits to large national employers. When the two insurers finish first
@@ -31,6 +34,10 @@ composite alternative. The example uses the paper's exact surplus formula.
 The common scale cancels from the percentage change in expected profit.
 It estimates the gain relative to the two separate bidders combined.
 Flat and nested specifications give about 13 and 46 percent, respectively.
+
+A federal court blocked the merger on February 8, 2017. The D.C. Circuit
+affirmed on April 28, 2017.
+\href{https://www.justice.gov/atr/case/us-and-plaintiff-states-v-anthem-inc-and-cigna-corp}{DOJ case}.
 }
 \examples{
 s <- anthemCigna$shares[1:2] / sum(anthemCigna$shares)

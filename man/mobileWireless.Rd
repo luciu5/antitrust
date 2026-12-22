@@ -16,6 +16,9 @@ Caradonna, Miller and Sheu (2021), Mergers, Entry, and Consumer Welfare,
 July 30 draft, Section 4 and Appendix D.2, using FCC data.
 \url{https://www.ftc.gov/system/files/documents/public_events/1588356/millercaradonnasheu_updated.pdf}
 }
+\usage{
+mobileWireless
+}
 \description{
 T-Mobile and Sprint were two of four national US wireless carriers when
 they merged in 2020. The remedy aimed to help DISH become a fourth network
@@ -29,6 +32,10 @@ share before adding a Sprint-like entrant. Compare the same final prices
 with two baselines. DISH enters only with the merger in the first comparison
 and operates in both states in the second. Neither comparison estimates
 the likelihood of entry. No cost savings or divestitures are assumed.
+
+On April 1, 2020, a federal court entered the DOJ settlement requiring
+divestitures to DISH.
+\href{https://www.justice.gov/atr/case/us-et-al-v-deutsche-telekom-ag-et-al}{DOJ case}.
 }
 \examples{
 d <- mobileWireless

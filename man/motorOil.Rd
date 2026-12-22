@@ -17,6 +17,9 @@ Weinberg and Hosken (2008), Using Mergers to Test a Model of Oligopoly,
 October 15 draft, Tables 1 and 2, Appendix A, Table 1.
 \url{https://www.ftc.gov/sites/default/files/documents/public_events/first-annual-microeconomics-conference/mweinberg.pdf}
 }
+\usage{
+motorOil
+}
 \description{
 Pennzoil acquired Quaker State in 1998, bringing two leading US motor oil
 brands under common ownership. The data cover conventional oil sold for
@@ -30,6 +33,10 @@ as expenditure shares. Private label is one composite rival. Market
 elasticity is assumed to be -1. The OLS demand estimates are benchmarks,
 not known population elasticities. Compare the private-label-adjusted log
 price changes with the paper's difference-in-differences estimates.
+
+The transaction closed on December 30, 1998. The cited filing gives the
+closing date. No separate public FTC or DOJ decision was identified.
+\href{https://www.sec.gov/Archives/edgar/data/1068044/000091205702025114/a2082628zdefm14a.txt}{SEC filing}.
 }
 \examples{
 d <- motorOil
