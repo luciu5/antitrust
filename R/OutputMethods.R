@@ -396,7 +396,7 @@ setMethod(
     utility <- meanval + alpha * (prices - object@priceOutside)
     # A large common markup can underflow every inside weight. With no
     # outside good, a common utility shift leaves all probabilities intact.
-    if (outVal == 0 && is(object, "LogitCournot")) {
+    if (outVal == 0 && methods::is(object, "LogitCournot")) {
       utility <- utility - max(utility[subset], na.rm = TRUE)
     }
     shares <- exp(utility)

@@ -341,7 +341,7 @@ setMethod(
     }
 
 
-    reference_cournot <- is(object, "LogitCournot") && !is.na(object@normIndex)
+    reference_cournot <- methods::is(object, "LogitCournot") && !is.na(object@normIndex)
     if (reference_cournot) {
       candidate <- .cournot_reference_prices(object, preMerger, subset, mc, owner)
       if (!is.null(candidate)) {
