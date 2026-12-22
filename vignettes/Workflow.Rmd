@@ -34,23 +34,8 @@ or test a candidate market. For a graphical introduction, launch
 [Competition Toolbox](https://github.com/luciu5/competitiontoolbox)
 with `competitiontoolbox::ct_shiny()`.
 
-When using several packages together, qualify constructors such as
-`antitrust::calibrate()` and `antitrust::counterfactual()` so that the order
-of `library()` calls cannot change which model you request. Use `NA` for
-an unknown margin where partial information is allowed. Zero means that
-price equals marginal cost.
-
-Prices, shares and especially margins can be measured with error. Refit the
-model over a plausible range of inputs and report how the predictions vary.
-That range measures sensitivity to the inputs you chose. Standard errors and
-frequentist hypothesis tests require an estimation dataset and a sampling
-model beyond the calibration.
-
-| Analysis | What you need |
-|:--|:--|
-| Standalone Bertrand pricing screens, `upp.bertrand()` and `cmcr.bertrand()` | Prices, margins, diversion and ownership for the merging products. |
-| Concentration, `HHI()` | Shares and ownership across the candidate market. |
-| Full merger simulation and fitted-market screens such as `HypoMonTest()` | Baseline observations for all modeled participants, plus enough margins or other inputs to identify the chosen model. Compare the [model information requirements](Models.html#calibration-inputs). |
+Throughout these models, use `NA` for an unknown margin where partial
+information is allowed; entering `0` asserts that price equals marginal cost.
 
 **Reading guide.** The first example assumes basic R and familiarity with
 prices, costs and profit margins. For a first simulation, work through
@@ -106,17 +91,6 @@ merger <- counterfactual(ownership = c(Prod2 = "A"), label = "Merger")
 merged <- simulate(fit, merger)
 summary(merged, digits = 4)
 summary(merged, market = TRUE, digits = 4)
-```
-
-When several packages are attached, select the package when you create
-the specification. The shared constructor then uses that specification
-regardless of attachment order. Give each observation a name.
-
-```{r typed-construction}
-model <- antitrust::model_spec("logit", "bertrand")
-same_fit <- calibrate_model(model, prices = prices, shares = shares,
-  margins = margins, ownerPre = owners, insideSize = 100)
-stopifnot(isTRUE(all.equal(calcMC(fit), calcMC(same_fit))))
 ```
 
 The product summary marks the merging products with an asterisk and shows
@@ -328,6 +302,16 @@ gain 10.83 in producer surplus, leaving a total surplus loss of 8.95.
 The saving reduces that loss to 4.06. Consumers still lose even though B
 passes on part of the saving through a lower price.
 
+Full simulation requires baseline data for every modeled product. When
+evidence is more limited, merger screens ask narrower questions using fewer
+inputs:
+
+| Analysis | What you need |
+|:--|:--|
+| Standalone Bertrand pricing screens, `upp.bertrand()` and `cmcr.bertrand()` | Prices, margins, diversion and ownership for the merging products. |
+| Concentration, `HHI()` | Shares and ownership across the candidate market. |
+| Full merger simulation and fitted-market screens such as `HypoMonTest()` | Baseline observations for all modeled participants, plus enough margins or other inputs to identify the chosen model. Compare the [model information requirements](Models.html#calibration-inputs). |
+
 `upp()` asks whether raising a product's price would become more profitable
 under common ownership if all prices were still at their initial levels.
 Both products show positive upward pricing pressure.
@@ -377,10 +361,6 @@ entrant_result <- simulate(fit, counterfactual(
 summary(exit_result, digits = 4)
 summary(entrant_result, digits = 4)
 ```
-
-In a bargaining model, specify the entrant's buyer power explicitly, for
-example `entrant("New", meanval = 0, cost = 1, bargpower = .25)`. The default
-is .5 even when incumbent power differs, in which case simulation warns.
 
 Product 3 keeps its place in the price vector after exit, with a value of
 `NA`. Read the entrant's solved price and share in the post columns. Any
@@ -432,7 +412,8 @@ after the saving and before entry, and 15.98 after entry.
 In `calcPrices(path)`, column `0` shows the starting prices. The first two steps have
 no price for E1 because it has yet to enter. `result_at(path, "Entry")`
 retrieves that equilibrium, and `simulate(path, counterfactual(...))`
-continues from it.
+continues from it. When extending a path, pass only the new steps: replaying
+an earlier 10% proportional cost cut compounds the two cuts to 19%.
 
 ## Fitted-market operations {#choose-the-correct-lifecycle-operation}
 
@@ -566,20 +547,36 @@ deducting the wholesale payment.
 For ordinary Bertrand results, `calcPriceDelta()` returns a proportion
 (.06 means 6%). Default `cmcr()` and the discrepancies in
 `calcDiagnostics()` are already percentages. Positive `CV()` measures
-consumer loss. Reverse its sign to report a gain in the same units.
+consumer loss; reverse its sign to report a gain in the same units.
 
-When extending a path, pass only the new steps to `simulate(path, ...)`.
-Replaying an earlier 10% proportional cost cut compounds the two cuts to 19%.
+- **ALM and BLP outside shares.** In an ALM calibration, supply shares
+  conditional on an inside purchase or win so calibration can estimate the
+  outside share. For observed-data BLP, supply the known outside share in
+  `s0` (and set the integration rule explicitly if reproducing an older run).
+  See the [economic models guide](Models.html) for how these inputs affect
+  identification.
+- **Bargaining entrants.** In a bargaining model, specify an entrant's buyer
+  power explicitly—for example `entrant("New", meanval = 0, cost = 1, bargpower = .25)`.
+  The default is `.5` even when incumbent power differs, in which case
+  simulation warns.
+- **Signed input rates.** For input Logit or BLP with signed rates, report
+  changes that cross zero in levels with `calcPriceDelta(..., levels = TRUE)`.
+  If your application requires positive rates, set `price_domain = "positive"`.
 
-In an ALM calibration, supply shares conditional on an inside purchase or
-win so calibration can estimate the outside share. For observed-data BLP,
-supply the known outside share in `s0`. If reproducing an older BLP run,
-set the integration rule explicitly. For details on how these inputs affect
-identification, see the [economic models guide](Models.html).
+### Working across companion packages
 
-For input Logit or BLP with signed rates, report changes that cross zero in
-levels with `calcPriceDelta(..., levels = TRUE)`. If your application
-requires positive rates, set `price_domain = "positive"`.
+When several ioverse packages are attached, qualify constructors such as
+`antitrust::calibrate()` and `antitrust::counterfactual()`—or create a
+package-qualified specification with `antitrust::model_spec()` and pass it
+to `calibrate_model()`—so the order of `library()` calls cannot change which
+model you request.
+
+```{r typed-construction}
+model <- antitrust::model_spec("logit", "bertrand")
+same_fit <- calibrate_model(model, prices = prices, shares = shares,
+  margins = margins, ownerPre = owners, insideSize = 100)
+stopifnot(isTRUE(all.equal(calcMC(fit), calcMC(same_fit))))
+```
 
 ## Synthetic markets {#optional-explore-an-observed-synthetic-market}
 
@@ -613,6 +610,11 @@ see `?counterfactual` and `?supportedModels`.
 
 ## Gotchas and model limits
 
+- **Input uncertainty.** Prices, shares, and especially margins can be
+  measured with error. Refit the model over a plausible range of inputs and
+  report how the predictions vary. That range measures sensitivity to your
+  inputs; standard errors and frequentist hypothesis tests require an
+  estimation dataset and a sampling model beyond single-market calibration.
 - **Equilibrium checks.** Use `calcDiagnostics(fit)` to compare the baseline
   with observations. Use `checkEquilibrium(merged)` to check stored outcomes
   before and after the merger without solving again. For an interior solution,
