@@ -1,12 +1,18 @@
 name: Ecosystem integration
 on:
   push:
+    paths-ignore:
+      - AGENTS.md
+      - CODEOWNERS
+      - .github/CODEOWNERS
+      - .github/ISSUE_TEMPLATE/**
+      - .github/PULL_REQUEST_TEMPLATE.md
     branches: [master]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   integration:
-    uses: oligopod/ioverse/.github/workflows/ordinary-use.yml@8b666e3901a2cff6035d6b38fb1eb2dbe810d84f
+    uses: oligopod/ioverse/.github/workflows/ordinary-use.yml@d6497a94c2194be4b80d8a3e11b6d63f8321b24a
     with:
-      tools_sha: 8b666e3901a2cff6035d6b38fb1eb2dbe810d84f
+      tools_sha: d6497a94c2194be4b80d8a3e11b6d63f8321b24a

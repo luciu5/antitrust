@@ -2,6 +2,12 @@ name: Modern package integration
 on:
   workflow_dispatch:
   push:
+    paths-ignore:
+      - AGENTS.md
+      - CODEOWNERS
+      - .github/CODEOWNERS
+      - .github/ISSUE_TEMPLATE/**
+      - .github/PULL_REQUEST_TEMPLATE.md
     branches: [master]
 permissions:
   contents: read
