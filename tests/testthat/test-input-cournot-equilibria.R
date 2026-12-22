@@ -20,6 +20,14 @@ test_that("logit Cournot tolerates extreme trial slopes for bank markdowns", {
                unname(diag(solve(jacobian)) * s), tolerance = 1e-6)
 })
 
+test_that("Logit Cournot rejects a terminal penalty even if the optimizer converges", {
+  # The bounded starting utilities imply a zero outside probability.
+  expect_error(calibrate(demand = "logit", conduct = "cournot", output = FALSE,
+                         prices = c(1, 4), shares = c(.1, .2),
+                         margins = c(.05, .3), ownerPre = 1:2),
+               "valid probabilities and finite moments")
+})
+
 test_that("CES Cournot uses the current inverse quantity Jacobian and market side", {
   prices <- c(1.1, 1.3, 1.5)
   shares <- c(.14, .11, .15)

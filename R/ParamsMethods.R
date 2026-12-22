@@ -864,6 +864,10 @@ setMethod(
     )
 
 
+    # A flat penalty can satisfy the optimizer's convergence criterion.
+    if (!is.finite(minTheta$value) || minTheta$value >= log(.Machine$double.xmax)) {
+      stop("Logit Cournot calibration failed to find valid probabilities and finite moments.")
+    }
     if (minTheta$convergence != 0) {
       warning("'calcSlopes' nonlinear solver may not have successfully converge. Reason: '", minTheta$message, "'")
     }
