@@ -52,6 +52,7 @@ cbind(reallocated, reported = d$afterExit[-1])
 HHI(reallocated) - HHI(s) # Compare with 652 points in Figure 1
 firms <- c(d$firm, "Other")
 inside <- c(s, 1 - sum(s)) * 0.8
+# Invert Logit shares: mean utility at zero price equals log(inside / outside) minus alpha * price.
 fit <- antitrust::specify("logit", "bertrand", prices = rep(1, length(firms)),
   ownerPre = firms, labels = firms, priceOutside = 0,
   parameters = list(alpha = -4, meanval = log(inside / 0.2) + 4))

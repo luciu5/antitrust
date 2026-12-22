@@ -45,13 +45,12 @@ divestitures to DISH.
 d <- mobileWireless
 j <- match("TMobile", d$product)
 k <- match("Sprint", d$product)
-b <- 0.3 / weighted.mean(d$prices, d$shares)
-a <- (1 / (d$prices[j] * d$margins[j]) - b * d$shares[j]) / (1 - d$shares[j])
-outside <- b / a
-fit <- with(d, antitrust::specify("logit", "bertrand", prices = prices,
-  ownerPre = ownerPre, labels = product, priceOutside = 0,
-  parameters = list(alpha = -a,
-    meanval = log(shares * (1 - outside) / outside) + a * prices)))
+# T-Mobile's margin and the market elasticity identify the price slope and outside share.
+# Use a small finite-difference step and a tight stopping tolerance for this calibration.
+fit <- with(d, antitrust::calibrate("logit", "bertrand", variant = "alm",
+  prices = prices, shares = shares, ownerPre = ownerPre, labels = product,
+  margins = ifelse(product == "TMobile", margins, NA_real_), mktElast = -0.3,
+  control.slopes = list(ndeps = c(1e-7, 1e-7), factr = 1)))
 cbind(proxy = d$margins, fitted = calcMargins(fit))
 dish <- entrant("DISH", meanval = coef(fit)$meanval[k], cost = calcMC(fit)[k])
 entry <- simulate(fit, counterfactual(entry = dish))
@@ -61,6 +60,6 @@ after <- calcPrices(both, FALSE)[c(j, k)]
   present = after / calcPrices(entry, FALSE)[c(j, k)] - 1)
 }
 \seealso{
-\code{\link{specify}}, \code{\link{entrant}}
+\code{\link{calibrate}}, \code{\link{entrant}}
 }
 \keyword{datasets}

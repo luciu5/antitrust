@@ -56,6 +56,7 @@ pressure <- function(d, margins) {
 orlando <- subset(jetBlueSpirit, route == "BOS-MCO")
 vegas <- subset(jetBlueSpirit, route == "BOS-LAS")
 stopifnot(identical(orlando$carrier, vegas$carrier))
+# Each carrier's GUPPI identifies its rival's margin. Reverse the pair back to carrier order.
 margins <- rev(orlando$guppi / pressure(orlando, c(1, 1)))
 data.frame(carrier = vegas$carrier, margins,
            predicted = pressure(vegas, margins), reported = vegas$guppi)

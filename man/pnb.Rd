@@ -60,6 +60,7 @@ banks <- with(pnb, antitrust::specify("blp", "bertrand", prices = prices,
   integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
 deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
 parties <- pnb$ownerPre \%in\% c(attr(pnb, "acquirer"), attr(pnb, "target"))
+# Rates are in percentage points. Multiply a level change by 100 to get basis points.
 100 * calcPriceDelta(deal, levels = TRUE)[parties]
 }
 \seealso{

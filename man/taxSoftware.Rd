@@ -42,7 +42,9 @@ released its public opinion on November 10, 2011.
 \examples{
 with(taxSoftware, HHI(shares, ownerPost) - HHI(shares, ownerPre))
 with(subset(taxSoftware, !is.na(switching)),
-     setNames(100 * (proportional - switching), product))
+     data.frame(product, share_based_pct = 100 * proportional,
+                switching_based_pct = 100 * switching,
+                gap_pp = 100 * (proportional - switching)))
 }
 \seealso{
 \code{\link{HHI}}

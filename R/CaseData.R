@@ -116,18 +116,17 @@
 #' @source Caradonna, Miller and Sheu (2021), Mergers, Entry, and Consumer Welfare,
 #' July 30 draft, Section 4 and Appendix D.2, using FCC data.
 #' \url{https://www.ftc.gov/system/files/documents/public_events/1588356/millercaradonnasheu_updated.pdf}
-#' @seealso \code{\link{specify}}, \code{\link{entrant}}
+#' @seealso \code{\link{calibrate}}, \code{\link{entrant}}
 #' @examples
 #' d <- mobileWireless
 #' j <- match("TMobile", d$product)
 #' k <- match("Sprint", d$product)
-#' b <- 0.3 / weighted.mean(d$prices, d$shares)
-#' a <- (1 / (d$prices[j] * d$margins[j]) - b * d$shares[j]) / (1 - d$shares[j])
-#' outside <- b / a
-#' fit <- with(d, antitrust::specify("logit", "bertrand", prices = prices,
-#'   ownerPre = ownerPre, labels = product, priceOutside = 0,
-#'   parameters = list(alpha = -a,
-#'     meanval = log(shares * (1 - outside) / outside) + a * prices)))
+#' # T-Mobile's margin and the market elasticity identify the price slope and outside share.
+#' # Use a small finite-difference step and a tight stopping tolerance for this calibration.
+#' fit <- with(d, antitrust::calibrate("logit", "bertrand", variant = "alm",
+#'   prices = prices, shares = shares, ownerPre = ownerPre, labels = product,
+#'   margins = ifelse(product == "TMobile", margins, NA_real_), mktElast = -0.3,
+#'   control.slopes = list(ndeps = c(1e-7, 1e-7), factr = 1)))
 #' cbind(proxy = d$margins, fitted = calcMargins(fit))
 #' dish <- entrant("DISH", meanval = coef(fit)$meanval[k], cost = calcMC(fit)[k])
 #' entry <- simulate(fit, counterfactual(entry = dish))
@@ -234,11 +233,20 @@
 #' \url{https://www.justice.gov/atr/media/1259126/dl}
 #' @seealso \code{\link{procurement}}
 #' @examples
-#' d <- subset(refinedSugar, narrow > 0)
-#' fit <- with(d, antitrust::calibrate("logit", "auction2nd", shares = narrow / sum(narrow),
-#'   prices = rep(100, nrow(d)), margins = ifelse(product == "United", 10, NA_real_),
-#'   ownerPre = ownerPre, labels = product, normIndex = 1))
-#' calcPriceDelta(simulate(fit, counterfactual(ownership = d$ownerPost)), levels = TRUE)
+#' payment_changes <- function(shipments) {
+#'   d <- refinedSugar[shipments > 0, ]
+#'   shares <- shipments[shipments > 0]
+#'   fit <- with(d, antitrust::calibrate("logit", "auction2nd",
+#'     shares = shares / sum(shares), prices = rep(100, nrow(d)),
+#'     margins = ifelse(product == "United", 10, NA_real_),
+#'     ownerPre = ownerPre, labels = product, normIndex = match("United", product)))
+#'   merger <- simulate(fit, counterfactual(ownership = d$ownerPost))
+#'   calcPriceDelta(merger, levels = TRUE)[match(c("United", "Imperial"), d$product)]
+#' }
+#' # Dollar change in the winning payment under each geographic definition.
+#' data.frame(supplier = c("United", "Imperial"),
+#'            narrow = payment_changes(refinedSugar$narrow),
+#'            broad = payment_changes(refinedSugar$broad), row.names = NULL)
 "refinedSugar"
 
 #' Post and TreeHouse private-label cereal concentration bounds
@@ -309,6 +317,7 @@
 #' s <- anthemCigna$shares[1:2] / sum(anthemCigna$shares)
 #' total <- sum(s)
 #' profitGain <- function(theta) {
+#'   # Before the merger each insurer earns its own surplus. Afterward one owner earns the joint surplus.
 #'   before <- -log1p(-total * (1 - (1 - s / total)^theta))
 #'   after <- -log1p(-total)
 #'   100 * (after / sum(before) - 1)
@@ -348,7 +357,9 @@
 #' @examples
 #' with(taxSoftware, HHI(shares, ownerPost) - HHI(shares, ownerPre))
 #' with(subset(taxSoftware, !is.na(switching)),
-#'      setNames(100 * (proportional - switching), product))
+#'      data.frame(product, share_based_pct = 100 * proportional,
+#'                 switching_based_pct = 100 * switching,
+#'                 gap_pp = 100 * (proportional - switching)))
 "taxSoftware"
 
 #' Evanston Northwestern and Highland Park hospitals
@@ -363,7 +374,7 @@
 #' other hospitals into categories affects the level of the concentration
 #' index.
 #'
-#' The example reports the change in concentration alongside a range of
+#' The example reports the change in concentration alongside six named
 #' retrospective price estimates for the hospital system. Shares alone
 #' cannot identify negotiated prices or insurers' bargaining weights.
 #'
@@ -383,7 +394,7 @@
 #' @seealso \code{\link{HHI}}
 #' @examples
 #' with(evanston, HHI(shares, ownerPost) - HHI(shares, ownerPre))
-#' 100 * range(attr(evanston, "priceEffects"))
+#' 100 * attr(evanston, "priceEffects")
 "evanston"
 
 #' JetBlue and Spirit on two Boston routes
@@ -432,6 +443,7 @@
 #' orlando <- subset(jetBlueSpirit, route == "BOS-MCO")
 #' vegas <- subset(jetBlueSpirit, route == "BOS-LAS")
 #' stopifnot(identical(orlando$carrier, vegas$carrier))
+#' # Each carrier's GUPPI identifies its rival's margin. Reverse the pair back to carrier order.
 #' margins <- rev(orlando$guppi / pressure(orlando, c(1, 1)))
 #' data.frame(carrier = vegas$carrier, margins,
 #'            predicted = pressure(vegas, margins), reported = vegas$guppi)
@@ -526,6 +538,7 @@
 #' HHI(reallocated) - HHI(s) # Compare with 652 points in Figure 1
 #' firms <- c(d$firm, "Other")
 #' inside <- c(s, 1 - sum(s)) * 0.8
+#' # Invert Logit shares: mean utility at zero price equals log(inside / outside) minus alpha * price.
 #' fit <- antitrust::specify("logit", "bertrand", prices = rep(1, length(firms)),
 #'   ownerPre = firms, labels = firms, priceOutside = 0,
 #'   parameters = list(alpha = -4, meanval = log(inside / 0.2) + 4))

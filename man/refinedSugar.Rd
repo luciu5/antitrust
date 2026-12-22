@@ -37,11 +37,20 @@ Third Circuit affirmed on July 13, 2023.
 \href{https://www2.ca3.uscourts.gov/opinarch/222806p.pdf}{Appeals opinion}.
 }
 \examples{
-d <- subset(refinedSugar, narrow > 0)
-fit <- with(d, antitrust::calibrate("logit", "auction2nd", shares = narrow / sum(narrow),
-  prices = rep(100, nrow(d)), margins = ifelse(product == "United", 10, NA_real_),
-  ownerPre = ownerPre, labels = product, normIndex = 1))
-calcPriceDelta(simulate(fit, counterfactual(ownership = d$ownerPost)), levels = TRUE)
+payment_changes <- function(shipments) {
+  d <- refinedSugar[shipments > 0, ]
+  shares <- shipments[shipments > 0]
+  fit <- with(d, antitrust::calibrate("logit", "auction2nd",
+    shares = shares / sum(shares), prices = rep(100, nrow(d)),
+    margins = ifelse(product == "United", 10, NA_real_),
+    ownerPre = ownerPre, labels = product, normIndex = match("United", product)))
+  merger <- simulate(fit, counterfactual(ownership = d$ownerPost))
+  calcPriceDelta(merger, levels = TRUE)[match(c("United", "Imperial"), d$product)]
+}
+# Dollar change in the winning payment under each geographic definition.
+data.frame(supplier = c("United", "Imperial"),
+           narrow = payment_changes(refinedSugar$narrow),
+           broad = payment_changes(refinedSugar$broad), row.names = NULL)
 }
 \seealso{
 \code{\link{procurement}}

@@ -32,7 +32,7 @@ combined core service area. Grouping downtown teaching hospitals and
 other hospitals into categories affects the level of the concentration
 index.
 
-The example reports the change in concentration alongside a range of
+The example reports the change in concentration alongside six named
 retrospective price estimates for the hospital system. Shares alone
 cannot identify negotiated prices or insurers' bargaining weights.
 
@@ -42,7 +42,7 @@ April 24, 2008 required separate negotiating teams for the hospitals.
 }
 \examples{
 with(evanston, HHI(shares, ownerPost) - HHI(shares, ownerPre))
-100 * range(attr(evanston, "priceEffects"))
+100 * attr(evanston, "priceEffects")
 }
 \seealso{
 \code{\link{HHI}}

@@ -44,6 +44,7 @@ affirmed on April 28, 2017.
 s <- anthemCigna$shares[1:2] / sum(anthemCigna$shares)
 total <- sum(s)
 profitGain <- function(theta) {
+  # Before the merger each insurer earns its own surplus. Afterward one owner earns the joint surplus.
   before <- -log1p(-total * (1 - (1 - s / total)^theta))
   after <- -log1p(-total)
   100 * (after / sum(before) - 1)
