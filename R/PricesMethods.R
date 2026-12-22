@@ -140,18 +140,14 @@ setGeneric(
             }
         } else if (ces) {
             if (family == "CESCournot" && !model@output) return(NULL)
-            if (family == "CESCournot") {
-                outside_ratio <- model@slopes$alpha
-                if (is.null(outside_ratio)) outside_ratio <- 0
-                coefficient <- (gamma - 1) * (1 + outside_ratio) /
-                    (gamma * (1 + gamma * outside_ratio))
-            }
             update <- function(p) {
                 weight <- intercept * (p / outside) ^ (1 - gamma)
                 revenue_share <- weight / (1 + sum(weight))
                 # The CES Bertrand FOC is linear in own Lerner index
                 # conditional on the portfolio's revenue-weighted markups.
                 lerner <- if (family == "CESCournot") {
+                    # Recompute the inverse-Jacobian term at every trial price.
+                    coefficient <- .ces_cournot_coefficient(gamma, sum(revenue_share))
                     1 / gamma + coefficient * as.vector(owner %*% revenue_share)
                 } else {
                     # CES bargaining scales each product's Bertrand margin.
@@ -458,7 +454,9 @@ setMethod(
       if (inherits(margin, "try-error") || any(!is.finite(margin))) {
         return(rep(1e6, sum(subset)))
       }
-      (prices - mc[subset] - margin) / pmax(prices, 1)
+      # calcMargins reports a positive markdown for an input market.
+      realized <- if (object@output) prices - mc[subset] else mc[subset] - prices
+      (realized - margin) / pmax(prices, 1)
     }
     if (.mixed_firm_retention(object, preMerger, subset)) {
       start <- if (!preMerger && all(is.finite(object@pricePre[subset]))) {

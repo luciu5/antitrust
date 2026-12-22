@@ -57,7 +57,7 @@ divestiture.
 }
 \examples{
 # Check the negative-cost warning against the implied costs.
-auction_fit <- with(procurement, calibrate("logit", "auction2nd",
+auction_fit <- with(procurement, antitrust::calibrate("logit", "auction2nd",
   prices = prices, shares = shares, margins = prices - costs,
   ownerPre = ownerPre, labels = product, normIndex = 2))
 cbind(known = procurement$costs, implied = calcMC(auction_fit))
@@ -66,7 +66,7 @@ calcPriceDelta(result, levels = TRUE)
 
 # Panhans and Taragin (2022), Table 1. Use the reported rounded values.
 p <- c(154000, 84080, 37183)
-b <- calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, .32),
+b <- antitrust::calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, .32),
   margins = c(.34, NA, NA), ownerPre = 1:3,
   labels = c("Bazaarvoice", "PowerReviews", "Self/Other"))
 100 * calcPriceDelta(simulate(b, counterfactual(ownership = c(1, 1, 3))))

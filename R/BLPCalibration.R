@@ -633,9 +633,9 @@ setMethod(
 ## An optimizer run owns its contraction warm start.  A warm contraction is
 ## only an initial value: if it fails to meet the regular stopping rule, retry
 ## from log(shares), and never return the unconverged warm result.
-.blp_objective_runner <- function(context) {
-    warm <- NULL
+.blp_objective_runner <- function(context, cache = new.env(parent = emptyenv())) {
     function(par, details = FALSE) {
+        warm <- cache$delta
         first <- .blp_objective(par, context, details = details, initial = warm)
         invalid <- if (details) {
             !is.list(first) || !is.list(first$contraction) ||
@@ -660,7 +660,7 @@ setMethod(
             is.finite(first) && isTRUE(first < 1e100)
         }
         if (usable) {
-            warm <<- if (details) first$delta else attr(first, "blp_delta")
+            cache$delta <- if (details) first$delta else attr(first, "blp_delta")
         } else if (is.environment(context$metrics)) {
             name <- if (is.null(context$phase)) "invalid_evaluations" else
                 paste0("invalid_evaluations_", context$phase)
@@ -933,15 +933,17 @@ setMethod(
     fits <- vector("list", n_starts)
     multistart_started <- proc.time()[["elapsed"]]
     evaluate_start <- function(i) {
+        cache <- new.env(parent = emptyenv())
         opt <- try(optim(
             par = c(starts$alpha[i], starts$sigma[i]),
-            fn = .blp_objective_runner(context),
+            fn = .blp_objective_runner(context, cache),
             method = "L-BFGS-B", lower = c(alpha_bounds[1], 0),
             upper = c(alpha_bounds[2], sigma_upper),
             control = optimizer_control
         ), silent = TRUE)
         if (inherits(opt, "try-error")) return(NULL)
-        list(optim = opt, converged = isTRUE(opt$convergence == 0), value = opt$value)
+        list(optim = opt, converged = isTRUE(opt$convergence == 0), value = opt$value,
+             delta = cache$delta)
     }
     fits[evaluated_indices] <- lapply(evaluated_indices, evaluate_start)
     valid <- vapply(fits, function(x) !is.null(x) && x$converged &&
@@ -994,7 +996,8 @@ setMethod(
     ## estimate as a boundary solution.
     boundary_context <- context
     boundary_context$phase <- "sigma_boundary"
-    boundary_runner <- .blp_objective_runner(boundary_context)
+    boundary_cache <- new.env(parent = emptyenv())
+    boundary_runner <- .blp_objective_runner(boundary_context, boundary_cache)
     boundary_interval <- sort(pmin(
         pmax(alpha_start * c(.1, 10), alpha_bounds[1]),
         alpha_bounds[2]
@@ -1022,6 +1025,17 @@ setMethod(
     }
     context$phase <- "final"
     details <- .blp_objective(best$par, context, details = TRUE)
+    ## A cold contraction can exhaust the iteration budget even though the
+    ## optimizer converged with a warm start. Re-evaluate at the selected
+    ## parameters using that run's last delta and the same stopping rule.
+    if (!is.list(details)) {
+        initial <- if (boundary_selected) boundary_cache$delta else fits[[best_index]]$delta
+        details <- .blp_objective(best$par, context, details = TRUE, initial = initial)
+        if (!is.list(details) || !isTRUE(details$objective < 1e100)) {
+            stop("BLP calibration could not reproduce a valid fit at the selected parameters.")
+        }
+        best$value <- details$objective
+    }
     model <- details$model
     ## Candidate models are not validity-checked inside the outer optimizer;
     ## validate the selected fitted model once, after calibration.

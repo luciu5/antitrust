@@ -38,7 +38,7 @@ Third Circuit affirmed on July 13, 2023.
 }
 \examples{
 d <- subset(refinedSugar, narrow > 0)
-fit <- with(d, calibrate("logit", "auction2nd", shares = narrow / sum(narrow),
+fit <- with(d, antitrust::calibrate("logit", "auction2nd", shares = narrow / sum(narrow),
   prices = rep(100, nrow(d)), margins = ifelse(product == "United", 10, NA_real_),
   ownerPre = ownerPre, labels = product, normIndex = 1))
 calcPriceDelta(simulate(fit, counterfactual(ownership = d$ownerPost)), levels = TRUE)

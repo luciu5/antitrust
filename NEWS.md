@@ -1,3 +1,15 @@
+# antitrust 1.0.1.9009
+
+- Solve flat Logit Bertrand margin calibration analytically so that changing
+  currency units preserves fitted margins.
+- Retry BLP calibration with the selected run's warm start if the final
+  cold contraction fails, and report a calibration error if both fail.
+- Keep extreme trial values finite during Logit Cournot optimization.
+  Check input markdowns with the correct sign and use current expenditure
+  shares for CES Cournot margins after a counterfactual.
+- Qualify horizontal specification calls in case examples so they also
+  work with vertical attached.
+
 # antitrust 1.0.1.9008
 
 - Add JetBlue/Spirit, Kroger/Albertsons and Altria/JUUL market examples.

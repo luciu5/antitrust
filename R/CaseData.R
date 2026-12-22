@@ -34,7 +34,7 @@
 #' d <- motorOil
 #' i <- match("Pennzoil", d$product)
 #' w <- with(d, prices * shares)
-#' fit <- with(d, calibrate("pcaids", "bertrand", prices = prices,
+#' fit <- with(d, antitrust::calibrate("pcaids", "bertrand", prices = prices,
 #'   shares = w / sum(w), ownerPre = ownerPre, labels = product,
 #'   knownElast = ownElasticity[i], knownElastIndex = i, mktElast = -1))
 #' result <- simulate(fit, counterfactual(ownership = d$ownerPost))
@@ -78,7 +78,7 @@
 #' d <- pancakeSyrup
 #' i <- match("LogCabin", d$product)
 #' w <- with(d, prices * shares)
-#' fit <- with(d, calibrate("pcaids", "bertrand", prices = prices,
+#' fit <- with(d, antitrust::calibrate("pcaids", "bertrand", prices = prices,
 #'   shares = w / sum(w), ownerPre = ownerPre, labels = product,
 #'   knownElast = ownElasticity[i], knownElastIndex = i, mktElast = -1))
 #' result <- simulate(fit, counterfactual(ownership = d$ownerPost))
@@ -124,7 +124,7 @@
 #' b <- 0.3 / weighted.mean(d$prices, d$shares)
 #' a <- (1 / (d$prices[j] * d$margins[j]) - b * d$shares[j]) / (1 - d$shares[j])
 #' outside <- b / a
-#' fit <- with(d, specify("logit", "bertrand", prices = prices,
+#' fit <- with(d, antitrust::specify("logit", "bertrand", prices = prices,
 #'   ownerPre = ownerPre, labels = product, priceOutside = 0,
 #'   parameters = list(alpha = -a,
 #'     meanval = log(shares * (1 - outside) / outside) + a * prices)))
@@ -165,7 +165,7 @@
 #' @seealso \code{\link{calibrate}}
 #' @examples
 #' d <- longDistance
-#' fit <- with(d, calibrate("logit", "bertrand", variant = "alm",
+#' fit <- with(d, antitrust::calibrate("logit", "bertrand", variant = "alm",
 #'   prices = prices, shares = shares, ownerPre = ownerPre, labels = product,
 #'   margins = ifelse(product == "ATT", margins, NA_real_), mktElast = -0.7))
 #' cbind(reference = d$margins, fitted = calcMargins(fit))
@@ -235,7 +235,7 @@
 #' @seealso \code{\link{procurement}}
 #' @examples
 #' d <- subset(refinedSugar, narrow > 0)
-#' fit <- with(d, calibrate("logit", "auction2nd", shares = narrow / sum(narrow),
+#' fit <- with(d, antitrust::calibrate("logit", "auction2nd", shares = narrow / sum(narrow),
 #'   prices = rep(100, nrow(d)), margins = ifelse(product == "United", 10, NA_real_),
 #'   ownerPre = ownerPre, labels = product, normIndex = 1))
 #' calcPriceDelta(simulate(fit, counterfactual(ownership = d$ownerPost)), levels = TRUE)
@@ -526,7 +526,7 @@
 #' HHI(reallocated) - HHI(s) # Compare with 652 points in Figure 1
 #' firms <- c(d$firm, "Other")
 #' inside <- c(s, 1 - sum(s)) * 0.8
-#' fit <- specify("logit", "bertrand", prices = rep(1, length(firms)),
+#' fit <- antitrust::specify("logit", "bertrand", prices = rep(1, length(firms)),
 #'   ownerPre = firms, labels = firms, priceOutside = 0,
 #'   parameters = list(alpha = -4, meanval = log(inside / 0.2) + 4))
 #' stake <- diag(length(firms))

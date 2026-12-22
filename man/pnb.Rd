@@ -53,7 +53,7 @@ district court entered final judgment on July 16, 1963.
 }
 \examples{
 s0 <- .46362
-banks <- with(pnb, specify("blp", "bertrand", prices = prices,
+banks <- with(pnb, antitrust::specify("blp", "bertrand", prices = prices,
   shares = (1 - s0) * quantities / sum(quantities),
   ownerPre = ownerPre, labels = bank, output = FALSE,
   parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),

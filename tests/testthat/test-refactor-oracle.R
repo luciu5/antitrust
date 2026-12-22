@@ -1,7 +1,6 @@
-## Phase 0: stable behavioral anchors for the calibration/simulation refactor.
-## These values were recorded from master with R 4.6.1.  They intentionally
-## exercise separate Bertrand and Cournot supply implementations that happen
-## to use the same Logit demand family.
+# A (permanent). Anchor two independent supply implementations. The old
+# snapshots included the unit-dependent scalar search and raw loss search.
+# Check the updated solutions against the pricing and quantity FOCs below.
 
 refactor_oracle_market <- function(conduct) {
     args <- list(
@@ -27,31 +26,38 @@ oracle_logit_price_pressure <- function(fit) {
     -unname(fit@slopes$alpha) * prod(share[1:2]) * unname((fit@pricePre - fit@mcPre)[2:1])
 }
 
-test_that("master Logit-Bertrand behavior is anchored before refactoring", {
+test_that("Logit-Bertrand calibration and simulation stay consistent", {
     fit <- qa_value(refactor_oracle_market("bertrand"), "Phase 0 Logit Bertrand")
 
     expect_s4_class(fit, "Logit")
-    expect_equal(unname(fit@slopes$alpha), -1.80501870371948, tolerance = 1e-10)
+    x <- 1 / (c(2, 2.2, 2.5) * (1 - c(.35, .25, .20)))
+    expect_equal(unname(fit@slopes$alpha),
+                 -sum(x^2) / sum(x * c(.40, .35, .30)), tolerance = 1e-12)
+    s <- unname(calcShares(fit, FALSE))
+    firm <- c(sum(s[1:2]), sum(s[1:2]), s[3])
+    expect_equal(unname(fit@pricePost - fit@mcPre),
+                 -1 / (unname(fit@slopes$alpha) * (1 - firm)), tolerance = 1e-8)
+    expect_equal(unname(fit@slopes$alpha), -1.80501796214342, tolerance = 1e-10)
     expect_equal(unname(fit@slopes$meanval),
-                 c(4.16965319537438, 4.19418469949706, 4.51254675929870),
+                 c(4.16965171222226, 4.19418306802973, 4.51254490535855),
                  tolerance = 1e-10)
     expect_equal(unname(fit@mcPre),
-                 c(1.14767556962632, 1.46131882700948, 1.80748640032139),
+                 c(1.14767521945618, 1.46131852352869, 1.80748611580815),
                  tolerance = 1e-10)
     expect_equal(unname(fit@pricePre), c(2, 2.2, 2.5), tolerance = 1e-12)
     expect_equal(unname(fit@pricePost),
-                 c(2.22868077358827, 2.54232403097142, 2.54263243829094),
+                 c(2.22868086753979, 2.5423241716123, 2.54263245580611),
                  tolerance = 1e-10)
     expect_equal(unname(calcShares(fit, FALSE)),
-                 c(.308192520661549, .179311445518731, .246393436039781),
+                 c(0.308192520661549, 0.179311445518731, 0.246393436039781),
                  tolerance = 1e-10)
     expect_equal(unname(calcMargins(fit, FALSE)),
-                 c(.485042639175656, .425203550425570, .289127923870463),
+                 c(0.485042818003937, 0.425203701594594, 0.28912804066449),
                  tolerance = 1e-10)
     expect_equal(unname(elast(fit, TRUE)), matrix(c(
-        -2.34652431483532, 1.26351309260363, 1.26351309260363,
-        .992760287045714, -2.97828086113714, .992760287045714,
-        .902509351859740, .902509351859740, -3.61003740743896
+        -2.34652335078645, 1.26351257350039, 1.26351257350039,
+        0.992759879178881, -2.97827963753664, 0.992759879178881,
+        0.902508981071709, 0.902508981071709, -3.61003592428684
     ), 3), tolerance = 1e-10)
     expect_equal(unname(diversion(fit, TRUE)), matrix(c(
         -1, .466666666666667, .4375,
@@ -60,43 +66,48 @@ test_that("master Logit-Bertrand behavior is anchored before refactoring", {
     ), 3), tolerance = 1e-10)
     expect_equal(unname(upp(fit)), oracle_logit_price_pressure(fit),
                  tolerance = 1e-10)
-    expect_equal(unname(cmcr(fit)), c(46.415797554791, 44.2303222555082),
+    expect_equal(unname(cmcr(fit)), c(46.4158307863703, 44.2303496127348),
                  tolerance = 1e-9)
-    expect_equal(CV(fit), .158205880758702, tolerance = 1e-10)
+    expect_equal(CV(fit), 0.158205945756223, tolerance = 1e-10)
 })
 
-test_that("master Logit-Cournot behavior is anchored before refactoring", {
+test_that("Logit-Cournot calibration and simulation stay consistent", {
     fit <- qa_value(refactor_oracle_market("cournot"), "Phase 0 Logit Cournot")
 
     expect_s4_class(fit, "LogitCournot")
-    expect_equal(unname(fit@slopes$alpha), -2.89957783198386, tolerance = 1e-10)
+    s <- unname(calcShares(fit, FALSE))
+    inverse <- solve(unname(fit@slopes$alpha) * (diag(s) - tcrossprod(s)))
+    expected <- -(inverse * outer(c(1, 1, 2), c(1, 1, 2), "==")) %*% s
+    expect_equal(unname(fit@pricePost - fit@mcPre), as.numeric(expected),
+                 tolerance = 1e-8)
+    expect_equal(unname(fit@slopes$alpha), -2.89946878236149, tolerance = 1e-10)
     expect_equal(unname(fit@slopes$meanval),
-                 c(6.23584219105484, 6.53324858827096, 7.19777427805901),
+                 c(6.23559238118403, 6.53295091172688, 7.19747936224524),
                  tolerance = 1e-10)
     expect_equal(unname(fit@mcPre),
-                 c(1.12139938050303, 1.45275405005246, 1.82744800690037),
+                 c(1.12138326120468, 1.45274918993233, 1.82743001670765),
                  tolerance = 1e-10)
     expect_equal(unname(fit@pricePre), c(2, 2.2, 2.5), tolerance = 1e-12)
     expect_equal(unname(fit@pricePost),
-                 c(2.08971000307171, 2.42106467262115, 2.5),
+                 c(2.08970901365468, 2.42107494238233, 2.5),
                  tolerance = 1e-10)
     expect_equal(unname(calcShares(fit, TRUE)),
-                 c(.331784513198520, .250128936866548, .203696037938389),
+                 c(0.331783783374273, 0.250121869211919, 0.203697508460488),
                  tolerance = 1e-10)
     expect_equal(unname(calcShares(fit, FALSE)),
-                 c(.317502162956362, .163547321016086, .252837992557633),
+                 c(0.31750311649807, 0.163540554393608, 0.252837934530934),
                  tolerance = 1e-10)
     expect_equal(unname(calcMargins(fit, FALSE)),
-                 c(.463370812781458, .399952398443181, .269020797239854),
+                 c(0.463378272359888, 0.399956951158794, 0.269027993316942),
                  tolerance = 1e-10)
     expect_equal(unname(elast(fit, TRUE)), matrix(c(
-        -3.87508562503575, 1.92407003893197, 1.92407003893197,
-        1.59559030504706, -4.78348092531743, 1.59559030504706,
-        1.47658129017274, 1.47658129017274, -5.77236328978691
+        -3.874944119948, 1.92399344477499, 1.92399344477499,
+        1.5954852134449, -4.78334610775039, 1.5954852134449,
+        1.476536417065, 1.476536417065, -5.77213553883873
     ), 3), tolerance = 1e-10)
     expect_equal(unname(upp(fit)), oracle_logit_price_pressure(fit),
                  tolerance = 1e-10)
-    expect_equal(unname(cmcr(fit)), c(35.8808971264294, 36.7386914271462),
+    expect_equal(unname(cmcr(fit)), c(35.8806896098396, 36.7390310533961),
                  tolerance = 1e-9)
-    expect_equal(CV(fit), .0745350109396821, tolerance = 1e-10)
+    expect_equal(CV(fit), 0.074535245238114, tolerance = 1e-10)
 })
