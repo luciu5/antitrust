@@ -46,11 +46,9 @@ d <- mobileWireless
 j <- match("TMobile", d$product)
 k <- match("Sprint", d$product)
 # T-Mobile's margin and the market elasticity identify the price slope and outside share.
-# Use a small finite-difference step and a tight stopping tolerance for this calibration.
 fit <- with(d, antitrust::calibrate("logit", "bertrand", variant = "alm",
   prices = prices, shares = shares, ownerPre = ownerPre, labels = product,
-  margins = ifelse(product == "TMobile", margins, NA_real_), mktElast = -0.3,
-  control.slopes = list(ndeps = c(1e-7, 1e-7), factr = 1)))
+  margins = ifelse(product == "TMobile", margins, NA_real_), mktElast = -0.3))
 cbind(proxy = d$margins, fitted = calcMargins(fit))
 dish <- entrant("DISH", meanval = coef(fit)$meanval[k], cost = calcMC(fit)[k])
 entry <- simulate(fit, counterfactual(entry = dish))

@@ -1,3 +1,10 @@
+# antitrust 1.0.1.9010
+
+- Flat Bertrand Logit ALM solves an admissible single-margin, known-elasticity
+  calibration directly for a wholly owned anchor portfolio. Other flat ALM
+  fits use dimensionless prices and slope parameters. Changing currency units
+  preserves fitted proportional margins and the estimated outside share.
+
 # antitrust 1.0.1.9009
 
 - Solve flat Logit Bertrand margin calibration analytically so that changing
