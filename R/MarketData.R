@@ -1,7 +1,9 @@
 #' Beer prices and multiproduct ownership
 #'
-#' Suppose the owner of Bud acquires Old Style. Miller already sells two
-#' products, so its pricing decisions account for switching between them.
+#' This hypothetical US beer merger brings Bud and Old Style under common
+#' ownership. Miller already sells both regular and light beer. The example
+#' asks how each brewer sets prices when customers can switch between brands
+#' it owns.
 #'
 #' Use \code{shares} for Logit and \code{revenueShares} for CES. Both sum
 #' to one, so the example has no outside share. The original rounded series
@@ -23,7 +25,9 @@
 #'   \item{\code{margins}}{Proportional margin, (price minus marginal cost) divided by price.}
 #'   \item{\code{ownerPost}}{Firm after Bud acquires Old Style.}
 #' }
-#' @source Epstein and Rubinfeld (2004), p. 80, as transcribed in the
+#' @source Epstein and Rubinfeld (2004), Technical Report: Effects of Mergers
+#' Involving Differentiated Products, pp. 80--81 (prices, shares and
+#' model-derived margins), as transcribed in the
 #' \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
 #' @seealso \code{\link{calibrate}}, \code{\link{diversion}}, \code{\link{ces}}
 #' @examples
@@ -36,9 +40,14 @@
 
 #' Procurement with one known supplier cost
 #'
-#' Four bidders compete for a contract. Only bidder 2 reports a cost.
-#' What happens to the winning payments if bidders 2 and 3 merge?
+#' Bazaarvoice acquired PowerReviews in 2012. Both supplied online platforms
+#' that retailers used to collect and display customer ratings and reviews.
+#' The example asks how the merger affects payments when the two platforms
+#' compete for a retailer's contract.
 #'
+#' Bidders 2 and 3 correspond to Bazaarvoice and PowerReviews.
+#' Panhans and Taragin pool the other two options and report a rounded
+#' 34 percent margin for Bazaarvoice. Only bidder 2 reports a cost.
 #' The second-score Logit model uses win frequencies and the conditional
 #' dollar margin of bidder 2 to infer the remaining margins. The reference
 #' bidder fixes the utility normalization. For Nash bargaining, use
@@ -62,6 +71,8 @@
 #' \emph{International Journal of Industrial Organization}, 37, 201--208.
 #' Backup materials as used in the \pkg{antitrust} second-score Logit
 #' example (revision e6ca9d5).
+#' Panhans and Taragin (2022), Consequences of Model Choice in Predicting
+#' Horizontal Merger Effects, FTC Working Paper 348, Section 5, Table 1.
 #' @seealso \code{\link{auction2nd.logit}}, \code{\link{bargaining.logit}}
 #' @examples
 #' # Check the negative-cost warning against the implied costs.
@@ -71,12 +82,21 @@
 #' cbind(known = procurement$costs, implied = calcMC(auction_fit))
 #' result <- simulate(auction_fit, counterfactual(ownership = procurement$ownerPost))
 #' calcPriceDelta(result, levels = TRUE)
+#'
+#' # Panhans and Taragin (2022), Table 1. Use the reported rounded values.
+#' p <- c(154000, 84080, 37183)
+#' b <- calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, .32),
+#'   margins = c(.34, NA, NA), ownerPre = 1:3,
+#'   labels = c("Bazaarvoice", "PowerReviews", "Self/Other"))
+#' 100 * calcPriceDelta(simulate(b, counterfactual(ownership = c(1, 1, 3))))
 "procurement"
 
 #' Philadelphia National Bank deposit market
 #'
-#' Banks compete for deposits by offering interest rates. Depositors supply
-#' an input to banks, so lower rates reduce what depositors receive.
+#' Philadelphia National Bank proposed to acquire Girard Trust Corn Exchange
+#' Bank. Both competed for deposits by offering interest to Philadelphia
+#' customers. The example uses 1960 data to estimate how common ownership
+#' could affect the rates depositors receive.
 #'
 #' The 39 banks are sorted by deposits. The merger assigns Girard Trust
 #' Corn Exchange Bank to Philadelphia National Bank. The attributes
@@ -98,8 +118,11 @@
 #'   \item{\code{quantities}}{Total deposits in millions of dollars.}
 #'   \item{\code{margins}}{Operating input markdown divided by the deposit rate. This ratio can exceed one.}
 #' }
-#' @source Philadelphia in 1960, event 1 in the
-#' \href{https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657}{mergerBayes banking application}.
+#' @source Taragin, Conduct Learning, Limited Evidence, and the Effects of
+#' Mergers and Tariffs, working paper, Philadelphia banking application.
+#' Philadelphia in 1960, event 1 in mergerBayes revision ca3820039e.
+#' For a public application see the
+#' \href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
 #' See \code{data-raw/pnb.R} in the source repository for the extraction.
 #' @seealso \code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}
 #' @examples

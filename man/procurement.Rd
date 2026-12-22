@@ -20,12 +20,19 @@ Nathan H. Miller (2014), Modeling the effects of mergers in procurement,
 \emph{International Journal of Industrial Organization}, 37, 201--208.
 Backup materials as used in the \pkg{antitrust} second-score Logit
 example (revision e6ca9d5).
+Panhans and Taragin (2022), Consequences of Model Choice in Predicting
+Horizontal Merger Effects, FTC Working Paper 348, Section 5, Table 1.
 }
 \description{
-Four bidders compete for a contract. Only bidder 2 reports a cost.
-What happens to the winning payments if bidders 2 and 3 merge?
+Bazaarvoice acquired PowerReviews in 2012. Both supplied online platforms
+that retailers used to collect and display customer ratings and reviews.
+The example asks how the merger affects payments when the two platforms
+compete for a retailer's contract.
 }
 \details{
+Bidders 2 and 3 correspond to Bazaarvoice and PowerReviews.
+Panhans and Taragin pool the other two options and report a rounded
+34 percent margin for Bazaarvoice. Only bidder 2 reports a cost.
 The second-score Logit model uses win frequencies and the conditional
 dollar margin of bidder 2 to infer the remaining margins. The reference
 bidder fixes the utility normalization. For Nash bargaining, use
@@ -44,6 +51,13 @@ auction_fit <- with(procurement, calibrate("logit", "auction2nd",
 cbind(known = procurement$costs, implied = calcMC(auction_fit))
 result <- simulate(auction_fit, counterfactual(ownership = procurement$ownerPost))
 calcPriceDelta(result, levels = TRUE)
+
+# Panhans and Taragin (2022), Table 1. Use the reported rounded values.
+p <- c(154000, 84080, 37183)
+b <- calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, .32),
+  margins = c(.34, NA, NA), ownerPre = 1:3,
+  labels = c("Bazaarvoice", "PowerReviews", "Self/Other"))
+100 * calcPriceDelta(simulate(b, counterfactual(ownership = c(1, 1, 3))))
 }
 \seealso{
 \code{\link{auction2nd.logit}}, \code{\link{bargaining.logit}}

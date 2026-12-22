@@ -17,12 +17,16 @@ A data frame with 6 rows and 7 columns.
 }
 }
 \source{
-Epstein and Rubinfeld (2004), p. 80, as transcribed in the
+Epstein and Rubinfeld (2004), Technical Report: Effects of Mergers
+Involving Differentiated Products, pp. 80--81 (prices, shares and
+model-derived margins), as transcribed in the
 \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
 }
 \description{
-Suppose the owner of Bud acquires Old Style. Miller already sells two
-products, so its pricing decisions account for switching between them.
+This hypothetical US beer merger brings Bud and Old Style under common
+ownership. Miller already sells both regular and light beer. The example
+asks how each brewer sets prices when customers can switch between brands
+it owns.
 }
 \details{
 Use \code{shares} for Logit and \code{revenueShares} for CES. Both sum

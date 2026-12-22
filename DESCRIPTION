@@ -1,7 +1,7 @@
 Package: antitrust
 Type: Package
 Title: Counterfactual Analysis of Mergers, Entry, Exit, Repositioning, and Costs
-Version: 1.0.1.9006
+Version: 1.0.1.9007
 Date: 2026-12-09
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+antitrustr@gmail.com",
                   role = c("aut", "cre")),
@@ -84,6 +84,7 @@ Collate:
     'LogitFunctions.R'
     'MarketAdvance.R'
     'MarketData.R'
+    'CaseData.R'
     'ModelArchitecture.R'
     'ModelRegistry.R'
     'ModelTranslations.R'

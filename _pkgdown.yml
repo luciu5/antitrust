@@ -48,6 +48,16 @@ reference:
 - title: Example markets
   contents:
   - beer
+  - motorOil
+  - pancakeSyrup
+  - mobileWireless
+  - longDistance
+  - canola
+  - refinedSugar
+  - cerealBounds
+  - anthemCigna
+  - taxSoftware
+  - evanston
   - procurement
   - pnb
 - title: Package and fitted workflow

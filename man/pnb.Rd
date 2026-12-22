@@ -16,16 +16,21 @@ A data frame with 39 rows and 6 columns.
 }
 }
 \source{
-Philadelphia in 1960, event 1 in the
-\href{https://github.com/luciu5/mergerBayes/tree/ca3820039e63121473316b6f3a4e53a4d5263657}{mergerBayes banking application}.
+Taragin, Conduct Learning, Limited Evidence, and the Effects of
+Mergers and Tariffs, working paper, Philadelphia banking application.
+Philadelphia in 1960, event 1 in mergerBayes revision ca3820039e.
+For a public application see the
+\href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
 See \code{data-raw/pnb.R} in the source repository for the extraction.
 }
 \usage{
 pnb
 }
 \description{
-Banks compete for deposits by offering interest rates. Depositors supply
-an input to banks, so lower rates reduce what depositors receive.
+Philadelphia National Bank proposed to acquire Girard Trust Corn Exchange
+Bank. Both competed for deposits by offering interest to Philadelphia
+customers. The example uses 1960 data to estimate how common ownership
+could affect the rates depositors receive.
 }
 \details{
 The 39 banks are sorted by deposits. The merger assigns Girard Trust

@@ -1,3 +1,8 @@
+# antitrust 1.0.1.9007
+
+- Add ten market datasets with cited examples and identify the Bazaarvoice
+  and PowerReviews inputs in procurement.
+
 # antitrust 1.0.1.9005
 
 - Validate homogeneous Cournot ownership matrices against the number of
