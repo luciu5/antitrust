@@ -107,6 +107,16 @@
 #' weight and a nonzero price. This calculation does not use
 #' \code{control.slopes}.
 #'
+#' For flat Bertrand \code{logit.alm()}, one observed margin for a wholly owned
+#' portfolio and a known market elasticity identify the slope and outside
+#' share directly when the solution is interior and the portfolio has rivals.
+#' Other fits use numerical minimum distance. Prices are expressed relative
+#' to their weighted mean: each margin residual is divided by its relative
+#' price before applying its product weight. When supplied, the market
+#' elasticity also targets the outside share. Numerical optimizer controls
+#' apply to the absolute slope times the mean price and the outside share;
+#' \code{parmsStart} still takes the signed slope in the original price units.
+#'
 #' For \code{logit.nests()}, let \eqn{g(i)} be product i's nest,
 #' \eqn{S_g} its total quantity share, and \eqn{r_i=s_i/S_{g(i)}} the
 #' within-nest share. With \eqn{u_i=\delta_i+\alpha p_i}, the nest index

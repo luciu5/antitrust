@@ -1996,92 +1996,91 @@ setMethod(
   }
 )
 
+# The portfolio FOCs imply a common dollar markup within a wholly owned
+# portfolio. In units of the mean price, b = |alpha| * meanPrice and
+# h = |market elasticity| satisfy b * s0 = h. For an anchor with
+# conditional portfolio share S and relative price r, 1/(margin*r)
+# equals b*(1-S) + S*h.
+.flat_logit_alm_parameters <- function(object) {
+  price <- object@prices
+  shares <- object@shares
+  owner <- object@ownerPre
+  margins <- object@margins
+  # Legacy bertrand.alm objects omit the optional product weights.
+  if (!length(object@weights)) object@weights <- rep(1, length(price))
+  weight <- .product_weights(object)
+  used <- which(!is.na(margins) & weight > 0)
+  meanPrice <- .weighted_avg_price(object, price, shares)
+  if (!length(used) || !is.finite(meanPrice) || meanPrice <= 0 ||
+      any(!is.finite(price[used]) | price[used] <= 0)) {
+    stop("Flat Logit ALM requires a positive mean price and an observed margin with positive weight and price.")
+  }
+  r <- price[used] / meanPrice
+  h <- abs(object@mktElast)
+  sign <- if (object@output) -1 else 1
+  lowerOutside <- 0.001
+  upperOutside <- 0.99
+
+  if (length(used) == 1L && is.finite(h) && margins[used] > 0) {
+    portfolio <- owner[used, ] == 1
+    # Every member must internalize precisely the same full portfolio.
+    if (portfolio[used] && all(owner[portfolio, , drop = FALSE] ==
+                               rep(portfolio, each = sum(portfolio)))) {
+      S <- sum(shares[portfolio])
+      if (S < 1) {
+        b <- (1 / (margins[used] * r) - S * h) / (1 - S)
+        outside <- h / b
+        if (is.finite(b) && b > 0 && outside >= lowerOutside && outside <= upperOutside) {
+          return(c(sign * b / meanPrice, outside))
+        }
+      }
+    }
+  }
+
+  # Normalize price units in both the parameters and the moments. Keep
+  # the relative inverse-price weighting of observed proportional margins.
+  # Dividing the portfolio FOCs by own share avoids tiny revenue pivots.
+  shareOwner <- sweep(owner, 2L, shares, "*")
+  own <- diag(owner)
+  kernel0 <- diag(own, nrow = length(own))
+  objective <- function(theta) {
+    b <- theta[1L]
+    outside <- theta[2L]
+    kernel <- kernel0 - (1 - outside) * shareOwner
+    factor <- tryCatch(solve(kernel, own), error = function(e) MASS::ginv(kernel) %*% own)
+    predicted <- as.numeric(factor)[used] / (b * r)
+    residual <- weight[used] * (predicted - margins[used]) / r
+    if (is.finite(h)) residual <- c(residual, h / b - outside)
+    sum((100 * residual)^2)
+  }
+
+  control <- object@control.slopes
+  if (is.null(control$ndeps)) control$ndeps <- rep(1e-6, 2L)
+  start <- c(sign * object@parmsStart[1L] * meanPrice, object@parmsStart[2L])
+  # A zero first margin makes the legacy constructor's default start infinite.
+  if (!is.finite(start[1L])) start[1L] <- 1
+  minSlope <- if (is.finite(h)) max(1e-10, h) else 1e-10
+  fit <- optim(start, objective, method = "L-BFGS-B",
+               lower = c(minSlope, lowerOutside), upper = c(Inf, upperOutside),
+               control = control)
+  c(sign * fit$par[1L] / meanPrice, fit$par[2L])
+}
+
 #' @rdname Params-Methods
 #' @export
 setMethod(
   f = "calcSlopes",
   signature = "LogitALM",
   definition = function(object) {
-    ## Uncover Demand Coefficents
-
-    ownerPre <- object@ownerPre
     shares <- object@shares
-    margins <- object@margins
     prices <- object@prices
-    prod_weights <- .product_weights(object)
-    mktElast <- object@mktElast
     priceOutside <- object@priceOutside
-    output <- object@output
-    outSign <- ifelse(output, -1, 1)
+    minTheta <- .flat_logit_alm_parameters(object)
 
-    avgPrice <- .weighted_avg_price(object, prices, shares)
-
-    nprods <- length(object@shares)
-
-    # margins <- margins*prices
-
-    ## identify which products have enough margin information
-    ##  to impute Bertrand margins
-    # isMargin    <- matrix(margins,nrow=nprods,ncol=nprods,byrow=TRUE)
-    # isMargin[ownerPre==0]=0
-    # isMargin    <- !is.na(rowSums(isMargin))
-
-    minD <- function(theta) {
-      alpha <- theta[1]
-      sOut <- theta[2]
-
-      probs <- shares * (1 - sOut)
-      elast <- -alpha * matrix(prices * probs, ncol = nprods, nrow = nprods)
-      diag(elast) <- alpha * prices + diag(elast)
-
-      revenues <- probs * prices
-
-      elastInv <- try(solve(elast * ownerPre), silent = TRUE)
-      if (any(class(elastInv) == "try-error")) {
-        elastInv <- MASS::ginv(elast * ownerPre)
-      }
-
-      # marginsCand <- outSign/(alpha*(1-as.numeric(crossprod(ownerPre,predshares))))
-      marginsCand <- outSign * as.vector(elastInv %*% (revenues * diag(ownerPre))) / revenues
-
-      m1 <- prod_weights * ((marginsCand - margins) / prices)
-      m2 <- mktElast / (avgPrice * alpha) - sOut
-      measure <- sum((c(m1, m2) * 100)^2, na.rm = TRUE)
-
-
-      # measure <- revenues * diag(ownerPre) + as.vector((elast * ownerPre) %*% (margins * revenues))
-      # measure <- sum(measure^2,na.rm=TRUE)
-
-      return(measure)
-    }
-
-    ## Constrain optimizer to look for alpha <0 (output) or >0 (input), and 0 < sOut < 1
-    if (output) {
-      # Output market: alpha < 0
-      lowerB <- c(-Inf, 0.001)
-      upperB <- c(-1e-10, 0.99)
-    } else {
-      # Input market: alpha > 0
-      lowerB <- c(1e-10, 0.001)
-      upperB <- c(Inf, 0.99)
-    }
-
-
-    if (!is.na(mktElast)) {
-      upperB[1] <- mktElast / avgPrice
-    }
-
-    minTheta <- optim(object@parmsStart, minD,
-      method = "L-BFGS-B",
-      lower = lowerB, upper = upperB,
-      control = object@control.slopes
-    )$par
-
-    if (isTRUE(all.equal(minTheta[2], lowerB[2], check.names = FALSE))) {
+    if (isTRUE(all.equal(minTheta[2], 0.001, check.names = FALSE))) {
       warning("Estimated outside share is close to 0. Normalizing relative to largest good.")
 
       idx <- which.max(shares)
-      shares[idx]
       priceOutside <- prices[idx]
       minTheta[2] <- 0
       object@normIndex <- idx
@@ -2091,7 +2090,7 @@ setMethod(
       meanval <- log(shares * (1 - minTheta[2])) - log(minTheta[2]) - minTheta[1] * (prices - priceOutside)
     }
 
-    if (isTRUE(all.equal(minTheta[2], upperB[2], check.names = FALSE))) {
+    if (isTRUE(all.equal(minTheta[2], 0.99, check.names = FALSE))) {
       warning("Estimated outside share is close to 1.")
     }
 
