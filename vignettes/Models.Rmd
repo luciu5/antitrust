@@ -789,11 +789,10 @@ Costs can still affect prices.
 
 ### Input markets: wages and bank deposits {#wages}
 
-When firms compete to *buy* an input rather than sell an output, set
-`output = FALSE`. A higher quoted payment attracts supply, so the rate
-coefficient is positive and a merger's unilateral effect pushes payments
-*down*—hurting workers or depositors even though the reported price change
-is negative.
+Set `output = FALSE` when firms compete to buy an input. A higher wage or
+deposit rate attracts suppliers. After a merger, a worker or depositor who
+switches between the merging firms stays with the same owner. This weakens
+the incentive to bid for the input. In both examples below, payments fall.
 
 #### Employer mergers and wages
 
