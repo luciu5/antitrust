@@ -120,10 +120,13 @@ test_that("MonCom known primitives use the ordinary specify and sim APIs", {
     alpha = x$alpha,
     meanval = log(x$shares / .2) - x$alpha * x$prices
   )
-  fit <- specify("logit", "moncom", prices = x$prices,
-                 parameters = parameters, ownerPre = x$ownerPre,
-                 shares = x$shares, insideSize = 100)
-  legacy <- sim(x$prices, shares = x$shares, ownerPre = x$ownerPre,
+  expect_warning(
+    fit <- specify("logit", "moncom", prices = x$prices,
+                   parameters = parameters, ownerPre = x$ownerPre,
+                   shares = x$shares, insideSize = 100),
+    "shares will be ignored"
+  )
+  legacy <- sim(x$prices, ownerPre = x$ownerPre,
                 ownerPost = x$ownerPre, supply = "moncom", demand = "Logit",
                 demand.param = parameters, insideSize = 100)
 
@@ -139,7 +142,7 @@ test_that("MonCom is a first-class conduct transition", {
                       shares = x$shares, margins = x$margins,
                       ownerPre = x$ownerPre, insideSize = 100)
 
-  bertrand <- respecify(moncom, conduct = "bertrand")
+  expect_no_warning(bertrand <- respecify(moncom, conduct = "bertrand"))
   expect_s4_class(bertrand@model, "Logit")
   expect_equal(bertrand@model@pricePre, x$prices, tolerance = 1e-10)
   expect_equal(bertrand@parameters$alpha, moncom@parameters$alpha,
@@ -155,7 +158,9 @@ test_that("MonCom is a first-class conduct transition", {
   expect_equal(back@model@pricePre, x$prices, tolerance = 1e-10)
   expect_equal(back@diagnostics$transition$kind, "conduct_change")
 
-  cournot <- respecify(moncom, conduct = "cournot")
+  expect_warning(cournot <- respecify(moncom, conduct = "cournot"),
+                 "Negative marginal costs were calibrated")
+  expect_lt(cournot@model@mcPre[1], 0)
   expect_s4_class(cournot@model, "LogitCournot")
   expect_equal(cournot@diagnostics$transition$kind, "conduct_change")
 
@@ -230,7 +235,7 @@ test_that("Bertrand and MonCom differ on multiproduct ownership but both respond
     "logit", "bertrand", prices = x$prices,
     parameters = list(alpha = x$alpha,
                       meanval = log(x$shares / .2) - x$alpha * x$prices),
-    ownerPre = x$ownerPre, shares = x$shares, insideSize = 100
+    ownerPre = x$ownerPre, insideSize = 100
   )
 
   moncom_merger <- simulate(moncom,

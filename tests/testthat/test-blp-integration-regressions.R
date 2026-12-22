@@ -398,7 +398,7 @@ test_that("BLP fits reuse their integration rule across counterfactual simulatio
         shares = c(.30, .25, .15),
         ownerPre = c("A", "B", "C"),
         parameters = list(
-            alphaMean = -1.2, sigma = .3,
+            alphaMean = -1.6, sigma = .3,
             meanval = c(.5, .2, -.1),
             draws = nodes, drawWeights = weights
         )
@@ -490,7 +490,14 @@ test_that("calcMeanval keeps wrong-mean correction consistent with draw clipping
                 alphaMean = supplied_mean, sigma = sigma
             )
             model@output <- output
-            expect_warning({ corrected <- calcMeanval(model) }, "Flipping sign")
+            if (sigma > 0) {
+                expect_warning(
+                    expect_warning(corrected <- calcMeanval(model), "Flipping sign"),
+                    "1 out of 3 individual price coefficients had the wrong sign"
+                )
+            } else {
+                expect_warning(corrected <- calcMeanval(model), "Flipping sign")
+            }
             raw_corrected <- -(supplied_mean + sigma * nodes)
             expected <- if (output) pmin(raw_corrected, -1e-2) else
                 pmax(raw_corrected, 1e-2)

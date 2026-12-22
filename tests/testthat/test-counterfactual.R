@@ -29,7 +29,7 @@ test_that("an empty Counterfactual preserves the baseline equilibrium", {
 test_that("Counterfactual supports exit and rejects model changes", {
     fit <- specify(
         "logit", "bertrand", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), ownerPre = c("A", "B", "C"),
+        ownerPre = c("A", "B", "C"),
         parameters = list(alpha = -1, meanval = c(.4, .2, .1)),
         insideSize = 100
     )

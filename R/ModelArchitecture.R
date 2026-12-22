@@ -761,7 +761,8 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
     }
 
     captured <- .capture_architecture_conditions(
-        do.call(.legacy_sim_constructor, c(constructor_args, dots))
+        do.call(.legacy_sim_constructor, c(constructor_args, dots)),
+        internal_shares = spec$demand %in% c("linear", "loglin")
     )
     model <- captured$value
     if (spec$demand %in% c("linear", "loglin")) {
@@ -1934,7 +1935,7 @@ setMethod("respecify", "AntitrustFit", function(object, demand = NULL,
         if (!is.null(baseline[[name]])) specify_args[[name]] <- baseline[[name]]
     }
 
-    result <- do.call(specify, c(specify_args, extras))
+    result <- .specify_from_fit(c(specify_args, extras))
     result@parameters <- portable
     result@observed <- fit@observed
     result@diagnostics$source <- "respecify"
@@ -2057,7 +2058,33 @@ setMethod("respecify", "AntitrustFit", function(object, demand = NULL,
 }
 
 
-.capture_architecture_conditions <- function(expr) {
+# The legacy constructor uses shares to carry baseline state through a
+# transition. Keep the notice in diagnostics, but only warn callers who
+# actually supplied redundant shares to specify() or sim().
+.specify_from_fit <- function(args) {
+    withCallingHandlers(do.call(specify, args), warning = .internal_share_notice)
+}
+
+.internal_share_notice <- function(w) {
+    msg <- conditionMessage(w)
+    if (startsWith(msg, "'shares' argument is only used for BLP demand") &&
+        endsWith(msg, "shares will be ignored.")) {
+        invokeRestart("muffleWarning")
+    }
+}
+
+# A fitted baseline has no ownership change by construction. Validation
+# still runs, including all other warnings and errors.
+.baseline_ownership <- function(expr) {
+    withCallingHandlers(expr, warning = .baseline_ownership_notice)
+}
+
+.baseline_ownership_notice <- function(w) {
+    if (identical(conditionMessage(w), "'ownerPost' and 'ownerPre' are the same"))
+        invokeRestart("muffleWarning")
+}
+
+.capture_architecture_conditions <- function(expr, internal_shares = FALSE) {
     warnings <- character()
     messages <- character()
     value <- withCallingHandlers(
@@ -2065,13 +2092,8 @@ setMethod("respecify", "AntitrustFit", function(object, demand = NULL,
         warning = function(condition) {
             message_text <- conditionMessage(condition)
             warnings <<- c(warnings, message_text)
-            ## Calibration intentionally uses the pre-merger ownership for the
-            ## legacy constructor's required post-merger slot.  Do not print
-            ## its no-merger warning, but retain it in diagnostics.
-            if (grepl("'ownerPost' and 'ownerPre' are the same", message_text,
-                      fixed = TRUE)) {
-                invokeRestart("muffleWarning")
-            }
+            if (internal_shares) .internal_share_notice(condition)
+            .baseline_ownership_notice(condition)
         },
         message = function(condition) {
             message_text <- conditionMessage(condition)

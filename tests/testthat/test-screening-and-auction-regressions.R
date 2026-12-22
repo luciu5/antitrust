@@ -80,7 +80,8 @@ test_that("Cournot reductions internalize each partner at baseline quantities", 
   required <- (sum(s) - s) / elasticity
   expect_equal(as.numeric(cmcr(fit,market=FALSE,rel="price")), 100 * unname(required))
   expect_equal(unname(cmcr(fit,rel="price")), 100 * weighted.mean(required, s))
-  expect_equal(as.numeric(cmcr(make_cournot(1:4))), 0)
+  expect_warning(identity_fit <- make_cournot(1:4), "ownerPost.*ownerPre.*same")
+  expect_equal(as.numeric(cmcr(identity_fit)), 0)
   expect_equal(unname(cmcr.cournot(c(.05,.65),1.9,party=TRUE,rel="price")),100*c(.65,.05)/1.9)
 })
 
@@ -97,8 +98,11 @@ test_that("Observed heterogeneous retention identifies the known Logit price coe
 
   expect_equal(unname(f@model@slopes$alpha), alpha, tolerance = 1e-4)
   expect_equal(unname(calcMargins(f@model)), level / p, tolerance = 1e-4)
-  direct <- logit(p,s,level/p,ownerPre=owner,ownerPost=owner,
-                  revenueRetentionPre=setNames(r, paste0("Prod",1:4))[4:1])
+  expect_warning(
+    direct <- logit(p,s,level/p,ownerPre=owner,ownerPost=owner,
+                    revenueRetentionPre=setNames(r, paste0("Prod",1:4))[4:1]),
+    "ownerPost.*ownerPre.*same"
+  )
   expect_equal(direct@slopes$alpha, f@model@slopes$alpha)
   expect_equal(getRetention(direct), r)
   # With an inside numeraire, reported relative shares are normalized over
@@ -156,7 +160,12 @@ test_that("CES and AIDS pricing pressure uses physical quantity responses", {
   for (family in c("ces","aids")) {
     args <- list(shares=c(.2,.3,.5), margins=c(.33,.36,.44), prices=p,
                  ownerPre=1:3, ownerPost=c(1,1,3))
-    if (family == "ces") args$shares <- c(.2,.3,.4)
+    if (family == "ces") {
+      # A single elasticity must rationalize all three Bertrand margins.
+      args$shares <- c(.2,.3,.4)
+      gamma <- 3.5
+      args$margins <- 1 / (gamma - (gamma - 1) * args$shares)
+    }
     f <- do.call(if (family == "ces") ces else aids,args)
     q <- function(x) {
       s <- f@shares

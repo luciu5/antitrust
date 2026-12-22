@@ -266,10 +266,10 @@ setClass(
         args$bargpowerPre <- as.numeric(bargpowerPre)
         args$bargpowerPost <- as.numeric(if (is.null(bargpowerPost)) bargpowerPre else bargpowerPost)
     }
-    result <- do.call(methods::new, c(list(Class = class_name), args))
+    result <- .baseline_ownership(do.call(methods::new, c(list(Class = class_name), args)))
     result@ownerPre <- ownerToMatrix(result, preMerger = TRUE)
     result@ownerPost <- ownerToMatrix(result, preMerger = FALSE)
-    if (isTRUE(validate)) validObject(result)
+    if (isTRUE(validate)) .baseline_ownership(validObject(result))
     result
 }
 
@@ -597,7 +597,7 @@ setMethod(
     ), silent = TRUE)
     if (inherits(contracted, "try-error") || !contracted$converged ||
         any(!is.finite(contracted$delta))) return(1e100)
-    model <- try(withCallingHandlers(
+    model <- try(
         .blp_new_model(
             conduct = context$conduct, prices = context$prices,
             shares = context$shares, margins = context$margins,
@@ -607,18 +607,7 @@ setMethod(
             bargpowerPre = context$bargpowerPre,
             bargpowerPost = context$bargpowerPost,
             weights = context$weights, validate = FALSE
-        ),
-        warning = function(condition) {
-            ## The optimizer constructs a pre-merger placeholder with the
-            ## same ownership in both slots.  Muffle only that expected
-            ## internal validity warning; all economic/numerical warnings
-            ## remain observable.
-            if (grepl("'ownerPost' and 'ownerPre' are the same",
-                      conditionMessage(condition), fixed = TRUE)) {
-                invokeRestart("muffleWarning")
-            }
-        }
-    ), silent = TRUE)
+        ), silent = TRUE)
     if (inherits(model, "try-error")) return(1e100)
     if (!is.null(context$revenueRetentionPre)) {
         model <- setRetention(model, context$revenueRetentionPre)
@@ -739,19 +728,8 @@ setMethod(
         args$bargpowerPre <- context$bargpowerPre
         args$bargpowerPost <- context$bargpowerPre
     }
-    candidate <- try(withCallingHandlers(
-        do.call(.legacy_constructor(constructor), args),
-        warning = function(condition) {
-            ## The legacy start-value constructor receives the pre-merger
-            ## ownership in both slots.  Its validity warning is expected for
-            ## this internal placeholder and would otherwise be repeated for
-            ## every profile/objective evaluation.  Other warnings remain
-            ## visible to the caller.
-            if (grepl("'ownerPost' and 'ownerPre' are the same",
-                      conditionMessage(condition), fixed = TRUE)) {
-                invokeRestart("muffleWarning")
-            }
-        }
+    candidate <- try(.baseline_ownership(
+        do.call(.legacy_constructor(constructor), args)
     ), silent = TRUE)
     if (!inherits(candidate, "try-error") && methods::is(candidate, "Bertrand") &&
         is.finite(candidate@slopes$alpha)) {
@@ -1047,7 +1025,7 @@ setMethod(
     model <- details$model
     ## Candidate models are not validity-checked inside the outer optimizer;
     ## validate the selected fitted model once, after calibration.
-    validObject(model)
+    .baseline_ownership(validObject(model))
     model@mcPre <- calcMC(model, preMerger = TRUE)
     model@mcPost <- calcMC(model, preMerger = FALSE)
     model@pricePre <- as.numeric(prices)

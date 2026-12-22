@@ -313,6 +313,21 @@ test_that("quality is rejected for unsupported model families", {
     expect_error(simulate(fit, counterfactual(quality = c(Prod1 = .1))), "does not support")
 })
 
+# With singleton owners, use the same elasticity and expenditure shares
+# for both conduct models. Cournot margins use the inverse demand system.
+.seq_ces_fit <- function(conduct) {
+    s <- c(.35, .25, .2)
+    gamma <- 4
+    outside <- 1 - sum(s)
+    margins <- if (conduct == "bertrand") {
+        1 / (gamma - (gamma - 1) * s)
+    } else {
+        (1 + (gamma - 1) * s / (1 + (gamma - 1) * outside)) / gamma
+    }
+    calibrate("ces", conduct, prices = c(2, 2.2, 2.5), shares = s,
+              margins = margins, ownerPre = c("A", "B", "C"), insideSize = 100)
+}
+
 test_that("quality works for Logit Cournot and CES Bertrand/Cournot", {
     qa_skip_unless_tier("extended")
     fit_lc <- calibrate(
@@ -324,20 +339,12 @@ test_that("quality works for Logit Cournot and CES Bertrand/Cournot", {
     expect_equal(result_lc@slopes$meanval[["Prod1"]],
                  fit_lc@model@slopes$meanval[["Prod1"]] + log1p(.1), tolerance = 1e-10)
 
-    fit_ces <- calibrate(
-        "ces", "bertrand", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), insideSize = 100
-    )
+    fit_ces <- .seq_ces_fit("bertrand")
     result_ces <- simulate(fit_ces, counterfactual(quality = c(Prod1 = .1)))
     expect_equal(result_ces@slopes$meanval[["Prod1"]],
                  fit_ces@model@slopes$meanval[["Prod1"]] * 1.1, tolerance = 1e-10)
 
-    fit_cesc <- calibrate(
-        "ces", "cournot", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), insideSize = 100
-    )
+    fit_cesc <- .seq_ces_fit("cournot")
     result_cesc <- simulate(fit_cesc, counterfactual(quality = c(Prod1 = .1)))
     expect_equal(result_cesc@slopes$meanval[["Prod1"]],
                  fit_cesc@model@slopes$meanval[["Prod1"]] * 1.1, tolerance = 1e-10)
@@ -953,11 +960,7 @@ test_that("entry resolves cleanly for Cournot-conduct LogitCournot and CESCourno
     expect_equal(unname(result_lc@mcPost[idx]), 1, tolerance = 1e-8)
     expect_lt(.foc_residual(result_lc), 1e-6)
 
-    fit_cc <- calibrate(
-        "ces", "cournot", prices = c(2, 2.2, 2.5),
-        shares = c(.35, .25, .2), margins = c(.4, .35, .3),
-        ownerPre = c("A", "B", "C"), insideSize = 100
-    )
+    fit_cc <- .seq_ces_fit("cournot")
     e2 <- entrant(label = "E1", meanval = fit_cc@model@slopes$meanval[[1]] * .5, cost = 1, priceStart = 2)
     result_cc <- simulate(fit_cc, counterfactual(entry = e2))
     idx2 <- match("E1", result_cc@labels)

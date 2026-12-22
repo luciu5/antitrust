@@ -156,7 +156,7 @@ test_that("sigma-zero Auction2ndBLP margins match homogeneous Auction2ndLogit", 
         conduct = "auction2nd", sigma = 0,
         nodes = c(-1, 0, 1), drawWeights = c(.2, .3, .5)
     )
-    legacy <- blp_conduct_make_legacy_auction()
+    expect_warning(legacy <- blp_conduct_make_legacy_auction(), "ownerPost.*ownerPre.*same")
 
     expect_equal(unname(calcShares(blp, preMerger = TRUE)),
                  blp_conduct_shares, tolerance = 1e-12)
@@ -176,7 +176,7 @@ test_that("sigma-zero BargainingBLP margins match homogeneous BargainingLogit", 
         conduct = "bargaining", sigma = 0,
         nodes = c(-1, 0, 1), drawWeights = c(.2, .3, .5)
     )
-    legacy <- blp_conduct_make_legacy_bargaining()
+    expect_warning(legacy <- blp_conduct_make_legacy_bargaining(), "ownerPost.*ownerPre.*same")
 
     expect_equal(unname(calcShares(blp, preMerger = TRUE)),
                  blp_conduct_shares, tolerance = 1e-12)

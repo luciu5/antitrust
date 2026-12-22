@@ -1007,7 +1007,10 @@ test_that("PCAIDS calibration and simulation preserve legacy parity", {
     }
     expect_equal(upp(actual), upp(old), tolerance = 1e-8)
     expect_equal(cmcr(actual), cmcr(old), tolerance = 1e-8)
-    expect_equal(CV(actual), CV(old), tolerance = 1e-8)
+    # With no insideSize both routes must report CV relative to income.
+    expect_warning(actual_cv <- CV(actual), "Calculating CV as a percentage")
+    expect_warning(old_cv <- CV(old), "Calculating CV as a percentage")
+    expect_equal(actual_cv, old_cv, tolerance = 1e-8)
 })
 
 test_that("nested PCAIDS calibration and simulation preserve legacy parity", {

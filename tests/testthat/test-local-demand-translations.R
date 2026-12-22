@@ -65,7 +65,7 @@ flat_ces_fit <- function(conduct = "bertrand") {
     .translation_value(specify(
         "ces", conduct, prices = c(1.8, 2, 2.2),
         shares = c(.30, .20, .10), ownerPre = c("A", "B", "C"),
-        parameters = list(gamma = 1.5,
+        parameters = list(gamma = 1.5, shareInside = 1,
                           meanval = c(1, .8, .6)),
         insideSize = 100
     ))
@@ -86,7 +86,7 @@ nested_ces_fit <- function() {
     .translation_value(specify(
         "ces_nests", "bertrand", prices = c(1.8, 2, 2.2, 2.5),
         shares = rep(.25, 4), ownerPre = c("A", "B", "C", "D"),
-        parameters = list(gamma = 2,
+        parameters = list(gamma = 2, shareInside = 1,
                           meanval = c(1, .6, .8, .5),
                           sigma = c(3, 4)),
         nests = c("N1", "N1", "N2", "N2"), insideSize = 200
@@ -121,23 +121,23 @@ test_that("flat Logit and CES translations require and use target primitives", {
 test_that("translation keeps the outside option when an inside mean value equals its reference", {
     logit_source <- specify(
         "logit", "bertrand", prices = rep(1, 3), ownerPre = 1:3,
-        parameters = list(alpha = -1, meanval = rep(1, 3)), insideSize = 100
+        parameters = list(alpha = -2, meanval = rep(2, 3)), insideSize = 100
     )
     ces_target <- respecify(logit_source, demand = "ces", gamma = 2)
     expect_equal(as.numeric(calcShares(ces_target)), rep(.25, 3))
 
     ces_source <- specify(
         "ces", "bertrand", prices = rep(1, 3), ownerPre = 1:3,
-        parameters = list(gamma = 2, meanval = rep(.5, 3), shareInside = .6),
+        parameters = list(gamma = 2, meanval = rep(1 / 7, 3), shareInside = .3),
         insideSize = 100
     )
     source_shares <- calcShares(ces_source)
     alpha <- log(source_shares[1] / (1 - sum(source_shares)))
     logit_target <- respecify(ces_source, demand = "logit", alpha = alpha)
-    expect_equal(as.numeric(calcShares(logit_target)), rep(.2, 3))
+    expect_equal(as.numeric(calcShares(logit_target)), rep(.1, 3))
 
     cournot_target <- respecify(logit_target, conduct = "cournot")
-    expect_equal(as.numeric(calcShares(cournot_target)), rep(.2, 3))
+    expect_equal(as.numeric(calcShares(cournot_target)), rep(.1, 3))
 })
 
 test_that("demand translations retain bargaining primitives", {
@@ -266,7 +266,7 @@ test_that("nested translations preserve outside substitution and nondefault pric
     for (outside_price in c(0, .7)) {
         source <- specify(
             "logit_nests", "bertrand", prices = c(1.8, 2, 2.2, 2.5),
-            shares = c(.25, .20, .20, .15), ownerPre = c("A", "B", "C", "D"),
+            ownerPre = c("A", "B", "C", "D"),
             parameters = list(alpha = -1.5, meanval = c(2.4, 2.3, 2.4, 2.5),
                               sigma = c(.7, .8)),
             nests = c("N1", "N1", "N2", "N2"), insideSize = 100,
@@ -306,7 +306,7 @@ test_that("flat-to-nested transitions require all new structural primitives", {
     ces_source <- .translation_value(specify(
         "ces", "bertrand", prices = prices, shares = rep(.25, 4),
         ownerPre = owner,
-        parameters = list(gamma = 1.5, meanval = c(1, .8, .6, .4)),
+        parameters = list(gamma = 1.5, shareInside = 1, meanval = c(1, .8, .6, .4)),
         insideSize = 100
     ))
     ces_target <- .translation_value(respecify(ces_source, demand = "ces_nests", gamma = 1.5,

@@ -73,11 +73,11 @@ test_that("cost shocks preserve multiplicative and second-score additive convent
         c(.32, .10, -.05), tolerance = 1e-12
     )
 
-    auction <- auction2nd.logit(
+    expect_warning(auction <- auction2nd.logit(
         prices = c(2, 2.2, 2.5), shares = c(.35, .25, .2),
         margins = c(.4, .35, .3), ownerPre = c("A", "B", "C"),
         ownerPost = c("A", "B", "C")
-    )
+    ), "ownerPost.*ownerPre.*same")
     expect_equal(
         compound_cost_shocks(auction, c(.10, 0, -.05), c(.20, .10, 0)),
         c(.30, .10, -.05), tolerance = 1e-12

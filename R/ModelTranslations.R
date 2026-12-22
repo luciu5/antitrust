@@ -397,11 +397,11 @@
                                      target_shares, target_inside_size,
                                      target_price_outside, conduct_arguments)
     args$revenueRetentionPre <- revenueRetentionPre
-    result <- do.call(specify, args)
+    result <- .specify_from_fit(args)
     ## The target's observed margins are not transition primitives. The
     ## target demand slopes and ownership are already sufficient for calcMC();
     ## leave the constructor's finite placeholder in the historical slot.
-    methods::validObject(result@model)
+    .baseline_ownership(methods::validObject(result@model))
     result
 }
 
@@ -623,7 +623,8 @@
         required_arguments = transition$required_arguments,
         derived_parameters = translated$parameters,
         discarded_parameters = translated$discarded,
-        target_parameter_validity = isTRUE(methods::validObject(target_model, test = TRUE)),
+        target_parameter_validity = isTRUE(.baseline_ownership(
+            methods::validObject(target_model, test = TRUE))),
         source_elasticity = state$elasticity,
         target_elasticity = target_e,
         source_market_elasticity = state$market_elasticity,

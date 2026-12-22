@@ -28,7 +28,8 @@ test_that("Pre- and post-merger equilibria match between nleqslv and AG solvers 
     qa_skip_unless_tier("extended")
   prices <- c(1.5, 1.8, 2.0)
   shares <- c(0.50, 0.30, 0.20)
-  margins <- c(0.30, 0.25, 0.20)
+  gamma <- 5.5
+  margins <- 1 / (gamma - (gamma - 1) * shares)
   ownerPre <- c("A", "B", "C")
   ownerPost <- c("A", "A", "C")
 
@@ -107,11 +108,13 @@ test_that("Speed-Nocke-Schutz Logit AG regression retains constructor parity", {
 
 test_that("Speed-Nocke-Schutz bargaining CES AG regression remains finite", {
     qa_skip_if_not_nightly()
-  fit <- bargaining.ces(
+  # Preserve the original regression inputs. No common elasticity fits
+  # both margins exactly at the default bargaining power.
+  expect_warning(fit <- bargaining.ces(
     prices = c(1.0, 1.0), shares = c(0.66, 0.34),
     margins = c(0.30, 0.20), ownerPre = c("A", "B"),
     ownerPost = c("A", "A"), solver = "ag"
-  )
+  ), "calcSlopes.*optimizer may not have found a good solution")
 
   expect_true(all(calcPriceDelta(fit) > 0))
 })
