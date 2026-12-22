@@ -47,7 +47,7 @@ price coefficient may not fit all six margins.
 This hypothetical acquisition has no agency decision or decision date.
 }
 \examples{
-fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+fit <- with(beer, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
 cbind(supplied = beer$margins, fitted = calcMargins(fit))
 result <- simulate(fit, counterfactual(ownership = beer$ownerPost))

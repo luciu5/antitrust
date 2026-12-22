@@ -328,6 +328,15 @@ Each buyer chooses at most one product. With an outside option,
 }
 \section{Calibration equations}{
 
+For flat Logit Bertrand demand, the observed shares fix diversion
+ratios. The first-order conditions make proportional margins linear
+in the reciprocal of the price coefficient. The method solves this
+weighted least squares problem directly, so changing currency units
+rescales the coefficient and leaves fitted proportional margins
+unchanged. Supply at least one informative margin with positive
+weight and a nonzero price. This calculation does not use
+\code{control.slopes}.
+
 For \code{logit.nests()}, let \eqn{g(i)} be product i's nest,
 \eqn{S_g} its total quantity share, and \eqn{r_i=s_i/S_{g(i)}} the
 within-nest share. With \eqn{u_i=\delta_i+\alpha p_i}, the nest index

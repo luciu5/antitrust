@@ -46,7 +46,7 @@ acquisition month. No separate public FTC or DOJ decision was identified.
 d <- pancakeSyrup
 i <- match("LogCabin", d$product)
 w <- with(d, prices * shares)
-fit <- with(d, calibrate("pcaids", "bertrand", prices = prices,
+fit <- with(d, antitrust::calibrate("pcaids", "bertrand", prices = prices,
   shares = w / sum(w), ownerPre = ownerPre, labels = product,
   knownElast = ownElasticity[i], knownElastIndex = i, mktElast = -1))
 result <- simulate(fit, counterfactual(ownership = d$ownerPost))

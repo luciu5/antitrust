@@ -228,8 +228,9 @@ setMethod(
     shares_r <- calcShares(object, preMerger = preMerger, revenue = TRUE)
     shares_r <- shares_r[subset]
 
-    alpha <- object@slopes$alpha
-    if(is.null(alpha)) alpha <- 0
+    # The inverse quantity Jacobian depends on current expenditure
+    # shares. The outside-to-inside ratio in slopes is a baseline value.
+    inside <- sum(shares_r)
 
     retention <- getRetention(object, preMerger)[subset]
     firmShares <- as.numeric(.retention_owner_bertrand(owner, retention) %*% shares_r)
@@ -238,9 +239,9 @@ setMethod(
     ## For output: margin = (p - mc) / p
     ## For input:  margin = (MRP - w) / w
     outSign <- ifelse(object@output, 1, -1)
-    denom <- gamma * (1 + gamma * alpha)
+    denom <- gamma * (inside + gamma * (1 - inside))
     if (denom == 0) denom <- 1e-10
-    margins <- outSign * (1 / gamma + ((gamma - 1) * (1 + alpha) / denom) * firmShares)
+    margins <- outSign * (1 / gamma + ((gamma - 1) / denom) * firmShares)
 
     if (level) {
       margins <- margins * prices

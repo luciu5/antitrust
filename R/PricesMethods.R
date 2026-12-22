@@ -458,7 +458,9 @@ setMethod(
       if (inherits(margin, "try-error") || any(!is.finite(margin))) {
         return(rep(1e6, sum(subset)))
       }
-      (prices - mc[subset] - margin) / pmax(prices, 1)
+      # calcMargins reports a positive markdown for an input market.
+      realized <- if (object@output) prices - mc[subset] else mc[subset] - prices
+      (realized - margin) / pmax(prices, 1)
     }
     if (.mixed_firm_retention(object, preMerger, subset)) {
       start <- if (!preMerger && all(is.finite(object@pricePre[subset]))) {

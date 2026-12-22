@@ -48,7 +48,7 @@ k <- match("Sprint", d$product)
 b <- 0.3 / weighted.mean(d$prices, d$shares)
 a <- (1 / (d$prices[j] * d$margins[j]) - b * d$shares[j]) / (1 - d$shares[j])
 outside <- b / a
-fit <- with(d, specify("logit", "bertrand", prices = prices,
+fit <- with(d, antitrust::specify("logit", "bertrand", prices = prices,
   ownerPre = ownerPre, labels = product, priceOutside = 0,
   parameters = list(alpha = -a,
     meanval = log(shares * (1 - outside) / outside) + a * prices)))

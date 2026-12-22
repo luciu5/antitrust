@@ -38,7 +38,7 @@ This hypothetical merger has no agency decision or decision date.
 }
 \examples{
 d <- longDistance
-fit <- with(d, calibrate("logit", "bertrand", variant = "alm",
+fit <- with(d, antitrust::calibrate("logit", "bertrand", variant = "alm",
   prices = prices, shares = shares, ownerPre = ownerPre, labels = product,
   margins = ifelse(product == "ATT", margins, NA_real_), mktElast = -0.7))
 cbind(reference = d$margins, fitted = calcMargins(fit))

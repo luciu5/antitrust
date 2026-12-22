@@ -405,23 +405,14 @@ setMethod(
   f = "calcSlopes",
   signature = "Logit",
   definition = function(object) {
-    ## Uncover Demand Coefficents using CONCENTRATED OPTIMIZATION
-    ## Only optimize alpha; analytically solve for meanval to match shares exactly
-
-
     ownerPre <- object@ownerPre
     shares <- object@shares
     margins <- object@margins
     prices <- object@prices
     prod_weights <- .product_weights(object)
     idx <- object@normIndex
-    mktElast <- object@mktElast
     shareInside <- object@shareInside
-    diversion <- object@diversion
-    output <- object@output
-    outSign <- ifelse(output, -1, 1)
-
-    margins <- margins * prices
+    outSign <- if (object@output) -1 else 1
 
     if (is.na(idx)) {
       idxShare <- 1 - shareInside
@@ -432,11 +423,8 @@ setMethod(
     }
 
     nprods <- length(shares)
-    avgPrice <- .weighted_avg_price(object, prices, shares)
-
-
-    # J/alpha is fixed at the observed shares. Scale the portfolio FOCs
-    # once; each trial coefficient then simply rescales their level margins.
+    # Share inversion fixes both the shares and diversion ratios. The
+    # portfolio FOCs therefore determine margins up to a common factor.
     retainedOwner <- .retention_owner_bertrand(ownerPre, getRetention(object, TRUE))
     # Divide each Logit FOC by its own share before solving. This avoids
     # an ill-conditioned diagonal scale for very small observed shares.
@@ -444,47 +432,22 @@ setMethod(
     kernel <- diag(nprods) - matrix(modelShares, nprods, nprods, byrow = TRUE)
     marginFactor <- drop(solve(kernel * retainedOwner, diag(ownerPre)))
 
-    ## CONCENTRATED OPTIMIZATION: Minimize over alpha only
-    ## For any alpha, analytically compute meanval to match shares exactly
-    minD <- function(alpha) {
-      
-      # Analytically compute meanval to perfectly match observed shares
-      meanval <- log(shares) - log(idxShare) - alpha * (prices - idxPrice)
-      
-      # Compute predicted shares (equals observed by construction)
-      predshares <- exp(meanval + alpha * (prices - idxPrice))
-      predshares <- predshares / (is.na(idx) + sum(predshares))
-
-      # Compute predicted diversion ratios
-      preddiversion <- tcrossprod(1 / (1 - predshares), predshares)
-      diag(preddiversion) <- -1
-
-      # Compute predicted margins using Bertrand FOC
-      marginsCand <- outSign * marginFactor / alpha
-
-      # Objective: minimize distance between observed and predicted margins & diversions
-      m1 <- prod_weights * ((marginsCand - margins) / prices)
-      m3 <- drop(diversion - preddiversion)
-      measure <- sum((c(m1, m3))^2, na.rm = TRUE)
-
-      return(measure)
+    # Predicted proportional margins are (marginFactor / price) * b,
+    # where b = outSign / alpha. Solve weighted least squares through
+    # the origin. Bounds or absolute tolerances on alpha depend on the
+    # currency unit. Normalize the regressor before forming its squares.
+    used <- !is.na(margins) & prod_weights > 0
+    if (!any(used) || any(!is.finite(prices[used]) | prices[used] == 0)) {
+      stop("Logit calibration requires observed margins with positive weights and finite, nonzero prices.")
     }
-
-    ##  Constrained 1-D optimizer: alpha < 0 for output, alpha > 0 for input
-    if (output) {
-      alphaBounds <- c(-1e6, -1e-5)
-    } else {
-      alphaBounds <- c(1e-5, 1e6)
+    x <- prod_weights[used] * marginFactor[used] / prices[used]
+    y <- prod_weights[used] * margins[used]
+    scale <- max(abs(x))
+    x <- x / scale
+    minAlpha <- outSign * scale * (sum(x * x) / sum(x * y))
+    if (!is.finite(minAlpha) || minAlpha * outSign <= 0) {
+      stop("Observed margins do not identify a finite Logit price coefficient with the required sign.")
     }
-
-    # Use optimize() for efficient 1-D constrained search
-    # Use reltol if available, otherwise use default for optimize()
-    optim_tol <- ifelse(is.null(object@control.slopes$reltol),
-                        .Machine$double.eps^0.25,
-                        object@control.slopes$reltol)
-    minResult <- optimize(minD, alphaBounds, tol = optim_tol)
-
-    minAlpha <- minResult$minimum
     names(minAlpha) <- "alpha"
 
     # Compute final meanval analytically to match shares exactly
@@ -846,6 +809,10 @@ setMethod(
       }
 
       predshares <- exp(meanval + alpha * (prices - idxPrice))
+      # Extreme line-search proposals can underflow a product's share
+      # or make the implied outside share round to zero. Reject those
+      # proposals rather than feeding non-finite values to L-BFGS-B.
+      if (!is.finite(sum(predshares)) || any(predshares <= 0)) return(log(.Machine$double.xmax))
       predshares <- predshares / (is.na(idx) + sum(predshares))
       probs <- predshares
 
@@ -864,6 +831,7 @@ setMethod(
       } else {
         idxPredShare <- probs[idx]
       }
+      if (any(probs <= 0 | probs >= 1) || idxPredShare <= 0) return(log(.Machine$double.xmax))
       marginsCand <- (1 + predsharesFirm / idxPredShare) / alpha
 
       marginsCand <- outSign * (marginsCand)
@@ -873,7 +841,9 @@ setMethod(
       m3 <- drop(log(diversion / preddiversion))
       measure <- sum((c(m1, m2, m3))^2, na.rm = TRUE)
 
-      return(measure)
+      # A monotone transform preserves the least-squares minimizer and
+      # lets the line search backtrack even from very large trial losses.
+      return(log1p(min(measure, .Machine$double.xmax)))
     }
 
 

@@ -35,7 +35,7 @@
 #' \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
 #' @seealso \code{\link{calibrate}}, \code{\link{diversion}}, \code{\link{ces}}
 #' @examples
-#' fit <- with(beer, calibrate("logit", "bertrand", prices = prices,
+#' fit <- with(beer, antitrust::calibrate("logit", "bertrand", prices = prices,
 #'   shares = shares, margins = margins, ownerPre = ownerPre, labels = product))
 #' cbind(supplied = beer$margins, fitted = calcMargins(fit))
 #' result <- simulate(fit, counterfactual(ownership = beer$ownerPost))
@@ -89,7 +89,7 @@
 #' @seealso \code{\link{auction2nd.logit}}, \code{\link{bargaining.logit}}
 #' @examples
 #' # Check the negative-cost warning against the implied costs.
-#' auction_fit <- with(procurement, calibrate("logit", "auction2nd",
+#' auction_fit <- with(procurement, antitrust::calibrate("logit", "auction2nd",
 #'   prices = prices, shares = shares, margins = prices - costs,
 #'   ownerPre = ownerPre, labels = product, normIndex = 2))
 #' cbind(known = procurement$costs, implied = calcMC(auction_fit))
@@ -98,7 +98,7 @@
 #'
 #' # Panhans and Taragin (2022), Table 1. Use the reported rounded values.
 #' p <- c(154000, 84080, 37183)
-#' b <- calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, .32),
+#' b <- antitrust::calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, .32),
 #'   margins = c(.34, NA, NA), ownerPre = 1:3,
 #'   labels = c("Bazaarvoice", "PowerReviews", "Self/Other"))
 #' 100 * calcPriceDelta(simulate(b, counterfactual(ownership = c(1, 1, 3))))
@@ -147,7 +147,7 @@
 #' @seealso \code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}
 #' @examples
 #' s0 <- .46362
-#' banks <- with(pnb, specify("blp", "bertrand", prices = prices,
+#' banks <- with(pnb, antitrust::specify("blp", "bertrand", prices = prices,
 #'   shares = (1 - s0) * quantities / sum(quantities),
 #'   ownerPre = ownerPre, labels = bank, output = FALSE,
 #'   parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
