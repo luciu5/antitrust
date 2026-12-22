@@ -1,12 +1,13 @@
 name: Ecosystem integration
 on:
   push:
-    paths-ignore:
-      - AGENTS.md
-      - CODEOWNERS
-      - .github/CODEOWNERS
-      - .github/ISSUE_TEMPLATE/**
-      - .github/PULL_REQUEST_TEMPLATE.md
+    # Package CI covers ordinary changes. Dispatch manually for behavioral
+    # API changes that leave the exported interface unchanged.
+    paths:
+      - NAMESPACE
+      - R/*Generic*.R
+      - R/*Registry*.R
+      - R/*Classes*.R
     branches: [master]
   workflow_dispatch:
 permissions:
