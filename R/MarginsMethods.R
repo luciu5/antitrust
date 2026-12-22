@@ -206,6 +206,12 @@ setMethod(
 
 
 ## compute CESCournot margins
+.ces_cournot_coefficient <- function(gamma, inside) {
+  denom <- gamma * (inside + gamma * (1 - inside))
+  if (denom == 0) denom <- 1e-10
+  (gamma - 1) / denom
+}
+
 #' @rdname Margins-Methods
 #' @export
 setMethod(
@@ -239,9 +245,8 @@ setMethod(
     ## For output: margin = (p - mc) / p
     ## For input:  margin = (MRP - w) / w
     outSign <- ifelse(object@output, 1, -1)
-    denom <- gamma * (inside + gamma * (1 - inside))
-    if (denom == 0) denom <- 1e-10
-    margins <- outSign * (1 / gamma + ((gamma - 1) / denom) * firmShares)
+    coefficient <- .ces_cournot_coefficient(gamma, inside)
+    margins <- outSign * (1 / gamma + coefficient * firmShares)
 
     if (level) {
       margins <- margins * prices
