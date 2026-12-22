@@ -2,6 +2,19 @@ name: Package documentation
 on:
   push:
     branches: [master]
+    paths:
+      - README*
+      - NEWS*
+      - DESCRIPTION
+      - NAMESPACE
+      - R/**
+      - man/**
+      - data/**
+      - inst/**
+      - vignettes/**
+      - pkgdown/**
+      - _pkgdown.yml
+      - .github/workflows/pkgdown.yaml
   workflow_dispatch:
 
 permissions:

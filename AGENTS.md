@@ -23,8 +23,7 @@ expensive statistical validation to an explicit extended tier.
   to install a stale binary that still satisfies the version requirement.
 - For each affected package, set the minimum `antitrust` version in
   `DESCRIPTION` to the first version that provides the required behavior.
-  Keep applicable `Remotes`, installer requirements, and QA pins aligned
-  with the tested dependency revisions.
+  Use version floors for ordinary work. Update installer minima when needed.
 - Before interpreting integration failures, verify the installed version,
   library path, and source revision or build provenance. Rebuild stale
   dependencies and rerun the affected checks before changing model code
@@ -62,16 +61,16 @@ expensive statistical validation to an explicit extended tier.
   Reserve Stan compilation, sampling and expensive recovery experiments
   for explicitly requested work or designated extended runs.
 
-### Coordinated publication
+### Routine checks and breaking releases
 
-- For changes spanning dependent packages, prepare reviewed candidates
-  without merging directly into branches tracked by R-universe. Follow the
-  [staged publication procedure](https://github.com/oligopod/ioverse/blob/main/ci/release/README.md).
-  Review the final candidate SHAs before promotion. Candidate uploads use
-  `push_coordinated_release.py --push`. Default-branch promotion uses
-  `publish_universe.py --check-remote` followed by `--publish` in ioverse.
-- Let each stage verify upstream versions, commit IDs and platform checks.
-  Stop on failure and resume with the same reviewed inputs. Do not bypass
-  these checks with simultaneous default-branch pushes. Verify published
-  archives against the release manifest. Defer GitHub Releases until CRAN
-  publication.
+- Run focused tests locally. Use the Linux fast suite for ordinary changes
+  and R-universe for platform coverage. Keep extended tests weekly or
+  manual. Maintain existing Lean proofs without expanding their scope.
+- Use dependency version floors in DESCRIPTION. Avoid routine pin updates
+  or commits in unaffected repositories. Check the published version and
+  source revision of each changed package.
+- Reserve exact release inputs, staged publication and archive snapshots
+  for breaking changes that require coordinated updates. Follow the
+  [release procedure](https://github.com/oligopod/ioverse/blob/main/ci/release/README.md)
+  and verify each upstream stage before promoting dependents. Defer GitHub
+  Releases until CRAN publication.

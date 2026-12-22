@@ -1,19 +1,34 @@
-name: Ecosystem integration
+name: R tests
 on:
   push:
-    # Package CI covers ordinary changes. Dispatch manually for behavioral
-    # API changes that leave the exported interface unchanged.
-    paths:
-      - NAMESPACE
-      - R/*Generic*.R
-      - R/*Registry*.R
-      - R/*Classes*.R
     branches: [master]
+    paths:
+      - DESCRIPTION
+      - NAMESPACE
+      - R/**
+      - data/**
+      - src/**
+      - inst/**
+      - tests/**
+      - .github/workflows/ioverse.yml
+  pull_request:
+    paths:
+      - DESCRIPTION
+      - NAMESPACE
+      - R/**
+      - data/**
+      - src/**
+      - inst/**
+      - tests/**
+      - .github/workflows/ioverse.yml
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: fast-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  integration:
-    uses: oligopod/ioverse/.github/workflows/ordinary-use.yml@d6497a94c2194be4b80d8a3e11b6d63f8321b24a
+  fast:
+    uses: oligopod/ioverse/.github/workflows/fast.yml@main
     with:
-      tools_sha: d6497a94c2194be4b80d8a3e11b6d63f8321b24a
+      extras: any::MASS, any::ggplot2

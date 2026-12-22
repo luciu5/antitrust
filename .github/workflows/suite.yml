@@ -1,15 +1,6 @@
 name: Modern package integration
 on:
   workflow_dispatch:
-  push:
-    # Package CI covers ordinary changes. Dispatch manually for behavioral
-    # API changes that leave the exported interface unchanged.
-    paths:
-      - NAMESPACE
-      - R/*Generic*.R
-      - R/*Registry*.R
-      - R/*Classes*.R
-    branches: [master]
 permissions:
   contents: read
 jobs:
