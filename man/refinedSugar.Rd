@@ -19,16 +19,17 @@ refinedSugar
 }
 \description{
 US Sugar agreed to acquire Imperial Sugar, a rival supplier of refined
-sugar. United Sugars marketed US Sugar's output, so the example combines
-United and Imperial. The choice of geographic market affects how often the
-two suppliers are likely to compete for the same orders.
+sugar. Because United Sugars marketed US Sugar's output, the example
+combines United and Imperial in the bidding model. The choice of
+geographic market affects how often they compete for the same orders.
 }
 \details{
-Rounded shipment shares do not sum to one. Treating them as win
-probabilities and pooling imports are illustrative assumptions. The
-example uses a normalized payment of 100 and an assumed dollar markup
-of 10. It cannot recover the trial simulation based on state shares and
-confidential margins. Zeros may represent small positive shares.
+The example pools imports, rescales the rounded shipment shares to sum
+to one and treats them as probabilities of winning a contract. A
+reported zero may represent a small positive share. The model assumes a
+payment of 100 dollars and a markup of 10 dollars for United. The trial
+simulation also used state shares and confidential margins, so the
+public data cannot reproduce it.
 
 A federal court declined to block the acquisition on September 23, 2022. The
 Third Circuit affirmed on July 13, 2023.

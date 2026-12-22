@@ -21,17 +21,20 @@ Table 4, first row.
 evanston
 }
 \description{
-Evanston Northwestern Healthcare acquired Highland Park Hospital in 2000
-on Chicago's North Shore. The hospitals negotiated payment rates with
-health insurers. The retrospective study asks how those rates changed
-after insurers lost the option to negotiate separately with Highland Park.
+In 2000, Evanston Northwestern Healthcare acquired Highland Park
+Hospital on Chicago's North Shore. Before the merger, health insurers
+could negotiate separately with Highland Park. The retrospective study
+estimates how negotiated rates changed after the acquisition.
 }
 \details{
-Shares refer to the hospital system's combined core service area.
-This is one proposed geography. Downtown teaching hospitals and other
-hospitals are grouped, affecting index levels. The price estimates are
-system-level retrospective outcomes. Shares alone cannot recover negotiated
-hospital prices or insurer bargaining weights.
+The shares cover one proposed geographic market, the hospital system's
+combined core service area. Grouping downtown teaching hospitals and
+other hospitals into categories affects the level of the concentration
+index.
+
+The example reports the change in concentration alongside a range of
+retrospective price estimates for the hospital system. Shares alone
+cannot identify negotiated prices or insurers' bargaining weights.
 
 The FTC found the acquisition unlawful on August 2, 2007. Its final order of
 April 24, 2008 required separate negotiating teams for the hospitals.

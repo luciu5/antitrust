@@ -18,18 +18,18 @@ A Preliminary Assessment, Tables 7 and 8.
 canola
 }
 \description{
-Bunge and Viterra operated plants in Western Canada that process canola
-seed into oil and meal. Their merger brought previously competing plants
-under common ownership. The study asks how an expansion of Viterra's
-capacity would change the merger's effect on the amount processors earn
-per tonne.
+Bunge and Viterra competed to crush canola seed into oil and meal in
+Western Canada. The study asks how much the merger would change the
+crush margin, the amount processors earn per tonne, under two capacity
+scenarios.
 }
 \details{
-The model price is the crush margin in dollars per tonne. Linear inverse
-demand has an intercept of 300 and a baseline margin of 80. The implied
-elasticity is -80/220. The planned expansion is a scenario, not an
-observation of 2025 output. The published postmerger margins are 83.44
-and 88.07 dollars per tonne.
+The Cournot model treats the crush margin as the price. The baseline
+margin of 80 dollars per tonne and the linear inverse demand intercept
+of 300 imply a market elasticity of -80/220. The study compares 2023
+capacity with planned capacity for 2025 and reports postmerger margins
+of 83.44 and 88.07 dollars per tonne. The expansion scenario uses
+planned capacity. Actual output in 2025 may differ.
 
 Canada approved the acquisition subject to conditions on January 9, 2025
 (Order in Council P.C. 2025-0002). Transport Canada announced the decision

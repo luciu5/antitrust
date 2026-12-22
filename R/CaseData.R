@@ -1,16 +1,20 @@
 #' Pennzoil and Quaker State merger
 #'
-#' Pennzoil acquired Quaker State in 1998, bringing two leading US motor oil
-#' brands under common ownership. The data cover conventional oil sold for
-#' passenger cars. Store brands provide a comparison for tracking changes in
-#' the two brands' retail prices.
+#' Pennzoil acquired Quaker State in 1998, combining two leading US motor
+#' oil brands. The data cover conventional motor oil for passenger cars.
+#' The study compares changes in the two brands' retail prices with changes
+#' in store-brand prices.
 #'
-#' The example takes the volume-share heading of Table 1 literally. The text
-#' calls these revenue shares. For that interpretation, use shares directly
-#' as expenditure shares. Private label is one composite rival. Market
-#' elasticity is assumed to be -1. The OLS demand estimates are benchmarks,
-#' not known population elasticities. Compare the private-label-adjusted log
-#' price changes with the paper's difference-in-differences estimates.
+#' Table 1 labels the shares as volume shares, while the text describes
+#' them as revenue shares. The example follows the table and multiplies
+#' each share by its price before normalizing. To follow the text instead,
+#' use the reported shares directly as expenditure shares.
+#'
+#' The model treats store brands as one competitor and assumes a market
+#' elasticity of -1. The paper's ordinary least squares estimates of demand
+#' provide benchmarks for the elasticities. Compare the predicted log price
+#' changes relative to store brands with the paper's
+#' difference-in-differences estimates.
 #'
 #' The transaction closed on December 30, 1998. The cited filing gives the
 #' closing date. No separate public FTC or DOJ decision was identified.
@@ -40,17 +44,21 @@
 
 #' Log Cabin and Mrs. Butterworth merger
 #'
-#' In 1997 Aurora Foods, which owned Mrs. Butterworth, bought Log Cabin from
-#' Kraft. The deal combined two of the three leading US pancake syrup brands.
-#' Shoppers could still switch to Aunt Jemima, regional brands or store
-#' brands.
+#' In 1997, Aurora Foods, which owned Mrs. Butterworth, bought Log Cabin
+#' from Kraft. The deal combined two of the three leading US pancake syrup
+#' brands. Shoppers could still choose Aunt Jemima, regional brands or
+#' store brands.
 #'
-#' The example takes the volume-share heading of Table 1 literally. The text
-#' calls these revenue shares. For that interpretation, use shares directly
-#' as expenditure shares. Private label is one composite rival. Market
-#' elasticity is assumed to be -1. The OLS demand estimates are benchmarks,
-#' not known population elasticities. Compare the private-label-adjusted log
-#' price changes with the paper's difference-in-differences estimates.
+#' Table 1 labels the shares as volume shares, while the text describes
+#' them as revenue shares. The example follows the table and multiplies
+#' each share by its price before normalizing. To follow the text instead,
+#' use the reported shares directly as expenditure shares.
+#'
+#' The model treats store brands as one competitor and assumes a market
+#' elasticity of -1. The paper's ordinary least squares estimates of demand
+#' provide benchmarks for the elasticities. Compare the predicted log price
+#' changes relative to store brands with the paper's
+#' difference-in-differences estimates.
 #'
 #' Aurora acquired the business in July 1997. The cited filing gives the
 #' acquisition month. No separate public FTC or DOJ decision was identified.
@@ -81,16 +89,20 @@
 #' T-Mobile, Sprint and DISH entry
 #'
 #' T-Mobile and Sprint were two of four national US wireless carriers when
-#' they merged in 2020. The remedy aimed to help DISH become a fourth network
-#' operator. The estimated price effect depends on whether DISH would have
-#' entered without the merger.
+#' they merged in 2020. The settlement aimed to help DISH become a fourth
+#' network operator. How much the merger affects prices depends on whether
+#' DISH would have entered the market anyway.
 #'
-#' The example uses the T-Mobile markup proxy and market elasticity -0.3.
-#' It solves for the magnitude of the logit price coefficient and outside
-#' share before adding a Sprint-like entrant. Compare the same final prices
-#' with two baselines. DISH enters only with the merger in the first comparison
-#' and operates in both states in the second. Neither comparison estimates
-#' the likelihood of entry. No cost savings or divestitures are assumed.
+#' The example uses T-Mobile's accounting margin and a market elasticity of
+#' -0.3 to infer the Logit price coefficient and the share of consumers who
+#' choose the outside option. It models DISH as an entrant with Sprint's
+#' mean utility and marginal cost.
+#'
+#' Both comparisons use the same postmerger prices. In the first
+#' (\code{induced}), DISH enters only if the merger occurs. In the second
+#' (\code{present}), DISH enters with or without the merger. The example
+#' assumes no cost savings or divestitures and leaves the probability of
+#' entry unspecified.
 #'
 #' On April 1, 2020, a federal court entered the DOJ settlement requiring
 #' divestitures to DISH.
@@ -128,15 +140,17 @@
 #' AT&T and MCI long-distance services
 #'
 #' Werden and Froeb studied a hypothetical merger of AT&T and MCI, then the
-#' two largest US long-distance telephone carriers. A customer facing a
-#' higher MCI rate could switch to AT&T, Sprint or a smaller carrier. Joint
-#' ownership would let the merged firm retain some of those customers.
+#' two largest US long-distance carriers. If MCI raised its rates, some
+#' customers might switch to AT&T, Sprint or a smaller carrier. Under
+#' common ownership, the merged firm would keep the customers who switched
+#' to AT&T.
 #'
-#' The two rounded margins were reconstructed from a logit model.
-#' Use one to check recovery of the other. The exercise checks internal
-#' consistency, not independent evidence on costs. The published comparison
-#' uses a market elasticity of -0.7 and reports price increases of 4.86
-#' and 26.12 percent for AT&T and MCI. Rounding affects calibration.
+#' The example uses AT&T's margin to predict MCI's margin. Both rounded
+#' margins come from a Logit model, so this exercise checks internal
+#' consistency and provides no independent evidence about costs. With a
+#' market elasticity of -0.7, the published simulation predicts price
+#' increases of 4.86 percent for AT&T and 26.12 percent for MCI. Rounding
+#' can affect the calibration.
 #'
 #' This hypothetical merger has no agency decision or decision date.
 #'
@@ -160,17 +174,17 @@
 
 #' Bunge and Viterra canola crushing
 #'
-#' Bunge and Viterra operated plants in Western Canada that process canola
-#' seed into oil and meal. Their merger brought previously competing plants
-#' under common ownership. The study asks how an expansion of Viterra's
-#' capacity would change the merger's effect on the amount processors earn
-#' per tonne.
+#' Bunge and Viterra competed to crush canola seed into oil and meal in
+#' Western Canada. The study asks how much the merger would change the
+#' crush margin, the amount processors earn per tonne, under two capacity
+#' scenarios.
 #'
-#' The model price is the crush margin in dollars per tonne. Linear inverse
-#' demand has an intercept of 300 and a baseline margin of 80. The implied
-#' elasticity is -80/220. The planned expansion is a scenario, not an
-#' observation of 2025 output. The published postmerger margins are 83.44
-#' and 88.07 dollars per tonne.
+#' The Cournot model treats the crush margin as the price. The baseline
+#' margin of 80 dollars per tonne and the linear inverse demand intercept
+#' of 300 imply a market elasticity of -80/220. The study compares 2023
+#' capacity with planned capacity for 2025 and reports postmerger margins
+#' of 83.44 and 88.07 dollars per tonne. The expansion scenario uses
+#' planned capacity. Actual output in 2025 may differ.
 #'
 #' Canada approved the acquisition subject to conditions on January 9, 2025
 #' (Order in Council P.C. 2025-0002). Transport Canada announced the decision
@@ -196,15 +210,16 @@
 #' United and Imperial refined sugar shipments
 #'
 #' US Sugar agreed to acquire Imperial Sugar, a rival supplier of refined
-#' sugar. United Sugars marketed US Sugar's output, so the example combines
-#' United and Imperial. The choice of geographic market affects how often the
-#' two suppliers are likely to compete for the same orders.
+#' sugar. Because United Sugars marketed US Sugar's output, the example
+#' combines United and Imperial in the bidding model. The choice of
+#' geographic market affects how often they compete for the same orders.
 #'
-#' Rounded shipment shares do not sum to one. Treating them as win
-#' probabilities and pooling imports are illustrative assumptions. The
-#' example uses a normalized payment of 100 and an assumed dollar markup
-#' of 10. It cannot recover the trial simulation based on state shares and
-#' confidential margins. Zeros may represent small positive shares.
+#' The example pools imports, rescales the rounded shipment shares to sum
+#' to one and treats them as probabilities of winning a contract. A
+#' reported zero may represent a small positive share. The model assumes a
+#' payment of 100 dollars and a markup of 10 dollars for United. The trial
+#' simulation also used state shares and confidential margins, so the
+#' public data cannot reproduce it.
 #'
 #' A federal court declined to block the acquisition on September 23, 2022. The
 #' Third Circuit affirmed on July 13, 2023.
@@ -228,18 +243,20 @@
 
 #' Post and TreeHouse private-label cereal concentration bounds
 #'
-#' Post sought to buy TreeHouse Foods' private-label breakfast cereal
-#' business. Retailers often choose a single manufacturer to supply a
-#' store-brand version of a particular cereal. The FTC alleged that the deal
-#' would combine the two largest US suppliers of these cereals.
+#' Post proposed to buy TreeHouse Foods' private-label breakfast cereal
+#' business. Retailers often choose one manufacturer for each store-brand
+#' cereal. The FTC alleged that the deal would combine the two largest US
+#' suppliers of private-label cereals.
 #'
-#' The complaint redacts individual shares. The example constructs two
-#' hypothetical markets with four firms ordered as TreeHouse, Post,
-#' Gilster-Mary Lee and a residual competitor. Passing both bounds does
-#' not identify the price effects or the confidential market shares.
+#' The FTC's public complaint withholds individual firms' shares but gives
+#' lower bounds for the postmerger Herfindahl-Hirschman Index (HHI) and the
+#' increase in HHI. The example tests two hypothetical sets of shares for
+#' TreeHouse, Post, Gilster-Mary Lee and a fourth competitor, in that
+#' order. Only the first set satisfies both bounds. The bounds alone cannot
+#' identify the actual shares or the merger's price effects.
 #'
-#' The parties announced abandonment on January 13, 2020. The FTC dismissed its
-#' complaint on January 16, 2020.
+#' Post and TreeHouse announced on January 13, 2020, that they had
+#' abandoned the deal. The FTC dismissed its complaint on January 16, 2020.
 #' \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/191-0128-post-holdings-inc-matter}{FTC case}.
 #'
 #' @format A one-row data frame with strict lower bounds for the postmerger index
@@ -260,17 +277,18 @@
 
 #' Anthem and Cigna in national employer auctions
 #'
-#' Anthem proposed to acquire Cigna, a rival in bidding to provide health
-#' benefits to large national employers. When the two insurers finish first
-#' and second, common ownership removes the runner-up's constraint on the
-#' fee the winner can collect. The example uses win-loss evidence to
+#' Anthem and Cigna competed for contracts to provide health benefits to
+#' large national employers. When the insurers rank first and second, the
+#' runner-up limits the fee the winner can charge. Their proposed merger
+#' would remove that constraint. The example uses bidding outcomes to
 #' assess how closely the insurers competed.
 #'
-#' The first two bidders share a nest. The remaining bidders form a
-#' composite alternative. The example uses the paper's exact surplus formula.
-#' The common scale cancels from the percentage change in expected profit.
-#' It estimates the gain relative to the two separate bidders combined.
-#' Flat and nested specifications give about 13 and 46 percent, respectively.
+#' The nested Logit model groups Anthem and Cigna in one nest and combines
+#' all other bidders into a single alternative. The example applies the
+#' paper's surplus formula to compare the merged firm's expected profit
+#' with the sum of the insurers' separate expected profits. The common
+#' scale factor cancels in the percentage change. The predicted gain is
+#' about 13 percent under flat Logit and 46 percent under nested Logit.
 #'
 #' A federal court blocked the merger on February 8, 2017. The D.C. Circuit
 #' affirmed on April 28, 2017.
@@ -300,15 +318,16 @@
 
 #' H&R Block and TaxACT in digital tax preparation
 #'
-#' H&R Block proposed to buy TaxACT in 2010. Both sold software that let US
-#' taxpayers prepare their own returns, competing with Intuit's TurboTax. The
-#' court blocked the deal in 2011 after considering, among other evidence,
-#' how customers switched between providers.
+#' H&R Block proposed to acquire TaxACT in 2010. Both competed with
+#' Intuit's TurboTax to sell software to people preparing their own US tax
+#' returns. The example compares price predictions based on market shares
+#' with predictions based on how taxpayers switched between providers.
 #'
-#' The example recovers the HHI increment without
-#' requiring the residual firms to be separately identified. Aggregating
-#' those firms overstates the level of the HHI. The two sets of predictions
-#' are expert estimates, not realized price changes.
+#' Grouping the remaining firms into one category overstates the level of
+#' the Herfindahl-Hirschman Index (HHI). Their contribution cancels when
+#' computing the change in HHI, so the example can recover the increase
+#' without separate shares for each firm. The expert simulated both sets of
+#' price changes.
 #'
 #' A federal court blocked the acquisition on October 31, 2011. The court
 #' released its public opinion on November 10, 2011.
@@ -334,16 +353,19 @@
 
 #' Evanston Northwestern and Highland Park hospitals
 #'
-#' Evanston Northwestern Healthcare acquired Highland Park Hospital in 2000
-#' on Chicago's North Shore. The hospitals negotiated payment rates with
-#' health insurers. The retrospective study asks how those rates changed
-#' after insurers lost the option to negotiate separately with Highland Park.
+#' In 2000, Evanston Northwestern Healthcare acquired Highland Park
+#' Hospital on Chicago's North Shore. Before the merger, health insurers
+#' could negotiate separately with Highland Park. The retrospective study
+#' estimates how negotiated rates changed after the acquisition.
 #'
-#' Shares refer to the hospital system's combined core service area.
-#' This is one proposed geography. Downtown teaching hospitals and other
-#' hospitals are grouped, affecting index levels. The price estimates are
-#' system-level retrospective outcomes. Shares alone cannot recover negotiated
-#' hospital prices or insurer bargaining weights.
+#' The shares cover one proposed geographic market, the hospital system's
+#' combined core service area. Grouping downtown teaching hospitals and
+#' other hospitals into categories affects the level of the concentration
+#' index.
+#'
+#' The example reports the change in concentration alongside a range of
+#' retrospective price estimates for the hospital system. Shares alone
+#' cannot identify negotiated prices or insurers' bargaining weights.
 #'
 #' The FTC found the acquisition unlawful on August 2, 2007. Its final order of
 #' April 24, 2008 required separate negotiating teams for the hospitals.
@@ -366,21 +388,25 @@
 
 #' JetBlue and Spirit on two Boston routes
 #'
-#' JetBlue proposed to acquire Spirit, an ultra-low-cost airline. Both
-#' served Boston to Orlando and Boston to Las Vegas. A passenger lost by
-#' Spirit could switch to a higher-fare JetBlue ticket.
+#' JetBlue proposed to acquire Spirit, an ultra-low-cost carrier. Both
+#' airlines flew from Boston to Orlando and Las Vegas. If Spirit raised its
+#' fares, some passengers might switch to higher-priced JetBlue tickets.
+#' After the merger, the same firm would earn revenue from either ticket.
 #'
-#' The example assumes diversion proportional to passenger shares with no
-#' outside diversion. It recovers the margins consistent with Orlando's
-#' gross upward pricing pressure indices (GUPPIs), then transfers those
-#' margins to Las Vegas. Residual passengers remain in the denominator.
-#' The quarterly airport-pair fares proxy for prices in the trial markets.
-#' The fare data can include connecting itineraries. The resulting margins
-#' are conditional estimates. GUPPIs measure incentives at baseline prices,
-#' not realized fare changes.
+#' The example uses the gross upward pricing pressure indices (GUPPIs) for
+#' Boston to Orlando to infer each airline's margin. It then applies those
+#' margins to Boston to Las Vegas and compares the predicted GUPPIs with
+#' the reported values. GUPPIs measure pricing incentives at baseline
+#' fares. Actual fare changes can differ.
 #'
-#' A federal court blocked the acquisition on January 16, 2024. JetBlue
-#' announced abandonment on March 4, 2024.
+#' The calculation assumes that all passengers who switch choose another
+#' carrier in proportion to passenger shares. The denominator includes
+#' passengers on other airlines. Quarterly fares for each airport pair
+#' approximate fares in the trial markets and may include connecting
+#' flights. The inferred margins depend on these assumptions.
+#'
+#' A federal court blocked the acquisition on January 16, 2024. On March 4,
+#' 2024, JetBlue announced that the airlines had called off the deal.
 #' \href{https://www.justice.gov/atr/case/us-and-plaintiff-states-v-jetblue-airways-corporation-and-spirit-airlines-inc}{DOJ case}.
 #'
 #' @format Four carrier-route rows. \code{route} identifies Boston to
@@ -413,16 +439,20 @@
 
 #' Kroger and Albertsons in three Washington grocery markets
 #'
-#' Kroger proposed to buy Albertsons and sell stores to C&S. In Washington
-#' the two chains competed through local supermarket networks. The example
-#' asks how much concentration would remain if the divested stores kept
-#' their sales under an independent owner.
+#' Kroger proposed to acquire Albertsons and sell some stores to C&S. The
+#' two chains competed in local grocery markets across Washington state.
+#' The example asks how much the merger would increase concentration if the
+#' stores sold to C&S retained all their sales.
 #'
-#' Rivals outside the transaction retain their shares. Their contributions
-#' cancel when computing changes in concentration. Shares rounded to whole
-#' percentage points need not reproduce the expert's exact HHI changes.
-#' The price effects are approximate readings of a pricing-pressure chart.
-#' The remedy table omits Port Townsend, so the remedy fields are missing.
+#' The example computes the change in the Herfindahl-Hirschman Index (HHI)
+#' with and without the proposed divestitures. Other firms retain their
+#' shares, so their contributions to the index cancel. Because the shares
+#' are rounded to whole percentage points, the results may differ from the
+#' expert's calculations.
+#'
+#' The price estimates are approximate readings from a pricing pressure
+#' chart. The expert's remedy table omits Port Townsend, so the remedy
+#' fields for that market are missing.
 #'
 #' On December 10, 2024, a Washington state court permanently blocked the
 #' merger and a federal court granted the FTC a preliminary injunction. The FTC
@@ -456,19 +486,24 @@
 
 #' Altria's exit and minority investment in JUUL
 #'
-#' Altria stopped selling closed-system e-cigarettes and took a 35 percent
-#' interest in JUUL Labs (JLI). The FTC challenged the arrangement.
-#' The example separates the incentive from owning a stake in a rival
-#' from the loss of a product when Altria exits.
+#' Altria stopped selling closed-system e-cigarettes and acquired a 35
+#' percent stake in JUUL Labs (JLI). The FTC challenged the arrangement.
+#' The example isolates two effects on consumers by simulating the minority
+#' investment and Altria's exit separately.
 #'
-#' The six reported shares total 0.959. The HHI check excludes the
-#' unreported fringe contribution and uses proportional reallocation.
-#' The illustrative Logit model represents the remainder as one product,
-#' assumes an outside share of 0.2, unit prices and a price slope of -4.
-#' Only Altria values the other firm's profits. The model reports
-#' compensating variation per potential buyer in normalized units.
-#' Neither the price vector nor the market scale needed to reproduce
-#' the expert's annual dollar loss is supplied here.
+#' The six reported shares sum to 0.959. The concentration calculation
+#' reallocates Altria's sales in proportion to the remaining firms' shares
+#' and omits the unreported fringe's contribution to the
+#' Herfindahl-Hirschman Index (HHI).
+#'
+#' The Logit model treats the unreported share as a single product. It sets
+#' each price to one, the outside share to 0.2 and the price coefficient to
+#' -4. In the investment scenario, Altria values a share of JLI's profits.
+#' JLI places no weight on Altria's profits.
+#'
+#' The example reports compensating variation per potential buyer in
+#' normalized units. Reproducing the expert's annual dollar loss would also
+#' require actual prices and market size.
 #'
 #' On June 30, 2023, after Altria relinquished its stake, the FTC vacated the
 #' administrative law judge's initial decision and dismissed the complaint.

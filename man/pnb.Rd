@@ -27,22 +27,24 @@ See \code{data-raw/pnb.R} in the source repository for the extraction.
 pnb
 }
 \description{
-Philadelphia National Bank proposed to acquire Girard Trust Corn Exchange
-Bank. Both competed for deposits by offering interest to Philadelphia
-customers. The example uses 1960 data to estimate how common ownership
-could affect the rates depositors receive.
+Philadelphia National Bank proposed to acquire Girard Trust Corn
+Exchange Bank. The two banks competed for deposits in Philadelphia. The
+example uses 1960 data to estimate how the merger could affect the
+interest rates they paid depositors.
 }
 \details{
-The 39 banks are sorted by deposits. The merger assigns Girard Trust
-Corn Exchange Bank to Philadelphia National Bank. The attributes
-\code{acquirer} and \code{target} give their original holding company IDs.
-The \code{insideSize} attribute gives total inside deposits in dollars.
+The data list 39 banks in order of deposits. The merger assigns Girard
+Trust Corn Exchange Bank to Philadelphia National Bank. The attributes
+\code{acquirer} and \code{target} identify the banks' original holding
+companies. The \code{insideSize} attribute gives total deposits at the
+39 banks in dollars.
 
-Choose the outside share separately. The example retains the historical
-assumption of 46.362 percent and supplies two equally weighted depositor
-types with rate coefficients 0.7 and 1.3. The observed accounting margins
-are not used to estimate these parameters. Negative changes in basis points
-mean that depositors receive lower rates.
+The example retains the historical assumption that the outside option
+accounts for 46.362 percent of the market. It gives equal weight to two
+types of depositors, with rate coefficients of 0.7 and 1.3. The example
+specifies these parameters independently of the observed accounting
+margins. A negative change in basis points means depositors receive a
+lower rate.
 
 The Supreme Court ruled against the proposed merger on June 17, 1963. The
 district court entered final judgment on July 16, 1963.

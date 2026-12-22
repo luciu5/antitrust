@@ -21,18 +21,22 @@ October 15 draft, Tables 1 and 2, Appendix A, Table 1.
 motorOil
 }
 \description{
-Pennzoil acquired Quaker State in 1998, bringing two leading US motor oil
-brands under common ownership. The data cover conventional oil sold for
-passenger cars. Store brands provide a comparison for tracking changes in
-the two brands' retail prices.
+Pennzoil acquired Quaker State in 1998, combining two leading US motor
+oil brands. The data cover conventional motor oil for passenger cars.
+The study compares changes in the two brands' retail prices with changes
+in store-brand prices.
 }
 \details{
-The example takes the volume-share heading of Table 1 literally. The text
-calls these revenue shares. For that interpretation, use shares directly
-as expenditure shares. Private label is one composite rival. Market
-elasticity is assumed to be -1. The OLS demand estimates are benchmarks,
-not known population elasticities. Compare the private-label-adjusted log
-price changes with the paper's difference-in-differences estimates.
+Table 1 labels the shares as volume shares, while the text describes
+them as revenue shares. The example follows the table and multiplies
+each share by its price before normalizing. To follow the text instead,
+use the reported shares directly as expenditure shares.
+
+The model treats store brands as one competitor and assumes a market
+elasticity of -1. The paper's ordinary least squares estimates of demand
+provide benchmarks for the elasticities. Compare the predicted log price
+changes relative to store brands with the paper's
+difference-in-differences estimates.
 
 The transaction closed on December 30, 1998. The cited filing gives the
 closing date. No separate public FTC or DOJ decision was identified.

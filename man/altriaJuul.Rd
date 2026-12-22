@@ -20,20 +20,25 @@ See also Levy et al. (2021), An Analysis of the Altria-Juul Labs Deal,
 altriaJuul
 }
 \description{
-Altria stopped selling closed-system e-cigarettes and took a 35 percent
-interest in JUUL Labs (JLI). The FTC challenged the arrangement.
-The example separates the incentive from owning a stake in a rival
-from the loss of a product when Altria exits.
+Altria stopped selling closed-system e-cigarettes and acquired a 35
+percent stake in JUUL Labs (JLI). The FTC challenged the arrangement.
+The example isolates two effects on consumers by simulating the minority
+investment and Altria's exit separately.
 }
 \details{
-The six reported shares total 0.959. The HHI check excludes the
-unreported fringe contribution and uses proportional reallocation.
-The illustrative Logit model represents the remainder as one product,
-assumes an outside share of 0.2, unit prices and a price slope of -4.
-Only Altria values the other firm's profits. The model reports
-compensating variation per potential buyer in normalized units.
-Neither the price vector nor the market scale needed to reproduce
-the expert's annual dollar loss is supplied here.
+The six reported shares sum to 0.959. The concentration calculation
+reallocates Altria's sales in proportion to the remaining firms' shares
+and omits the unreported fringe's contribution to the
+Herfindahl-Hirschman Index (HHI).
+
+The Logit model treats the unreported share as a single product. It sets
+each price to one, the outside share to 0.2 and the price coefficient to
+-4. In the investment scenario, Altria values a share of JLI's profits.
+JLI places no weight on Altria's profits.
+
+The example reports compensating variation per potential buyer in
+normalized units. Reproducing the expert's annual dollar loss would also
+require actual prices and market size.
 
 On June 30, 2023, after Altria relinquished its stake, the FTC vacated the
 administrative law judge's initial decision and dismissed the complaint.

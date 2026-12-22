@@ -27,24 +27,28 @@ Horizontal Merger Effects, FTC Working Paper 348, Section 5, Table 1.
 procurement
 }
 \description{
-Bazaarvoice acquired PowerReviews in 2012. Both supplied online platforms
-that retailers used to collect and display customer ratings and reviews.
-The example asks how the merger affects payments when the two platforms
-compete for a retailer's contract.
+Bazaarvoice acquired PowerReviews in 2012. Both offered platforms that
+retailers used to collect and display customer ratings and reviews. The
+example asks how much more a retailer might pay for a contract after the
+two platforms come under common ownership.
 }
 \details{
-Bidders 2 and 3 correspond to Bazaarvoice and PowerReviews.
-Panhans and Taragin pool the other two options and report a rounded
-34 percent margin for Bazaarvoice. Only bidder 2 reports a cost.
-The second-score Logit model uses win frequencies and the conditional
-dollar margin of bidder 2 to infer the remaining margins. The reference
-bidder fixes the utility normalization. For Nash bargaining, use
-\code{(prices - costs) / prices} and supply buyer bargaining power separately.
+Bidders 2 and 3 represent Bazaarvoice and PowerReviews. Only
+Bazaarvoice's cost is available. The second-score Logit model uses win
+frequencies and Bazaarvoice's dollar margin conditional on winning to
+infer the other bidders' margins. Bidder 2 also sets the utility
+normalization. For Nash bargaining, use \code{(prices - costs) / prices}
+and supply the buyer's bargaining power separately.
 
-Expect a warning. The implied margin for bidder 1 exceeds its payment,
-so its fitted marginal cost is negative. Check this implication before
-relying on the payment predictions. Common ownership raises payments
-when either merging bidder wins, even though win probabilities stay fixed.
+The model raises a warning because bidder 1's fitted margin exceeds its
+payment, implying a negative marginal cost. Check that implication
+before relying on the predictions. In the auction model, common
+ownership raises the retailer's payment when either merging bidder wins,
+even though win probabilities stay fixed.
+
+The second example uses the rounded values reported by Panhans and
+Taragin. Their Bertrand specification combines the two other options and
+uses a 34 percent margin for Bazaarvoice.
 
 In the Bazaarvoice case, a federal court found the completed acquisition
 unlawful on January 8, 2014. Its December 2, 2014 final judgment required

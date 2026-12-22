@@ -1,19 +1,21 @@
 #' Beer prices and multiproduct ownership
 #'
-#' This hypothetical US beer merger brings Bud and Old Style under common
-#' ownership. Miller already sells both regular and light beer. The example
-#' asks how each brewer sets prices when customers can switch between brands
-#' it owns.
+#' This hypothetical merger combines Budweiser (Bud) and Old Style in the
+#' US beer market. Miller already sells both regular and light beer. The
+#' example asks how each brewer sets prices when customers who switch
+#' brands may still buy from the same brewer.
 #'
-#' Use \code{shares} for Logit and \code{revenueShares} for CES. Both sum
-#' to one, so the example has no outside share. The original rounded series
-#' can differ slightly from shares calculated using the displayed prices.
-#' The two residual categories each act as a separate firm.
+#' Use \code{shares} for Logit and \code{revenueShares} for CES. Each set
+#' of shares sums to one, leaving no outside share. Rounding can cause
+#' small differences between the reported revenue shares and those
+#' calculated from prices and unit shares. The model treats each of the two
+#' residual categories as a separate firm.
 #'
-#' Compare the two merging products. A larger fraction of customers leaving Bud switch to
-#' Old Style than vice versa under Logit. The predicted percentage price
-#' increase is larger for Bud. Compare fitted and supplied margins before
-#' interpreting the estimates. A single price coefficient need not fit all six.
+#' Under Logit, the share of departing Bud customers who choose Old Style
+#' exceeds the share of departing Old Style customers who choose Bud. The
+#' model predicts a larger percentage price increase for Bud. Compare
+#' fitted and supplied margins before interpreting the results. A single
+#' price coefficient may not fit all six margins.
 #'
 #' This hypothetical acquisition has no agency decision or decision date.
 #'
@@ -42,23 +44,27 @@
 
 #' Procurement with one known supplier cost
 #'
-#' Bazaarvoice acquired PowerReviews in 2012. Both supplied online platforms
-#' that retailers used to collect and display customer ratings and reviews.
-#' The example asks how the merger affects payments when the two platforms
-#' compete for a retailer's contract.
+#' Bazaarvoice acquired PowerReviews in 2012. Both offered platforms that
+#' retailers used to collect and display customer ratings and reviews. The
+#' example asks how much more a retailer might pay for a contract after the
+#' two platforms come under common ownership.
 #'
-#' Bidders 2 and 3 correspond to Bazaarvoice and PowerReviews.
-#' Panhans and Taragin pool the other two options and report a rounded
-#' 34 percent margin for Bazaarvoice. Only bidder 2 reports a cost.
-#' The second-score Logit model uses win frequencies and the conditional
-#' dollar margin of bidder 2 to infer the remaining margins. The reference
-#' bidder fixes the utility normalization. For Nash bargaining, use
-#' \code{(prices - costs) / prices} and supply buyer bargaining power separately.
+#' Bidders 2 and 3 represent Bazaarvoice and PowerReviews. Only
+#' Bazaarvoice's cost is available. The second-score Logit model uses win
+#' frequencies and Bazaarvoice's dollar margin conditional on winning to
+#' infer the other bidders' margins. Bidder 2 also sets the utility
+#' normalization. For Nash bargaining, use \code{(prices - costs) / prices}
+#' and supply the buyer's bargaining power separately.
 #'
-#' Expect a warning. The implied margin for bidder 1 exceeds its payment,
-#' so its fitted marginal cost is negative. Check this implication before
-#' relying on the payment predictions. Common ownership raises payments
-#' when either merging bidder wins, even though win probabilities stay fixed.
+#' The model raises a warning because bidder 1's fitted margin exceeds its
+#' payment, implying a negative marginal cost. Check that implication
+#' before relying on the predictions. In the auction model, common
+#' ownership raises the retailer's payment when either merging bidder wins,
+#' even though win probabilities stay fixed.
+#'
+#' The second example uses the rounded values reported by Panhans and
+#' Taragin. Their Bertrand specification combines the two other options and
+#' uses a 34 percent margin for Bazaarvoice.
 #'
 #' In the Bazaarvoice case, a federal court found the completed acquisition
 #' unlawful on January 8, 2014. Its December 2, 2014 final judgment required
@@ -100,21 +106,23 @@
 
 #' Philadelphia National Bank deposit market
 #'
-#' Philadelphia National Bank proposed to acquire Girard Trust Corn Exchange
-#' Bank. Both competed for deposits by offering interest to Philadelphia
-#' customers. The example uses 1960 data to estimate how common ownership
-#' could affect the rates depositors receive.
+#' Philadelphia National Bank proposed to acquire Girard Trust Corn
+#' Exchange Bank. The two banks competed for deposits in Philadelphia. The
+#' example uses 1960 data to estimate how the merger could affect the
+#' interest rates they paid depositors.
 #'
-#' The 39 banks are sorted by deposits. The merger assigns Girard Trust
-#' Corn Exchange Bank to Philadelphia National Bank. The attributes
-#' \code{acquirer} and \code{target} give their original holding company IDs.
-#' The \code{insideSize} attribute gives total inside deposits in dollars.
+#' The data list 39 banks in order of deposits. The merger assigns Girard
+#' Trust Corn Exchange Bank to Philadelphia National Bank. The attributes
+#' \code{acquirer} and \code{target} identify the banks' original holding
+#' companies. The \code{insideSize} attribute gives total deposits at the
+#' 39 banks in dollars.
 #'
-#' Choose the outside share separately. The example retains the historical
-#' assumption of 46.362 percent and supplies two equally weighted depositor
-#' types with rate coefficients 0.7 and 1.3. The observed accounting margins
-#' are not used to estimate these parameters. Negative changes in basis points
-#' mean that depositors receive lower rates.
+#' The example retains the historical assumption that the outside option
+#' accounts for 46.362 percent of the market. It gives equal weight to two
+#' types of depositors, with rate coefficients of 0.7 and 1.3. The example
+#' specifies these parameters independently of the observed accounting
+#' margins. A negative change in basis points means depositors receive a
+#' lower rate.
 #'
 #' The Supreme Court ruled against the proposed merger on June 17, 1963. The
 #' district court entered final judgment on July 16, 1963.

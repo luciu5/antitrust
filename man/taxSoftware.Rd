@@ -23,16 +23,17 @@ pp. 51 and 76--78. \url{https://www.justice.gov/atr/case-document/file/498141/dl
 taxSoftware
 }
 \description{
-H&R Block proposed to buy TaxACT in 2010. Both sold software that let US
-taxpayers prepare their own returns, competing with Intuit's TurboTax. The
-court blocked the deal in 2011 after considering, among other evidence,
-how customers switched between providers.
+H&R Block proposed to acquire TaxACT in 2010. Both competed with
+Intuit's TurboTax to sell software to people preparing their own US tax
+returns. The example compares price predictions based on market shares
+with predictions based on how taxpayers switched between providers.
 }
 \details{
-The example recovers the HHI increment without
-requiring the residual firms to be separately identified. Aggregating
-those firms overstates the level of the HHI. The two sets of predictions
-are expert estimates, not realized price changes.
+Grouping the remaining firms into one category overstates the level of
+the Herfindahl-Hirschman Index (HHI). Their contribution cancels when
+computing the change in HHI, so the example can recover the increase
+without separate shares for each firm. The expert simulated both sets of
+price changes.
 
 A federal court blocked the acquisition on October 31, 2011. The court
 released its public opinion on November 10, 2011.

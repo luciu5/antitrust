@@ -21,18 +21,22 @@ October 15 draft, Tables 1 and 2, Appendix A, Table 7.
 pancakeSyrup
 }
 \description{
-In 1997 Aurora Foods, which owned Mrs. Butterworth, bought Log Cabin from
-Kraft. The deal combined two of the three leading US pancake syrup brands.
-Shoppers could still switch to Aunt Jemima, regional brands or store
-brands.
+In 1997, Aurora Foods, which owned Mrs. Butterworth, bought Log Cabin
+from Kraft. The deal combined two of the three leading US pancake syrup
+brands. Shoppers could still choose Aunt Jemima, regional brands or
+store brands.
 }
 \details{
-The example takes the volume-share heading of Table 1 literally. The text
-calls these revenue shares. For that interpretation, use shares directly
-as expenditure shares. Private label is one composite rival. Market
-elasticity is assumed to be -1. The OLS demand estimates are benchmarks,
-not known population elasticities. Compare the private-label-adjusted log
-price changes with the paper's difference-in-differences estimates.
+Table 1 labels the shares as volume shares, while the text describes
+them as revenue shares. The example follows the table and multiplies
+each share by its price before normalizing. To follow the text instead,
+use the reported shares directly as expenditure shares.
+
+The model treats store brands as one competitor and assumes a market
+elasticity of -1. The paper's ordinary least squares estimates of demand
+provide benchmarks for the elasticities. Compare the predicted log price
+changes relative to store brands with the paper's
+difference-in-differences estimates.
 
 Aurora acquired the business in July 1997. The cited filing gives the
 acquisition month. No separate public FTC or DOJ decision was identified.

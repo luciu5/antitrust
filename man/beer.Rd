@@ -26,21 +26,23 @@ model-derived margins), as transcribed in the
 beer
 }
 \description{
-This hypothetical US beer merger brings Bud and Old Style under common
-ownership. Miller already sells both regular and light beer. The example
-asks how each brewer sets prices when customers can switch between brands
-it owns.
+This hypothetical merger combines Budweiser (Bud) and Old Style in the
+US beer market. Miller already sells both regular and light beer. The
+example asks how each brewer sets prices when customers who switch
+brands may still buy from the same brewer.
 }
 \details{
-Use \code{shares} for Logit and \code{revenueShares} for CES. Both sum
-to one, so the example has no outside share. The original rounded series
-can differ slightly from shares calculated using the displayed prices.
-The two residual categories each act as a separate firm.
+Use \code{shares} for Logit and \code{revenueShares} for CES. Each set
+of shares sums to one, leaving no outside share. Rounding can cause
+small differences between the reported revenue shares and those
+calculated from prices and unit shares. The model treats each of the two
+residual categories as a separate firm.
 
-Compare the two merging products. A larger fraction of customers leaving Bud switch to
-Old Style than vice versa under Logit. The predicted percentage price
-increase is larger for Bud. Compare fitted and supplied margins before
-interpreting the estimates. A single price coefficient need not fit all six.
+Under Logit, the share of departing Bud customers who choose Old Style
+exceeds the share of departing Old Style customers who choose Bud. The
+model predicts a larger percentage price increase for Bud. Compare
+fitted and supplied margins before interpreting the results. A single
+price coefficient may not fit all six margins.
 
 This hypothetical acquisition has no agency decision or decision date.
 }

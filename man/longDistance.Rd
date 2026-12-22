@@ -21,16 +21,18 @@ longDistance
 }
 \description{
 Werden and Froeb studied a hypothetical merger of AT&T and MCI, then the
-two largest US long-distance telephone carriers. A customer facing a
-higher MCI rate could switch to AT&T, Sprint or a smaller carrier. Joint
-ownership would let the merged firm retain some of those customers.
+two largest US long-distance carriers. If MCI raised its rates, some
+customers might switch to AT&T, Sprint or a smaller carrier. Under
+common ownership, the merged firm would keep the customers who switched
+to AT&T.
 }
 \details{
-The two rounded margins were reconstructed from a logit model.
-Use one to check recovery of the other. The exercise checks internal
-consistency, not independent evidence on costs. The published comparison
-uses a market elasticity of -0.7 and reports price increases of 4.86
-and 26.12 percent for AT&T and MCI. Rounding affects calibration.
+The example uses AT&T's margin to predict MCI's margin. Both rounded
+margins come from a Logit model, so this exercise checks internal
+consistency and provides no independent evidence about costs. With a
+market elasticity of -0.7, the published simulation predicts price
+increases of 4.86 percent for AT&T and 26.12 percent for MCI. Rounding
+can affect the calibration.
 
 This hypothetical merger has no agency decision or decision date.
 }

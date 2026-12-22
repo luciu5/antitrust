@@ -18,19 +18,21 @@ Complaints, and Private Label Cereal, \doi{10.1007/s11151-020-09792-w}.
 cerealBounds
 }
 \description{
-Post sought to buy TreeHouse Foods' private-label breakfast cereal
-business. Retailers often choose a single manufacturer to supply a
-store-brand version of a particular cereal. The FTC alleged that the deal
-would combine the two largest US suppliers of these cereals.
+Post proposed to buy TreeHouse Foods' private-label breakfast cereal
+business. Retailers often choose one manufacturer for each store-brand
+cereal. The FTC alleged that the deal would combine the two largest US
+suppliers of private-label cereals.
 }
 \details{
-The complaint redacts individual shares. The example constructs two
-hypothetical markets with four firms ordered as TreeHouse, Post,
-Gilster-Mary Lee and a residual competitor. Passing both bounds does
-not identify the price effects or the confidential market shares.
+The FTC's public complaint withholds individual firms' shares but gives
+lower bounds for the postmerger Herfindahl-Hirschman Index (HHI) and the
+increase in HHI. The example tests two hypothetical sets of shares for
+TreeHouse, Post, Gilster-Mary Lee and a fourth competitor, in that
+order. Only the first set satisfies both bounds. The bounds alone cannot
+identify the actual shares or the merger's price effects.
 
-The parties announced abandonment on January 13, 2020. The FTC dismissed its
-complaint on January 16, 2020.
+Post and TreeHouse announced on January 13, 2020, that they had
+abandoned the deal. The FTC dismissed its complaint on January 16, 2020.
 \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/191-0128-post-holdings-inc-matter}{FTC case}.
 }
 \examples{

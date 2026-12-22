@@ -22,18 +22,19 @@ Economics Bulletin 38(4), Section 3.3 and footnote 5.
 anthemCigna
 }
 \description{
-Anthem proposed to acquire Cigna, a rival in bidding to provide health
-benefits to large national employers. When the two insurers finish first
-and second, common ownership removes the runner-up's constraint on the
-fee the winner can collect. The example uses win-loss evidence to
+Anthem and Cigna competed for contracts to provide health benefits to
+large national employers. When the insurers rank first and second, the
+runner-up limits the fee the winner can charge. Their proposed merger
+would remove that constraint. The example uses bidding outcomes to
 assess how closely the insurers competed.
 }
 \details{
-The first two bidders share a nest. The remaining bidders form a
-composite alternative. The example uses the paper's exact surplus formula.
-The common scale cancels from the percentage change in expected profit.
-It estimates the gain relative to the two separate bidders combined.
-Flat and nested specifications give about 13 and 46 percent, respectively.
+The nested Logit model groups Anthem and Cigna in one nest and combines
+all other bidders into a single alternative. The example applies the
+paper's surplus formula to compare the merged firm's expected profit
+with the sum of the insurers' separate expected profits. The common
+scale factor cancels in the percentage change. The predicted gain is
+about 13 percent under flat Logit and 46 percent under nested Logit.
 
 A federal court blocked the merger on February 8, 2017. The D.C. Circuit
 affirmed on April 28, 2017.

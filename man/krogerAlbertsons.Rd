@@ -23,17 +23,21 @@ case, \doi{10.1016/j.jretai.2025.02.005}.
 krogerAlbertsons
 }
 \description{
-Kroger proposed to buy Albertsons and sell stores to C&S. In Washington
-the two chains competed through local supermarket networks. The example
-asks how much concentration would remain if the divested stores kept
-their sales under an independent owner.
+Kroger proposed to acquire Albertsons and sell some stores to C&S. The
+two chains competed in local grocery markets across Washington state.
+The example asks how much the merger would increase concentration if the
+stores sold to C&S retained all their sales.
 }
 \details{
-Rivals outside the transaction retain their shares. Their contributions
-cancel when computing changes in concentration. Shares rounded to whole
-percentage points need not reproduce the expert's exact HHI changes.
-The price effects are approximate readings of a pricing-pressure chart.
-The remedy table omits Port Townsend, so the remedy fields are missing.
+The example computes the change in the Herfindahl-Hirschman Index (HHI)
+with and without the proposed divestitures. Other firms retain their
+shares, so their contributions to the index cancel. Because the shares
+are rounded to whole percentage points, the results may differ from the
+expert's calculations.
+
+The price estimates are approximate readings from a pricing pressure
+chart. The expert's remedy table omits Port Townsend, so the remedy
+fields for that market are missing.
 
 On December 10, 2024, a Washington state court permanently blocked the
 merger and a federal court granted the FTC a preliminary injunction. The FTC

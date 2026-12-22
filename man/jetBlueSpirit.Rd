@@ -24,22 +24,26 @@ the Performance of Merger Simulation, \doi{10.1086/505369}.
 jetBlueSpirit
 }
 \description{
-JetBlue proposed to acquire Spirit, an ultra-low-cost airline. Both
-served Boston to Orlando and Boston to Las Vegas. A passenger lost by
-Spirit could switch to a higher-fare JetBlue ticket.
+JetBlue proposed to acquire Spirit, an ultra-low-cost carrier. Both
+airlines flew from Boston to Orlando and Las Vegas. If Spirit raised its
+fares, some passengers might switch to higher-priced JetBlue tickets.
+After the merger, the same firm would earn revenue from either ticket.
 }
 \details{
-The example assumes diversion proportional to passenger shares with no
-outside diversion. It recovers the margins consistent with Orlando's
-gross upward pricing pressure indices (GUPPIs), then transfers those
-margins to Las Vegas. Residual passengers remain in the denominator.
-The quarterly airport-pair fares proxy for prices in the trial markets.
-The fare data can include connecting itineraries. The resulting margins
-are conditional estimates. GUPPIs measure incentives at baseline prices,
-not realized fare changes.
+The example uses the gross upward pricing pressure indices (GUPPIs) for
+Boston to Orlando to infer each airline's margin. It then applies those
+margins to Boston to Las Vegas and compares the predicted GUPPIs with
+the reported values. GUPPIs measure pricing incentives at baseline
+fares. Actual fare changes can differ.
 
-A federal court blocked the acquisition on January 16, 2024. JetBlue
-announced abandonment on March 4, 2024.
+The calculation assumes that all passengers who switch choose another
+carrier in proportion to passenger shares. The denominator includes
+passengers on other airlines. Quarterly fares for each airport pair
+approximate fares in the trial markets and may include connecting
+flights. The inferred margins depend on these assumptions.
+
+A federal court blocked the acquisition on January 16, 2024. On March 4,
+2024, JetBlue announced that the airlines had called off the deal.
 \href{https://www.justice.gov/atr/case/us-and-plaintiff-states-v-jetblue-airways-corporation-and-spirit-airlines-inc}{DOJ case}.
 }
 \examples{
