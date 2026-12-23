@@ -32,6 +32,12 @@ paper's surplus formula to compare the merged firm's expected profit
 with the sum of the insurers' separate expected profits. The common
 scale factor cancels in the percentage change. The predicted gain is
 about 13 percent under flat Logit and 46 percent under nested Logit.
+The example plugs the paper's fitted \code{theta} into its formula.
+The package's \code{auction2nd.logit.nests()} constructor calibrates the
+parameters from moments and treats \code{parmsStart} as optimizer
+starting values. With only the Anthem and Cigna nest containing more than
+one bidder, it still requires two observed margins. The data contain one
+illustrative margin.
 
 A federal court blocked the merger on February 8, 2017. The D.C. Circuit
 affirmed on April 28, 2017.

@@ -25,10 +25,11 @@ geographic market affects how often they compete for the same orders.
 \details{
 The example pools imports, rescales the rounded shipment shares to sum
 to one and treats them as probabilities of winning a contract. A
-reported zero may represent a small positive share. The model assumes a
-payment of 100 dollars and a markup of 10 dollars for United. The trial
-simulation also used state shares and confidential margins, so the
-public data cannot reproduce it.
+reported zero may represent a small positive share. The shipment shares
+come from the public trial exhibit. For illustration, the model assigns
+every supplier a payment of 100 dollars and gives United a conditional
+dollar markup of 10. The trial simulation also used state shares and
+confidential margins, which would be needed to reproduce its estimates.
 
 A federal court declined to block the acquisition on September 23, 2022. The
 Third Circuit affirmed on July 13, 2023.

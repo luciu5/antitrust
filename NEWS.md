@@ -1,3 +1,9 @@
+# antitrust 1.0.1.9015
+
+- Use observed deposit markdowns to calibrate the Philadelphia National Bank
+  example and compare its rate effects with the specified BLP example.
+- Store the canola study's assumed crush margin and inverse demand intercept.
+
 # antitrust 1.0.1.9012
 
 - Add InBev and Anheuser-Busch beer pricing and Arch Coal mine production

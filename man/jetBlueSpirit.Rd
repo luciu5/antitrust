@@ -8,9 +8,11 @@
 Four carrier-route rows. \code{route} identifies Boston to
 Orlando (BOS-MCO) or Las Vegas (BOS-LAS). \code{carrier} names the airline.
 \code{shares} and \code{guppi} are the plaintiffs' passenger fractions
-(2021 Q3 through 2022 Q2) and proportional GUPPIs. \code{fare} is the
-DOT average fare in dollars for \code{quarter}. \code{fareQuarterShare}
-is the corresponding quarterly passenger fraction.
+(2021 Q3 through 2022 Q2) and proportional GUPPIs from the separate
+pricing pressure table. \code{fare} is the DOT average fare in dollars
+for \code{quarter} (2022 Q2 for BOS-MCO and 2022 Q1 for BOS-LAS).
+These rows report both carriers' fares. \code{fareQuarterShare} is the
+corresponding DOT quarterly passenger fraction.
 }
 \source{
 United States and plaintiff states (2023), December 5 closing slides, pp. 11-12,
@@ -32,8 +34,9 @@ After the merger, the same firm would earn revenue from either ticket.
 The example uses the gross upward pricing pressure indices (GUPPIs) for
 Boston to Orlando to infer each airline's margin. It then applies those
 margins to Boston to Las Vegas and compares the predicted GUPPIs with
-the reported values. GUPPIs measure pricing incentives at baseline
-fares. Actual fare changes can differ.
+the reported values. A GUPPI multiplies diversion by the rival's dollar
+margin and divides by the carrier's own baseline fare. It measures gross
+pricing pressure before efficiencies or equilibrium repricing.
 
 The calculation assumes that all passengers who switch choose another
 carrier in proportion to passenger shares. The denominator includes

@@ -191,14 +191,20 @@
 #'
 #' @format A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{scenario} identifies the capacity plan. \code{quantities} are 90 percent
-#' of annual capacity in millions of tonnes.
-#' @source \insertCite{gray2024;textual}{antitrust}, Tables 7 and 8.
+#' of annual capacity in millions of tonnes. \code{prices} is the assumed
+#' baseline crush margin and \code{demandIntercept} is the assumed choke
+#' price, both in Canadian dollars per tonne and constant within a scenario.
+#' @source \insertCite{gray2024;textual}{antitrust}, Sections 3.3--3.4 and Tables 7--8.
+#' \url{https://apas.ca/pub/2024/Documents/2024/preliminary-assessment-bv-merger---usask---final-report-for-release.pdf}
 #' @references \insertAllCited{}
 #' @seealso \code{\link{cournot}}
 #' @examples
 #' sapply(split(canola, canola$scenario), function(d) {
-#'   result <- with(d, cournot(80, matrix(quantities, ncol = 1),
-#'     mktElast = -80 / 220, ownerPre = ownerPre, ownerPost = ownerPost))
+#'   price <- unique(d$prices)
+#'   intercept <- unique(d$demandIntercept)
+#'   marketElasticity <- -price / (intercept - price)
+#'   result <- with(d, cournot(price, matrix(quantities, ncol = 1),
+#'     mktElast = marketElasticity, ownerPre = ownerPre, ownerPost = ownerPost))
 #'   unname(calcPrices(result, preMerger = FALSE))
 #' })
 "canola"
@@ -212,10 +218,11 @@
 #'
 #' The example pools imports, rescales the rounded shipment shares to sum
 #' to one and treats them as probabilities of winning a contract. A
-#' reported zero may represent a small positive share. The model assumes a
-#' payment of 100 dollars and a markup of 10 dollars for United. The trial
-#' simulation also used state shares and confidential margins, so the
-#' public data cannot reproduce it.
+#' reported zero may represent a small positive share. The shipment shares
+#' come from the public trial exhibit. For illustration, the model assigns
+#' every supplier a payment of 100 dollars and gives United a conditional
+#' dollar markup of 10. The trial simulation also used state shares and
+#' confidential margins, which would be needed to reproduce its estimates.
 #'
 #' A federal court declined to block the acquisition on September 23, 2022. The
 #' Third Circuit affirmed on July 13, 2023.
@@ -293,6 +300,12 @@
 #' with the sum of the insurers' separate expected profits. The common
 #' scale factor cancels in the percentage change. The predicted gain is
 #' about 13 percent under flat Logit and 46 percent under nested Logit.
+#' The example plugs the paper's fitted \code{theta} into its formula.
+#' The package's \code{auction2nd.logit.nests()} constructor calibrates the
+#' parameters from moments and treats \code{parmsStart} as optimizer
+#' starting values. With only the Anthem and Cigna nest containing more than
+#' one bidder, it still requires two observed margins. The data contain one
+#' illustrative margin.
 #'
 #' A federal court blocked the merger on February 8, 2017. The D.C. Circuit
 #' affirmed on April 28, 2017.
@@ -399,8 +412,9 @@
 #' The example uses the gross upward pricing pressure indices (GUPPIs) for
 #' Boston to Orlando to infer each airline's margin. It then applies those
 #' margins to Boston to Las Vegas and compares the predicted GUPPIs with
-#' the reported values. GUPPIs measure pricing incentives at baseline
-#' fares. Actual fare changes can differ.
+#' the reported values. A GUPPI multiplies diversion by the rival's dollar
+#' margin and divides by the carrier's own baseline fare. It measures gross
+#' pricing pressure before efficiencies or equilibrium repricing.
 #'
 #' The calculation assumes that all passengers who switch choose another
 #' carrier in proportion to passenger shares. The denominator includes
@@ -415,9 +429,11 @@
 #' @format Four carrier-route rows. \code{route} identifies Boston to
 #' Orlando (BOS-MCO) or Las Vegas (BOS-LAS). \code{carrier} names the airline.
 #' \code{shares} and \code{guppi} are the plaintiffs' passenger fractions
-#' (2021 Q3 through 2022 Q2) and proportional GUPPIs. \code{fare} is the
-#' DOT average fare in dollars for \code{quarter}. \code{fareQuarterShare}
-#' is the corresponding quarterly passenger fraction.
+#' (2021 Q3 through 2022 Q2) and proportional GUPPIs from the separate
+#' pricing pressure table. \code{fare} is the DOT average fare in dollars
+#' for \code{quarter} (2022 Q2 for BOS-MCO and 2022 Q1 for BOS-LAS).
+#' These rows report both carriers' fares. \code{fareQuarterShare} is the
+#' corresponding DOT quarterly passenger fraction.
 #' @source United States and plaintiff states (2023), December 5 closing slides, pp. 11-12,
 #' \url{https://www.justice.gov/d9/2024-01/419663.pdf}.
 #' US DOT, Consumer Airfare Report, Table 1a, carriers B6 and NK,
@@ -462,7 +478,8 @@
 #' merger and a federal court granted the FTC a preliminary injunction. The FTC
 #' dismissed its administrative complaint on December 27, 2024.
 #' \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/kroger-companyalbertsons-companies-inc-matter}{FTC case},
-#' \href{https://www.atg.wa.gov/antitrust-cases}{Washington Attorney General}.
+#' \href{https://www.atg.wa.gov/antitrust-cases}{Washington Attorney General},
+#' \href{https://agportal-s3bucket.s3.us-west-2.amazonaws.com/uploadedfiles/Antitrust/0946_Findings_Fact_Conclusions_Law_compressed.pdf}{Washington court findings}.
 #'
 #' @format One row per \code{market}. \code{albertsons} and \code{kroger}
 #' are premerger sales fractions. \code{postHHI} and \code{deltaHHI}
@@ -500,10 +517,11 @@
 #' and omits the unreported fringe's contribution to the
 #' Herfindahl-Hirschman Index (HHI).
 #'
-#' The Logit model treats the unreported share as a single product. It sets
-#' each price to one, the outside share to 0.2 and the price coefficient to
-#' -4. In the investment scenario, Altria values a share of JLI's profits.
-#' JLI places no weight on Altria's profits.
+#' The reported equity stake is 35 percent. The illustrative Logit model
+#' treats the unreported share as a single product and assumes equal prices
+#' of one, an outside share of 0.2 and a price coefficient of -4. For the
+#' investment scenario it assumes Altria weights JLI's profits by 0.35 and
+#' JLI places zero weight on Altria's profits.
 #'
 #' The example reports compensating variation per potential buyer in
 #' normalized units. Reproducing the expert's annual dollar loss would also
@@ -515,8 +533,8 @@
 #'
 #' @format Six rows with \code{firm}, \code{shares} (unit fractions for
 #' cartridges, pods and disposables from October 2017 through September
-#' 2018), and \code{afterExit} (projected fractions after proportional
-#' reallocation, missing for Altria).
+#' 2018), and \code{afterExit} (the brief's projected fractions after
+#' proportional reallocation, missing for Altria).
 #' @source FTC (2021), Docket 9393, Complaint Counsel's May 19 Pre-Trial Brief, Figure 1,
 #' \url{https://www.ftc.gov/system/files/documents/cases/d09393_cc_pre-trial_briefpublic601467.pdf}.
 #' See also \insertCite{levy2021;textual}{antitrust}.

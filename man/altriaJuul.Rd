@@ -7,8 +7,8 @@
 \format{
 Six rows with \code{firm}, \code{shares} (unit fractions for
 cartridges, pods and disposables from October 2017 through September
-2018), and \code{afterExit} (projected fractions after proportional
-reallocation, missing for Altria).
+2018), and \code{afterExit} (the brief's projected fractions after
+proportional reallocation, missing for Altria).
 }
 \source{
 FTC (2021), Docket 9393, Complaint Counsel's May 19 Pre-Trial Brief, Figure 1,
@@ -30,10 +30,11 @@ reallocates Altria's sales in proportion to the remaining firms' shares
 and omits the unreported fringe's contribution to the
 Herfindahl-Hirschman Index (HHI).
 
-The Logit model treats the unreported share as a single product. It sets
-each price to one, the outside share to 0.2 and the price coefficient to
--4. In the investment scenario, Altria values a share of JLI's profits.
-JLI places no weight on Altria's profits.
+The reported equity stake is 35 percent. The illustrative Logit model
+treats the unreported share as a single product and assumes equal prices
+of one, an outside share of 0.2 and a price coefficient of -4. For the
+investment scenario it assumes Altria weights JLI's profits by 0.35 and
+JLI places zero weight on Altria's profits.
 
 The example reports compensating variation per potential buyer in
 normalized units. Reproducing the expert's annual dollar loss would also

@@ -7,10 +7,13 @@
 \format{
 A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 \code{scenario} identifies the capacity plan. \code{quantities} are 90 percent
-of annual capacity in millions of tonnes.
+of annual capacity in millions of tonnes. \code{prices} is the assumed
+baseline crush margin and \code{demandIntercept} is the assumed choke
+price, both in Canadian dollars per tonne and constant within a scenario.
 }
 \source{
-\insertCite{gray2024;textual}{antitrust}, Tables 7 and 8.
+\insertCite{gray2024;textual}{antitrust}, Sections 3.3--3.4 and Tables 7--8.
+\url{https://apas.ca/pub/2024/Documents/2024/preliminary-assessment-bv-merger---usask---final-report-for-release.pdf}
 }
 \usage{
 canola
@@ -37,8 +40,11 @@ on January 14, 2025.
 }
 \examples{
 sapply(split(canola, canola$scenario), function(d) {
-  result <- with(d, cournot(80, matrix(quantities, ncol = 1),
-    mktElast = -80 / 220, ownerPre = ownerPre, ownerPost = ownerPost))
+  price <- unique(d$prices)
+  intercept <- unique(d$demandIntercept)
+  marketElasticity <- -price / (intercept - price)
+  result <- with(d, cournot(price, matrix(quantities, ncol = 1),
+    mktElast = marketElasticity, ownerPre = ownerPre, ownerPost = ownerPost))
   unname(calcPrices(result, preMerger = FALSE))
 })
 }

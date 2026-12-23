@@ -42,7 +42,8 @@ On December 10, 2024, a Washington state court permanently blocked the
 merger and a federal court granted the FTC a preliminary injunction. The FTC
 dismissed its administrative complaint on December 27, 2024.
 \href{https://www.ftc.gov/legal-library/browse/cases-proceedings/kroger-companyalbertsons-companies-inc-matter}{FTC case},
-\href{https://www.atg.wa.gov/antitrust-cases}{Washington Attorney General}.
+\href{https://www.atg.wa.gov/antitrust-cases}{Washington Attorney General},
+\href{https://agportal-s3bucket.s3.us-west-2.amazonaws.com/uploadedfiles/Antitrust/0946_Findings_Fact_Conclusions_Law_compressed.pdf}{Washington court findings}.
 }
 \examples{
 d <- krogerAlbertsons

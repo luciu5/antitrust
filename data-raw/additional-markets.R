@@ -1,7 +1,8 @@
-# Run from the package root. DOJ closing slides 11-12 (passenger shares
-# 2021 Q3 to 2022 Q2, then GUPPIs). USDOT Table 1a, tfrh-tu9e:
-# filter year=2022, airport_1=BOS, airport_2=MCO (Q2) or LAS (Q1).
-# B6 is carrier_lg, NK is carrier_low. Retain the quarterly shares separately.
+# Run from the package root. DOJ closing slide 11 reports passenger shares
+# (2021 Q3 through 2022 Q2). Slide 12 reports GUPPIs.
+# USDOT Table 1a (tfrh-tu9e): for the fares and quarterly shares use records
+# 202221072113204BOSMCO and 202211072112889BOSLAS. In these records
+# B6 is carrier_lg and NK is carrier_low.
 jetBlueSpirit <- data.frame(
   route = rep(c("BOS-MCO", "BOS-LAS"), each = 2),
   carrier = rep(c("JetBlue", "Spirit"), 2),

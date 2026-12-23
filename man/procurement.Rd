@@ -17,7 +17,8 @@ A data frame with 4 rows and 6 columns.
 }
 \source{
 \insertCite{miller2014;textual}{antitrust}, backup materials as transcribed in the antitrust second-score
-Logit example (revision e6ca9d5). The comparison is from \insertCite{panhans2022;textual}{antitrust},
+Logit example. See \code{data-raw/markets.R} for transcription provenance.
+The comparison is from \insertCite{panhans2022;textual}{antitrust},
 Section 5, Table 1. For the published study see \insertCite{panhans2023;textual}{antitrust}.
 }
 \usage{
