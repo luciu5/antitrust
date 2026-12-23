@@ -734,6 +734,7 @@ setMethod(
     ## transform revenue shares to quantity shares
     if (!revenue) {
       shares <- (shares / prices) / sum((1 - sum(shares, na.rm = TRUE)) / priceOutside, shares / prices, na.rm = TRUE)
+      shares[!subset] <- 0
     }
 
     names(shares) <- object@labels
@@ -775,7 +776,7 @@ setMethod(
     sigma <- object@slopes$sigma
     meanval <- object@slopes$meanval
 
-    outVal <- ifelse(sum(object@shares) < 1, object@priceOutside^(1 - gamma), 0)
+    outVal <- if (is.na(object@normIndex)) object@priceOutside^(1 - gamma) else 0
 
     sharesIn <- meanval * prices^(1 - sigma[nests])
     sharesIn[!subset] <- 0
@@ -792,6 +793,7 @@ setMethod(
     ## transform revenue shares to quantity shares
     if (!revenue) {
       shares <- (shares / prices) / sum((1 - sum(shares, na.rm = TRUE)) / object@priceOutside, shares / prices, na.rm = TRUE)
+      shares[!subset] <- 0
     }
 
     names(shares) <- object@labels

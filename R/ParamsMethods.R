@@ -1748,7 +1748,7 @@ setMethod(
     }
 
 
-    if (!constraint) {
+    if (!constraint && length(parmsStart) == length(isSingletonNest) + 2L) {
       parmsStart <- parmsStart[c(TRUE, TRUE, !isSingletonNest)] # always retain first two elements; these are
       # the initial value for price coefficient, outside share
     }

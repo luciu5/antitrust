@@ -108,3 +108,62 @@ test_that("CES auction spending shares and quantity-based Logit diagnostics reta
                        margins = 1 / (2 * p * (1 - q)), ownerPre = LETTERS[1:3])
     expect_lt(max(abs(calcDiagnostics(logit)[, "Shares"])), 1e-5)
 })
+
+test_that("CES entry preserves the outside choice and exited products have zero share", {
+    p <- c(2, 3, 3)
+    common <- list(gamma = 2, meanval = c(1, .9, .8), shareInside = 1)
+    flat <- specify("ces", "bertrand", p, common, LETTERS[1:3])
+    nested <- specify("ces_nests", "bertrand", p, c(common, list(sigma = c(B = 4, A = 3))),
+                      LETTERS[1:3], nests = c("B", "B", "A"))
+    entry <- counterfactual(entry = entrant("new", 2, 1, 2, nest = "A"))
+    joined <- simulate(nested, entry)
+    expect_equal(calcShares(joined, TRUE, revenue = TRUE),
+                 c(calcShares(nested, revenue = TRUE), 0))
+    # Explicit outside normalization is separate from the numeraire budget
+    # share. The outside nest has mass p0^(1 - gamma), here equal to one.
+    open <- specify("ces_nests", "bertrand", p,
+                    list(gamma = 2, meanval = c(1, .9, .8), shareInside = .6,
+                         normIndex = NA_integer_, sigma = c(B = 4, A = 3)),
+                    LETTERS[1:3], nests = c("B", "B", "A"))
+    w <- c(1, .9, .8) * p ^ c(-3, -3, -2)
+    mass <- c(sum(w[1:2])^(1/3), w[3]^(1/2))
+    spent <- c(w[1:2] / sum(w[1:2]) * mass[1], mass[2]) / (1 + sum(mass))
+    expect_equal(calcShares(open, revenue = TRUE), spent)
+    expect_equal(calcShares(simulate(open, entry), TRUE, revenue = TRUE), c(spent, 0))
+    for (fit in list(flat, nested)) {
+        exited <- simulate(fit, counterfactual(exit = 3L))
+        expect_equal(calcShares(exited, FALSE)[3], 0)
+        expect_equal(sum(calcShares(exited, FALSE)), 1)
+    }
+
+    logit <- pilot_nested(c(B = .8, A = .7))
+    joined <- simulate(logit, entry)
+    expect_equal(unname(joined@parmsStart), c(-1, .8, .7))
+})
+
+test_that("separate nest scales recover substitution with a singleton between two free nests", {
+    p <- c(2, 2.1, 2.4, 1.9, 2.25)
+    nests <- c("b", "b", "a", "c", "c")
+    for (family in c("ces", "logit", "alm")) {
+        ces <- family == "ces"
+        sigma <- if (ces) c(b = 3, a = 4, c = 5) else c(b = .5, a = 1, c = .7)
+        # Generate margins independently from each product's own quantity derivative.
+        shares <- function(price) {
+            w <- if (ces) c(1.8, 1.2, .8, 1.6, 1.4) * price^(1 - sigma[nests]) else
+                exp((c(3.2, 3.4, 2.5, 2.4, 2.9) - 1.5 * price) / sigma[nests])
+            W <- tapply(w, nests, sum)
+            scale <- sigma[names(W)]
+            mass <- W^(if (ces) -1 / (1 - scale) else scale)
+            as.numeric(w / W[nests] * mass[nests] / (1 + sum(mass)))
+        }
+        quantity <- function(price) if (ces) shares(price) / price else shares(price)
+        s <- shares(p)
+        margins <- -quantity(p) / (p * diag(numDeriv::jacobian(quantity, p)))
+        constructor <- switch(family, ces = ces.nests, logit = logit.nests, alm = logit.nests.alm)
+        set.seed(982)
+        fit <- suppressWarnings(constructor(prices = p, shares = if (family == "alm") s/sum(s) else s,
+            margins = margins, ownerPre = LETTERS[1:5], ownerPost = LETTERS[1:5],
+            nests = nests, constraint = FALSE))
+        expect_equal(fit@slopes$sigma[c("b","c")], sigma[c("b","c")], tolerance = 1e-3)
+    }
+})

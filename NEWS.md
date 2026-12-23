@@ -2,6 +2,8 @@
 
 - Match supplied nested Logit and CES scales by label and retain the
   full nest vector when a singleton contributes no free parameter.
+- Preserve the CES outside-good specification across entry and report zero
+  quantity shares for inactive products.
 - Normalize nested Logit market elasticity by active inside sales.
 - Compare CES expenditure shares in calibration diagnostics. Report
   missing discrepancies when a specification lacks observed shares.

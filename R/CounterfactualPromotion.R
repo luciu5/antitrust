@@ -211,9 +211,11 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
             sigma <- c(sigma, stats::setNames(singleton_sigma, nest))
         }
         model@slopes$sigma <- sigma
-        if (methods::is(model, "CESNests") && !model@constraint) {
+        if (!model@constraint) {
             free <- tabulate(model@nests, nbins = length(sigma)) > 1L
-            model@parmsStart <- c(model@slopes$gamma, sigma[free])
+            # ALM starts also carry the outside share before the nest scales.
+            prefix <- if (methods::is(model, "LogitNestsALM")) 1:2 else 1L
+            model@parmsStart <- c(model@parmsStart[prefix], sigma[free])
         }
     }
 
