@@ -223,8 +223,7 @@ calcPrices(result, preMerger = FALSE, exAnte = FALSE)
 calcPrices(result, preMerger = FALSE, exAnte = TRUE)
 }
 \references{
-Miller, Nathan (2014). \dQuote{Modeling the effects of mergers in procurement}
-\emph{International Journal of Industrial Organization} , \bold{37}, pp. 201-208.
+\insertRef{miller2014}{antitrust}
 }
 \seealso{
 \code{\link{procurement}}, \code{\link{logit}}, \code{\link{ces}},

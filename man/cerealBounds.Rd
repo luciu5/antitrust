@@ -10,9 +10,7 @@ A one-row data frame with strict lower bounds for the postmerger index
 }
 \source{
 FTC (2019), Post Holdings and TreeHouse Foods, Docket 9388,
-Administrative Complaint, paragraphs 26--28. Sweeting, Balan, Kreisle,
-Panhans and Raval (2020), Economics at the FTC: Fertilizer, Consumer
-Complaints, and Private Label Cereal, \doi{10.1007/s11151-020-09792-w}.
+Administrative Complaint, paragraphs 26--28. See also \insertCite{sweeting2020;textual}{antitrust}.
 }
 \usage{
 cerealBounds
@@ -42,6 +40,9 @@ screen <- function(s) {
 }
 screen(c(.45, .30, .15, .10))
 screen(c(.32, .28, .23, .17))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{HHI}}

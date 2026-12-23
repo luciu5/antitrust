@@ -27,8 +27,7 @@
 #'   market and a matrix of margins with plants in rows and markets in columns.
 #' @include MarginsMethods.R
 #' @keywords methods
-#' @references 
-#' Nocke, V. and Schutz, N. (2018), Multiproduct-Firm Oligopoly: An Aggregative Games Approach. Econometrica, 86: 523-557.\doi{10.3982/ECTA14720}/
+#' @references \insertRef{Nocke2018}{antitrust}
 NULL
 
 setGeneric (

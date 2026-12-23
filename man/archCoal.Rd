@@ -12,11 +12,9 @@ tons. \code{capacity} is annual loadout capacity in millions of tons.
 The \code{elasticities} attribute gives the two delivered demand estimates.
 }
 \source{
-Patrick DeGraba, Coordinated Effects and Standards of Proof,
-The Arch Coal Merger (2004), in The Antitrust Revolution, 5th edition,
+\insertCite{degraba2009;textual}{antitrust},
 \href{https://spinup-000d1a-wp-offload-media.s3.amazonaws.com/faculty/wp-content/uploads/sites/8/2021/12/theantitrustrevolution-5th-ed_compress.pdf#page=116}{Table 3-1}.
-Gerking, Morgan, Kunce and Kerkvliet (2000), Mineral Tax Incentives,
-Mineral Production and the Wyoming Economy,
+\insertCite{gerking2000;textual}{antitrust},
 \href{https://wyofile.com/wp-content/uploads/2011/04/Gerking.StateReport.pdf#page=231}{section 7.3.b, pages 201-203}.
 \href{https://appliedantitrust.com/14_merger_litigation/cases_ftc/arch_coal/ddc/arch_coal_ddc_pi_order8_16_2004.pdf#page=22}{Court opinion on the two transfers}.
 }
@@ -36,7 +34,7 @@ Each firm chooses production at all its mines together. The model uses
 linear inverse demand and marginal costs proportional to mine output.
 It abstracts from differences in heat content, transport and contracts.
 
-Gerking and coauthors estimate utility demand for delivered Powder River
+\insertCite{gerking2000;textual}{antitrust} estimate utility demand for delivered Powder River
 Basin coal using 1983-98 data. They report an elasticity of -0.33 for
 purchases by existing customers and -2.23 when including the decision
 whether to buy from the basin. Use the latter as a sensitivity check.
@@ -57,6 +55,9 @@ vapply(attr(archCoal, "elasticities"), function(e) {
     mktElast = e))
   100 * unname(calcPriceDelta(result))
 }, numeric(1))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{cournot}}, \code{\link{canola}}

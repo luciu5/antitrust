@@ -16,8 +16,7 @@ A data frame with 39 rows and 6 columns.
 }
 }
 \source{
-Taragin, Conduct Learning, Limited Evidence, and the Effects of
-Mergers and Tariffs, working paper, Philadelphia banking application.
+\insertCite{conduct;textual}{antitrust}, Philadelphia banking application.
 Philadelphia in 1960, event 1 in mergerBayes revision ca3820039e.
 For a public application see the
 \href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
@@ -62,6 +61,9 @@ deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
 parties <- pnb$ownerPre \%in\% c(attr(pnb, "acquirer"), attr(pnb, "target"))
 # Rates are in percentage points. Multiply a level change by 100 to get basis points.
 100 * calcPriceDelta(deal, levels = TRUE)[parties]
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}

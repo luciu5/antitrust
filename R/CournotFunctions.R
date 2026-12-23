@@ -107,10 +107,7 @@
 #' @seealso \code{\link{logit.cournot}}, \code{\link{ces.cournot}},
 #'   \code{\link{calcQuantities}}, \code{\link{calcMC}},
 #'   \code{\link{cmcr.cournot}}, \code{\link{calibrate}}, \code{\link{simulate}}
-#' @references Froeb, L. and Werden, G. (1998). A robust test for
-#'   consumer welfare enhancing mergers among sellers of a homogeneous
-#'   product. \emph{Economics Letters}, 58, 367--369.
-#'
+#' @references \insertRef{Froeb1998}{antitrust}
 #' @examples
 #' # Three plants supply one product at a common price.
 #' price <- 7.19175044

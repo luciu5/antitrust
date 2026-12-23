@@ -95,6 +95,6 @@ second-score wrappers reuse the corresponding model-specific first-order
 conditions after obtaining an AG-compatible starting point.
 }
 \references{
-Nocke, V. and Schutz, N. (2018), Multiproduct-Firm Oligopoly: An Aggregative Games Approach. Econometrica, 86: 523-557.\doi{10.3982/ECTA14720}/
+\insertRef{Nocke2018}{antitrust}
 }
 \keyword{methods}

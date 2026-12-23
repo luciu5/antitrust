@@ -11,10 +11,9 @@ cartridges, pods and disposables from October 2017 through September
 reallocation, missing for Altria).
 }
 \source{
-FTC Docket 9393, Complaint Counsel's Pre-Trial Brief, Figure 1,
+FTC (2021), Docket 9393, Complaint Counsel's May 19 Pre-Trial Brief, Figure 1,
 \url{https://www.ftc.gov/system/files/documents/cases/d09393_cc_pre-trial_briefpublic601467.pdf}.
-See also Levy et al. (2021), An Analysis of the Altria-Juul Labs Deal,
-\doi{10.1093/joclec/nhaa033}.
+See also \insertCite{levy2021;textual}{antitrust}.
 }
 \usage{
 altriaJuul
@@ -61,6 +60,9 @@ stake[match("Altria", firms), match("JLI", firms)] <- 0.35
 minority <- simulate(fit, counterfactual(ownership = stake))
 withdrawal <- simulate(fit, counterfactual(exit = "Altria"))
 c(stakeOnly = CV(minority), exitOnly = CV(withdrawal))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{counterfactual}}, \code{\link{CV}}

@@ -148,14 +148,9 @@
 #'   \code{\link{CV}}, \code{\link{calcPriceDelta}}, \code{\link{calibrate}},
 #'   \code{\link{supportedModels}}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
-#' @references Epstein, Roy and  Rubinfeld, Daniel (2004).
-#' \dQuote{Merger Simulation with Brand-Level Margin Data: Extending PCAIDS
-#' with Nests.}
-#' \emph{The B.E. Journal of Economic Analysis and Policy}, \bold{advances.4}(1), pp. 2.
+#' @references \insertRef{Epstein2004}{antitrust}
 #'
-#' Epstein, Roy and Rubinfeld, Daniel (2004).
-#' \dQuote{Effects of Mergers Involving Differentiated Products.}
-#'
+#' \insertRef{Epstein2004b}{antitrust}
 #' @examples
 #' ## Repeatable starts for the three distinct AIDS calibration routes.
 #' price_start <- rep(0, 3)

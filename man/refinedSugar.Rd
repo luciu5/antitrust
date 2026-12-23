@@ -10,8 +10,7 @@ A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} 
 }
 \source{
 Dov Rothman (2022), United States v. United States Sugar Corporation,
-trial exhibit, Tables 10 and 14. For the auction model see Miller (2014),
-Modeling the effects of mergers in procurement.
+trial exhibit, Tables 10 and 14. For the auction model see \insertCite{miller2014;textual}{antitrust}.
 \url{https://www.justice.gov/atr/media/1259126/dl}
 }
 \usage{
@@ -51,6 +50,9 @@ payment_changes <- function(shipments) {
 data.frame(supplier = c("United", "Imperial"),
            narrow = payment_changes(refinedSugar$narrow),
            broad = payment_changes(refinedSugar$broad), row.names = NULL)
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{procurement}}

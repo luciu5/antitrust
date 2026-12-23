@@ -11,16 +11,13 @@ A six-row data frame. \code{product} identifies each option. \code{ownerPre} and
 margins, missing where unavailable.
 }
 \source{
-Werden and Froeb (1994), The Effects of Mergers in Differentiated Products
-Industries: Logit Demand and Merger Policy. Inputs from Froeb, Pittman,
-Taragin, Tschantz and Werden, Economics at the Antitrust Division:
-2017--2018, Figure 2.
+The study is \insertCite{Werden1994;textual}{antitrust}. Market inputs come from Figure 2 of \insertCite{froeb2018;textual}{antitrust}.
 }
 \usage{
 longDistance
 }
 \description{
-Werden and Froeb studied a hypothetical merger of AT&T and MCI, then the
+\insertCite{Werden1994;textual}{antitrust} studied a hypothetical merger of AT&T and MCI, then the
 two largest US long-distance carriers. If MCI raised its rates, some
 customers might switch to AT&T, Sprint or a smaller carrier. Under
 common ownership, the merged firm would keep the customers who switched
@@ -43,6 +40,9 @@ fit <- with(d, antitrust::calibrate("logit", "bertrand", variant = "alm",
   margins = ifelse(product == "ATT", margins, NA_real_), mktElast = -0.7))
 cbind(reference = d$margins, fitted = calcMargins(fit))
 100 * calcPriceDelta(simulate(fit, counterfactual(ownership = d$ownerPost)))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{calibrate}}

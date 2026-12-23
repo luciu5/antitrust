@@ -17,8 +17,7 @@ A data frame with 6 rows and 7 columns.
 }
 }
 \source{
-Epstein and Rubinfeld (2004), Technical Report: Effects of Mergers
-Involving Differentiated Products, pp. 80--81 (prices, shares and
+\insertCite{Epstein2004b;textual}{antitrust}, pp. 80--81 (prices, shares and
 model-derived margins), as transcribed in the
 \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
 }
@@ -52,6 +51,9 @@ fit <- with(beer, antitrust::calibrate("logit", "bertrand", prices = prices,
 cbind(supplied = beer$margins, fitted = calcMargins(fit))
 result <- simulate(fit, counterfactual(ownership = beer$ownerPost))
 100 * calcPriceDelta(result)
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{calibrate}}, \code{\link{diversion}}, \code{\link{ces}}

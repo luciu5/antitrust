@@ -147,13 +147,11 @@ merged <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
 HypoMonTest(merged, prodIndex = 1:2, ssnip = .05, hmg = "2023")
 }
 \references{
-U.S. Department of Justice and Federal Trade Commission,
-  \emph{Horizontal Merger Guidelines}, 2010, section 4.1.1.
-  \url{https://www.justice.gov/atr/horizontal-merger-guidelines-08192010}
+\insertRef{HMG2010}{antitrust}
 
-  U.S. Department of Justice and Federal Trade Commission,
-  \emph{Merger Guidelines}, 2023, section 4.3.A.
-  \url{https://www.justice.gov/atr/merger-guidelines/tools/market-definition}
+\insertRef{MG2023}{antitrust}
+
+See section 4.1.1 (2010) and section 4.3.A (2023).
 }
 \seealso{
 \code{\link{diversion}}, \code{\link{calcPriceDelta}},

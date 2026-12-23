@@ -26,9 +26,10 @@
 #' \code{effect} is the estimated log price effect relative to private label
 #' (missing for that control). The \code{elasticities} attribute gives the
 #' OLS AIDS matrix with quantity brands in rows and price brands in columns.
-#' @source Weinberg and Hosken (2008), Using Mergers to Test a Model of Oligopoly,
-#' October 15 draft, Tables 1 and 2, Appendix A, Table 1.
+#' @source \insertCite{weinberg2008;textual}{antitrust}, Tables 1 and 2 and Appendix A, Table 1, supplied the inputs.
+#' For the published study see \insertCite{weinberg2013;textual}{antitrust}.
 #' \url{https://www.ftc.gov/sites/default/files/documents/public_events/first-annual-microeconomics-conference/mweinberg.pdf}
+#' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}, \code{\link{pcaids}}
 #' @examples
 #' d <- motorOil
@@ -70,9 +71,10 @@
 #' \code{effect} is the estimated log price effect relative to private label
 #' (missing for that control). The \code{elasticities} attribute gives the
 #' OLS AIDS matrix with quantity brands in rows and price brands in columns.
-#' @source Weinberg and Hosken (2008), Using Mergers to Test a Model of Oligopoly,
-#' October 15 draft, Tables 1 and 2, Appendix A, Table 7.
+#' @source \insertCite{weinberg2008;textual}{antitrust}, Tables 1 and 2 and Appendix A, Table 7, supplied the inputs.
+#' For the published study see \insertCite{weinberg2013;textual}{antitrust}.
 #' \url{https://www.ftc.gov/sites/default/files/documents/public_events/first-annual-microeconomics-conference/mweinberg.pdf}
+#' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}, \code{\link{pcaids}}
 #' @examples
 #' d <- pancakeSyrup
@@ -113,9 +115,9 @@
 #' \code{connections} are reported market fractions at year-end 2016.
 #' \code{shares} normalize these fractions over the four carriers.
 #' \code{margins} are EBITDA per subscriber divided by price, an accounting proxy.
-#' @source Caradonna, Miller and Sheu (2021), Mergers, Entry, and Consumer Welfare,
-#' July 30 draft, Section 4 and Appendix D.2, using FCC data.
-#' \url{https://www.ftc.gov/system/files/documents/public_events/1588356/millercaradonnasheu_updated.pdf}
+#' @source \insertCite{caradonna2021;textual}{antitrust}, Section 4 and Appendix D.2, supplied the FCC-based inputs.
+#' The published article is \insertCite{caradonna2025;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}, \code{\link{entrant}}
 #' @examples
 #' d <- mobileWireless
@@ -136,7 +138,7 @@
 
 #' AT&T and MCI long-distance services
 #'
-#' Werden and Froeb studied a hypothetical merger of AT&T and MCI, then the
+#' \insertCite{Werden1994;textual}{antitrust} studied a hypothetical merger of AT&T and MCI, then the
 #' two largest US long-distance carriers. If MCI raised its rates, some
 #' customers might switch to AT&T, Sprint or a smaller carrier. Under
 #' common ownership, the merged firm would keep the customers who switched
@@ -155,10 +157,8 @@
 #' \code{prices} are dollars per unit, \code{quantities} are billions of units,
 #' \code{shares} are normalized quantities and \code{margins} are proportional
 #' margins, missing where unavailable.
-#' @source Werden and Froeb (1994), The Effects of Mergers in Differentiated Products
-#' Industries: Logit Demand and Merger Policy. Inputs from Froeb, Pittman,
-#' Taragin, Tschantz and Werden, Economics at the Antitrust Division:
-#' 2017--2018, Figure 2.
+#' @source The study is \insertCite{Werden1994;textual}{antitrust}. Market inputs come from Figure 2 of \insertCite{froeb2018;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}
 #' @examples
 #' d <- longDistance
@@ -192,9 +192,8 @@
 #' @format A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{scenario} identifies the capacity plan. \code{quantities} are 90 percent
 #' of annual capacity in millions of tonnes.
-#' @source Gray, Nolan and Slade (2024), The Economic Impact of the Proposed
-#' Bunge-Viterra (BV) Merger on the Grain Sector in Western Canada:
-#' A Preliminary Assessment, Tables 7 and 8.
+#' @source \insertCite{gray2024;textual}{antitrust}, Tables 7 and 8.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{cournot}}
 #' @examples
 #' sapply(split(canola, canola$scenario), function(d) {
@@ -226,9 +225,9 @@
 #' @format A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} and \code{ownerPost} identify its owners.
 #' \code{narrow} and \code{broad} give the reported 2021 shares by hundredweight.
 #' @source Dov Rothman (2022), United States v. United States Sugar Corporation,
-#' trial exhibit, Tables 10 and 14. For the auction model see Miller (2014),
-#' Modeling the effects of mergers in procurement.
+#' trial exhibit, Tables 10 and 14. For the auction model see \insertCite{miller2014;textual}{antitrust}.
 #' \url{https://www.justice.gov/atr/media/1259126/dl}
+#' @references \insertAllCited{}
 #' @seealso \code{\link{procurement}}
 #' @examples
 #' payment_changes <- function(shipments) {
@@ -268,9 +267,8 @@
 #' @format A one-row data frame with strict lower bounds for the postmerger index
 #' (\code{postHHI}) and the increase (\code{deltaHHI}), both in HHI points.
 #' @source FTC (2019), Post Holdings and TreeHouse Foods, Docket 9388,
-#' Administrative Complaint, paragraphs 26--28. Sweeting, Balan, Kreisle,
-#' Panhans and Raval (2020), Economics at the FTC: Fertilizer, Consumer
-#' Complaints, and Private Label Cereal, \doi{10.1007/s11151-020-09792-w}.
+#' Administrative Complaint, paragraphs 26--28. See also \insertCite{sweeting2020;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{HHI}}
 #' @examples
 #' screen <- function(s) {
@@ -306,10 +304,8 @@
 #' The attributes \code{theta} and \code{winAfterLoss} give the fitted dissimilarity
 #' and reported conditional win frequencies. The latter are interpreted as
 #' diversions under the paper's runner-up assumption.
-#' @source Froeb, Mares, Tschantz and Taragin (2018), The simple algebra of surplus
-#' in private values open auctions: A nested logit merger model,
-#' Economics Bulletin 38(4), Section 3.3 and footnote 5.
-#' \url{https://www.accessecon.com/Pubs/EB/2018/Volume38/EB-18-V38-I4-P209.pdf}
+#' @source \insertCite{auction2018;textual}{antitrust}, Section 3.3 and footnote 5.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{auction2nd.logit.nests}}, \code{\link{procurement}}
 #' @examples
 #' s <- anthemCigna$shares[1:2] / sum(anthemCigna$shares)
@@ -345,12 +341,11 @@
 #' residual. \code{proportional} and \code{switching} give predicted fractional
 #' price changes under share-based and IRS switching diversion, respectively.
 #' Unreported changes are missing.
-#' @source Majure and Scott Morton (2012), The Year in Review: Economics at
-#' the Antitrust Division: 2011, Review of Industrial Organization 41,
-#' 321--331. Shares and simulation results from United States v.
+#' @source \insertCite{majure2012;textual}{antitrust}. Shares and simulation results from United States v.
 #' H&R Block, Inc., 833 F. Supp. 2d 36 (D.D.C. 2011),
 #' Memorandum Opinion, background and Warren-Boulton simulation results,
 #' pp. 51 and 76--78. \url{https://www.justice.gov/atr/case-document/file/498141/dl}
+#' @references \insertAllCited{}
 #' @seealso \code{\link{HHI}}
 #' @examples
 #' with(taxSoftware, HHI(shares, ownerPost) - HHI(shares, ownerPre))
@@ -385,10 +380,9 @@
 #' The \code{priceEffects} attribute contains fractional price effects for all
 #' patients relative to Chicago PMSA hospitals under six case-mix adjustments.
 #' LOS denotes an additional adjustment for length of stay.
-#' @source FTC (2005), Evanston Northwestern Healthcare, Docket 9315, Initial
-#' Decision, finding 325. Haas-Wilson and Garmon (2009), Two Hospital Mergers
-#' on Chicago's North Shore: A Retrospective Study, FTC Working Paper 294,
-#' Table 4, first row.
+#' @source FTC (2005), Evanston Northwestern Healthcare, Docket 9315, Initial Decision, finding 325.
+#' The estimates come from \insertCite{haas2009;textual}{antitrust}, Table 4, first row. For the published study see \insertCite{haas2011;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{HHI}}
 #' @examples
 #' with(evanston, HHI(shares, ownerPost) - HHI(shares, ownerPre))
@@ -424,12 +418,12 @@
 #' (2021 Q3 through 2022 Q2) and proportional GUPPIs. \code{fare} is the
 #' DOT average fare in dollars for \code{quarter}. \code{fareQuarterShare}
 #' is the corresponding quarterly passenger fraction.
-#' @source US and plaintiff states, JetBlue closing slides, pp. 11-12,
+#' @source United States and plaintiff states (2023), December 5 closing slides, pp. 11-12,
 #' \url{https://www.justice.gov/d9/2024-01/419663.pdf}.
 #' US DOT, Consumer Airfare Report, Table 1a, carriers B6 and NK,
 #' \url{https://data.transportation.gov/d/tfrh-tu9e}.
-#' For airline merger simulation methods see Peters (2006), Evaluating
-#' the Performance of Merger Simulation, \doi{10.1086/505369}.
+#' For airline merger simulation methods see \insertCite{peters2006;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{upp}}
 #' @examples
 #' # For each carrier, pressure equals diversion times the rival's
@@ -479,8 +473,8 @@
 #' are proportional predicted price increases without divestitures.
 #' @source Nitin Dua (2024), Washington v. Kroger, direct testimony slides
 #' 33, 36 and 47, \url{https://appliedantitrust.com/14_merger_litigation/cases_state/kroger_alberstons2024wash_merits/01_king_county/kroger_albertsons_king_cty_demonstratives_dua_direct2024_09_23.pdf}.
-#' Fox et al. (2025), Lessons learned from the Kroger-Albertsons merger
-#' case, \doi{10.1016/j.jretai.2025.02.005}.
+#' See also \insertCite{fox2025;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{HHI}}
 #' @examples
 #' d <- krogerAlbertsons
@@ -523,10 +517,10 @@
 #' cartridges, pods and disposables from October 2017 through September
 #' 2018), and \code{afterExit} (projected fractions after proportional
 #' reallocation, missing for Altria).
-#' @source FTC Docket 9393, Complaint Counsel's Pre-Trial Brief, Figure 1,
+#' @source FTC (2021), Docket 9393, Complaint Counsel's May 19 Pre-Trial Brief, Figure 1,
 #' \url{https://www.ftc.gov/system/files/documents/cases/d09393_cc_pre-trial_briefpublic601467.pdf}.
-#' See also Levy et al. (2021), An Analysis of the Altria-Juul Labs Deal,
-#' \doi{10.1093/joclec/nhaa033}.
+#' See also \insertCite{levy2021;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{counterfactual}}, \code{\link{CV}}
 #' @examples
 #' d <- altriaJuul

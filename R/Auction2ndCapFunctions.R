@@ -126,10 +126,7 @@
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}, with code
 #' contributed by Michael Sandfort and Nathan Miller
 #'
-#' @references Keith Waehrer and  Perry, Martin (2003).
-#' \dQuote{The Effects of Mergers in Open Auction Markets},
-#' \emph{Rand Journal of Economics}, \bold{34(2)}, pp. 287-304.
-#'
+#' @references \insertRef{WaehrP2003}{antitrust}
 #' @examples
 #' # A acquires B. The reserve and the bounds of the uniform costs are unknown.
 #' result <- auction2nd.cap(

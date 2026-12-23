@@ -13,10 +13,7 @@ and reported conditional win frequencies. The latter are interpreted as
 diversions under the paper's runner-up assumption.
 }
 \source{
-Froeb, Mares, Tschantz and Taragin (2018), The simple algebra of surplus
-in private values open auctions: A nested logit merger model,
-Economics Bulletin 38(4), Section 3.3 and footnote 5.
-\url{https://www.accessecon.com/Pubs/EB/2018/Volume38/EB-18-V38-I4-P209.pdf}
+\insertCite{auction2018;textual}{antitrust}, Section 3.3 and footnote 5.
 }
 \usage{
 anthemCigna
@@ -50,6 +47,9 @@ profitGain <- function(theta) {
   100 * (after / sum(before) - 1)
 }
 c(flat = profitGain(1), nested = profitGain(attr(anthemCigna, "theta")))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{auction2nd.logit.nests}}, \code{\link{procurement}}

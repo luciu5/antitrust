@@ -29,10 +29,10 @@
 #'   \item{\code{margins}}{Proportional margin, (price minus marginal cost) divided by price.}
 #'   \item{\code{ownerPost}}{Firm after Bud acquires Old Style.}
 #' }
-#' @source Epstein and Rubinfeld (2004), Technical Report: Effects of Mergers
-#' Involving Differentiated Products, pp. 80--81 (prices, shares and
+#' @source \insertCite{Epstein2004b;textual}{antitrust}, pp. 80--81 (prices, shares and
 #' model-derived margins), as transcribed in the
 #' \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
+#' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}, \code{\link{diversion}}, \code{\link{ces}}
 #' @examples
 #' fit <- with(beer, antitrust::calibrate("logit", "bertrand", prices = prices,
@@ -80,12 +80,10 @@
 #'   \item{\code{costs}}{Marginal cost in dollars, \code{NA} where unknown.}
 #'   \item{\code{shares}}{Fraction of contracts won.}
 #' }
-#' @source Nathan H. Miller (2014), Modeling the effects of mergers in procurement,
-#' \emph{International Journal of Industrial Organization}, 37, 201--208.
-#' Backup materials as used in the \pkg{antitrust} second-score Logit
-#' example (revision e6ca9d5).
-#' Panhans and Taragin (2022), Consequences of Model Choice in Predicting
-#' Horizontal Merger Effects, FTC Working Paper 348, Section 5, Table 1.
+#' @source \insertCite{miller2014;textual}{antitrust}, backup materials as transcribed in the antitrust second-score
+#' Logit example (revision e6ca9d5). The comparison is from \insertCite{panhans2022;textual}{antitrust},
+#' Section 5, Table 1. For the published study see \insertCite{panhans2023;textual}{antitrust}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{auction2nd.logit}}, \code{\link{bargaining.logit}}
 #' @examples
 #' # Check the negative-cost warning against the implied costs.
@@ -138,12 +136,12 @@
 #'   \item{\code{quantities}}{Total deposits in millions of dollars.}
 #'   \item{\code{margins}}{Operating input markdown divided by the deposit rate. This ratio can exceed one.}
 #' }
-#' @source Taragin, Conduct Learning, Limited Evidence, and the Effects of
-#' Mergers and Tariffs, working paper, Philadelphia banking application.
+#' @source \insertCite{conduct;textual}{antitrust}, Philadelphia banking application.
 #' Philadelphia in 1960, event 1 in mergerBayes revision ca3820039e.
 #' For a public application see the
 #' \href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
 #' See \code{data-raw/pnb.R} in the source repository for the extraction.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}
 #' @examples
 #' s0 <- .46362

@@ -76,9 +76,7 @@ HHI(shares,owner,control)
 
 }
 \references{
-Salop, Steven and O'Brien, Daniel (2000)
-\dQuote{Competitive Effects of Partial Ownership: Financial Interest and Corporate Control}
-67 Antitrust L.J. 559, pp. 559-614.
+\insertRef{obrien2000}{antitrust}
 }
 \seealso{
 \code{\link{HHI-Methods}} for computing HHI following merger simulation.

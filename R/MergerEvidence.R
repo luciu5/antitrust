@@ -1,8 +1,9 @@
 #' InBev and Anheuser-Busch in Buffalo-Rochester
 #'
 #' How would beer prices change if InBev retained Labatt USA when it bought
-#' Anheuser-Busch? The example fits a simple Logit model to the brands
-#' reported in Romeo's Bertrand simulation and compares price changes.
+#' Anheuser-Busch? \insertCite{romeo2012;textual}{antitrust} simulated this merger with mixed Logit
+#' demand. The example fits a simple Logit model to the reported brands
+#' and compares the predicted price changes.
 #' The US settlement required divestiture of Labatt USA.
 #'
 #' @details
@@ -29,14 +30,12 @@
 #' \code{ownerPre} and \code{ownerPost} identify its brewer before and after
 #' the proposed combination without divestiture. \code{shares} and
 #' \code{margins} are pre-merger fractions. \code{prices} are implied
-#' pre-merger price indices. \code{paperChange} is Romeo's predicted
-#' proportional price change.
-#' @source Charles J. Romeo (2012), Incorporating Prior Information into
-#' a GMM Objective for Mixed Logit Demand Systems, DOJ EAG 12-1,
-#' Tables 3 and 5, especially page 30.
-#' \href{https://www.econstor.eu/bitstream/10419/202394/1/eag-dp201201.pdf#page=33}{Working paper},
-#' \href{https://www.justice.gov/atr/abstract-39}{DOJ abstract},
+#' pre-merger price indices. \code{paperChange} is the proportional price change
+#' reported in Table 5 of \insertCite{romeo2012;textual}{antitrust}.
+#' @source \insertCite{romeo2012;textual}{antitrust}, \href{https://www.econstor.eu/bitstream/10419/202394/1/eag-dp201201.pdf#page=33}{Tables 3 and 5 (especially page 30)}, supplied the inputs and benchmark.
+#' For the published article see \insertCite{romeo2016;textual}{antitrust}.
 #' \href{https://www.justice.gov/archive/atr/public/press_releases/2008/239430.pdf}{DOJ remedy}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}, \code{\link{beer}}
 #' @examples
 #' d <- inBev
@@ -62,7 +61,7 @@
 #' linear inverse demand and marginal costs proportional to mine output.
 #' It abstracts from differences in heat content, transport and contracts.
 #'
-#' Gerking and coauthors estimate utility demand for delivered Powder River
+#' \insertCite{gerking2000;textual}{antitrust} estimate utility demand for delivered Powder River
 #' Basin coal using 1983-98 data. They report an elasticity of -0.33 for
 #' purchases by existing customers and -2.23 when including the decision
 #' whether to buy from the basin. Use the latter as a sensitivity check.
@@ -80,13 +79,12 @@
 #' both transfers. \code{quantities} gives 2003 production in millions of
 #' tons. \code{capacity} is annual loadout capacity in millions of tons.
 #' The \code{elasticities} attribute gives the two delivered demand estimates.
-#' @source Patrick DeGraba, Coordinated Effects and Standards of Proof,
-#' The Arch Coal Merger (2004), in The Antitrust Revolution, 5th edition,
+#' @source \insertCite{degraba2009;textual}{antitrust},
 #' \href{https://spinup-000d1a-wp-offload-media.s3.amazonaws.com/faculty/wp-content/uploads/sites/8/2021/12/theantitrustrevolution-5th-ed_compress.pdf#page=116}{Table 3-1}.
-#' Gerking, Morgan, Kunce and Kerkvliet (2000), Mineral Tax Incentives,
-#' Mineral Production and the Wyoming Economy,
+#' \insertCite{gerking2000;textual}{antitrust},
 #' \href{https://wyofile.com/wp-content/uploads/2011/04/Gerking.StateReport.pdf#page=231}{section 7.3.b, pages 201-203}.
 #' \href{https://appliedantitrust.com/14_merger_litigation/cases_ftc/arch_coal/ddc/arch_coal_ddc_pi_order8_16_2004.pdf#page=22}{Court opinion on the two transfers}.
+#' @references \insertAllCited{}
 #' @seealso \code{\link{cournot}}, \code{\link{canola}}
 #' @examples
 #' # Percentage change in the delivered price under each elasticity.

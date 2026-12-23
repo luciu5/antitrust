@@ -389,14 +389,9 @@ diversion(result, revenue = FALSE)
 
 }
 \references{
-Werden, G. and Froeb, L. (1994). The effects of mergers in
-  differentiated products industries: structural merger policy and the
-  Logit model. \emph{Journal of Law, Economics, and Organization},
-  10, 407--426.
+\insertRef{Werden1994}{antitrust}
 
-  Froeb, L., Tschantz, S. and Crooke, P. (2003). Bertrand competition
-  and capacity constraints: mergers among parking lots.
-  \emph{Journal of Econometrics}, 113, 49--67.
+\insertRef{Froeb2003}{antitrust}
 }
 \seealso{
 \code{\link{beer}}, \code{\link{ces}}, \code{\link{calcMargins}}, \code{\link{diversion}},

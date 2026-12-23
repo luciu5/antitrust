@@ -9,15 +9,12 @@ A data frame with 23 rows. \code{brand} names the beer.
 \code{ownerPre} and \code{ownerPost} identify its brewer before and after
 the proposed combination without divestiture. \code{shares} and
 \code{margins} are pre-merger fractions. \code{prices} are implied
-pre-merger price indices. \code{paperChange} is Romeo's predicted
-proportional price change.
+pre-merger price indices. \code{paperChange} is the proportional price change
+reported in Table 5 of \insertCite{romeo2012;textual}{antitrust}.
 }
 \source{
-Charles J. Romeo (2012), Incorporating Prior Information into
-a GMM Objective for Mixed Logit Demand Systems, DOJ EAG 12-1,
-Tables 3 and 5, especially page 30.
-\href{https://www.econstor.eu/bitstream/10419/202394/1/eag-dp201201.pdf#page=33}{Working paper},
-\href{https://www.justice.gov/atr/abstract-39}{DOJ abstract},
+\insertCite{romeo2012;textual}{antitrust}, \href{https://www.econstor.eu/bitstream/10419/202394/1/eag-dp201201.pdf#page=33}{Tables 3 and 5 (especially page 30)}, supplied the inputs and benchmark.
+For the published article see \insertCite{romeo2016;textual}{antitrust}.
 \href{https://www.justice.gov/archive/atr/public/press_releases/2008/239430.pdf}{DOJ remedy}.
 }
 \usage{
@@ -25,8 +22,9 @@ inBev
 }
 \description{
 How would beer prices change if InBev retained Labatt USA when it bought
-Anheuser-Busch? The example fits a simple Logit model to the brands
-reported in Romeo's Bertrand simulation and compares price changes.
+Anheuser-Busch? \insertCite{romeo2012;textual}{antitrust} simulated this merger with mixed Logit
+demand. The example fits a simple Logit model to the reported brands
+and compares the predicted price changes.
 The US settlement required divestiture of Labatt USA.
 }
 \details{
@@ -57,6 +55,9 @@ result <- simulate(fit, counterfactual(ownership = d$ownerPost))
 changes <- data.frame(brand = d$brand, logit = 100 * calcPriceDelta(result),
                       paper = 100 * d$paperChange)
 changes[d$ownerPost == "InBev", ]
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{calibrate}}, \code{\link{beer}}

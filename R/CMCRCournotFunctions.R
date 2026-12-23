@@ -41,13 +41,9 @@
 #' output shares. With \code{party = TRUE}, the result gives the reduction
 #' for each party. \code{upp.cournot()} returns net pricing pressure for
 #' each party in percent of the common price.
-#' @references  Froeb, Luke and Werden, Gregory (1998).
-#' \dQuote{A robust test for consumer welfare enhancing mergers among sellers
-#' of a homogeneous product.}
-#' \emph{Economics Letters}, \bold{58}(3), pp. 367 - 369.
-#' 
-#' Werden, Gregory and Froeb, Luke (2008). \dQuote{Unilateral Competitive Effects of Horizontal Mergers}, 
-#' in Paolo Buccirossi (ed), Handbook of Antitrust Economics (MIT Press).
+#' @references \insertRef{Froeb1998}{antitrust}
+#'
+#' \insertRef{werdensurvey2008}{antitrust}
 #' @author Charles Taragin
 #' @seealso \code{\link{cmcr.bertrand}} for a differentiated products Bertrand version of this measure.
 #'

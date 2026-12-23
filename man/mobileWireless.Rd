@@ -12,9 +12,8 @@ A four-row data frame. \code{product} identifies each option. \code{ownerPre} an
 \code{margins} are EBITDA per subscriber divided by price, an accounting proxy.
 }
 \source{
-Caradonna, Miller and Sheu (2021), Mergers, Entry, and Consumer Welfare,
-July 30 draft, Section 4 and Appendix D.2, using FCC data.
-\url{https://www.ftc.gov/system/files/documents/public_events/1588356/millercaradonnasheu_updated.pdf}
+\insertCite{caradonna2021;textual}{antitrust}, Section 4 and Appendix D.2, supplied the FCC-based inputs.
+The published article is \insertCite{caradonna2025;textual}{antitrust}.
 }
 \usage{
 mobileWireless
@@ -56,6 +55,9 @@ both <- simulate(fit, counterfactual(ownership = c(Sprint = "TMobile"), entry = 
 after <- calcPrices(both, FALSE)[c(j, k)]
 100 * cbind(induced = after / d$prices[c(j, k)] - 1,
   present = after / calcPrices(entry, FALSE)[c(j, k)] - 1)
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{calibrate}}, \code{\link{entrant}}

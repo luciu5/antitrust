@@ -216,9 +216,7 @@ calcPrices(result_leader, preMerger = FALSE)
 
 }
 \references{
-Froeb, L. and Werden, G. (1998). A robust test for
-  consumer welfare enhancing mergers among sellers of a homogeneous
-  product. \emph{Economics Letters}, 58, 367--369.
+\insertRef{Froeb1998}{antitrust}
 }
 \seealso{
 \code{\link{logit.cournot}}, \code{\link{ces.cournot}},

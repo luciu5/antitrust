@@ -61,13 +61,11 @@
 #'   origins in rows and destinations in columns.
 #' @seealso \code{\link{diversion}}, \code{\link{calcPriceDelta}},
 #'   \code{\link{hhi}}
-#' @references U.S. Department of Justice and Federal Trade Commission,
-#'   \emph{Horizontal Merger Guidelines}, 2010, section 4.1.1.
-#'   \url{https://www.justice.gov/atr/horizontal-merger-guidelines-08192010}
+#' @references \insertRef{HMG2010}{antitrust}
 #'
-#'   U.S. Department of Justice and Federal Trade Commission,
-#'   \emph{Merger Guidelines}, 2023, section 4.3.A.
-#'   \url{https://www.justice.gov/atr/merger-guidelines/tools/market-definition}
+#' \insertRef{MG2023}{antitrust}
+#'
+#' See section 4.1.1 (2010) and section 4.3.A (2023).
 #' @examples
 #' fit <- calibrate("logit", "bertrand",
 #'   prices = c(2, 2.2, 2.5), shares = c(.35, .25, .20),

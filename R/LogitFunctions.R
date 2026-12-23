@@ -157,15 +157,9 @@
 #'   subclasses.
 #' @seealso \code{\link{beer}}, \code{\link{ces}}, \code{\link{calcMargins}}, \code{\link{diversion}},
 #'   \code{\link{CV}}, \code{\link{supportedModels}}, \code{\link{counterfactual}}
-#' @references Werden, G. and Froeb, L. (1994). The effects of mergers in
-#'   differentiated products industries: structural merger policy and the
-#'   Logit model. \emph{Journal of Law, Economics, and Organization},
-#'   10, 407--426.
+#' @references \insertRef{Werden1994}{antitrust}
 #'
-#'   Froeb, L., Tschantz, S. and Crooke, P. (2003). Bertrand competition
-#'   and capacity constraints: mergers among parking lots.
-#'   \emph{Journal of Econometrics}, 113, 49--67.
-#'
+#' \insertRef{Froeb2003}{antitrust}
 #' @examples
 #' result <- with(beer, logit(prices, shares, margins, ownerPre = ownerPre,
 #'   ownerPost = ownerPost, labels = product))

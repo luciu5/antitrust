@@ -4,7 +4,7 @@ output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-bibliography: antitrustbib.bib
+bibliography: ../inst/REFERENCES.bib
 link-citations: true
 vignette: >
   %\VignetteIndexEntry{Economic models and calibration}
@@ -867,7 +867,7 @@ The CES auction constructors take proportional margins and proportional cost
 changes. Observed-data BLP auction calibration also uses proportional
 margins. [@asker2008; @miller2014]
 
-In Miller's four-bidder example [@miller2014], only bidder 2's cost is
+In the four-bidder example of @miller2014, only bidder 2's cost is
 known. Its conditional margin is $154{,}000 - 101{,}000 = 53{,}000$ dollars.
 Use that margin to calibrate the model and inspect the implied costs
 before merging bidders 2 and 3.
@@ -1095,7 +1095,7 @@ market elasticity. With several merging firms, sum the shares of A's
 partners. The fitted Cournot screen uses the actual ownership change and
 plant quantities in each market. Its cost-relative market percentage
 divides total required savings by the original cost of the affected units.
-[@Farrell2010a; @Jaffe2012; @Werden1996; @Froeb1998]
+[@Farrell2010a; @jaffe2013; @Werden1996; @Froeb1998]
 
 ### Concentration and market definition
 

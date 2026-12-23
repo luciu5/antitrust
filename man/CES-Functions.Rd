@@ -274,11 +274,9 @@ calcShares(result, preMerger = FALSE, revenue = TRUE)
 
 }
 \references{
-Anderson, S., de Palma, A. and Thisse, J.-F. (1992).
-  \emph{Discrete Choice Theory of Product Differentiation}. MIT Press.
+\insertRef{AnderDT1992}{antitrust}
 
-  Sheu, G. (2011). Price, quality, and variety: measuring gains
-  from trade in differentiated products. Working paper.
+\insertRef{Sheu2014}{antitrust}
 }
 \seealso{
 \code{\link{beer}}, \code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},

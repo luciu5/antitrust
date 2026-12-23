@@ -25,9 +25,7 @@
 #'   HHI scale. A fully owned partition with shares summing to one has
 #'   an index between zero and 10,000. Arbitrary combinations of
 #'   fractional ownership and control can yield values above 10,000.
-#' @references Salop, Steven and O'Brien, Daniel (2000)
-#' \dQuote{Competitive Effects of Partial Ownership: Financial Interest and Corporate Control}
-#' 67 Antitrust L.J. 559, pp. 559-614.
+#' @references \insertRef{obrien2000}{antitrust}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
 #' @seealso \code{\link{HHI-Methods}} for computing HHI following merger simulation.
 #'

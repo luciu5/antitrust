@@ -13,12 +13,11 @@ DOT average fare in dollars for \code{quarter}. \code{fareQuarterShare}
 is the corresponding quarterly passenger fraction.
 }
 \source{
-US and plaintiff states, JetBlue closing slides, pp. 11-12,
+United States and plaintiff states (2023), December 5 closing slides, pp. 11-12,
 \url{https://www.justice.gov/d9/2024-01/419663.pdf}.
 US DOT, Consumer Airfare Report, Table 1a, carriers B6 and NK,
 \url{https://data.transportation.gov/d/tfrh-tu9e}.
-For airline merger simulation methods see Peters (2006), Evaluating
-the Performance of Merger Simulation, \doi{10.1086/505369}.
+For airline merger simulation methods see \insertCite{peters2006;textual}{antitrust}.
 }
 \usage{
 jetBlueSpirit
@@ -60,6 +59,9 @@ stopifnot(identical(orlando$carrier, vegas$carrier))
 margins <- rev(orlando$guppi / pressure(orlando, c(1, 1)))
 data.frame(carrier = vegas$carrier, margins,
            predicted = pressure(vegas, margins), reported = vegas$guppi)
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{upp}}

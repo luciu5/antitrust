@@ -12,9 +12,7 @@ price changes under share-based and IRS switching diversion, respectively.
 Unreported changes are missing.
 }
 \source{
-Majure and Scott Morton (2012), The Year in Review: Economics at
-the Antitrust Division: 2011, Review of Industrial Organization 41,
-321--331. Shares and simulation results from United States v.
+\insertCite{majure2012;textual}{antitrust}. Shares and simulation results from United States v.
 H&R Block, Inc., 833 F. Supp. 2d 36 (D.D.C. 2011),
 Memorandum Opinion, background and Warren-Boulton simulation results,
 pp. 51 and 76--78. \url{https://www.justice.gov/atr/case-document/file/498141/dl}
@@ -45,6 +43,9 @@ with(subset(taxSoftware, !is.na(switching)),
      data.frame(product, share_based_pct = 100 * proportional,
                 switching_based_pct = 100 * switching,
                 gap_pp = 100 * (proportional - switching)))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{HHI}}

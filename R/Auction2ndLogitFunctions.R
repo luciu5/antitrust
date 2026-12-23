@@ -89,9 +89,7 @@
 #'   \code{\link{auction2nd.cap}}, \code{\link{calcPrices}},
 #'   \code{\link{calcMargins}}, \code{\link{calibrate}}, \code{\link{simulate}}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
-#' @references Miller, Nathan (2014). \dQuote{Modeling the effects of mergers in procurement}
-#' \emph{International Journal of Industrial Organization} , \bold{37}, pp. 201-208.
-#'
+#' @references \insertRef{miller2014}{antitrust}
 #' @examples
 #' # Baseline firms each sell one product with a win probability below one.
 #' prices <- c(2, 2.2, 2.5)

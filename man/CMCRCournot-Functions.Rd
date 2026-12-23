@@ -96,13 +96,9 @@ cmcr.cournot2(shares / industry_elasticity, party = TRUE,
 
 }
 \references{
-Froeb, Luke and Werden, Gregory (1998).
-\dQuote{A robust test for consumer welfare enhancing mergers among sellers
-of a homogeneous product.}
-\emph{Economics Letters}, \bold{58}(3), pp. 367 - 369.
+\insertRef{Froeb1998}{antitrust}
 
-Werden, Gregory and Froeb, Luke (2008). \dQuote{Unilateral Competitive Effects of Horizontal Mergers}, 
-in Paolo Buccirossi (ed), Handbook of Antitrust Economics (MIT Press).
+\insertRef{werdensurvey2008}{antitrust}
 }
 \seealso{
 \code{\link{cmcr.bertrand}} for a differentiated products Bertrand version of this measure.

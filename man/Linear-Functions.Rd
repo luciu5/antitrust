@@ -145,11 +145,7 @@ calcPrices(result, preMerger = FALSE)
 
 }
 \references{
-von Haefen, Roger (2002).
-\dQuote{A Complete Characterization Of The Linear, Log-Linear, And Semi-Log
-Incomplete Demand System Models.}
-\emph{Journal of Agricultural and Resource Economics}, \bold{27}(02).
-\doi{10.22004/ag.econ.31118}.
+\insertRef{Haefen2002}{antitrust}
 }
 \seealso{
 \code{\link{aids}}, \code{\link{calibrate}}, \code{\link{simulate}},

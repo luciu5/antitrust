@@ -16,12 +16,9 @@ A data frame with 4 rows and 6 columns.
 }
 }
 \source{
-Nathan H. Miller (2014), Modeling the effects of mergers in procurement,
-\emph{International Journal of Industrial Organization}, 37, 201--208.
-Backup materials as used in the \pkg{antitrust} second-score Logit
-example (revision e6ca9d5).
-Panhans and Taragin (2022), Consequences of Model Choice in Predicting
-Horizontal Merger Effects, FTC Working Paper 348, Section 5, Table 1.
+\insertCite{miller2014;textual}{antitrust}, backup materials as transcribed in the antitrust second-score
+Logit example (revision e6ca9d5). The comparison is from \insertCite{panhans2022;textual}{antitrust},
+Section 5, Table 1. For the published study see \insertCite{panhans2023;textual}{antitrust}.
 }
 \usage{
 procurement
@@ -70,6 +67,9 @@ b <- antitrust::calibrate("logit", "bertrand", prices = p, shares = c(.40, .28, 
   margins = c(.34, NA, NA), ownerPre = 1:3,
   labels = c("Bazaarvoice", "PowerReviews", "Self/Other"))
 100 * calcPriceDelta(simulate(b, counterfactual(ownership = c(1, 1, 3))))
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{auction2nd.logit}}, \code{\link{bargaining.logit}}

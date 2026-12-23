@@ -84,12 +84,7 @@
 #' @seealso \code{\link{aids}}, \code{\link{calibrate}}, \code{\link{simulate}},
 #'   \code{\link{specify}}, \code{\link{elast}}, \code{\link{CV}}
 #' @author Charles Taragin \email{ctaragin+antitrustr@gmail.com}
-#' @references von Haefen, Roger (2002).
-#' \dQuote{A Complete Characterization Of The Linear, Log-Linear, And Semi-Log
-#' Incomplete Demand System Models.}
-#' \emph{Journal of Agricultural and Resource Economics}, \bold{27}(02).
-#' \doi{10.22004/ag.econ.31118}.
-#'
+#' @references \insertRef{Haefen2002}{antitrust}
 #' @examples
 #' ## Direct Linear constructor (compatibility/convenience interface).
 #' result <- linear(c(2.9, 3.4, 2.2), c(650, 998, 1801),

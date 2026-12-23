@@ -10,9 +10,7 @@ A twelve-row data frame. \code{product} identifies each option. \code{ownerPre} 
 of annual capacity in millions of tonnes.
 }
 \source{
-Gray, Nolan and Slade (2024), The Economic Impact of the Proposed
-Bunge-Viterra (BV) Merger on the Grain Sector in Western Canada:
-A Preliminary Assessment, Tables 7 and 8.
+\insertCite{gray2024;textual}{antitrust}, Tables 7 and 8.
 }
 \usage{
 canola
@@ -43,6 +41,9 @@ sapply(split(canola, canola$scenario), function(d) {
     mktElast = -80 / 220, ownerPre = ownerPre, ownerPost = ownerPost))
   unname(calcPrices(result, preMerger = FALSE))
 })
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{cournot}}

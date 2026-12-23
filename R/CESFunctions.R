@@ -114,12 +114,9 @@
 #' @seealso \code{\link{beer}}, \code{\link{logit}}, \code{\link{calcShares}}, \code{\link{CV}},
 #'   \code{\link{bargaining.ces}}, \code{\link{auction2nd.ces}},
 #'   \code{\link{supportedModels}}
-#' @references Anderson, S., de Palma, A. and Thisse, J.-F. (1992).
-#'   \emph{Discrete Choice Theory of Product Differentiation}. MIT Press.
+#' @references \insertRef{AnderDT1992}{antitrust}
 #'
-#'   Sheu, G. (2011). Price, quality, and variety: measuring gains
-#'   from trade in differentiated products. Working paper.
-#'
+#' \insertRef{Sheu2014}{antitrust}
 #' @examples
 #' # The CES Bertrand FOC gives the baseline margins for single-product firms.
 #' prices <- c(2.1, 2.5, 2.9)

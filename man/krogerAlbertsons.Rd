@@ -16,8 +16,7 @@ are proportional predicted price increases without divestitures.
 \source{
 Nitin Dua (2024), Washington v. Kroger, direct testimony slides
 33, 36 and 47, \url{https://appliedantitrust.com/14_merger_litigation/cases_state/kroger_alberstons2024wash_merits/01_king_county/kroger_albertsons_king_cty_demonstratives_dua_direct2024_09_23.pdf}.
-Fox et al. (2025), Lessons learned from the Kroger-Albertsons merger
-case, \doi{10.1016/j.jretai.2025.02.005}.
+See also \insertCite{fox2025;textual}{antitrust}.
 }
 \usage{
 krogerAlbertsons
@@ -55,6 +54,9 @@ change <- function(a, k, retained, divested) {
 }
 estimates <- with(d, t(mapply(change, albertsons, kroger, retained, divested)))
 data.frame(d[c("market", "deltaHHI", "remedyDelta")], estimates)
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{HHI}}

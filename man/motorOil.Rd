@@ -13,8 +13,8 @@ A data frame with 7 rows. \code{product} identifies each option. \code{ownerPre}
 OLS AIDS matrix with quantity brands in rows and price brands in columns.
 }
 \source{
-Weinberg and Hosken (2008), Using Mergers to Test a Model of Oligopoly,
-October 15 draft, Tables 1 and 2, Appendix A, Table 1.
+\insertCite{weinberg2008;textual}{antitrust}, Tables 1 and 2 and Appendix A, Table 1, supplied the inputs.
+For the published study see \insertCite{weinberg2013;textual}{antitrust}.
 \url{https://www.ftc.gov/sites/default/files/documents/public_events/first-annual-microeconomics-conference/mweinberg.pdf}
 }
 \usage{
@@ -52,6 +52,9 @@ fit <- with(d, antitrust::calibrate("pcaids", "bertrand", prices = prices,
 result <- simulate(fit, counterfactual(ownership = d$ownerPost))
 change <- log1p(calcPriceDelta(result))
 100 * cbind(estimate = d$effect, predicted = change - change[d$product == "Private"])
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{calibrate}}, \code{\link{pcaids}}

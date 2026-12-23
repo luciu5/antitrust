@@ -108,19 +108,11 @@ upp.bertrand(prices, margins, diversions, ownerPre = c(1, 0, 0))
 
 }
 \references{
-Farrell, Joseph and Shapiro, Carl (2010).
-\dQuote{Antitrust Evaluation of Horizontal Mergers: An Economic Alternative to
-Market Definition.}
-\emph{The B.E. Journal of Theoretical Economics}, \bold{10}(1), pp. 1-39.
+\insertRef{Farrell2010a}{antitrust}
 
-Jaffe, Sonia and Weyl Eric (2012).
-\dQuote{The First-Order Approach to Merger Analysis.}
-\emph{SSRN eLibrary}
+\insertRef{jaffe2013}{antitrust}
 
-Werden, Gregory (1996).
-\dQuote{A Robust Test for Consumer Welfare Enhancing Mergers Among Sellers
-of Differentiated Products.}
-\emph{The Journal of Industrial Economics}, \bold{44}(4), pp. 409-413.
+\insertRef{Werden1996}{antitrust}
 }
 \seealso{
 \code{\link{cmcr.cournot}} for a homogeneous products Cournot

@@ -12,10 +12,8 @@ patients relative to Chicago PMSA hospitals under six case-mix adjustments.
 LOS denotes an additional adjustment for length of stay.
 }
 \source{
-FTC (2005), Evanston Northwestern Healthcare, Docket 9315, Initial
-Decision, finding 325. Haas-Wilson and Garmon (2009), Two Hospital Mergers
-on Chicago's North Shore: A Retrospective Study, FTC Working Paper 294,
-Table 4, first row.
+FTC (2005), Evanston Northwestern Healthcare, Docket 9315, Initial Decision, finding 325.
+The estimates come from \insertCite{haas2009;textual}{antitrust}, Table 4, first row. For the published study see \insertCite{haas2011;textual}{antitrust}.
 }
 \usage{
 evanston
@@ -43,6 +41,9 @@ April 24, 2008 required separate negotiating teams for the hospitals.
 \examples{
 with(evanston, HHI(shares, ownerPost) - HHI(shares, ownerPre))
 100 * attr(evanston, "priceEffects")
+}
+\references{
+\insertAllCited{}
 }
 \seealso{
 \code{\link{HHI}}

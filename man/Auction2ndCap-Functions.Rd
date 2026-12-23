@@ -178,9 +178,7 @@ calcExpectedPrice(result, preMerger = FALSE)
 
 }
 \references{
-Keith Waehrer and  Perry, Martin (2003).
-\dQuote{The Effects of Mergers in Open Auction Markets},
-\emph{Rand Journal of Economics}, \bold{34(2)}, pp. 287-304.
+\insertRef{WaehrP2003}{antitrust}
 }
 \seealso{
 \code{\link{calcExpectedPrice}}, \code{\link{calcOptimalReserve}},
