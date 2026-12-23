@@ -519,7 +519,7 @@ resolve_product_combination <- function(model, step, costs = model@mcPre) {
 
     changes$entry <- c(changes$entry, list(replacement))
     .validate_entry_labels(changes$entry)
-    expanded_labels <- c(labels, vapply(changes$entry, slot, character(1), "label"))
+    expanded_labels <- c(labels, vapply(changes$entry, methods::slot, character(1), "label"))
     keep <- .counterfactual_subset(changes$exit, length(expanded_labels), expanded_labels)
     changes$exit <- union(labels[idx], expanded_labels[!keep])
     changes$ownership <- c(stats::setNames(after[active], labels[active]),
