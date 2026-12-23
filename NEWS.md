@@ -1,3 +1,7 @@
+# antitrust 1.0.1.9017
+
+- Calibrate nested Logit input markets from observed shares and buyer markdowns.
+
 # antitrust 1.0.1.9016
 
 - In input markets, `combine = TRUE` gives the replacement offer the higher
