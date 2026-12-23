@@ -110,7 +110,9 @@ merger step, explicitly select the products to combine. The selected
 products must have the same owner after this step. Supply ownership
 assignments for the existing lineup. Other offerings keep their assigned owners.
 The replacement takes the highest demand intercept (\code{meanval}) and
-lowest marginal cost (\code{cost}) at the start of the step. In nested
+lowest marginal cost at the start of the step. For an input market
+(\code{output = FALSE}), \code{cost} represents marginal value to the buyer,
+so the replacement takes the highest source value. In nested
 demand it takes the \code{nest} of the product with the largest quantity
 share. Supply a nest for a cross-nest tie. Override any of these three
 assumptions in the list. By default the product label joins its

@@ -291,7 +291,7 @@ setMethod(
 
     if (missing(subset)) {
       subset <- if (preMerger) rep(TRUE, nprods) else object@subset
-      if (preMerger && methods::is(object, "LogitNests")) {
+      if (preMerger && (methods::is(object, "LogitNests") || class(object)[1L] %in% .combination_classes)) {
         active_pre <- attr(object, "antitrust_subset_pre", exact = TRUE)
         if (!is.null(active_pre)) subset <- active_pre
       }

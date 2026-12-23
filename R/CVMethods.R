@@ -309,11 +309,15 @@ setMethod(
 
     outVal <- ifelse(is.na(object@normIndex), exp(alpha * object@priceOutside), 0)
 
-    VPre <- sum(tapply(exp((.cv_pre_meanval(object) + object@pricePre * alpha) / sigma[nests]), nests, sum, na.rm = TRUE)^sigma) + outVal
-    VPost <- sum(tapply(exp((meanval + object@pricePost * alpha) / sigma[nests]), nests, sum, na.rm = TRUE)^sigma) + outVal
+    mass <- function(prices, meanval, active) {
+      weight <- exp((meanval + prices * alpha) / sigma[nests])
+      weight[!active] <- 0
+      sum(tapply(weight, nests, sum, na.rm = TRUE)^sigma) + outVal
+    }
+    VPre <- mass(object@pricePre, .cv_pre_meanval(object), .cv_pre_subset(object, NULL))
+    VPost <- mass(object@pricePost, meanval, object@subset)
 
-
-    result <- log(VPost / VPre) / alpha
+    result <- (if (object@output) 1 else -1) * log(VPost / VPre) / alpha
     if (!is.na(mktSize)) {
       result <- result * mktSize
     }

@@ -67,7 +67,8 @@ setMethod(
     nprods <- length(object@shares)
 
     if (preMerger) {
-      subset <- if (methods::is(object, "LogitNests") || methods::is(object, "CES"))
+      subset <- if (methods::is(object, "LogitNests") || methods::is(object, "CES") ||
+                    class(object)[1L] %in% .combination_classes)
         attr(object, "antitrust_subset_pre", exact = TRUE)
       if (is.null(subset)) subset <- rep(TRUE, nprods)
       prices <- object@pricePre[subset]

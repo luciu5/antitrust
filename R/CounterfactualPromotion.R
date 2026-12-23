@@ -159,10 +159,12 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
     price_start <- entrant@priceStart
     if (!length(price_start)) {
         active_prices <- model@pricePre[pre_subset & is.finite(model@pricePre)]
-        cost_start <- 1.25 * entrant@cost
-        if (!is.finite(cost_start)) cost_start <- entrant@cost
-        price_start <- max(cost_start, mean(active_prices), sqrt(.Machine$double.eps),
-                           na.rm = TRUE)
+        price_start <- mean(active_prices)
+        if (model@output || !class(model)[1L] %in% .combination_classes) {
+            cost_start <- 1.25 * entrant@cost
+            if (!is.finite(cost_start)) cost_start <- entrant@cost
+            price_start <- max(cost_start, price_start, sqrt(.Machine$double.eps), na.rm = TRUE)
+        }
     }
     model@pricePre <- c(model@pricePre, price_start)
     model@pricePost <- c(model@pricePost, price_start)
@@ -270,7 +272,8 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
     ## zero output out of the expanded market's inside-share normalization.
     entrant_shares[!model@subset] <- 0
     model@shares <- entrant_shares
-    model@shareInside <- ifelse(
+    # Entry changes the lineup. A trial rate cannot create or remove an outside option.
+    if (!class(model)[1L] %in% .combination_classes) model@shareInside <- ifelse(
         isTRUE(all.equal(sum(entrant_shares), 1, check.names = FALSE, tolerance = 1e-3)),
         1, sum(entrant_shares)
     )
@@ -403,6 +406,8 @@ setMethod(".apply_quality", "CES", function(model, quality) {
     model
 })
 
+.combination_classes <- c("Logit", "LogitALM", "LogitNests", "LogitNestsALM")
+
 .combine_options <- function(combine) {
     if (identical(combine, TRUE)) return(list())
     fields <- c("products", "label", "meanval", "cost", "nest")
@@ -435,7 +440,7 @@ setMethod(".apply_quality", "CES", function(model, quality) {
 #' @param model A flat or nested Bertrand Logit model at the start of the step.
 #'   Its pre-state holds the current prices, costs, and ownership.
 #' @param step A CounterfactualStep. Steps without combination pass through.
-#' @param costs Current per-product marginal costs, in model label order. A
+#' @param costs Current per-product marginal costs (marginal values for input buyers), in model label order. A
 #'   tariff adapter supplies physical costs before applying its policy wedge.
 #' @return The step with combination expanded into entry, exit and ownership.
 #' @export
@@ -443,7 +448,7 @@ resolve_product_combination <- function(model, step, costs = model@mcPre) {
     changes <- step@changes
     opts <- changes$combine
     if (is.null(opts)) return(step)
-    if (!class(model)[1L] %in% c("Logit", "LogitALM", "LogitNests", "LogitNestsALM"))
+    if (!class(model)[1L] %in% .combination_classes)
         stop("Product combination requires flat or nested Bertrand Logit")
     labels <- model@labels
     if (!is.numeric(costs) || length(costs) != length(labels))
@@ -514,7 +519,7 @@ resolve_product_combination <- function(model, step, costs = model@mcPre) {
     meanval <- opts$meanval
     if (is.null(meanval)) meanval <- max(model@slopes$meanval[idx])
     cost <- opts$cost
-    if (is.null(cost)) cost <- min(costs[idx])
+    if (is.null(cost)) cost <- if (model@output) min(costs[idx]) else max(costs[idx])
     replacement <- entrant(label, meanval, cost, nest = nest)
 
     changes$entry <- c(changes$entry, list(replacement))

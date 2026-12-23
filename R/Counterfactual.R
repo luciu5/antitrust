@@ -124,10 +124,13 @@ setClass(
 #'   incumbents' \code{coef(fit)$meanval}. For standard flat Logit this
 #'   is the product's utility intercept. For CES it is a positive demand
 #'   weight.
-#' @param cost The entrant's constant marginal cost.
+#' @param cost The entrant's constant marginal cost, or its marginal value
+#'   to the buyer in an input market.
 #' @param priceStart An optional starting price for the entrant. By default
 #'   the solver uses the greater of 125 percent of the entrant's cost and
 #'   the mean of current active prices, with a small positive lower bound.
+#'   For flat and nested Bertrand Logit input markets it starts at the mean
+#'   of the active input prices.
 #' @param ... Additional entrant characteristics required by the model.
 #'   Supply \code{nest} for a nested model and \code{capacity} for
 #'   capacity-constrained Logit. Entry into an occupied CES nest requires
@@ -235,7 +238,9 @@ entrant <- function(label, meanval, cost, priceStart = NULL, ...) {
 #'   products must have the same owner after this step. Supply ownership
 #'   assignments for the existing lineup. Other offerings keep their assigned owners.
 #'   The replacement takes the highest demand intercept (\code{meanval}) and
-#'   lowest marginal cost (\code{cost}) at the start of the step. In nested
+#'   lowest marginal cost at the start of the step. For an input market
+#'   (\code{output = FALSE}), \code{cost} represents marginal value to the buyer,
+#'   so the replacement takes the highest source value. In nested
 #'   demand it takes the \code{nest} of the product with the largest quantity
 #'   share. Supply a nest for a cross-nest tie. Override any of these three
 #'   assumptions in the list. By default the product label joins its

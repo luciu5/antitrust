@@ -383,7 +383,9 @@ setMethod(
 
     if (preMerger) {
       prices <- object@pricePre
-      subset <- rep(TRUE, nprod)
+      subset <- if (class(object)[1L] %in% .combination_classes)
+        attr(object, "antitrust_subset_pre", exact = TRUE)
+      if (is.null(subset)) subset <- rep(TRUE, nprod)
     } else {
       prices <- object@pricePost
       subset <- object@subset
@@ -407,6 +409,7 @@ setMethod(
       shares <- prices * shares / sum(prices * shares, object@priceOutside * (1 - sum(shares, na.rm = TRUE)), na.rm = TRUE)
     }
 
+    if (revenue && class(object)[1L] %in% .combination_classes) shares[!subset] <- 0
     names(shares) <- object@labels
 
     return(shares)

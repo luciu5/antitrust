@@ -127,7 +127,9 @@
 #' these results with a BLP specification with supplied rate coefficients.
 #'
 #' The Supreme Court ruled against the proposed merger on June 17, 1963. The
-#' district court entered final judgment on July 16, 1963.
+#' district court entered final judgment on July 16, 1963. The parties had
+#' proposed consolidating under PNB's charter. The example models a single
+#' deposit rate at the consolidated bank as an alternative to keeping both rates.
 #' \href{https://www.justice.gov/atr/legacy-antitrust-judgment-the-philadelphia-national-bank-et-al}{DOJ case},
 #' \href{https://tile.loc.gov/storage-services/service/ll/usrep/usrep374/usrep374321/usrep374321.pdf}{Supreme Court opinion}.
 #'
@@ -160,4 +162,9 @@
 #'   fitted = calcMargins(banks, level = FALSE)[parties],
 #'   rateChangeBp = 100 * calcPriceDelta(deal, levels = TRUE)[parties],
 #'   row.names = NULL)
+#' # One bank quotes one rate to depositors. Compare with the two retained rates.
+#' integrated <- simulate(banks, counterfactual(ownership = pnb$ownerPost, combine = TRUE))
+#' rates <- calcPrices(integrated, preMerger = FALSE)
+#' replacement <- setdiff(names(rates), pnb$bank)
+#' c(calcPrices(deal, preMerger = FALSE)[parties], rates[replacement])
 "pnb"

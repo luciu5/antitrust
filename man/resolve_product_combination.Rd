@@ -12,7 +12,7 @@ Its pre-state holds the current prices, costs, and ownership.}
 
 \item{step}{A CounterfactualStep. Steps without combination pass through.}
 
-\item{costs}{Current per-product marginal costs, in model label order. A
+\item{costs}{Current per-product marginal costs (marginal values for input buyers), in model label order. A
 tariff adapter supplies physical costs before applying its policy wedge.}
 }
 \value{

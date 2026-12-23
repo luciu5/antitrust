@@ -14,11 +14,14 @@ incumbents' \code{coef(fit)$meanval}. For standard flat Logit this
 is the product's utility intercept. For CES it is a positive demand
 weight.}
 
-\item{cost}{The entrant's constant marginal cost.}
+\item{cost}{The entrant's constant marginal cost, or its marginal value
+to the buyer in an input market.}
 
 \item{priceStart}{An optional starting price for the entrant. By default
 the solver uses the greater of 125 percent of the entrant's cost and
-the mean of current active prices, with a small positive lower bound.}
+the mean of current active prices, with a small positive lower bound.
+For flat and nested Bertrand Logit input markets it starts at the mean
+of the active input prices.}
 
 \item{...}{Additional entrant characteristics required by the model.
 Supply \code{nest} for a nested model and \code{capacity} for
