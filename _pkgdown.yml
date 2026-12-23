@@ -48,6 +48,8 @@ reference:
 - title: Example markets
   contents:
   - beer
+  - inBev
+  - archCoal
   - jetBlueSpirit
   - krogerAlbertsons
   - altriaJuul

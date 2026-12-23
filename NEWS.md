@@ -1,3 +1,8 @@
+# antitrust 1.0.1.9012
+
+- Add InBev and Anheuser-Busch beer pricing and Arch Coal mine production
+  examples. Both simulate changes in ownership using published inputs.
+
 # antitrust 1.0.1.9011
 
 - Match supplied nested Logit and CES scales by label and retain the
