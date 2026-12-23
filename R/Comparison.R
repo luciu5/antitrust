@@ -85,7 +85,7 @@ setMethod("comparison_data", "CounterfactualPath", function(object, request) {
     # Re-evaluate compensation once across the requested endpoints only
     # when the primitives have not changed along the intervening path.
     changed <- vapply(object@steps, function(s)
-        any(c("entry", "quality") %in% names(s@changes)), logical(1))
+        any(c("entry", "quality", "combine") %in% names(s@changes)), logical(1))
     if (request$market && "consumer_welfare" %in% request$outcomes) {
         for (j in seq_along(steps)) {
             model <- object@results[[j]]

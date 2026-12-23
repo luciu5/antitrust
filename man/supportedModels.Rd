@@ -15,15 +15,15 @@ A data frame with one row per implemented model. Columns
   supported operations. \code{observed_synthetic} names the model's
   observed synthetic inversion when available, and equals
   \code{"unsupported"} otherwise.
-The logical columns \code{path}, \code{ownership}, \code{costs},
-\code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
-indicate support for sequential scenarios and individual changes.
-\code{welfare} indicates consumer compensating variation for a solved
-scenario with suitable inputs. Flags do not guarantee every combination.
-\code{validation} identifies the main economic condition checked by
-\code{checkEquilibrium()}. \code{full_check} names the extra test for
-eligible cases or \code{none}. Neither column certifies a particular solution.
-Payment identities check accounting only. Quantity games use plant optimality conditions.
+  The logical columns \code{path}, \code{ownership}, \code{combine}, \code{costs},
+  \code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
+  indicate support for sequential scenarios and individual changes.
+  \code{welfare} indicates consumer compensating variation for a solved
+  scenario with suitable inputs. Flags do not guarantee every combination.
+  \code{validation} identifies the main economic condition checked by
+  \code{checkEquilibrium()}. \code{full_check} names the extra test for
+  eligible cases or \code{none}. Neither column certifies a particular solution.
+  Payment identities check accounting only. Quantity games use plant optimality conditions.
 }
 \description{
 List demand/conduct combinations supported by antitrust

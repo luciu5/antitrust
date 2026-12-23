@@ -79,6 +79,15 @@ model_spec <- function(demand, conduct, variant = "standard") {
 #'   supported operations. \code{observed_synthetic} names the model's
 #'   observed synthetic inversion when available, and equals
 #'   \code{"unsupported"} otherwise.
+#'   The logical columns \code{path}, \code{ownership}, \code{combine}, \code{costs},
+#'   \code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
+#'   indicate support for sequential scenarios and individual changes.
+#'   \code{welfare} indicates consumer compensating variation for a solved
+#'   scenario with suitable inputs. Flags do not guarantee every combination.
+#'   \code{validation} identifies the main economic condition checked by
+#'   \code{checkEquilibrium()}. \code{full_check} names the extra test for
+#'   eligible cases or \code{none}. Neither column certifies a particular solution.
+#'   Payment identities check accounting only. Quantity games use plant optimality conditions.
 #' @details Read across one row to find out which operations are available
 #'   for an economic model. For example, to fit margins under Logit demand
 #'   and Cournot competition, find the row for that pair and check its
@@ -113,15 +122,6 @@ model_spec <- function(demand, conduct, variant = "standard") {
 #' economics and the executable conduct comparison.
 #' @seealso \code{\link{model_spec}}, \code{\link{calibrate}},
 #'   \code{\link{specify}}, \code{\link{synthetic_market}}
-#'   The logical columns \code{path}, \code{ownership}, \code{costs},
-#'   \code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
-#'   indicate support for sequential scenarios and individual changes.
-#'   \code{welfare} indicates consumer compensating variation for a solved
-#'   scenario with suitable inputs. Flags do not guarantee every combination.
-#'   \code{validation} identifies the main economic condition checked by
-#'   \code{checkEquilibrium()}. \code{full_check} names the extra test for
-#'   eligible cases or \code{none}. Neither column certifies a particular solution.
-#'   Payment identities check accounting only. Quantity games use plant optimality conditions.
 #' @examples
 #' head(supportedModels()[c("demand", "conduct", "calibrate", "specify", "simulate")])
 #' @export
@@ -141,7 +141,7 @@ supportedModels <- function() {
             simulate = entry$simulate,
             observed_synthetic = entry$observed_synthetic,
             path = entry$simulate,
-            as.list(flags[c("ownership", "costs", "entry", "exit", "quality", "tariff", "quota")]),
+            as.list(flags[c("ownership", "combine", "costs", "entry", "exit", "quality", "tariff", "quota")]),
             welfare = !entry$class %in% c("LogLin", "Auction2ndCap"),
             validation = switch(family, price = "stationarity", margin = "stationarity",
                 quantity = "quantity_kkt", capacity = "complementarity",
@@ -627,6 +627,7 @@ print.antitrust_model_spec <- function(x, ...) {
     cls <- entry$class
     c(
         ownership = TRUE,
+        combine = cls %in% c("Logit", "LogitNests", "LogitALM", "LogitNestsALM"),
         costs = TRUE,
         exit = cls != "Auction2ndCap",
         capacity = cls %in% c("LogitCap", "LogitCapALM", "Cournot", "Stackelberg"),
