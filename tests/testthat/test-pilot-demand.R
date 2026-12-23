@@ -75,6 +75,24 @@ test_that("an entrant cannot contaminate pre-entry margins or become a CES obser
     expect_equal(calcMargins(joint, TRUE)[1:3], calcMargins(nested))
 })
 
+test_that("nested prices exclude entrants before entry and include them on both sides of a later merger", {
+    prices <- c(2, 3, 4)
+    fit <- pilot_nested(c(B = .5, A = 1), p = prices)
+    for (nest in c("B", "C")) {
+        entry <- counterfactual(entry = entrant("E", meanval = 2, cost = 1,
+                                                priceStart = 2, nest = nest))
+        path <- simulate(fit, add_step(entry, ownership = c(Prod2 = "A")))
+        entered <- result_at(path, 1)
+        merged <- final_result(path)
+
+        expect_equal(unname(calcPrices(entered, TRUE)), c(prices, NA_real_))
+        after_entry <- calcPrices(entered, FALSE)
+        expect_true(is.finite(after_entry[["E"]]))
+        expect_equal(calcPrices(merged, TRUE), after_entry, tolerance = 1e-6)
+        expect_true(is.finite(calcPrices(merged, FALSE)[["E"]]))
+    }
+})
+
 test_that("translation and synthetic designs cannot assign conflicting scales to the same nest", {
     f <- specify("logit", "bertrand", c(3, 3, 3, 3),
                  list(alpha = -1, meanval = rep(3, 4)), LETTERS[1:4], insideSize = 100)

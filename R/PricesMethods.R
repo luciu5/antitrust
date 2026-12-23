@@ -291,6 +291,10 @@ setMethod(
 
     if (missing(subset)) {
       subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+      if (preMerger && methods::is(object, "LogitNests")) {
+        active_pre <- attr(object, "antitrust_subset_pre", exact = TRUE)
+        if (!is.null(active_pre)) subset <- active_pre
+      }
     }
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
