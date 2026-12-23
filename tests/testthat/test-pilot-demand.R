@@ -177,10 +177,14 @@ test_that("entry cannot apply a calibrated singleton's placeholder elasticity to
     enter <- function(label, nest) entrant(label, 1, 1, 2, nest = nest)
     expect_error(simulate(fit, counterfactual(entry = enter("new", "A"))),
                  "nest 'A' requires a within-nest CES elasticity")
-    # Two entrants in a previously empty nest can use the estimated common
-    # elasticity from B, with no previously calibrated incumbent to rebase.
-    entrants <- list(enter("one", "C"), enter("two", "C"))
-    joined <- simulate(fit, counterfactual(entry = entrants))
-    expect_equal(unname(joined@slopes$sigma["C"]), unname(fit@model@slopes$sigma["B"]))
+    # A single entrant in a new nest keeps the family's singleton convention.
+    joined <- simulate(fit, counterfactual(entry = enter("one", "C")))
+    expect_equal(unname(joined@slopes$sigma["C"]), 0)
     expect_true(all(is.finite(joined@pricePost)))
+    expect_error(simulate(fit, counterfactual(entry = list(enter("one", "C"), enter("two", "C")))),
+                 "nest 'C' requires a within-nest CES elasticity")
+    # Replacing the incumbent in the same step also leaves a singleton.
+    replaced <- simulate(fit, counterfactual(entry = enter("new", "A"), exit = 3L))
+    expect_equal(calcShares(replaced, FALSE)[3], 0)
+    expect_true(is.finite(tail(replaced@pricePost, 1)))
 })
