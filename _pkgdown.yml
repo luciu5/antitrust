@@ -161,6 +161,7 @@ reference:
   - initialize_baseline_state
   - initialize_cost_state
   - validate_counterfactual
+  - resolve_product_combination
   - simulate_steps
   - compound_cost_shocks
   - Ownership-methods
