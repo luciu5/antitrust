@@ -67,13 +67,15 @@ setMethod(
     nprods <- length(object@shares)
 
     if (preMerger) {
-      subset <- rep(TRUE, nprods)
-      prices <- object@pricePre
-      owner <- object@ownerPre
+      subset <- if (methods::is(object, "LogitNests") || methods::is(object, "CES"))
+        attr(object, "antitrust_subset_pre", exact = TRUE)
+      if (is.null(subset)) subset <- rep(TRUE, nprods)
+      prices <- object@pricePre[subset]
+      owner <- object@ownerPre[subset, subset, drop = FALSE]
     } else {
       subset <- object@subset
       prices <- object@pricePost[subset]
-      owner <- object@ownerPost[subset, subset]
+      owner <- object@ownerPost[subset, subset, drop = FALSE]
     }
 
 
@@ -123,7 +125,7 @@ setMethod(
     }
 
     revenue <- calcShares(object, preMerger, revenue = TRUE)[subset]
-    elast <- elast(object, preMerger)[subset, subset]
+    elast <- elast(object, preMerger)[subset, subset, drop = FALSE]
 
     margins <- .bertrand_revenue_margins(elast, owner, revenue, output)
 

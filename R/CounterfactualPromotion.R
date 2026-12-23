@@ -38,6 +38,8 @@ setMethod(".promote_post_to_pre", "ANY", function(model, step) {
         model@slopes$meanval <- model@slopes$meanval +
             model@slopes$alpha * (delta - outside_delta)
     }
+    # A promoted CES equilibrium has no observed expenditure targets.
+    if (methods::is(model, "CES")) attr(model, "antitrust_missing_shares") <- TRUE
     # The old quality baseline belongs only to the step that changed it.
     attr(model, "antitrust_meanval_pre") <- NULL
     slots <- methods::slotNames(model)
@@ -209,6 +211,10 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
             sigma <- c(sigma, stats::setNames(singleton_sigma, nest))
         }
         model@slopes$sigma <- sigma
+        if (methods::is(model, "CESNests") && !model@constraint) {
+            free <- tabulate(model@nests, nbins = length(sigma)) > 1L
+            model@parmsStart <- c(model@slopes$gamma, sigma[free])
+        }
     }
 
     ## Capacity-constrained Logit needs a capacity primitive for the new
@@ -246,7 +252,17 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
         model@bargpowerPost <- c(model@bargpowerPost, as.numeric(bargpower))
     }
 
-    entrant_shares <- calcShares(model, preMerger = TRUE)
+    # Preserve the observed spending targets, including through multiple
+    # simultaneous entries. The expanded S4 slots require positive shares.
+    ces <- methods::is(model, "CES")
+    if (ces) {
+        observed <- attr(model, "antitrust_observed_shares", exact = TRUE)
+        if (is.null(observed)) observed <- model@shares
+        attr(model, "antitrust_observed_shares") <- c(observed, NA_real_)
+    }
+    expanded <- model
+    attr(expanded, "antitrust_subset_pre") <- model@subset
+    entrant_shares <- calcShares(expanded, preMerger = TRUE, revenue = ces)
     ## A prior exit leaves an NA price in the promoted pre-state. Keep its
     ## zero output out of the expanded market's inside-share normalization.
     entrant_shares[!model@subset] <- 0

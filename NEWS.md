@@ -1,3 +1,11 @@
+# antitrust 1.0.1.9011
+
+- Match supplied nested Logit and CES scales by label and retain the
+  full nest vector when a singleton contributes no free parameter.
+- Normalize nested Logit market elasticity by active inside sales.
+- Compare CES expenditure shares in calibration diagnostics. Report
+  missing discrepancies when a specification lacks observed shares.
+
 # antitrust 1.0.1.9010
 
 - Flat Bertrand Logit ALM solves an admissible single-margin, known-elasticity

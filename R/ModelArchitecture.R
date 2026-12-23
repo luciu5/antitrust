@@ -573,6 +573,9 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #'   standard flat Logit/CES models.
 #' @param prices A length-k vector of observed product prices.
 #' @param parameters A named list of structural demand parameters.
+#'   For nested Logit and CES, supply an unnamed common \code{sigma}, a
+#'   vector in order of first nest appearance, or a vector naming every
+#'   nest exactly once. Named values are matched by label.
 #' @param ownerPre Pre-merger ownership vector or matrix.
 #' @param shares For BLP, observed quantity shares for mean-utility
 #'   inversion when \code{parameters$meanval} is unavailable. Other

@@ -1308,7 +1308,7 @@ setMethod(
     }
 
 
-    if (!constraint) {
+    if (!constraint && length(parmsStart) == length(isSingletonNest) + 1L) {
       parmsStart <- parmsStart[c(TRUE, !isSingletonNest)] # always retain first element; this is
       # the initial value for price coefficient
     }
@@ -1496,7 +1496,7 @@ setMethod(
     }
 
 
-    if (!constraint) {
+    if (!constraint && length(parmsStart) == length(isSingletonNest) + 1L) {
       parmsStart <- parmsStart[c(TRUE, !isSingletonNest)] # always retain first element; this is
       # the initial value for price coefficient
     }
@@ -2502,7 +2502,7 @@ setMethod(
     }
 
 
-    if (!constraint) {
+    if (!constraint && length(parmsStart) == length(isSingletonNest) + 1L) {
       parmsStart <- parmsStart[c(TRUE, !isSingletonNest)] # always retain first element; this is
       # the initial value for price coefficient
     }
