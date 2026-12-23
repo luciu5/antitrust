@@ -891,6 +891,37 @@ compensation with both offers and $`r sprintf("%.2f", harm_millions["one_offer"]
 with one. The single offer pays more than either common-ownership rate, but
 depositors lose one of their two differentiated choices.
 
+Would the welfare comparison change if depositors saw the three largest
+banks as closer substitutes? The Supreme Court compared the two largest
+banks before the proposed merger with the two largest afterward. Three
+institutions appear in that comparison: First Pennsylvania, PNB, and Girard
+([United States v. Philadelphia National Bank, 1963, pp. 364–365](https://supreme.justia.com/cases/federal/us/374/321/)).
+We put those three in one nest and give each remaining bank its own nest.
+The grouping is a modeling assumption. The observed shares, accounting
+markdowns, outside share, and deposit volume are the same as in the flat fit.
+
+```{r pnb-three-bank-nest}
+large <- pnb$bank %in% head(pnb$bank[order(pnb$quantities, decreasing = TRUE)], 3)
+bank_nests <- ifelse(large, "Three largest", pnb$bank)
+nested <- with(pnb, calibrate("logit_nests", "bertrand", prices = prices,
+  shares = deposit_shares, margins = margins, ownerPre = ownerPre,
+  labels = bank, output = FALSE, insideSize = attr(pnb, "insideSize"),
+  nests = bank_nests))
+nested_two <- simulate(nested, merger)
+nested_one <- simulate(nested, counterfactual(ownership = pnb$ownerPost, combine = TRUE))
+nested_harm <- c(CV(nested_two), CV(nested_one)) / 100 / 1e6
+knitr::kable(data.frame(
+  "Merger scenario" = c("Retain both offers", "Combine into one"),
+  "Flat Logit" = unname(harm_millions), "Three-bank nest" = nested_harm,
+  check.names = FALSE), digits = 2,
+  caption = "Annual depositor harm relative to the pre-merger market (millions of 1960 dollars).")
+```
+
+The fitted dissimilarity for the three largest banks is
+`r format(getParms(nested@model)$sigma[["Three largest"]])`, the flat-Logit
+boundary. The markdowns favor no additional substitution within that group,
+so the two fits give the same welfare prediction for each merger scenario.
+
 ### Procurement auctions and bargaining
 
 #### Second-score auctions
