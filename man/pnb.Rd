@@ -73,6 +73,8 @@ integrated <- simulate(banks, counterfactual(ownership = pnb$ownerPost, combine 
 rates <- calcPrices(integrated, preMerger = FALSE)
 replacement <- setdiff(names(rates), pnb$bank)
 c(calcPrices(deal, preMerger = FALSE)[parties], rates[replacement])
+# Annual depositor harm in millions of dollars. Rates are in percentage points.
+c(two_offers = CV(deal), one_offer = CV(integrated)) / 100 / 1e6
 }
 \references{
 \insertAllCited{}
