@@ -428,11 +428,26 @@ setMethod(".apply_quality", "CES", function(model, quality) {
     as.character(ownership)
 }
 
-.resolve_product_combination <- function(model, step) {
+#' Resolve a product combination for a counterfactual step
+#'
+#' Extensions can use the same source-product selection, ownership and demand
+#' rules as the Bertrand Logit simulator before applying their own policies.
+#' @param model A flat or nested Bertrand Logit model at the start of the step.
+#'   Its pre-state holds the current prices, costs, and ownership.
+#' @param step A CounterfactualStep. Steps without combination pass through.
+#' @param costs Current per-product marginal costs, in model label order. A
+#'   tariff adapter supplies physical costs before applying its policy wedge.
+#' @return The step with combination expanded into entry, exit and ownership.
+#' @export
+resolve_product_combination <- function(model, step, costs = model@mcPre) {
     changes <- step@changes
     opts <- changes$combine
     if (is.null(opts)) return(step)
+    if (!class(model)[1L] %in% c("Logit", "LogitALM", "LogitNests", "LogitNestsALM"))
+        stop("Product combination requires flat or nested Bertrand Logit")
     labels <- model@labels
+    if (!is.numeric(costs) || length(costs) != length(labels))
+        stop("Supply one current cost per product in model label order")
     active <- model@subset
     before <- .model_owner_ids(model)
     if (is.null(before)) before <- .combination_owners(model@ownerPre, labels)
@@ -499,7 +514,7 @@ setMethod(".apply_quality", "CES", function(model, quality) {
     meanval <- opts$meanval
     if (is.null(meanval)) meanval <- max(model@slopes$meanval[idx])
     cost <- opts$cost
-    if (is.null(cost)) cost <- min(model@mcPre[idx])
+    if (is.null(cost)) cost <- min(costs[idx])
     replacement <- entrant(label, meanval, cost, nest = nest)
 
     changes$entry <- c(changes$entry, list(replacement))
