@@ -42,7 +42,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: any::pkgdown, any::knitr, any::rmarkdown, any::bookdown, any::ggplot2, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS
+          packages: local::., any::pkgdown, any::knitr, any::rmarkdown, any::bookdown, any::ggplot2, any::MASS
           dependencies: '"hard"'
       - run: R CMD INSTALL .
       - name: Link the site home page to rendered guides
