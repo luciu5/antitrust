@@ -117,6 +117,11 @@ Each help page documents the inputs and the proposed transaction.
 | `example(procurement)` | What can one supplier's known cost tell us about the other bidders? |
 | `example(pnb)` | What happens to deposit rates when PNB acquires Girard? The 39-bank snapshot is shared with antitrustBayes. |
 
+Two further examples require antitrust 1.0.1.9012 or later.
+`example(inBev)` compares a Logit simulation with published beer price
+predictions using model-implied price indices. `example(archCoal)` shows
+how two demand elasticities affect a Cournot merger with a mine divestiture.
+
 ## Choose a model and inspect results
 
 ```r
