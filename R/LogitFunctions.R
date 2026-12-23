@@ -399,13 +399,11 @@ logit.nests <- function(prices, shares, margins, diversions,
   }
 
   if (missing(parmsStart)) {
-    nNests <- nlevels(nests)
-    parmsStart <- runif(nNests + 1) # nesting parameter values are assumed to be between 0 and 1
+    nStarts <- nlevels(nests) + 1L
+    parmsStart <- runif(nStarts) # nesting parameter values are assumed to be between 0 and 1
     parmsStart[1] <- -1 * parmsStart[1] # price coefficient is assumed to be negative
-
-    if (constraint) {
-      parmsStart <- parmsStart[1:2]
-    }
+    nFree <- if (constraint) 1L else nNestParm
+    parmsStart <- parmsStart[seq_len(1L + nFree)]
   }
 
 
@@ -473,13 +471,11 @@ logit.nests.alm <- function(prices, shares, margins,
   }
 
   if (missing(parmsStart)) {
-    nNests <- nlevels(nests)
-    parmsStart <- runif(nNests + 2) # nesting parameter values are assumed to be between 0 and 1
+    nStarts <- nlevels(nests) + 2L
+    parmsStart <- runif(nStarts) # nesting parameter values are assumed to be between 0 and 1
     parmsStart[1] <- (ifelse(output, -1, 1)) * parmsStart[1] # price coefficient is assumed to be negative for output markets
-
-    if (constraint) {
-      parmsStart <- parmsStart[1:3]
-    }
+    nFree <- if (constraint) 1L else nNestParm
+    parmsStart <- parmsStart[seq_len(2L + nFree)]
   }
 
 

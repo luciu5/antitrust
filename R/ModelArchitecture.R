@@ -573,6 +573,9 @@ calibrate <- function(demand, conduct = NULL, prices, shares = NULL,
 #'   standard flat Logit/CES models.
 #' @param prices A length-k vector of observed product prices.
 #' @param parameters A named list of structural demand parameters.
+#'   For nested Logit and CES, supply an unnamed common \code{sigma}, a
+#'   vector in order of first nest appearance, or a vector naming every
+#'   nest exactly once. Named values are matched by label.
 #' @param ownerPre Pre-merger ownership vector or matrix.
 #' @param shares For BLP, observed quantity shares for mean-utility
 #'   inversion when \code{parameters$meanval} is unavailable. Other
@@ -822,6 +825,18 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
     if (!is.null(entrants)) {
         for (one_entrant in entrants) {
             model <- .expand_entrant(model, one_entrant)
+        }
+        if (methods::is(model, "CESNests")) {
+            active <- model@subset
+            if (!is.null(step@changes$exit)) {
+                active <- active & .counterfactual_subset(step@changes$exit, length(active), model@labels)
+            }
+            counts <- tabulate(model@nests[active], nbins = nlevels(model@nests))
+            unidentified <- levels(model@nests)[counts > 1L & model@slopes$sigma == 0]
+            if (length(unidentified)) {
+                stop("Entry into nest '", unidentified[1L], "' requires a within-nest CES elasticity. ",
+                     "Specify the baseline with a positive nest scale and consistent quality weights before adding a second product.")
+            }
         }
     }
     quality <- step@changes$quality

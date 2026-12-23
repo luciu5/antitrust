@@ -112,7 +112,7 @@
             }
             nests <- as.character(nests)
             if (!is.numeric(sigma) || is.null(names(sigma)) ||
-                !setequal(names(sigma), unique(nests)) ||
+                anyDuplicated(names(sigma)) || !setequal(names(sigma), unique(nests)) ||
                 any(!is.finite(sigma)) || any(sigma <= 0 | sigma > 1)) {
                 stop("nested Logit ALM requires named 'parameters$sigma' in (0,1] for every nest")
             }
@@ -315,7 +315,7 @@
         }
         nests <- as.character(nests)
         if (!is.numeric(sigma) || is.null(names(sigma)) ||
-            !setequal(names(sigma), unique(nests)) ||
+            anyDuplicated(names(sigma)) || !setequal(names(sigma), unique(nests)) ||
             any(!is.finite(sigma)) || any(sigma <= 0 | sigma > 1)) {
             stop("nested Logit observed mode requires named 'parameters$sigma' in (0,1] for every nest")
         }
@@ -361,7 +361,7 @@
         }
         nests <- as.character(nests)
         if (!is.numeric(sigma) || is.null(names(sigma)) ||
-            !setequal(names(sigma), unique(nests)) ||
+            anyDuplicated(names(sigma)) || !setequal(names(sigma), unique(nests)) ||
             any(!is.finite(sigma)) || any(sigma <= 1)) {
             stop("nested CES observed mode requires named 'parameters$sigma' above one for every nest")
         }

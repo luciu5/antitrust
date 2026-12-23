@@ -425,7 +425,7 @@ setMethod(
     power <- 1 - object@slopes$gamma
     within_power <- 1 - object@slopes$sigma
     nests <- object@nests
-    outside <- if (sum(object@shares) < 1) object@priceOutside^power else 0
+    outside <- if (is.na(object@normIndex)) object@priceOutside^power else 0
 
     mass <- function(price, active, meanval) {
       active <- active & !is.na(price)
