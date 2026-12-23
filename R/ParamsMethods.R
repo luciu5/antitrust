@@ -1252,12 +1252,81 @@ setMethod(
 )
 
 
+# At observed shares the buyer FOCs are linear in the inverse rate slope.
+# Profile that slope and invert shares, leaving only the nest scales to fit.
+.calibrate_nested_input <- function(object) {
+  s <- object@shares
+  p <- object@prices
+  nests <- object@nests
+  n <- length(s)
+  groups <- levels(nests)
+  free <- tabulate(nests, length(groups)) > 1
+  conditional <- s / ave(s, nests, FUN = sum)
+  same <- outer(as.integer(nests), as.integer(nests), "==")
+  owner <- .retention_owner_bertrand(object@ownerPre, getRetention(object, TRUE))
+  w <- .product_weights(object)
+  used <- !is.na(object@margins) & w > 0
+  if (!any(used) || any(!is.finite(p[used]) | p[used] == 0)) {
+    stop("Nested input calibration requires observed markdowns at finite, nonzero rates.")
+  }
+  profile <- function(scale, fitted = FALSE) {
+    sigma <- setNames(rep(1, length(groups)), groups)
+    sigma[free] <- scale
+    # Entry i,j is the derivative of share j with respect to rate i,
+    # divided by the rate slope and share i.
+    inv <- 1 / sigma[nests]
+    kernel <- diag(as.numeric(inv), n) - matrix(s, n, n, byrow = TRUE) -
+      (inv - 1) * same * matrix(conditional, n, n, byrow = TRUE)
+    factor <- drop(solve(kernel * owner, diag(object@ownerPre)))
+    x <- w[used] * factor[used] / p[used]
+    y <- w[used] * object@margins[used]
+    norm <- max(abs(x))
+    x <- x / norm
+    b <- sum(x * y) / sum(x^2)
+    if (fitted) {
+      if (!is.finite(b) || b <= 0) stop("Markdowns do not identify a positive rate coefficient.")
+      return(list(alpha = c(alpha = norm / b), sigma = sigma))
+    }
+    diversion <- -kernel / diag(kernel)
+    sum((max(0, b) * x - y)^2) + sum((diversion - object@diversion)^2, na.rm = TRUE)
+  }
+  start <- object@parmsStart[-1]
+  if (any(free)) {
+    if (!object@constraint && length(start) == length(groups)) start <- start[free]
+    if (length(start) == 1L) {
+      objective <- function(z) profile(z)
+      opt <- optimize(objective, c(.001, 1), tol = 1e-9)
+      candidates <- c(.001, opt$minimum, 1)
+      scale <- candidates[which.min(sapply(candidates, objective))]
+    } else {
+      opt <- optim(start, profile, method = "L-BFGS-B", lower = .001, upper = 1,
+                   control = object@control.slopes)
+      if (opt$convergence != 0) warning("Nested input calibration: ", opt$message)
+      scale <- opt$par
+    }
+  } else {
+    scale <- numeric()
+  }
+  slopes <- profile(scale, fitted = TRUE)
+  if (any(slopes$sigma[free] %in% c(.001, 1))) warning("nesting parameter 'sigma' at boundary constraint.")
+  utility <- log(s / conditional) + slopes$sigma[nests] * log(conditional)
+  idx <- object@normIndex
+  outside <- if (is.na(idx)) log(1 - object@shareInside) else utility[idx]
+  refPrice <- if (is.na(idx)) object@priceOutside else p[idx]
+  slopes$meanval <- setNames(utility - outside - slopes$alpha * (p - refPrice), object@labels)
+  object@slopes <- slopes
+  object@priceOutside <- refPrice
+  object@mktSize <- object@insideSize / sum(s)
+  object
+}
+
 #' @rdname Params-Methods
 #' @export
 setMethod(
   f = "calcSlopes",
   signature = "LogitNests",
   definition = function(object) {
+    if (!object@output) return(.calibrate_nested_input(object))
     ## Uncover Demand Coefficents
 
 

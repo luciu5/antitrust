@@ -134,8 +134,10 @@
 #' \eqn{p_k=p_0}. Otherwise k is \code{normIndex}. In either case its
 #' mean value is zero.
 #'
-#' The inversion is an identity for exactly matched shares.
-#' \code{logit.nests()} instead fits \eqn{\alpha}, the free mean values,
+#' For input markets the model inverts observed shares exactly and fits the
+#' positive rate slope and nest dissimilarities to buyer markdowns and any
+#' supplied diversion ratios. For output markets,
+#' \code{logit.nests()} fits \eqn{\alpha}, the free mean values,
 #' and the dissimilarities jointly to shares, margins and any supplied
 #' diversion ratios. For candidate shares, the quantity elasticity of
 #' product i with respect to the price of j is
@@ -143,7 +145,8 @@
 #' -\mathbf{1}_{g(i)=g(j)}(1/\sigma_{g(i)}-1)r_j-s_j\right].}
 #' With revenues \eqn{R_i=p_i s_i} and ownership weights
 #' \eqn{\Omega_{ij}}, the predicted proportional margins \eqn{\hat m_i}
-#' solve \eqn{R_i\Omega_{ii}+\sum_j \Omega_{ij}E_{ji}R_j\hat m_j=0}.
+#' solve \eqn{R_i\Omega_{ii}+\sum_j \Omega_{ij}E_{ji}R_j\hat m_j=0} for sellers.
+#' For buyers the sum enters with a minus sign and the margins are markdowns.
 #' Predicted diversion from i to j is
 #' \eqn{-E_{ji}s_j/(E_{ii}s_i)} for distinct products. The fit restricts
 #' multi-product dissimilarities to \eqn{[10^{-3},1]}, with the same
@@ -376,7 +379,7 @@ logit.nests <- function(prices, shares, margins, diversions,
                         control.slopes,
                         control.equ,
                         labels = paste("Prod", 1:length(prices), sep = ""),
-                        ...) {
+                        ..., insideSize = NA_real_) {
   if (missing(diversions)) {
     diversions <- matrix(NA, nrow = length(shares), ncol = length(shares))
   }
@@ -395,7 +398,7 @@ logit.nests <- function(prices, shares, margins, diversions,
   if (missing(parmsStart)) {
     nStarts <- nlevels(nests) + 1L
     parmsStart <- runif(nStarts) # nesting parameter values are assumed to be between 0 and 1
-    parmsStart[1] <- -1 * parmsStart[1] # price coefficient is assumed to be negative
+    parmsStart[1] <- (if (output) -1 else 1) * parmsStart[1]
     nFree <- if (constraint) 1L else nNestParm
     parmsStart <- parmsStart[seq_len(1L + nFree)]
   }
@@ -410,7 +413,7 @@ logit.nests <- function(prices, shares, margins, diversions,
 
   ## Create LogitNests  container to store relevant data
   result <- new("LogitNests",
-    prices = prices, margins = margins, diversion = diversions,
+    insideSize = insideSize, prices = prices, margins = margins, diversion = diversions,
     shares = shares, mcDelta = mcDelta,
     subset = subset,
     weights = weights,

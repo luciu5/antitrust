@@ -101,7 +101,8 @@ logit.nests(
   control.slopes,
   control.equ,
   labels = paste("Prod", 1:length(prices), sep = ""),
-  ...
+  ...,
+  insideSize = NA_real_
 )
 
 logit.nests.alm(
@@ -364,8 +365,10 @@ With an outside good use \eqn{S_h=s_0}, \eqn{r_k=1} and
 \eqn{p_k=p_0}. Otherwise k is \code{normIndex}. In either case its
 mean value is zero.
 
-The inversion is an identity for exactly matched shares.
-\code{logit.nests()} instead fits \eqn{\alpha}, the free mean values,
+For input markets the model inverts observed shares exactly and fits the
+positive rate slope and nest dissimilarities to buyer markdowns and any
+supplied diversion ratios. For output markets,
+\code{logit.nests()} fits \eqn{\alpha}, the free mean values,
 and the dissimilarities jointly to shares, margins and any supplied
 diversion ratios. For candidate shares, the quantity elasticity of
 product i with respect to the price of j is
@@ -373,7 +376,8 @@ product i with respect to the price of j is
 -\mathbf{1}_{g(i)=g(j)}(1/\sigma_{g(i)}-1)r_j-s_j\right].}
 With revenues \eqn{R_i=p_i s_i} and ownership weights
 \eqn{\Omega_{ij}}, the predicted proportional margins \eqn{\hat m_i}
-solve \eqn{R_i\Omega_{ii}+\sum_j \Omega_{ij}E_{ji}R_j\hat m_j=0}.
+solve \eqn{R_i\Omega_{ii}+\sum_j \Omega_{ij}E_{ji}R_j\hat m_j=0} for sellers.
+For buyers the sum enters with a minus sign and the margins are markdowns.
 Predicted diversion from i to j is
 \eqn{-E_{ji}s_j/(E_{ii}s_i)} for distinct products. The fit restricts
 multi-product dissimilarities to \eqn{[10^{-3},1]}, with the same
