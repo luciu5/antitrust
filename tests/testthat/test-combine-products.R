@@ -108,3 +108,65 @@ test_that("implicit multiproduct integration collapses both portfolios and warns
         expect_equal(z@ownerPost[5, 3:4], c(1, 0), ignore_attr = TRUE)
     }
 })
+
+test_that("A: a combined input offer inherits the higher buyer value and solves supplier-rate FOCs", {
+    for (nested in c(FALSE, TRUE)) {
+        rates <- c(2, 3, 2.5, 3.5)
+        pars <- list(alpha = 1, meanval = c(-2, -3, -4, -3))
+        if (nested) {
+            pars$sigma <- c(X = .7, Y = .7)
+            fit <- specify("logit_nests", "bertrand", rates, pars, LETTERS[1:4],
+                nests = c("X", "Y", "X", "Y"), output = FALSE, insideSize = 90)
+        } else {
+            fit <- specify("logit", "bertrand", rates, pars, LETTERS[1:4],
+                output = FALSE, insideSize = 90)
+        }
+        values <- fit@model@mcPre[1:2]
+        expect_gt(diff(range(values)), .1)
+        nest <- if (nested) as.character(fit@model@nests[which.max(calcShares(fit)[1:2])])
+        label <- "Prod1 + Prod2"
+        entry <- entrant(label, max(pars$meanval[1:2]), max(values), nest = nest)
+        manual <- simulate(fit, counterfactual(entry = entry, exit = 1:2,
+            ownership = c(Prod2 = "A", setNames("A", label))))
+        combined <- simulate(fit, counterfactual(ownership = c(Prod2 = "A"), combine = TRUE))
+        expect_equal(unname(combined@mcPost[5]), max(values))
+        expect_equal(combined@pricePost, manual@pricePost)
+        expect_equal(calcShares(combined, FALSE), calcShares(manual, FALSE))
+        expect_identical(combined@subset, c(FALSE, FALSE, TRUE, TRUE, TRUE))
+        expect_true(all(subset(checkEquilibrium(combined), check == "stationarity")$status == "pass"))
+        if (!nested) {
+            share <- calcShares(combined, FALSE)[5]
+            expect_equal(unname(max(values) - combined@pricePost[5]),
+                         unname(1 / (pars$alpha * (1 - share))), tolerance = 1e-6)
+        }
+    }
+})
+
+test_that("A: combining input offers preserves the outside option and pre-merger supplier welfare baseline", {
+    p <- 20 + c(0, .5, 1, 1.5)
+    mu <- -p + c(-1, .5, -1, -.5)
+    make <- function(nested) {
+        pars <- list(alpha = 1, meanval = mu)
+        if (nested) {
+            pars$sigma <- c(X = 1, Y = 1)
+            specify("logit_nests", "bertrand", p, pars, LETTERS[1:4], insideSize = 90,
+                output = FALSE, nests = c("X", "Y", "X", "Y"))
+        } else specify("logit", "bertrand", p, pars, LETTERS[1:4],
+            insideSize = 90, output = FALSE)
+    }
+    deal <- counterfactual(ownership = c(Prod2 = "A"), combine = TRUE)
+    flat <- simulate(make(FALSE), deal)
+    nested <- simulate(make(TRUE), deal)
+    for (x in list(flat, nested)) {
+        expect_equal(unname(calcPrices(x)), c(p, NA_real_), tolerance = 1e-6)
+        pre_weight <- exp(mu + p)
+        expect_equal(as.numeric(calcShares(x)), c(pre_weight / (1 + sum(pre_weight)), 0))
+        expect_lt(sum(calcShares(x, FALSE)), 1)
+        # Compensating payment to suppliers at unit rate sensitivity.
+        post <- x@subset
+        post_weight <- exp(x@slopes$meanval[post] + x@pricePost[post])
+        expect_equal(CV(x), x@mktSize * log((1 + sum(pre_weight)) / (1 + sum(post_weight))),
+            ignore_attr = TRUE)
+    }
+    expect_equal(nested@pricePost, flat@pricePost, tolerance = 1e-6)
+})

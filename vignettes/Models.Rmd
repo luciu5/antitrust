@@ -864,6 +864,26 @@ both the demand specification and the source of its coefficients. The
 level changes are in percentage points, so multiplying by 100 gives
 basis points. See `?pnb` for the data source.
 
+The proposed consolidation would have put both banks under PNB's charter.
+The Court blocked the deal. In the ownership-only simulation each bank
+still quotes its own deposit rate. What if the consolidated bank instead
+offers one rate? With `combine = TRUE`, the flat Logit replaces the two
+offers with one. It inherits the greater non-rate appeal to depositors and
+the higher marginal value of deposits to the bank. These are modeling
+assumptions about the new offer.
+
+```{r pnb-one-rate}
+separate_rates <- calcPrices(simulate(calibrated, merger), preMerger = FALSE)
+one_bank <- simulate(calibrated, counterfactual(ownership = pnb$ownerPost, combine = TRUE))
+one_rate <- calcPrices(one_bank, preMerger = FALSE)
+replacement <- setdiff(names(one_rate), pnb$bank)
+round(c(separate_rates[parties], one_rate[replacement]), 3)
+```
+
+The single offer pays `r sprintf("%.3f%%", one_rate[replacement])`.
+That is above PNB's original rate and below Girard's. With both offers
+retained, common ownership lowers both rates.
+
 ### Procurement auctions and bargaining
 
 #### Second-score auctions

@@ -1,3 +1,9 @@
+# antitrust 1.0.1.9016
+
+- In input markets, `combine = TRUE` gives the replacement offer the higher
+  marginal value to the buyer. The PNB example compares one deposit offer
+  with two rates under common ownership.
+
 # antitrust 1.0.1.9015
 
 - Use observed deposit markdowns to calibrate the Philadelphia National Bank

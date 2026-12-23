@@ -627,7 +627,7 @@ print.antitrust_model_spec <- function(x, ...) {
     cls <- entry$class
     c(
         ownership = TRUE,
-        combine = cls %in% c("Logit", "LogitNests", "LogitALM", "LogitNestsALM"),
+        combine = cls %in% .combination_classes,
         costs = TRUE,
         exit = cls != "Auction2ndCap",
         capacity = cls %in% c("LogitCap", "LogitCapALM", "Cournot", "Stackelberg"),
