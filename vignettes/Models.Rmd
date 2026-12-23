@@ -873,16 +873,23 @@ the higher marginal value of deposits to the bank. These are modeling
 assumptions about the new offer.
 
 ```{r pnb-one-rate}
-separate_rates <- calcPrices(simulate(calibrated, merger), preMerger = FALSE)
+two_offers <- simulate(calibrated, merger)
+separate_rates <- calcPrices(two_offers, preMerger = FALSE)
 one_bank <- simulate(calibrated, counterfactual(ownership = pnb$ownerPost, combine = TRUE))
 one_rate <- calcPrices(one_bank, preMerger = FALSE)
 replacement <- setdiff(names(one_rate), pnb$bank)
 round(c(separate_rates[parties], one_rate[replacement]), 3)
+# Convert percentage-point returns on dollar deposits to millions of dollars per year.
+harm_millions <- c(two_offers = CV(two_offers), one_offer = CV(one_bank)) / 100 / 1e6
 ```
 
 The single offer pays `r sprintf("%.3f%%", one_rate[replacement])`.
 That is above PNB's original rate and below Girard's. With both offers
-retained, common ownership lowers both rates.
+retained, common ownership lowers both rates. Relative to the same pre-merger market,
+depositors would need $`r sprintf("%.2f", harm_millions["two_offers"])` million per year in
+compensation with both offers and $`r sprintf("%.2f", harm_millions["one_offer"])` million
+with one. The single offer pays more than either common-ownership rate, but
+depositors lose one of their two differentiated choices.
 
 ### Procurement auctions and bargaining
 
