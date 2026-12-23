@@ -9,7 +9,7 @@ A data frame with 6 rows and 7 columns.
 \describe{
   \item{\code{product}}{Brand or residual category.}
   \item{\code{ownerPre}}{Firm before the hypothetical transaction.}
-  \item{\code{prices}}{Price per unit in the original example.}
+  \item{\code{prices}}{Price in dollars per ounce.}
   \item{\code{shares}}{Fraction of units sold.}
   \item{\code{revenueShares}}{Fraction of sales revenue.}
   \item{\code{margins}}{Proportional margin, (price minus marginal cost) divided by price.}
@@ -19,7 +19,7 @@ A data frame with 6 rows and 7 columns.
 \source{
 \insertCite{Epstein2004b;textual}{antitrust}, pp. 80--81 (prices, shares and
 model-derived margins), as transcribed in the
-\pkg{antitrust} Logit and CES examples (revision e6ca9d5).
+\pkg{antitrust} Logit and CES examples. See \code{data-raw/markets.R} for transcription provenance.
 }
 \usage{
 beer

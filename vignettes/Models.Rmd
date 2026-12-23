@@ -815,30 +815,54 @@ reported price changes are negative.
 
 #### Deposit rates in the Philadelphia National Bank example
 
-The same input-market logic applies to banks competing for deposits,
-including under BLP random coefficients. The shared `pnb` data contain all
-39 banks in the 1960 Philadelphia snapshot from the mergerBayes paper, with
-rates measured as annual interest per dollar of total deposits. Keeping
-the historical example's 46.362% outside share and allocating the remainder
-in proportion to deposits, we specify two equally common depositor types
-with rate coefficients of 0.7 and 1.3 (leaving accounting margins unused).
+The shared `pnb` data contain the 39 banks in the 1960 Philadelphia
+snapshot. Deposit rates are interest divided by deposits, in percentage
+points. We keep the historical outside share of 46.362% and allocate the
+remaining share in proportion to deposits. The accounting markdown
+divides the difference between the bank's marginal value proxy and its
+deposit rate by the deposit rate. This ratio can exceed one.
+
+First fit a common rate coefficient to all 39 markdowns under Bertrand
+competition for deposits. Depositors supply more to a bank as it raises
+its rate, so `output = FALSE` uses the input-market convention. Compare
+the fitted and accounting markdowns at the merging banks.
 
 ```{r pnb-rates}
 s0 <- .46362
-banks <- with(pnb, specify("blp", "bertrand", prices = prices,
-  shares = (1 - s0) * quantities / sum(quantities),
-  ownerPre = ownerPre, labels = bank, output = FALSE,
-  parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
-  integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
-deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
+deposit_shares <- with(pnb, (1 - s0) * quantities / sum(quantities))
 parties <- pnb$ownerPre %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
-100 * calcPriceDelta(deal, levels = TRUE)[parties]
+merger <- counterfactual(ownership = pnb$ownerPost)
+calibrated <- with(pnb, calibrate("logit", "bertrand", prices = prices,
+  shares = deposit_shares, margins = margins, ownerPre = ownerPre,
+  labels = bank, output = FALSE, insideSize = attr(pnb, "insideSize")))
+cbind(accounting = pnb$margins[parties],
+      fitted = calcMargins(calibrated, level = FALSE)[parties])
 ```
 
-The merging banks pay about 9 and 14 basis points less under these
-assumptions. The rates are in percentage points, so multiplying the
-level changes by 100 gives basis points. Both decreases hurt depositors
-who stay with those banks. See `?pnb` for the source and units.
+For comparison, specify a BLP model with the same baseline rates and
+deposit shares. It gives equal weight to two depositor types whose rate
+coefficients are 0.7 and 1.3, and sets the inside nesting parameter to 0.9.
+These are illustrative demand parameters supplied independently of the
+accounting markdowns.
+
+```{r pnb-specified-comparison}
+specified <- with(pnb, specify("blp", "bertrand", prices = prices,
+  shares = deposit_shares, ownerPre = ownerPre, labels = bank,
+  output = FALSE, insideSize = attr(pnb, "insideSize"),
+  parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
+  integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
+rate_change_bp <- function(fit) {
+  100 * calcPriceDelta(simulate(fit, merger), levels = TRUE)[parties]
+}
+cbind(calibrated_logit = rate_change_bp(calibrated),
+      specified_blp = rate_change_bp(specified))
+```
+
+Both models predict lower deposit rates at the merging banks, and the
+calibrated Logit predicts larger reductions. The comparison changes
+both the demand specification and the source of its coefficients. The
+level changes are in percentage points, so multiplying by 100 gives
+basis points. See `?pnb` for the data source.
 
 ### Procurement auctions and bargaining
 

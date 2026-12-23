@@ -17,7 +17,7 @@ A data frame with 39 rows and 6 columns.
 }
 \source{
 \insertCite{conduct;textual}{antitrust}, Philadelphia banking application.
-Philadelphia in 1960, event 1 in mergerBayes revision ca3820039e.
+Philadelphia in 1960, event 1 in the mergerBayes replication data.
 For a public application see the
 \href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
 See \code{data-raw/pnb.R} in the source repository for the extraction.
@@ -39,11 +39,14 @@ companies. The \code{insideSize} attribute gives total deposits at the
 39 banks in dollars.
 
 The example retains the historical assumption that the outside option
-accounts for 46.362 percent of the market. It gives equal weight to two
-types of depositors, with rate coefficients of 0.7 and 1.3. The example
-specifies these parameters independently of the observed accounting
-margins. A negative change in basis points means depositors receive a
-lower rate.
+accounts for 46.362 percent of the market. It uses all 39 accounting
+markdown ratios to fit a common deposit-rate coefficient under Logit
+demand and Bertrand competition for inputs. Compare the fitted and
+accounting markdowns for the two merging banks to assess the fit.
+A negative change in basis points means depositors receive a lower rate.
+The \dQuote{Deposit rates in the Philadelphia National Bank example}
+section of \code{vignette("Models", package = "antitrust")} compares
+these results with a BLP specification with supplied rate coefficients.
 
 The Supreme Court ruled against the proposed merger on June 17, 1963. The
 district court entered final judgment on July 16, 1963.
@@ -52,20 +55,22 @@ district court entered final judgment on July 16, 1963.
 }
 \examples{
 s0 <- .46362
-banks <- with(pnb, antitrust::specify("blp", "bertrand", prices = prices,
-  shares = (1 - s0) * quantities / sum(quantities),
+banks <- with(pnb, antitrust::calibrate("logit", "bertrand", prices = prices,
+  shares = (1 - s0) * quantities / sum(quantities), margins = margins,
   ownerPre = ownerPre, labels = bank, output = FALSE,
-  parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
-  integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
+  insideSize = attr(pnb, "insideSize")))
 deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
 parties <- pnb$ownerPre \%in\% c(attr(pnb, "acquirer"), attr(pnb, "target"))
 # Rates are in percentage points. Multiply a level change by 100 to get basis points.
-100 * calcPriceDelta(deal, levels = TRUE)[parties]
+data.frame(bank = pnb$bank[parties], accounting = pnb$margins[parties],
+  fitted = calcMargins(banks, level = FALSE)[parties],
+  rateChangeBp = 100 * calcPriceDelta(deal, levels = TRUE)[parties],
+  row.names = NULL)
 }
 \references{
 \insertAllCited{}
 }
 \seealso{
-\code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}
+\code{\link{calibrate}}, \code{\link{calcMargins}}, \code{\link{calcPriceDelta}}
 }
 \keyword{datasets}

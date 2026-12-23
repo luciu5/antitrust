@@ -23,7 +23,7 @@
 #' \describe{
 #'   \item{\code{product}}{Brand or residual category.}
 #'   \item{\code{ownerPre}}{Firm before the hypothetical transaction.}
-#'   \item{\code{prices}}{Price per unit in the original example.}
+#'   \item{\code{prices}}{Price in dollars per ounce.}
 #'   \item{\code{shares}}{Fraction of units sold.}
 #'   \item{\code{revenueShares}}{Fraction of sales revenue.}
 #'   \item{\code{margins}}{Proportional margin, (price minus marginal cost) divided by price.}
@@ -31,7 +31,7 @@
 #' }
 #' @source \insertCite{Epstein2004b;textual}{antitrust}, pp. 80--81 (prices, shares and
 #' model-derived margins), as transcribed in the
-#' \pkg{antitrust} Logit and CES examples (revision e6ca9d5).
+#' \pkg{antitrust} Logit and CES examples. See \code{data-raw/markets.R} for transcription provenance.
 #' @references \insertAllCited{}
 #' @seealso \code{\link{calibrate}}, \code{\link{diversion}}, \code{\link{ces}}
 #' @examples
@@ -81,7 +81,8 @@
 #'   \item{\code{shares}}{Fraction of contracts won.}
 #' }
 #' @source \insertCite{miller2014;textual}{antitrust}, backup materials as transcribed in the antitrust second-score
-#' Logit example (revision e6ca9d5). The comparison is from \insertCite{panhans2022;textual}{antitrust},
+#' Logit example. See \code{data-raw/markets.R} for transcription provenance.
+#' The comparison is from \insertCite{panhans2022;textual}{antitrust},
 #' Section 5, Table 1. For the published study see \insertCite{panhans2023;textual}{antitrust}.
 #' @references \insertAllCited{}
 #' @seealso \code{\link{auction2nd.logit}}, \code{\link{bargaining.logit}}
@@ -116,11 +117,14 @@
 #' 39 banks in dollars.
 #'
 #' The example retains the historical assumption that the outside option
-#' accounts for 46.362 percent of the market. It gives equal weight to two
-#' types of depositors, with rate coefficients of 0.7 and 1.3. The example
-#' specifies these parameters independently of the observed accounting
-#' margins. A negative change in basis points means depositors receive a
-#' lower rate.
+#' accounts for 46.362 percent of the market. It uses all 39 accounting
+#' markdown ratios to fit a common deposit-rate coefficient under Logit
+#' demand and Bertrand competition for inputs. Compare the fitted and
+#' accounting markdowns for the two merging banks to assess the fit.
+#' A negative change in basis points means depositors receive a lower rate.
+#' The \dQuote{Deposit rates in the Philadelphia National Bank example}
+#' section of \code{vignette("Models", package = "antitrust")} compares
+#' these results with a BLP specification with supplied rate coefficients.
 #'
 #' The Supreme Court ruled against the proposed merger on June 17, 1963. The
 #' district court entered final judgment on July 16, 1963.
@@ -137,21 +141,23 @@
 #'   \item{\code{margins}}{Operating input markdown divided by the deposit rate. This ratio can exceed one.}
 #' }
 #' @source \insertCite{conduct;textual}{antitrust}, Philadelphia banking application.
-#' Philadelphia in 1960, event 1 in mergerBayes revision ca3820039e.
+#' Philadelphia in 1960, event 1 in the mergerBayes replication data.
 #' For a public application see the
 #' \href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
 #' See \code{data-raw/pnb.R} in the source repository for the extraction.
 #' @references \insertAllCited{}
-#' @seealso \code{\link{specify}}, \code{\link{calcPriceDelta}}, \code{\link{calcBLPintegration}}
+#' @seealso \code{\link{calibrate}}, \code{\link{calcMargins}}, \code{\link{calcPriceDelta}}
 #' @examples
 #' s0 <- .46362
-#' banks <- with(pnb, antitrust::specify("blp", "bertrand", prices = prices,
-#'   shares = (1 - s0) * quantities / sum(quantities),
+#' banks <- with(pnb, antitrust::calibrate("logit", "bertrand", prices = prices,
+#'   shares = (1 - s0) * quantities / sum(quantities), margins = margins,
 #'   ownerPre = ownerPre, labels = bank, output = FALSE,
-#'   parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
-#'   integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
+#'   insideSize = attr(pnb, "insideSize")))
 #' deal <- simulate(banks, counterfactual(ownership = pnb$ownerPost))
 #' parties <- pnb$ownerPre %in% c(attr(pnb, "acquirer"), attr(pnb, "target"))
 #' # Rates are in percentage points. Multiply a level change by 100 to get basis points.
-#' 100 * calcPriceDelta(deal, levels = TRUE)[parties]
+#' data.frame(bank = pnb$bank[parties], accounting = pnb$margins[parties],
+#'   fitted = calcMargins(banks, level = FALSE)[parties],
+#'   rateChangeBp = 100 * calcPriceDelta(deal, levels = TRUE)[parties],
+#'   row.names = NULL)
 "pnb"

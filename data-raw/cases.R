@@ -44,12 +44,15 @@ mobileWireless <- transform(market(mobile), connections = mobile$s / 100,
                             margins = mobile$marks / mobile$p)
 longDistance <- transform(market(distance), quantities = distance$s,
                           margins = distance$marks / distance$p)
+# Gray, Nolan and Slade (2024), Section 3.3 and Tables 7--8.
 canola <- data.frame(
   scenario = rep(c("2023", "planned2025"), each = 6),
   product = rep(c("Bunge", "Viterra", "Richardson", "Cargill", "Dreyfus", "ADM"), 2),
   quantities = c(2.441, .788, 2.610, 3.218, .765, 1.544,
                  2.441, 3.038, 2.610, 3.218, 1.800, 1.544),
   stringsAsFactors = FALSE)
+canola$prices <- 80
+canola$demandIntercept <- 300
 canola$ownerPre <- canola$product
 canola$ownerPost <- ifelse(canola$product == "Viterra", "Bunge", canola$product)
 refinedSugar <- data.frame(

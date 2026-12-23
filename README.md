@@ -115,7 +115,7 @@ Each help page documents the inputs and the proposed transaction.
 | --- | --- |
 | `example(beer)` | Why does Bud's price rise more than Old Style's when their owners merge? |
 | `example(procurement)` | What can one supplier's known cost tell us about the other bidders? |
-| `example(pnb)` | What happens to deposit rates when PNB acquires Girard? The 39-bank snapshot is shared with antitrustBayes. |
+| `example(pnb)` | How do calibrated input markdowns inform the deposit-rate effects of PNB acquiring Girard? |
 
 Two further examples require antitrust 1.0.1.9012 or later.
 `example(inBev)` compares a Logit simulation with published beer price
