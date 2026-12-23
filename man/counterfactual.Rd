@@ -21,7 +21,8 @@ counterfactual(
   entry = NULL,
   core = NULL,
   ...,
-  label = NULL
+  label = NULL,
+  combine = FALSE
 )
 
 add_step(object, ...)
@@ -42,7 +43,8 @@ add_step(object, ...)
   core = NULL,
   ...,
   step = NULL,
-  label = NULL
+  label = NULL,
+  combine = FALSE
 )
 
 combine_counterfactuals(...)
@@ -96,6 +98,24 @@ they must agree on its value. In \code{counterfactual()} and
 When appending an existing proposal, a label can override the label of
 a single appended step.}
 
+\item{combine}{By default (\code{FALSE}), common ownership preserves the
+product lineup. For flat or nested Bertrand Logit, use \code{TRUE} to
+replace the products of both merging firms with one offering.
+Supply a named list for overrides, e.g.,
+\code{combine = list(products = c("Prod1", "Prod2"), label = "Combined")}.
+For multiproduct mergers, omitting the product selection collapses both
+full active portfolios and warns with the source labels. Supply two or
+more product labels to confirm or narrow the selection. After an earlier
+merger step, explicitly select the products to combine. The selected
+products must have the same owner after this step. Supply ownership
+assignments for the existing lineup. Other offerings keep their assigned owners.
+The replacement takes the highest demand intercept (\code{meanval}) and
+lowest marginal cost (\code{cost}) at the start of the step. In nested
+demand it takes the \code{nest} of the product with the largest quantity
+share. Supply a nest for a cross-nest tie. Override any of these three
+assumptions in the list. By default the product label joins its
+source labels with " + ". Prices are solved jointly after replacement.}
+
 \item{object}{The \code{Counterfactual} proposal to which a step is appended.}
 
 \item{step}{A \code{Counterfactual} whose steps are appended in order.
@@ -128,6 +148,14 @@ calcPriceDelta(simulate(fit, together), levels = TRUE)
 # Let firms adjust to the saving before product 2 improves.
 path <- simulate(fit, add_step(saving, quality = quality))
 calcPriceDelta(result_at(path, 1), levels = TRUE)
+# Compare common ownership with integration into a single offering.
+market <- specify("logit", "bertrand", prices = c(3, 3.5, 4),
+  parameters = list(alpha = -1, meanval = c(2, 4, 3)), ownerPre = LETTERS[1:3])
+merger <- counterfactual(ownership = c(Prod2 = "A"))
+integrated <- add_step(merger, combine = list(products = c("Prod1", "Prod2"),
+                                              label = "Combined"))
+compare(simulate(market, integrated), from = 1, to = 2, outcomes = "price",
+        market = FALSE)
 }
 \seealso{
 \code{\link{simulate}}, \code{\linkS4class{CounterfactualPath}}

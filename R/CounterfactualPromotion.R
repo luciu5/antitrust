@@ -40,6 +40,7 @@ setMethod(".promote_post_to_pre", "ANY", function(model, step) {
     }
     # A promoted CES equilibrium has no observed expenditure targets.
     if (methods::is(model, "CES")) attr(model, "antitrust_missing_shares") <- TRUE
+    attr(model, "equilibrium_baseline") <- NULL
     # The old quality baseline belongs only to the step that changed it.
     attr(model, "antitrust_meanval_pre") <- NULL
     slots <- methods::slotNames(model)
@@ -401,3 +402,114 @@ setMethod(".apply_quality", "CES", function(model, quality) {
     model@slopes$meanval <- meanval
     model
 })
+
+.combine_options <- function(combine) {
+    if (identical(combine, TRUE)) return(list())
+    fields <- c("products", "label", "meanval", "cost", "nest")
+    if (!is.list(combine) || is.null(combine) ||
+        length(names(combine)) != length(combine) || anyDuplicated(names(combine)) ||
+        !all(names(combine) %in% fields)) {
+        stop("'combine' must be FALSE, TRUE, or a named list of ",
+             paste(fields, collapse = ", "))
+    }
+    combine
+}
+
+.combination_owners <- function(ownership, labels) {
+    if (is.matrix(ownership)) {
+        groups <- max.col(ownership, ties.method = "first")
+        if (!.ownership_matches_ids(ownership, groups))
+            stop("Product combination requires full common ownership")
+        return(labels[groups])
+    }
+    if (length(ownership) != length(labels) || anyNA(ownership) ||
+        any(!nzchar(as.character(ownership))))
+        stop("Supply valid owners for the current product lineup")
+    as.character(ownership)
+}
+
+.resolve_product_combination <- function(model, step) {
+    changes <- step@changes
+    opts <- changes$combine
+    if (is.null(opts)) return(step)
+    labels <- model@labels
+    active <- model@subset
+    before <- .model_owner_ids(model)
+    if (is.null(before)) before <- .combination_owners(model@ownerPre, labels)
+    after <- before
+    if (!is.null(changes$ownership))
+        after <- .combination_owners(.resolve_step_ownership(model, changes$ownership), labels)
+
+    groups <- split(which(active), after[active])
+    merged <- Filter(function(i) length(unique(before[i])) > 1L, groups)
+    products <- opts$products
+    if (is.null(products)) {
+        if (length(merged) != 1L || length(unique(before[merged[[1L]]])) != 2L)
+            stop("Select source products explicitly with combine = list(products = ...)")
+        participants <- unique(before[merged[[1L]]])
+        idx <- which(active & before %in% participants)
+        if (length(idx) > 2L)
+            warning("Combining both firms' full portfolios: ", paste(labels[idx], collapse = ", "),
+                    ". Select products explicitly with combine = list(products = ...) to confirm or narrow the selection.",
+                    call. = FALSE)
+        products <- labels[idx]
+    }
+    if (!is.character(products) || length(products) < 2L || anyDuplicated(products) ||
+        !all(products %in% labels[active]))
+        stop("'combine$products' must name at least two distinct active products")
+    # Current lineup order makes the generated label independent of argument order.
+    idx <- which(labels %in% products)
+    if (length(unique(after[idx])) != 1L) {
+        # A named transfer may identify the parties using only one source
+        # product. Other selected offerings transfer to that same merged firm.
+        parties <- unique(before[idx])
+        matches <- Filter(function(i) setequal(before[i], parties), merged)
+        if (length(parties) != 2L || length(matches) != 1L)
+            stop("The source products must share an owner after combination")
+        destination <- after[matches[[1L]][1L]]
+        remaining <- idx[after[idx] != destination]
+        conflicts <- if (is.matrix(changes$ownership)) {
+            # Matrix group IDs are representative products, not original firm names.
+            any(after[remaining] %in% names(merged))
+        } else any(after[remaining] != before[remaining])
+        if (conflicts)
+            stop("Source products have conflicting post-combination ownership assignments")
+        after[idx] <- destination
+    }
+
+    nest <- opts$nest
+    if (methods::is(model, "LogitNests")) {
+        source_nests <- as.character(model@nests[idx])
+        if (is.null(nest)) {
+            candidates <- unique(source_nests)
+            if (length(candidates) > 1L) {
+                shares <- calcShares(model, preMerger = TRUE, revenue = FALSE)[idx]
+                if (any(!is.finite(shares))) stop("Cannot rank source products by quantity share")
+                largest <- max(shares)
+                tied <- abs(shares - largest) <= sqrt(.Machine$double.eps) * largest
+                candidates <- unique(source_nests[tied])
+                if (length(candidates) > 1L)
+                    stop("Specify 'combine$nest' for a cross-nest quantity-share tie")
+            }
+            nest <- candidates
+        }
+    } else if (!is.null(nest)) stop("'combine$nest' requires nested Logit")
+    label <- opts$label
+    if (is.null(label)) label <- paste(labels[idx], collapse = " + ")
+    meanval <- opts$meanval
+    if (is.null(meanval)) meanval <- max(model@slopes$meanval[idx])
+    cost <- opts$cost
+    if (is.null(cost)) cost <- min(model@mcPre[idx])
+    replacement <- entrant(label, meanval, cost, nest = nest)
+
+    changes$entry <- c(changes$entry, list(replacement))
+    .validate_entry_labels(changes$entry)
+    expanded_labels <- c(labels, vapply(changes$entry, slot, character(1), "label"))
+    keep <- .counterfactual_subset(changes$exit, length(expanded_labels), expanded_labels)
+    changes$exit <- union(labels[idx], expanded_labels[!keep])
+    changes$ownership <- c(stats::setNames(after[active], labels[active]),
+                           stats::setNames(after[idx[1L]], label))
+    changes$combine <- NULL
+    step@changes <- changes
+    step
+}

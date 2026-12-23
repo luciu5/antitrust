@@ -1253,7 +1253,8 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
     cumulative_costs <- initial_costs
     results <- vector("list", length(steps))
     for (i in seq_along(steps)) {
-        step <- steps[[i]]
+        step <- .resolve_product_combination(state, steps[[i]])
+        baseline <- if (length(step@changes$entry)) state
         state <- .apply_step_environment(state, step)
         changes <- step@changes
         step_shock <- .resolve_step_costs(state, changes$costs)
@@ -1282,6 +1283,7 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
             solver = solver, isMax = isMax, dots = dots
         )
         results[[i]] <- result
+        if (!is.null(baseline)) attr(results[[i]], "equilibrium_baseline") <- baseline
         state <- .promote_post_to_pre(result, step)
     }
     out <- list(results = results, cumulative_costs = cumulative_costs)
@@ -1595,7 +1597,7 @@ setMethod("simulate", "ANY", function(object, nsim = 1, seed = NULL, ...) {
             return(result)
         }
 
-        step <- cf@steps[[1L]]
+        step <- .resolve_product_combination(model, cf@steps[[1L]])
         model <- .apply_step_environment(model, step)
         changes <- step@changes
         if (!is.null(changes$leader)) dots$isLeaderPost <- changes$leader

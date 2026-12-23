@@ -188,7 +188,7 @@ entrant <- function(label, meanval, cost, priceStart = NULL, ...) {
 .build_step <- function(ownership = NULL, costs = NULL, exit = NULL,
                         capacity = NULL, tariff = NULL, quota = NULL,
                         bargaining = NULL, leader = NULL, products = NULL,
-                        quality = NULL, entry = NULL, core = NULL, label = NULL) {
+                        quality = NULL, entry = NULL, core = NULL, label = NULL, combine = FALSE) {
     entry <- .normalize_entry_field(entry)
     .validate_entry_labels(entry)
     .validate_quality_field(quality)
@@ -196,7 +196,8 @@ entrant <- function(label, meanval, cost, priceStart = NULL, ...) {
         ownership = ownership, costs = costs, exit = exit,
         capacity = capacity, tariff = tariff, quota = quota,
         bargaining = bargaining, leader = leader, products = products,
-        quality = quality, entry = entry, core = core
+        quality = quality, entry = entry, core = core,
+        combine = if (!identical(combine, FALSE)) .combine_options(combine)
     ))
     .with_step_label(new("CounterfactualStep", changes = changes), label)
 }
@@ -222,6 +223,23 @@ entrant <- function(label, meanval, cost, priceStart = NULL, ...) {
 #'   full ownership was supplied only as a matrix, each firm's identifier is
 #'   the label of its first product or plant. Use a full matrix for
 #'   fractional ownership.
+#' @param combine By default (\code{FALSE}), common ownership preserves the
+#'   product lineup. For flat or nested Bertrand Logit, use \code{TRUE} to
+#'   replace the products of both merging firms with one offering.
+#'   Supply a named list for overrides, e.g.,
+#'   \code{combine = list(products = c("Prod1", "Prod2"), label = "Combined")}.
+#'   For multiproduct mergers, omitting the product selection collapses both
+#'   full active portfolios and warns with the source labels. Supply two or
+#'   more product labels to confirm or narrow the selection. After an earlier
+#'   merger step, explicitly select the products to combine. The selected
+#'   products must have the same owner after this step. Supply ownership
+#'   assignments for the existing lineup. Other offerings keep their assigned owners.
+#'   The replacement takes the highest demand intercept (\code{meanval}) and
+#'   lowest marginal cost (\code{cost}) at the start of the step. In nested
+#'   demand it takes the \code{nest} of the product with the largest quantity
+#'   share. Supply a nest for a cross-nest tie. Override any of these three
+#'   assumptions in the list. By default the product label joins its
+#'   source labels with " + ". Prices are solved jointly after replacement.
 #' @param costs Changes in marginal cost since the start of the step.
 #'   In most models \code{-0.10} reduces marginal cost by 10 percent.
 #'   Supply one change per product, or per plant in general Cournot and
@@ -264,11 +282,19 @@ entrant <- function(label, meanval, cost, priceStart = NULL, ...) {
 #' # Let firms adjust to the saving before product 2 improves.
 #' path <- simulate(fit, add_step(saving, quality = quality))
 #' calcPriceDelta(result_at(path, 1), levels = TRUE)
+#' # Compare common ownership with integration into a single offering.
+#' market <- specify("logit", "bertrand", prices = c(3, 3.5, 4),
+#'   parameters = list(alpha = -1, meanval = c(2, 4, 3)), ownerPre = LETTERS[1:3])
+#' merger <- counterfactual(ownership = c(Prod2 = "A"))
+#' integrated <- add_step(merger, combine = list(products = c("Prod1", "Prod2"),
+#'                                               label = "Combined"))
+#' compare(simulate(market, integrated), from = 1, to = 2, outcomes = "price",
+#'         market = FALSE)
 #' @export
 counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
                            capacity = NULL, tariff = NULL, quota = NULL,
                            bargaining = NULL, leader = NULL, products = NULL,
-                           quality = NULL, entry = NULL, core = NULL, ..., label = NULL) {
+                           quality = NULL, entry = NULL, core = NULL, ..., label = NULL, combine = FALSE) {
     extras <- list(...)
     if (length(extras)) {
         stop("counterfactual() accepts economic-environment fields only; use update() or respecify() for model specification changes")
@@ -277,7 +303,7 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
         ownership = ownership, costs = costs, exit = exit,
         capacity = capacity, tariff = tariff, quota = quota,
         bargaining = bargaining, leader = leader, products = products,
-        quality = quality, entry = entry, core = core, label = label
+        quality = quality, entry = entry, core = core, label = label, combine = combine
     )
     new("Counterfactual", steps = list(step))
 }
@@ -294,7 +320,7 @@ setMethod("add_step", "Counterfactual", function(object, ownership = NULL,
                                                   quota = NULL, bargaining = NULL,
                                                   leader = NULL, products = NULL,
                                                   quality = NULL, entry = NULL, core = NULL, ...,
-                                                  step = NULL, label = NULL) {
+                                                  step = NULL, label = NULL, combine = FALSE) {
     extras <- list(...)
     if (length(extras)) {
         stop("add_step() accepts economic-environment fields only; use update() or respecify() for model specification changes")
@@ -307,7 +333,7 @@ setMethod("add_step", "Counterfactual", function(object, ownership = NULL,
         ownership = ownership, costs = costs, exit = exit,
         capacity = capacity, tariff = tariff, quota = quota,
         bargaining = bargaining, leader = leader, products = products,
-        quality = quality, entry = entry, core = core, label = label
+        quality = quality, entry = entry, core = core, label = label, combine = combine
     )
     if (is.null(step)) {
         appended <- list(changes)
@@ -458,7 +484,7 @@ combine_counterfactuals <- function(...) {
 .counterfactual_attach <- function(result, fit, cf) {
     # Entry and quality change the common demand primitives. A baseline
     # check must evaluate the original market, before those changes.
-    if (any(c("entry", "quality") %in% names(cf@steps[[1L]]@changes)))
+    if (any(c("entry", "quality", "combine") %in% names(cf@steps[[1L]]@changes)))
         attr(result, "equilibrium_baseline") <- fit@model
     attr(result, "counterfactual") <- list(
         model_spec = fit@spec,
