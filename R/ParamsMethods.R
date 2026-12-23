@@ -1261,7 +1261,7 @@ setMethod(
   n <- length(s)
   groups <- levels(nests)
   free <- tabulate(nests, length(groups)) > 1
-  conditional <- s / ave(s, nests, FUN = sum)
+  conditional <- s / stats::ave(s, nests, FUN = sum)
   same <- outer(as.integer(nests), as.integer(nests), "==")
   owner <- .retention_owner_bertrand(object@ownerPre, getRetention(object, TRUE))
   w <- .product_weights(object)
@@ -1270,7 +1270,7 @@ setMethod(
     stop("Nested input calibration requires observed markdowns at finite, nonzero rates.")
   }
   profile <- function(scale, fitted = FALSE) {
-    sigma <- setNames(rep(1, length(groups)), groups)
+    sigma <- stats::setNames(rep(1, length(groups)), groups)
     sigma[free] <- scale
     # Entry i,j is the derivative of share j with respect to rate i,
     # divided by the rate slope and share i.
@@ -1313,7 +1313,7 @@ setMethod(
   idx <- object@normIndex
   outside <- if (is.na(idx)) log(1 - object@shareInside) else utility[idx]
   refPrice <- if (is.na(idx)) object@priceOutside else p[idx]
-  slopes$meanval <- setNames(utility - outside - slopes$alpha * (p - refPrice), object@labels)
+  slopes$meanval <- stats::setNames(utility - outside - slopes$alpha * (p - refPrice), object@labels)
   object@slopes <- slopes
   object@priceOutside <- refPrice
   object@mktSize <- object@insideSize / sum(s)
