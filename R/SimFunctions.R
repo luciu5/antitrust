@@ -492,16 +492,11 @@ shares = NULL,
         any(demand.param$sigma <= 0) || any(demand.param$sigma > 1)) {
         stop("'demand.param$sigma' must contain numeric nesting parameters in (0,1].")
       }
-      parmsStartSigma <- demand.param$sigma
-      if (length(demand.param$sigma) == 1) {
-        constraint <- TRUE
-        demand.param$sigma <- rep(demand.param$sigma, nlevels(nests))
-      } else {
-        constraint <- FALSE
-      }
-      if (nlevels(nests) != length(demand.param$sigma)) {
-        stop("The number of nests in 'nests' must either equal the number of nesting parameters in 'demand.param$sigma'.")
-      }
+      constraint <- length(demand.param$sigma) == 1L
+      demand.param$sigma <- .translation_nest_values(demand.param$sigma, nests)
+      # Starts describe free parameters. The demand equations need every nest.
+      parmsStartSigma <- if (constraint) unname(demand.param$sigma[1L]) else
+        demand.param$sigma[tabulate(nests, nbins = nlevels(nests)) > 1L]
     }
   } else if (demand %in% c("CES", "CESNests")) {
     if (!("meanval" %in% names(demand.param)) ||
@@ -563,16 +558,11 @@ shares = NULL,
         }
         stop("'demand.param$sigma' and 'gamma' do not define a supported CESNests input-market model.")
       }
-      parmsStartSigma <- demand.param$sigma
-      if (length(demand.param$sigma) == 1) {
-        constraint <- TRUE
-        demand.param$sigma <- rep(demand.param$sigma, nlevels(nests))
-      } else {
-        constraint <- FALSE
-      }
-      if (nlevels(nests) != length(demand.param$sigma)) {
-        stop("The number of nests in 'nests' must either equal the number of nesting parameters in 'demand.param$sigma'.")
-      }
+      constraint <- length(demand.param$sigma) == 1L
+      demand.param$sigma <- .translation_nest_values(demand.param$sigma, nests)
+      # Starts describe free parameters. The demand equations need every nest.
+      parmsStartSigma <- if (constraint) unname(demand.param$sigma[1L]) else
+        demand.param$sigma[tabulate(nests, nbins = nlevels(nests)) > 1L]
     }
   } else if (demand == "LogitCap") {
     if (missing(capacities)) {
@@ -921,6 +911,8 @@ shares = NULL,
     result@intercepts <- demand.param$intercepts
   } else {
     result@slopes <- demand.param
+    if (methods::is(result, "CES") && !sharesProvided)
+      attr(result, "antitrust_missing_shares") <- TRUE
   }
 
   ## Convert ownership vectors to ownership matrices before any calibration step

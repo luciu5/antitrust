@@ -33,7 +33,10 @@ specification object.}
 
 \item{prices}{A length-k vector of observed product prices.}
 
-\item{parameters}{A named list of structural demand parameters.}
+\item{parameters}{A named list of structural demand parameters.
+For nested Logit and CES, supply an unnamed common \code{sigma}, a
+vector in order of first nest appearance, or a vector naming every
+nest exactly once. Named values are matched by label.}
 
 \item{ownerPre}{Pre-merger ownership vector or matrix.}
 

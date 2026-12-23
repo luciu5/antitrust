@@ -8,7 +8,8 @@
 #'   The Bertrand table reports 100 times one minus the observed value
 #'   divided by the fitted value, so zero denotes an exact match. For
 #'   shares, both sets of values are first expressed as fractions of
-#'   inside sales. The table measures discrepancies in calibration. An
+#'   inside sales. CES uses expenditure shares. Unobserved CES shares
+#'   give missing discrepancies. The table measures discrepancies in calibration. An
 #'   equilibrium solver residual answers a separate question about whether
 #'   prices satisfy the model's optimality conditions.
 #' @param object An instance of one of the classes listed above.
@@ -58,9 +59,15 @@ setMethod(
 
     prePrices <- unname(drop(object@pricePre))
     preMargins <- drop(calcMargins(object, preMerger=TRUE))
-    preShares <- drop(calcShares(object, preMerger=TRUE))
+    preShares <- if (methods::is(object, "CES")) {
+      observed <- attr(object, "antitrust_observed_shares", exact = TRUE)
+      if (!is.null(observed)) obsShares <- observed / sum(observed, na.rm = TRUE)
+      if (isTRUE(attr(object, "antitrust_missing_shares", exact = TRUE)))
+        obsShares[] <- NA_real_
+      calcShares(object, preMerger = TRUE, revenue = TRUE)
+    } else calcShares(object, preMerger = TRUE)
     preShares <- drop(preShares/sum(preShares))
-    preElast <- elast(object, preMerger=TRUE, market=TRUE)
+    preElast <- if (all(is.na(obsElast))) NA_real_ else elast(object, preMerger=TRUE, market=TRUE)
 
     res <- data.frame(
       Prices= 1 - obsPrices/prePrices,

@@ -275,12 +275,8 @@ ces.nests <- function(prices, shares, margins,
 
 
   if (missing(parmsStart)) {
-    nNests <- nlevels(nests)
-    parmsStart <- cumsum(runif(nNests + 1, 1, 1.5)) # parameter values are assumed to be greater than 1
-
-    if (constraint) {
-      parmsStart <- parmsStart[1:2]
-    }
+    nFree <- if (constraint) 1L else sum(tabulate(nests) > 1L)
+    parmsStart <- cumsum(runif(nlevels(nests) + 1L, 1, 1.5))[seq_len(nFree + 1L)]
   }
 
   ## Create CESNests  container to store relevant data

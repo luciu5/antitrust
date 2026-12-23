@@ -43,7 +43,8 @@ Compare pre-merger prices, shares, margins and market
   The Bertrand table reports 100 times one minus the observed value
   divided by the fitted value, so zero denotes an exact match. For
   shares, both sets of values are first expressed as fractions of
-  inside sales. The table measures discrepancies in calibration. An
+  inside sales. CES uses expenditure shares. Unobserved CES shares
+  give missing discrepancies. The table measures discrepancies in calibration. An
   equilibrium solver residual answers a separate question about whether
   prices satisfy the model's optimality conditions.
 }
@@ -63,7 +64,6 @@ calcDiagnostics(fit)[, "Margins", drop = FALSE]
 }
 \seealso{
 For a comparison with \code{\link{checkEquilibrium}}, see \dQuote{Calibration fit and diversion} in \code{vignette("Workflow", package = "antitrust")}.
-
 \code{\link{calibrate}}, \code{\link{summary-methods}},
   \code{\link{profileBLP}}
 }

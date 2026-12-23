@@ -340,8 +340,12 @@ setMethod(
     shares <- calcShares(object, preMerger, revenue = FALSE)
 
     if (market) {
-      elast <- alpha * sum(shares * prices) * (1 - sum(shares))
-      names(elast) <- NULL
+      active <- if (preMerger) attr(object, "antitrust_subset_pre", exact = TRUE) else object@subset
+      if (is.null(active)) active <- rep(TRUE, length(shares))
+      inside <- sum(shares[active])
+      if (!is.finite(inside) || inside <= 0 || any(!is.finite(prices[active])))
+        return(NA_real_)
+      elast <- unname(alpha * (1 - inside) * sum(shares[active] * prices[active]) / inside)
     } else {
       sharesNests <- shares / tapply(shares, nests, sum, na.rm = TRUE)[nests]
 

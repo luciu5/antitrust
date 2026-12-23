@@ -12,18 +12,21 @@
 
 .translation_nest_values <- function(values, nests) {
     if (is.null(values)) return(NULL)
-    supplied_names <- names(values)
-    values <- as.numeric(values)
-    nest_levels <- levels(factor(nests))
-    if (length(values) == 1L) values <- rep(values, length(nest_levels))
-    if (length(values) != length(nest_levels)) {
+    if (!is.numeric(values) || !is.null(dim(values)))
+        stop("nesting parameters must be a numeric vector")
+    nest_levels <- if (is.factor(nests)) levels(nests) else unique(as.character(nests))
+    keys <- names(values)
+    if (!is.null(keys)) {
+        if (anyNA(keys) || any(!nzchar(trimws(keys))) || anyDuplicated(keys) ||
+            !setequal(keys, nest_levels))
+            stop("Name each nest exactly once in 'sigma', with no unknown nests.")
+        values <- values[nest_levels]
+    } else if (length(values) == 1L) {
+        values <- rep(values, length(nest_levels))
+    } else if (length(values) != length(nest_levels)) {
         stop("nesting parameters do not match the number of nests")
     }
-    if (!is.null(supplied_names) && all(nest_levels %in% supplied_names)) {
-        values <- values[match(nest_levels, supplied_names)]
-    }
-    names(values) <- nest_levels
-    values
+    stats::setNames(as.numeric(values), nest_levels)
 }
 
 .translation_validate_nests <- function(nests, n, source = NULL) {

@@ -539,7 +539,8 @@ setMethod(
   definition = function(object, preMerger = TRUE, revenue = FALSE) {
     if (preMerger) {
       prices <- object@pricePre
-      subset <- rep(TRUE, length(object@shares))
+      subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
+      if (is.null(subset)) subset <- rep(TRUE, length(object@shares))
     } else {
       prices <- object@pricePost
       subset <- object@subset
@@ -711,7 +712,8 @@ setMethod(
   definition = function(object, preMerger = TRUE, revenue = FALSE) {
     if (preMerger) {
       prices <- object@pricePre
-      subset <- rep(TRUE, length(object@shares))
+      subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
+      if (is.null(subset)) subset <- rep(TRUE, length(object@shares))
     } else {
       prices <- object@pricePost
       subset <- object@subset
@@ -732,6 +734,7 @@ setMethod(
     ## transform revenue shares to quantity shares
     if (!revenue) {
       shares <- (shares / prices) / sum((1 - sum(shares, na.rm = TRUE)) / priceOutside, shares / prices, na.rm = TRUE)
+      shares[!subset] <- 0
     }
 
     names(shares) <- object@labels
@@ -760,7 +763,8 @@ setMethod(
   definition = function(object, preMerger = TRUE, revenue = FALSE) {
     if (preMerger) {
       prices <- object@pricePre
-      subset <- rep(TRUE, length(object@shares))
+      subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
+      if (is.null(subset)) subset <- rep(TRUE, length(object@shares))
     } else {
       prices <- object@pricePost
       subset <- object@subset
@@ -772,20 +776,24 @@ setMethod(
     sigma <- object@slopes$sigma
     meanval <- object@slopes$meanval
 
-    outVal <- ifelse(sum(object@shares) < 1, object@priceOutside^(1 - gamma), 0)
+    outVal <- if (is.na(object@normIndex)) object@priceOutside^(1 - gamma) else 0
 
     sharesIn <- meanval * prices^(1 - sigma[nests])
     sharesIn[!subset] <- 0
     sharesAcross <- tapply(sharesIn, nests, sum, na.rm = TRUE)
     sharesIn <- sharesIn / sharesAcross[nests]
-    sharesAcross <- sharesAcross^((1 - gamma) / (1 - sigma))
+    present <- tabulate(nests[subset], nbins = length(sigma)) > 0L
+    sharesAcross[present] <- sharesAcross[present]^((1 - gamma) / (1 - sigma[present]))
+    sharesAcross[!present] <- 0
     sharesAcross <- sharesAcross / (sum(sharesAcross, na.rm = TRUE) + outVal)
 
     shares <- sharesIn * sharesAcross[nests]
+    shares[!subset] <- 0
 
     ## transform revenue shares to quantity shares
     if (!revenue) {
       shares <- (shares / prices) / sum((1 - sum(shares, na.rm = TRUE)) / object@priceOutside, shares / prices, na.rm = TRUE)
+      shares[!subset] <- 0
     }
 
     names(shares) <- object@labels
