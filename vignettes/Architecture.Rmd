@@ -146,12 +146,36 @@ nested <- model_spec("logit_nests", "bertrand")
 model_transition(flat, nested)[c("required_arguments", "retain", "recompute")]
 ```
 
+### Dispatch on a model specification
+
+`calibrate_model(spec, ...)` and `specify_model(spec, ...)` dispatch on
+the S3 class of the specification. To extend them, define a package-specific
+specification class, import and re-export both generics, and register methods
+using `S3method` in the extension's namespace. Forward named inputs to the
+existing constructor. Reject unsupported operations explicitly. No central
+list of extensions or loading hook is required.
+
+The resulting S4 fit determines which validation and simulation methods run.
+When several packages export the same constructor or specification builder,
+qualify the call, for example with `antitrust::calibrate()`.
+For a deserialized specification, load its defining namespace before dispatch.
+Calls saved by `update(fit, evaluate = FALSE)` name the calibration package.
+
 ## Extension contracts
 
 A policy extension can reuse demand, ownership and the counterfactual
 sequence while supplying the calculation that changes seller receipts.
 A new game may also need an equilibrium solver and result methods.
-Implement the following contracts for the operations the extension supports.
+Import the documented classes and generics from `antitrust`, including
+`StructuralFit` for fits and the shared `Entrant`, `CounterfactualStep`,
+`Counterfactual` and `CounterfactualPath` classes where needed. Internal
+registry helpers, undocumented attributes and solver internals can change.
+
+See `help("StructuralFit-class")` and `help("AntitrustFit-class")` for the class
+contracts. The [architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md)
+explain the design, and the [model map](https://github.com/luciu5/antitrust/blob/master/MODEL_MAP.md)
+lists the S4 methods for each registered model. Implement the contracts below
+for the operations your extension supports.
 
 | Public contract | Responsibility of the extension |
 |:--|:--|
@@ -199,47 +223,3 @@ its own model-specific routes, returning an `AntitrustFit` accepted by
 `supportedModels()` and supply any additional model-specific primitives
 required by the chosen route. The [Monte Carlo vignette](MonteCarlo.html)
 shows how to compare several merger scenarios on each synthetic market.
-
-## Supported interfaces
-
-Use exported functions, documented S4 classes, result generics, and their
-stated argument contracts as the integration surface. Internal registry
-helpers, undocumented attributes and solver internals can change.
-Use `help("StructuralFit-class")` and `help("AntitrustFit-class")` for the
-class contracts, and `?simulate_steps` and `?validate_counterfactual` for the
-callable hooks. The [architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md)
-explain the package design. The generated [model map](https://github.com/luciu5/antitrust/blob/master/MODEL_MAP.md)
-lists the S4 methods that each registered model uses.
-
-## Shared operations across packages
-
-`antitrust` defines `StructuralFit`, `Entrant`, `CounterfactualStep`,
-`Counterfactual` and `CounterfactualPath`. Import these classes and the
-existing generics when adding a model. Extend `validate_counterfactual()`,
-`simulate()` and `simulate_steps()` for supported fits. Use the shared
-`summary()`, `calcPrices()`, `checkEquilibrium()` and `respecify()` methods
-where applicable. An extension can reject unsupported changes when it
-knows which fit will execute them.
-
-Use `counterfactual()` for a proposal, `combine_counterfactuals()` for
-simultaneous changes and `add_step()` to sequence them. Convert statutory
-duties once, at input. For example, `tariff_rate(.25)` gives .20 for a
-proposal that taxes a quarter of the seller's receipts. The proposal stores
-that fraction unchanged. The policy package computes its economic effects.
-
-Qualify model constructors such as `antitrust::calibrate()` when several
-packages are attached. The fit determines dispatch for simulations.
-
-## Dispatch on a model specification
-
-`calibrate_model(spec, ...)` and `specify_model(spec, ...)` dispatch on
-the S3 class of the specification. To extend them, define a package-specific
-specification class, import and re-export both generics, and register methods
-using `S3method` in the extension's namespace. Forward named inputs to the
-existing constructor. Reject unsupported operations explicitly. No central
-list of extensions or loading hook is required.
-
-The resulting S4 fit retains its own validation and simulation methods.
-Qualify the specification builder when several packages export `model_spec()`.
-For a deserialized specification, load its defining namespace before dispatch.
-Calls saved by `update(fit, evaluate = FALSE)` name the calibration package.

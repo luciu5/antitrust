@@ -496,10 +496,7 @@ Proportionally calibrated AIDS (PCAIDS) instead takes the own-price elasticity
 of one product and the industry elasticity as inputs. It assumes that spending
 diverted to other products is allocated in proportion to their shares.
 For both PCAIDS models, give `calibrate()` the market elasticity explicitly.
-Omitting `mktElast` assumes $-1$ and triggers a warning. To study a more
-elastic market in an observed PCAIDS synthetic example, set
-`mktElast = -2` with `reference_margin = .2`. The reference own-price
-elasticity stays at $-5$ while the other markups adjust.
+Omitting `mktElast` assumes $-1$ and triggers a warning.
 
 Nested PCAIDS allows diversion to depend on the groups to which the two
 products belong. There are $G(G-1)/2$ distinct pairs of groups for $G$ nests,
@@ -799,8 +796,7 @@ the incentive to bid for the input. In both examples below, payments fall.
 Suppose A, B and C are employers offering hourly wages of 20, 22 and 25.
 Use the same shares as in the retail example. Of every 100 potential
 workers, 35 work for A, 25 for B, 20 for C and 20 take an outside option.
-With `output = FALSE`, a higher wage attracts workers. A's additional
-worker produces 24 per hour in revenue, so its wage markdown relative
+A's additional worker produces 24 per hour in revenue, so its wage markdown relative
 to the wage is $(24-20)/20=0.20$.
 
 ```{r employer-merger}
@@ -813,9 +809,7 @@ round(cbind(wage = calcPrices(jobs),
             change_per_hour = calcPriceDelta(employers, levels = TRUE)), 2)
 ```
 
-When A cuts its wage, some workers leave for B. After the acquisition
-the combined employer still earns a return on their work at B. This
-weakens the incentive to bid for workers. Hourly pay falls by 1.07 at A,
+Hourly pay falls by 1.07 at A,
 1.61 at B and 0.20 at C. The wage cuts hurt workers even though the
 reported price changes are negative.
 
