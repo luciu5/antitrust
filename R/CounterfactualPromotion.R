@@ -208,6 +208,12 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
         if (is.null(sigma)) sigma <- numeric()
         if (!(nest %in% names(sigma))) {
             singleton_sigma <- if (methods::is(model, "CESNests")) 0 else 1
+            if (methods::is(model, "CESNests") && model@constraint) {
+                # A new nest has no incumbent quality to rebase. Its entrant
+                # can use the common scale already identified in another nest.
+                common <- sigma[sigma > model@slopes$gamma]
+                if (length(common)) singleton_sigma <- unname(common[1L])
+            }
             sigma <- c(sigma, stats::setNames(singleton_sigma, nest))
         }
         model@slopes$sigma <- sigma

@@ -167,3 +167,20 @@ test_that("separate nest scales recover substitution with a singleton between tw
         expect_equal(fit@slopes$sigma[c("b","c")], sigma[c("b","c")], tolerance = 1e-3)
     }
 })
+
+test_that("entry cannot apply a calibrated singleton's placeholder elasticity to two products", {
+    nests <- c("B", "B", "A")
+    fit <- suppressWarnings(calibrate("ces_nests", "bertrand", c(2, 2.5, 3),
+        shares = c(.3, .35, .15), margins = c(.4, .45, .6), ownerPre = LETTERS[1:3],
+        nests = nests, parmsStart = c(2, 4)))
+    expect_equal(unname(fit@model@slopes$sigma["A"]), 0)
+    enter <- function(label, nest) entrant(label, 1, 1, 2, nest = nest)
+    expect_error(simulate(fit, counterfactual(entry = enter("new", "A"))),
+                 "nest 'A' requires a within-nest CES elasticity")
+    # Two entrants in a previously empty nest can use the estimated common
+    # elasticity from B, with no previously calibrated incumbent to rebase.
+    entrants <- list(enter("one", "C"), enter("two", "C"))
+    joined <- simulate(fit, counterfactual(entry = entrants))
+    expect_equal(unname(joined@slopes$sigma["C"]), unname(fit@model@slopes$sigma["B"]))
+    expect_true(all(is.finite(joined@pricePost)))
+})
