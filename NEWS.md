@@ -1,3 +1,8 @@
+# antitrust 1.0.1.9019
+
+- Accept `conduct` as a named alias for `supply` in `synthetic_market()`.
+  If both are supplied they must identify the same conduct model.
+
 # antitrust 1.0.1.9018
 
 - Keep the modeled outside share consistent with the Logit and second-score
