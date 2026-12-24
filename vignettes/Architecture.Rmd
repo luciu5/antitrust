@@ -172,8 +172,8 @@ Import the documented classes and generics from `antitrust`, including
 registry helpers, undocumented attributes and solver internals can change.
 
 See `help("StructuralFit-class")` and `help("AntitrustFit-class")` for the class
-contracts. The [architecture notes](https://github.com/luciu5/antitrust/blob/master/ARCHITECTURE.md)
-explain the design, and the [model map](https://github.com/luciu5/antitrust/blob/master/MODEL_MAP.md)
+contracts. The [architecture notes](https://github.com/oligopod/antitrust/blob/master/ARCHITECTURE.md)
+explain the design, and the [model map](https://github.com/oligopod/antitrust/blob/master/MODEL_MAP.md)
 lists the S4 methods for each registered model. Implement the contracts below
 for the operations your extension supports.
 

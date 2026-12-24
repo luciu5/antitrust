@@ -20,7 +20,7 @@ Compatibility and migration notices for retired interfaces.
 \section{\code{antitrust_shiny}}{
 
 Use \code{competitiontoolbox::ct_shiny()} to launch the interface.
-See \url{https://github.com/luciu5/competitiontoolbox}.
+See \url{https://github.com/oligopod/competitiontoolbox}.
 }
 
 \keyword{internal}

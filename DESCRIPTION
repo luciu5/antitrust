@@ -24,8 +24,8 @@ Description: Simulate how horizontal mergers, product entry and exit, product
     demand parameters directly. Compare counterfactual outcomes under
     alternative models of price competition, quantity competition, and
     auctions.
-URL: https://github.com/luciu5/antitrust
-BugReports: https://github.com/luciu5/antitrust/issues
+URL: https://oligopod.github.io/antitrust/, https://github.com/oligopod/antitrust
+BugReports: https://github.com/oligopod/antitrust/issues
 License: CC0
 LazyLoad: yes
 LazyData: true

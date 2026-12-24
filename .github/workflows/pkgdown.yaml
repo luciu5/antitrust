@@ -48,13 +48,13 @@ jobs:
       - name: Link the site home page to rendered guides
         run: |
           sed -E \
-            -e 's@\((https://github.com/luciu5/antitrust/blob/master/)?vignettes/([[:alnum:]_-]+)\.Rmd\)@(articles/\2.html)@g' \
+            -e 's@\((https://github.com/oligopod/antitrust/blob/master/)?vignettes/([[:alnum:]_-]+)\.Rmd\)@(articles/\2.html)@g' \
             -e 's@\(NEWS\.md\)@(news/index.html)@g' \
-            -e 's@\(doc/@(https://github.com/luciu5/antitrust/blob/master/doc/@g' \
+            -e 's@\(doc/@(https://github.com/oligopod/antitrust/blob/master/doc/@g' \
             README.md > index.md
       - run: Rscript -e 'pkgdown::build_site_github_pages(dest_dir = ".scratch/pkgdown")'
       # pkgdown treats the inline MathJax configuration as an external file on 404 pages.
-      - run: sed -i 's| src="https://luciu5.github.io/antitrust/NA"||g' .scratch/pkgdown/404.html
+      - run: sed -i 's| src="https://oligopod.github.io/antitrust/NA"||g' .scratch/pkgdown/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}

@@ -22,8 +22,8 @@ install.packages("antitrust", repos = c(
 
 For the CRAN release, use `install.packages("antitrust")`.
 
-Start with the [workflow guide](https://luciu5.github.io/antitrust/articles/Workflow.html)
-or browse the [package reference](https://luciu5.github.io/antitrust/reference/index.html).
+Start with the [workflow guide](https://oligopod.github.io/antitrust/articles/Workflow.html)
+or browse the [package reference](https://oligopod.github.io/antitrust/reference/index.html).
 To read the guides for your installed version, run `vignette(package = "antitrust")`.
 
 The fitted examples below require version 1.0 or later. For
@@ -34,16 +34,16 @@ version in a fresh session.
 
 ```r
 install.packages("remotes")
-remotes::install_github("luciu5/antitrust")
+remotes::install_github("oligopod/antitrust")
 ```
 
-The [documentation site](https://luciu5.github.io/antitrust/) follows
+The [documentation site](https://oligopod.github.io/antitrust/) follows
 the development branch. To build those guides locally, install Pandoc
 (included with RStudio) and run
 
 ```r
 install.packages(c("knitr", "bookdown", "rmarkdown"))
-remotes::install_github("luciu5/antitrust", build_vignettes = TRUE, force = TRUE)
+remotes::install_github("oligopod/antitrust", build_vignettes = TRUE, force = TRUE)
 ```
 
 If you are installing several companion packages together, the
@@ -156,15 +156,15 @@ leaders anticipate how followers jointly adjust their output. See
 
 ## Documentation and migration
 
-- [Workflow](https://luciu5.github.io/antitrust/articles/Workflow.html) follows one market from observed margins to
+- [Workflow](https://oligopod.github.io/antitrust/articles/Workflow.html) follows one market from observed margins to
   prices, diversion, welfare, HMT and efficiency sensitivity. Its migration
   section maps older constructors, `sim()`, and relocated functions.
-- [Economic models](https://luciu5.github.io/antitrust/articles/Models.html) explains demand and conduct,
+- [Economic models](https://oligopod.github.io/antitrust/articles/Models.html) explains demand and conduct,
   identification, BLP integration, and model-specific welfare and screening.
-- [Monte Carlo experiments](https://luciu5.github.io/antitrust/articles/MonteCarlo.html)
+- [Monte Carlo experiments](https://oligopod.github.io/antitrust/articles/MonteCarlo.html)
   examines how market structure, cost savings and product quality affect
   consumer welfare across simulated mergers.
-- [Architecture](https://luciu5.github.io/antitrust/articles/Architecture.html) describes fitted objects,
+- [Architecture](https://oligopod.github.io/antitrust/articles/Architecture.html) describes fitted objects,
   sequential paths, result dispatch, and the extension interface.
 
 Use `help("antitrust", package = "antitrust")` for the package overview and
@@ -174,12 +174,12 @@ Use `help("antitrust", package = "antitrust")` for the package overview and
 
 | Package | Scope |
 | --- | --- |
-| [coordination](https://github.com/luciu5/coordination) | Price leadership, role games and repeated-game incentives, including grim trigger |
-| [vertical](https://github.com/luciu5/vertical) | Linked-market and vertical bargaining |
-| [trade](https://github.com/luciu5/trade) | Tariffs and quotas applied to fitted market models |
-| [financial](https://github.com/luciu5/financial) | Financial structure, limited liability and liquidity |
-| [antitrustBayes](https://github.com/luciu5/antitrustBayes) | Posterior simulation and inference |
-| [competitiontoolbox](https://github.com/luciu5/competitiontoolbox) | Shiny interface and exportable R scripts |
+| [coordination](https://github.com/oligopod/coordination) | Price leadership, role games and repeated-game incentives, including grim trigger |
+| [vertical](https://github.com/oligopod/vertical) | Linked-market and vertical bargaining |
+| [trade](https://github.com/oligopod/trade) | Tariffs and quotas applied to fitted market models |
+| [financial](https://github.com/oligopod/financial) | Financial structure, limited liability and liquidity |
+| [antitrustBayes](https://github.com/oligopod/antitrustBayes) | Posterior simulation and inference |
+| [competitiontoolbox](https://github.com/oligopod/competitiontoolbox) | Shiny interface and exportable R scripts |
 
 `competitiontoolbox::ct_shiny()` replaces the deprecated
 `antitrust::antitrust_shiny()`. `vertical::vertical.barg()` replaces the
@@ -189,10 +189,10 @@ defunct `antitrust::vertical.barg()` wrapper. Use
 ## Bug reports and fixes
 
 Include a runnable R example, the result you expected, and your package and R
-versions. [GitHub Issues](https://github.com/luciu5/antitrust/issues)
+versions. [GitHub Issues](https://github.com/oligopod/antitrust/issues)
 
 Link a fix to its issue with `Fixes #123` in the pull request description.
 GitHub closes the issue when the pull request merges into `master`.
 
 Contributor tests and extended numerical tiers are described in the
-[test audit](https://github.com/luciu5/antitrust/blob/master/TEST_SUITE_AUDIT.md).
+[test audit](https://github.com/oligopod/antitrust/blob/master/TEST_SUITE_AUDIT.md).

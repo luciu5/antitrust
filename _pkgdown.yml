@@ -1,4 +1,4 @@
-url: https://luciu5.github.io/antitrust/
+url: https://oligopod.github.io/antitrust/
 destination: .scratch/pkgdown
 template:
   bootstrap: 5
@@ -18,19 +18,19 @@ navbar:
       - text: Installation and checks
         href: https://github.com/oligopod/ioverse
       - text: antitrust
-        href: https://luciu5.github.io/antitrust/
+        href: https://oligopod.github.io/antitrust/
       - text: coordination
-        href: https://luciu5.github.io/coordination/
+        href: https://oligopod.github.io/coordination/
       - text: trade
-        href: https://luciu5.github.io/trade/
+        href: https://oligopod.github.io/trade/
       - text: vertical
-        href: https://luciu5.github.io/vertical/
+        href: https://oligopod.github.io/vertical/
       - text: financial
-        href: https://github.com/luciu5/financial#readme
+        href: https://oligopod.github.io/financial/
       - text: antitrustBayes
-        href: https://luciu5.github.io/antitrustBayes/
+        href: https://oligopod.github.io/antitrustBayes/
       - text: competitiontoolbox
-        href: https://github.com/luciu5/competitiontoolbox#readme
+        href: https://oligopod.github.io/competitiontoolbox/
     intro:
       text: Get started
       href: articles/Workflow.html

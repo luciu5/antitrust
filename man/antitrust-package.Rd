@@ -55,8 +55,9 @@ calcPrices(result, preMerger = FALSE)
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/luciu5/antitrust}
-  \item Report bugs at \url{https://github.com/luciu5/antitrust/issues}
+  \item \url{https://oligopod.github.io/antitrust/}
+  \item \url{https://github.com/oligopod/antitrust}
+  \item Report bugs at \url{https://github.com/oligopod/antitrust/issues}
 }
 
 }

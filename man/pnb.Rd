@@ -19,7 +19,7 @@ A data frame with 39 rows and 6 columns.
 \insertCite{conduct;textual}{antitrust}, Philadelphia banking application.
 Philadelphia in 1960, event 1 in the mergerBayes replication data.
 For a public application see the
-\href{https://luciu5.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
+\href{https://oligopod.github.io/antitrustBayes/articles/pnb-merger.html}{antitrustBayes PNB guide}.
 See \code{data-raw/pnb.R} in the source repository for the extraction.
 }
 \usage{

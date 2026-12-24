@@ -5,6 +5,6 @@ permissions:
   contents: read
 jobs:
   integration:
-    uses: oligopod/ioverse/.github/workflows/suite.yml@7bf724fdcb82620c3696a794c95bbbb519dfb4b6
+    uses: oligopod/ioverse/.github/workflows/suite.yml@d199cb0c61bac9a8f8e95eba0e5a3287cfcb3893
     with:
       antitrust_sha: ${{ github.sha }}

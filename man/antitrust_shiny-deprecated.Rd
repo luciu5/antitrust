@@ -10,6 +10,6 @@
 }
 \seealso{
 \code{\link{antitrust-deprecated}},
-  \url{https://github.com/luciu5/competitiontoolbox}
+  \url{https://github.com/oligopod/competitiontoolbox}
 }
 \keyword{internal}

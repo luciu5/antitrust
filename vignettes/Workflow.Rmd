@@ -27,7 +27,7 @@ fits demand and marginal costs from observations, `counterfactual()` describes
 a change, and `simulate()` solves for the new equilibrium. Other models in
 `antitrust` let firms choose quantities, bargain, or bid, and the
 counterfactuals available depend on the model. For a graphical introduction,
-launch [Competition Toolbox](https://github.com/luciu5/competitiontoolbox)
+launch [Competition Toolbox](https://github.com/oligopod/competitiontoolbox)
 with `competitiontoolbox::ct_shiny()`.
 
 **Reading guide.** The first example assumes basic R and familiarity with
@@ -652,9 +652,9 @@ to the fitted workflow when updating a script.
 | `sim(..., supply, demand, demand.param, ownerPre, ownerPost)` | Map `supply` to `conduct` and `demand.param` to `parameters` in `specify()`, then call `simulate()`. Check `supportedModels()` for the supplied-parameter route. |
 | A series of simulations with a common original market | Repeat `simulate(fit, ...)`. To solve changes relative to prior results, use `add_step()` or resume a `CounterfactualPath`. |
 | New observed moments or a new model | Use `update()` to recalibrate the existing specification. Use `calibrate()` to fit a different model from observations or `respecify()` for a registered translation. |
-| `antitrust::vertical.barg()` | Use `vertical::vertical.barg()` for supply-chain bargaining. [vertical package](https://github.com/luciu5/vertical) |
-| Grim-trigger calculations | Use `coordination::calcProducerSurplusGrimTrigger()` to assess the sustainability of coordination. [coordination package](https://github.com/luciu5/coordination) |
-| `antitrust::antitrust_shiny()` | Follow the [competitiontoolbox installation instructions](https://github.com/luciu5/competitiontoolbox#installation), then launch the app with `competitiontoolbox::ct_shiny()`. |
+| `antitrust::vertical.barg()` | Use `vertical::vertical.barg()` for supply-chain bargaining. [vertical package](https://github.com/oligopod/vertical) |
+| Grim-trigger calculations | Use `coordination::calcProducerSurplusGrimTrigger()` to assess the sustainability of coordination. [coordination package](https://github.com/oligopod/coordination) |
+| `antitrust::antitrust_shiny()` | Follow the [competitiontoolbox installation instructions](https://github.com/oligopod/competitiontoolbox#installation), then launch the app with `competitiontoolbox::ct_shiny()`. |
 
 When porting `mcDelta`, check the units in the model's help page. Standard
 second-score Logit uses additive cost changes, and legacy `mcDelta` in a
