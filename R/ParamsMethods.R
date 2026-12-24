@@ -1502,150 +1502,120 @@ setMethod(
 )
 
 
+# Conditional markups identify the magnitude of the inverse slope, with
+# the same sign-adjusted coefficient for input and output auctions.
+# Profile it out before estimating outside or nest shares.
+# A normalized Jacobian checks whether these moments separate the parameters.
+.auction_profile_fit <- function(object, shape, n, lower, upper, control) {
+  m <- object@margins
+  keep <- !is.na(m) & object@weights > 0
+  fail <- function() stop("Conditional margins do not identify the auction parameters.")
+  if (!any(keep) || any(!is.finite(m[keep]))) fail()
+  unit <- max(abs(m[keep]))
+  if (!is.finite(unit) || unit <= 0) fail()
+  w <- .product_weights(object)[keep]
+  # With transaction prices the objective uses proportional margin
+  # errors. Without them, normalize by a common currency unit.
+  if (!all(is.na(object@prices))) {
+    p <- object@prices[keep]
+    if (any(!is.finite(p) | p == 0))
+      stop("Observed transaction prices used for calibration must be finite and nonzero.")
+    w <- w * (unit / p)
+  }
+  observed <- w * (m[keep] / unit)
+  moments <- function(x, scale = NULL) {
+    terms <- shape(x)
+    coefficient <- w * terms$markup[keep]
+    if (is.null(scale)) scale <- sum(observed * coefficient) / sum(coefficient^2)
+    if (!is.finite(scale) || scale <= 0 || any(!is.finite(coefficient))) fail()
+    list(errors = c(scale * coefficient - observed, terms$diversion), scale = scale)
+  }
+  objective <- function(x) sum(moments(x)$errors^2)
+  if (n == 1L) {
+    fit <- optimize(objective, c(lower, upper), tol = 1e-10)
+    choices <- c(lower, fit$minimum, upper)
+    x <- choices[which.min(vapply(choices, objective, numeric(1)))]
+  } else {
+    fit <- stats::nlminb(rep(.5, n), objective, lower = lower, upper = upper,
+      control = list(rel.tol = 1e-10, iter.max = if (is.null(control$maxit)) 300 else control$maxit))
+    if (fit$convergence != 0L) stop("Auction calibration failed: ", fit$message)
+    x <- fit$par
+  }
+  scale <- moments(x)$scale
+  errors <- function(z) moments(z[-1], exp(z[1]))$errors
+  z <- c(log(scale), x)
+  base <- errors(z)
+  if (length(base) < length(z)) fail()
+  J <- vapply(seq_along(z), function(i) {
+    h <- if (i > 1 && z[i] > upper - 1e-6) -1e-6 else 1e-6
+    zz <- z
+    zz[i] <- zz[i] + h
+    (errors(zz) - base) / h
+  }, numeric(length(base)))
+  d <- svd(J, nu = 0, nv = 0)$d
+  if (min(d) <= 1e-7 * max(d)) fail()
+  c((if (object@output) -1 else 1) / (scale * unit), x)
+}
+
 #' @rdname Params-Methods
 #' @export
 setMethod(
   f = "calcSlopes",
   signature = "Auction2ndLogitNests",
   definition = function(object) {
-    ## Uncover Demand Coefficents
-
-
     ownerPre <- object@ownerPre
     shares <- object@shares
-    nprods <- length(shares)
-    prod_weights <- .product_weights(object)
-
     diversion <- object@diversion
-    margins <- object@margins
-    output <- object@output
-
-    prices <- object@prices
-
     idx <- object@normIndex
-
-    parmsStart <- object@parmsStart
+    idxShare <- if (is.na(idx)) 1 - object@shareInside else shares[idx]
     nests <- object@nests
     nestCnt <- tapply(shares, nests, length)
-    constraint <- object@constraint
-
-    nestMat <- tcrossprod(model.matrix(~ -1 + nests))
-
-
-    dupCnt <- rowSums(ownerPre * nestMat) # only include the values in a given nest once
-
     isSingletonNest <- nestCnt == 1
-
-
-    sharesBetween <- sharesNests <- as.vector(tapply(shares, nests, sum)[nests])
-    sharesNests <- shares / sharesNests
-
-    ownerShares <- drop(ownerPre %*% shares)
-
     if (any(isSingletonNest)) {
       warning("Some nests contain only one product; their nesting parameters are not identified.
               Normalizing these parameters to 1.")
     }
 
-
-    ## create index variables, contingent on whether an outside good is defined
-    isnotIdx <- rep(TRUE, nprods)
-
-    if (is.na(idx)) {
-      idxShare <- 1 - object@shareInside
-      idxShareIn <- 1
-      idxPrice <- object@priceOutside
-      idxSigma <- 1
-    } else {
-      idxShare <- shares[idx]
-      idxShareIn <- sharesNests[idx]
-      idxPrice <- prices[idx]
-
-      isnotIdx[idx] <- FALSE
+    if (all(isSingletonNest)) {
+      # No within-nest substitution parameters remain to identify.
+      object <- callNextMethod()
+      object@slopes$sigma <- stats::setNames(rep(1, length(nestCnt)), levels(nests))
+      return(object)
     }
 
-
-    if (!constraint && length(parmsStart) == length(isSingletonNest) + 1L) {
-      parmsStart <- parmsStart[c(TRUE, !isSingletonNest)] # always retain first element; this is
-      # the initial value for price coefficient
+    nestMat <- outer(as.integer(nests), as.integer(nests), "==")
+    dupCnt <- rowSums(ownerPre * nestMat)
+    sharesBetween <- as.vector(tapply(shares, nests, sum)[nests])
+    sharesNests <- shares / sharesBetween
+    ownerShares <- drop(ownerPre %*% shares)
+    within <- drop((ownerPre * nestMat) %*% sharesNests)
+    shape <- function(x) {
+      sigma <- rep(1, length(nestCnt))
+      sigma[!isSingletonNest] <- x
+      loss <- -expm1(sigma[nests] * log1p(-pmin(1, within)))
+      lost <- drop(ownerPre %*% (loss * sharesBetween / dupCnt))
+      # The common price and slope factors cancel in diversion ratios.
+      inv <- 1 / sigma[nests]
+      elasticity <- -(1 + (inv - 1) * nestMat / sharesBetween) * shares
+      diag(elasticity) <- diag(elasticity) + inv
+      predicted <- -elasticity / diag(elasticity) * tcrossprod(1 / shares, shares)
+      diag(predicted) <- -1
+      observed <- !is.na(diversion)
+      list(markup = -log1p(-lost) / ownerShares,
+           diversion = (diversion - predicted)[observed])
     }
-
-
-    ## Minimize the distance between observed and predicted margins,
-    ## diversions, shares
-    minD <- function(theta) {
-      alpha <- theta[1]
-      theta <- theta[-1]
-      sigma <- as.numeric(isSingletonNest)
-      sigma[!isSingletonNest] <- theta
-
-
-      ownerValue <- 1 - (1 - ((ownerPre * nestMat) %*% sharesNests))^sigma[nests]
-      ownerValue <- drop(1 - ownerPre %*% (ownerValue * sharesBetween / dupCnt))
-
-      marginsCand <- log(ownerValue) / (alpha * ownerShares)
-
-      ## The following returns the transpose of the elasticity matrix
-      elasticity <- diag((1 / sigma - 1) * alpha)
-      elasticity <- elasticity[nests, nests]
-      elasticity <- elasticity * matrix(shares * prices, ncol = nprods, nrow = nprods)
-      elasticity <- -1 * (elasticity + alpha * matrix(shares * prices, ncol = nprods, nrow = nprods))
-      diag(elasticity) <- diag(elasticity) + (1 / sigma[nests]) * alpha * prices
-
-      preddiversion <- -elasticity / diag(elasticity) * tcrossprod(1 / shares, shares)
-      diag(preddiversion) <- -1
-
-
-      m1 <- prod_weights * ((marginsCand - margins) / prices)
-      m3 <- drop(diversion - preddiversion)
-      measure <- sum((c(m1, m3) * 100)^2, na.rm = TRUE)
-
-
-      return(measure)
-    }
-
-    ##  Constrained optimizer to look for solutions where alpha<0,  1 > sigma > 0.
-    ##  sigma > 1 or sigma < 0 imply complements
-
-
-    if (output) {
-      lowerB <- c(-Inf, 0)
-      upperB <- c(0, 1)
-    } else {
-      lowerB <- c(0, 0)
-      upperB <- c(Inf, 1)
-    }
-
-    minTheta <- optim(parmsStart, minD,
-      method = "L-BFGS-B",
-      lower = lowerB, upper = upperB,
-      control = object@control.slopes
-    )
-
-
-    if (minTheta$convergence != 0) {
-      warning("'calcSlopes' nonlinear solver did not successfully converge. Reason: '", minTheta$message, "'")
-    }
-
-
-    minAlpha <- minTheta$par[1]
+    n <- if (object@constraint) 1L else sum(!isSingletonNest)
+    minTheta <- .auction_profile_fit(object, shape, n, 1e-6, 1,
+                                    object@control.slopes)
+    minAlpha <- minTheta[1]
     names(minAlpha) <- "alpha"
-
     meanval <- log(shares) - log(idxShare)
-
     minSigma <- as.numeric(isSingletonNest)
-
-    minSigma[!isSingletonNest] <- minTheta$par[-1]
-
-
+    minSigma[!isSingletonNest] <- minTheta[-1]
     names(minSigma) <- levels(nests)
-
-    if (is.na(idx)) {
-      minSigmaOut <- 0
-    } else {
-      minSigmaOut <- minSigma[idx]
-    }
-
+    # Invert the within-nest probabilities before choosing a reference.
+    meanval <- meanval - (1 - minSigma[nests]) * log(sharesNests)
+    if (!is.na(idx)) meanval <- meanval - meanval[idx]
 
     names(meanval) <- object@labels
 
@@ -1927,44 +1897,38 @@ setMethod(
     output <- object@output
     outSign <- ifelse(output, 1, -1)
 
-    avgPrice <- .weighted_avg_price(object, prices, shares)
-
-    ## Uncover price coefficient and mean valuation from margins and revenue shares
-
-
-    nprods <- length(shares)
-
-
     firmShares <- drop(ownerPre %*% shares)
-
-    if (is.na(idx)) {
-      idxShare <- 1 - object@shareInside
-    } else {
-      idxShare <- shares[idx]
-    }
-
     shareOut <- 1 - object@shareInside
+    idxShare <- if (is.na(idx)) shareOut else shares[idx]
+    if (any(!is.finite(firmShares) | firmShares <= 0 | firmShares >= 1))
+      stop("Each pre-merger bidder must have a win probability strictly between zero and one.")
+    if (any(is.infinite(margins) | is.nan(margins)))
+      stop("Conditional margins must be finite where observed.")
 
-    ## Minimize the distance between observed and predicted  ex Ante margins
-    minD <- function(alpha) {
-      m1 <- mktElast / (alpha * avgPrice) - shareOut
-
-      m2 <- prod_weights * ((outSign * log(1 - firmShares) / (alpha * firmShares) - margins) / prices)
-
-      measure <- sum(c(m1, m2)^2, na.rm = TRUE)
-
-      return(measure)
+    # The conditional markup is linear in 1/alpha. Scale each observed
+    # residual by its price as before. With no prices the markup moments
+    # are already comparable in common currency units.
+    use <- !is.na(margins) & prod_weights > 0
+    if (anyNA(prices) && !all(is.na(prices)))
+      stop("Supply all transaction prices or omit prices for level-margin calibration.")
+    if (any(!is.finite(prices[use]) | prices[use] == 0) && !all(is.na(prices)))
+      stop("Observed transaction prices used for calibration must be finite and nonzero.")
+    scale <- if (all(is.na(prices))) 1 else prices[use]
+    q <- firmShares[use]
+    x <- prod_weights[use] * outSign * log1p(-q) / q / scale
+    y <- prod_weights[use] * margins[use] / scale
+    if (!is.na(mktElast)) {
+      avgPrice <- .weighted_avg_price(object, prices, shares)
+      if (!is.finite(avgPrice) || avgPrice == 0)
+        stop("The elasticity moment requires a finite, nonzero average price.")
+      x <- c(x, mktElast / avgPrice)
+      y <- c(y, shareOut)
     }
-
-    if (output) {
-      bounds <- c(-1e6, 0)
-    } else {
-      bounds <- c(0, 1e6)
-    }
-    minAlpha <- optimize(minD, bounds,
-      tol = object@control.slopes$reltol
-    )$minimum
-
+    inverse <- sum(x * y) / sum(x * x)
+    if (!is.finite(inverse) || inverse * outSign >= 0)
+      stop("A positive-weight informative margin or elasticity is required to identify the slope.")
+    minAlpha <- 1 / inverse
+    if (!is.finite(minAlpha)) stop("The fitted slope is outside the numeric range.")
 
     meanval <- log(shares) - log(idxShare)
 
@@ -2028,16 +1992,25 @@ setMethod(
       upperB[1] <- mktElast / avgPrice
     }
 
-    minTheta <- BBoptim(object@parmsStart, minD,
-      method = "L-BFGS-B",
-      lower = lowerB, upper = upperB, quiet = TRUE,
-      control = object@control.slopes
-    )
+    if (all(is.na(prices))) {
+      shape <- function(outside) {
+        prob <- drop(ownerPre %*% shares) * (1 - outside)
+        list(markup = -log1p(-prob) / prob)
+      }
+      minTheta <- .auction_profile_fit(object, shape, 1L, lowerB[2], upperB[2],
+                                        object@control.slopes)
+    } else {
+      minTheta <- BBoptim(object@parmsStart, minD,
+        method = "L-BFGS-B",
+        lower = lowerB, upper = upperB, quiet = TRUE,
+        control = object@control.slopes
+      )
 
-    if (minTheta$convergence != 0) {
-      warning("'calcSlopes' nonlinear solver may not have successfully converged. Reason: '", minTheta$message, "'")
+      if (minTheta$convergence != 0) {
+        warning("'calcSlopes' nonlinear solver may not have successfully converged. Reason: '", minTheta$message, "'")
+      }
+      minTheta <- minTheta$par
     }
-    minTheta <- minTheta$par
 
     if (isTRUE(all.equal(minTheta[2], lowerB[2], check.names = FALSE))) {
       warning("Estimated outside share is close to 0. Normalizing relative to largest good.")

@@ -689,7 +689,7 @@ setMethod(
 
 
     sharesBetween <- sharesBetween^sigma
-    sharesBetween <- sharesBetween / (exp(alpha * mcDeltaOut) + sum(sharesBetween, na.rm = TRUE))
+    sharesBetween <- sharesBetween / (outVal + sum(sharesBetween, na.rm = TRUE))
     sharesBetween <- sharesBetween[nests]
 
     shares <- sharesWithin * sharesBetween

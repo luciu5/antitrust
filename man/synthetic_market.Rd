@@ -31,7 +31,7 @@ synthetic_market(
 \arguments{
 \item{demand}{Demand-system name, with \code{"logit"} as the default.}
 
-\item{supply}{Supply/conduct name, with \code{"bertrand"} as the default.}
+\item{supply}{Use \code{supply} for conduct (default \code{"bertrand"}). Select ALM through the demand name, for example \code{synthetic_market("LogitALM", supply = "bertrand")}. The generator has no separate \code{variant} argument.}
 
 \item{mode}{Either \code{"observed"} or \code{"primitives"}.}
 

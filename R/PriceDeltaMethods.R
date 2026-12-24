@@ -26,9 +26,9 @@
 #' the product indexed by that element should be included in the
 #' post-merger simulation and FALSE if it should be excluded. Default is a
 #' length k vector of TRUE.
-#' @param exAnte If \sQuote{exAnte} equals TRUE then the
-#' \emph{ex ante} expected result for each firm is produced, while FALSE produces the
-#' expected result conditional on each firm winning the auction. Default is FALSE, unless \sQuote{market} is TRUE.
+#' @param exAnte For second-score Logit and CES auctions, FALSE (default)
+#'   compares conditional payments. TRUE weights payments by each period's
+#'   win probabilities and sums expected transfers for aggregate comparisons.
 #' @param ... Additional values that may be used to change the default values of the non-linear
 #' equation solver.
 #'
@@ -41,6 +41,12 @@
 #'   \code{\link{summary-methods}}
 #' @details This comparison requires a solved proposal. With a fitted
 #'   market, first call \code{\link{simulate}} on the fit and the counterfactual.
+#' For level indices, weights sum to one within the selected basket of
+#' comparable products. An empty basket has no mean. Expected auction
+#' transfers count inactive bids as zero in the aggregate.
+#' Without transaction prices, second-score Logit defaults to conditional
+#' changes in price units. Proportional changes require baseline prices,
+#' as do expected payment changes when win probabilities change.
 #' @include ParamsMethods.R
 #' @keywords methods
 NULL
@@ -52,19 +58,27 @@ setGeneric(
   }, signature = "object"
 )
 
-## Method to compute price changes
-#' @rdname PriceDelta-Methods
-#' @export
-setMethod(
-  f = "calcPriceDelta",
-  signature = "Antitrust",
-  definition = function(object, levels = FALSE, market = FALSE, party = FALSE,
+.price_parties <- function(object) {
+  rowSums(abs(ownerToMatrix(object, FALSE) - ownerToMatrix(object, TRUE))) > 0
+}
+
+.basket_mean <- function(delta, weights, keep) {
+  if (!any(keep) || sum(weights[keep]) <= 0) return(NA_real_)
+  weighted.mean(delta[keep], weights[keep])
+}
+
+.ordinary_price_delta <- function(object, levels = FALSE, market = FALSE, party = FALSE,
                         index = c("paasche", "laspeyres"), ...) {
     index <- match.arg(index)
     
     pricePre <- object@pricePre
     pricePost <- object@pricePost
     
+    # A numerical starting price does not make an entrant comparable.
+    previous <- attr(object, "antitrust_subset_pre", exact = TRUE)
+    if (length(previous) == length(pricePre)) pricePre[!previous] <- NA_real_
+    if ("subset" %in% methods::slotNames(object) && length(object@subset) == length(pricePost))
+      pricePost[!object@subset] <- NA_real_
     # Product-level changes
     if (levels) {
       priceDelta <- pricePost - pricePre
@@ -78,57 +92,29 @@ setMethod(
       }
     }
     
-    # Aggregate market/party index
     if (market || party) {
-      sharesPre <- calcShares(object, preMerger = TRUE, revenue = FALSE, ...)
-      sharesPre <- sharesPre / sum(sharesPre, na.rm = TRUE)
-      
-      sharesPost <- calcShares(object, preMerger = FALSE, revenue = FALSE, ...)
-      sharesPost <- sharesPost / sum(sharesPost, na.rm = TRUE)
-      
-      if (party) {
-        ownerPre <- ownerToMatrix(object, preMerger = TRUE)
-        ownerPost <- ownerToMatrix(object, preMerger = FALSE)
-        
-        isParty <- rowSums(abs(ownerPost - ownerPre)) > 0
-        sharesPre <- sharesPre[isParty]
-        sharesPost <- sharesPost[isParty]
-        pricePre <- pricePre[isParty]
-        pricePost <- pricePost[isParty]
+      weights <- calcShares(object, preMerger = index == "laspeyres", revenue = FALSE, ...)
+      keep <- is.finite(pricePre) & is.finite(pricePost) & is.finite(weights)
+      if (party) keep <- keep & .price_parties(object)
+      if (levels) return(.basket_mean(priceDelta, weights, keep))
+      num <- .basket_mean(pricePost, weights, keep)
+      den <- .basket_mean(pricePre, weights, keep)
+      if (!is.finite(den) || abs(den) < sqrt(.Machine$double.eps)) {
+        warning("Aggregate pre-merger price index is zero or too close to zero; returning NA")
+        return(NA_real_)
       }
-      
-      valid_idx <- !is.na(pricePre) & !is.na(pricePost)
-      
-      if (levels) {
-        if (index == "paasche") {
-          priceDelta <- sum(sharesPost[valid_idx] *
-                              (pricePost[valid_idx] - pricePre[valid_idx]),
-                            na.rm = TRUE)
-        } else {
-          priceDelta <- sum(sharesPre[valid_idx] *
-                              (pricePost[valid_idx] - pricePre[valid_idx]),
-                            na.rm = TRUE)
-        }
-      } else {
-        if (index == "paasche") {
-          num <- sum(sharesPost[valid_idx] * pricePost[valid_idx], na.rm = TRUE)
-          den <- sum(sharesPost[valid_idx] * pricePre[valid_idx], na.rm = TRUE)
-        } else {
-          num <- sum(sharesPre[valid_idx] * pricePost[valid_idx], na.rm = TRUE)
-          den <- sum(sharesPre[valid_idx] * pricePre[valid_idx], na.rm = TRUE)
-        }
-        
-        if (!is.finite(den) || abs(den) < sqrt(.Machine$double.eps)) {
-          warning("Aggregate pre-merger price index is zero or too close to zero; returning NA")
-          priceDelta <- NA_real_
-        } else {
-          priceDelta <- num / den - 1
-        }
-      }
+      return(num / den - 1)
     }
-    
     return(priceDelta)
   }
+
+## Method to compute price changes
+#' @rdname PriceDelta-Methods
+#' @export
+setMethod(
+  f = "calcPriceDelta",
+  signature = "Antitrust",
+  definition = .ordinary_price_delta
 )
 
 #' @rdname PriceDelta-Methods
@@ -252,43 +238,78 @@ setMethod(
 )
 
 
+.auction_price_delta <- function(object, levels = all(is.na(object@prices)), market = FALSE, party = FALSE,
+                        index = c("paasche", "laspeyres"), exAnte = FALSE, ...) {
+    index <- match.arg(index)
+    pre <- object@pricePre
+    post <- object@pricePost
+    no_price <- all(is.na(object@prices))
+    if (no_price && !levels)
+      stop("A proportional change requires baseline prices.")
+    if (!no_price && !exAnte)
+      return(.ordinary_price_delta(object, levels, market, party, index, ...))
+
+    eligible <- rep(TRUE, length(pre))
+    if (party) eligible <- .price_parties(object)
+    q0 <- calcShares(object, TRUE)
+    q1 <- calcShares(object, FALSE)
+    previous <- attr(object, "antitrust_subset_pre", exact = TRUE)
+    if (market || party) {
+      if (!is.null(previous)) q0[!previous] <- 0
+      q1[!object@subset] <- 0
+    }
+    if (no_price) {
+      # Cost changes are additive in Logit. A change in the chance of
+      # winning also multiplies the unobserved baseline payment.
+      sign <- if (object@output) 1 else -1
+      delta <- .auction_effective_cost_delta(object) +
+        sign * (calcMargins(object, FALSE) - calcMargins(object, TRUE))
+      if (exAnte) {
+        if (any(eligible & abs(q1 - q0) > 16 * .Machine$double.eps, na.rm = TRUE))
+          stop("Expected payment changes with different win shares require baseline prices.")
+        delta <- delta * q1
+      }
+    } else {
+      pre <- pre * q0
+      post <- post * q1
+      if (market || party) {
+        if (!is.null(previous)) pre[!previous] <- 0
+        post[!object@subset] <- 0
+      }
+      delta <- post - pre
+    }
+
+    if (market || party) {
+      if (!exAnte) {
+        w <- if (index == "paasche") q1 else q0
+        return(.basket_mean(delta, w, eligible & is.finite(delta) & is.finite(w)))
+      }
+      # Expected payments already contain the win probabilities.
+      if (!any(eligible)) return(NA_real_)
+      if (levels) return(sum(delta[eligible]))
+      base <- sum(pre[eligible])
+      if (!is.finite(base) || base <= 0) return(NA_real_)
+      return(sum(post[eligible]) / base - 1)
+    }
+    if (!levels) delta <- ifelse(pre > 0, post / pre - 1, NA_real_)
+    if (!is.null(previous)) delta[!previous] <- NA_real_
+    delta[!object@subset] <- NA_real_
+    names(delta) <- object@labels
+    delta
+  }
+
 #' @rdname PriceDelta-Methods
 #' @export
 setMethod(
   f = "calcPriceDelta",
   signature = "Auction2ndLogit",
-  definition = function(object, levels = TRUE, market = FALSE, party = FALSE, exAnte = ifelse(market, TRUE, FALSE), ...) {
-    output <- object@output
+  definition = .auction_price_delta
+)
 
-    if (all(!is.na(object@pricePre)) || !levels) {
-      result <- callNextMethod()
-      return(result)
-    }
-
-    subset <- object@subset
-
-    mcDelta <- .auction_effective_cost_delta(object)
-
-
-    if (exAnte || market || party) {
-      sharesPost <- calcShares(object, preMerger = FALSE)
-      mcDelta <- mcDelta * sharesPost
-    }
-
-    result <- calcMargins(object, preMerger = FALSE, exAnte = exAnte) + mcDelta -
-      calcMargins(object, preMerger = TRUE, exAnte = exAnte)
-
-    if (!output) result <- -1 * result
-
-    if (market) result <- sum(result, na.rm = TRUE)
-    if (party) {
-      isParty <- rowSums(abs(object@ownerPost - object@ownerPre)) > 0
-      result <- sum(result[isParty], na.rm = TRUE)
-    }
-
-
-    if (!market && !party) names(result) <- object@labels
-
-    return(result)
-  }
+#' @rdname PriceDelta-Methods
+#' @export
+setMethod(
+  f = "calcPriceDelta",
+  signature = "Auction2ndCES",
+  definition = .auction_price_delta
 )

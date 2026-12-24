@@ -25,7 +25,7 @@ How would beer prices change if InBev retained Labatt USA when it bought
 Anheuser-Busch? \insertCite{romeo2012;textual}{antitrust} simulated this merger with mixed Logit
 demand. The example fits a simple Logit model to the reported brands
 and compares the predicted price changes.
-The US settlement required divestiture of Labatt USA.
+The DOJ announced the Labatt USA divestiture on November 14, 2008. The \href{https://www.justice.gov/atr/case-document/file/499376/dl}{final judgment} was filed on August 11, 2009.
 }
 \details{
 Use the six brewers in Table 5, keeping Miller and Coors separate as

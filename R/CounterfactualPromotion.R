@@ -188,7 +188,10 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
     model@subset <- c(model@subset, TRUE)
     attr(model, "antitrust_subset_pre") <- c(pre_subset, FALSE)
     model@priceStart <- c(model@priceStart, price_start)
-    model@prices <- c(model@prices, price_start)
+    # An entrant's trial price is not an observation of the incumbent
+    # price level. Keep level-free auctions in their additive cost units.
+    unpriced <- methods::is(model, "Auction2ndLogit") && all(is.na(model@prices))
+    model@prices <- c(model@prices, if (unpriced) NA_real_ else price_start)
     model@margins <- c(model@margins, NA_real_)
     if (length(model@weights)) model@weights <- c(model@weights, 1)
     model@slopes$meanval <- c(model@slopes$meanval, entrant@meanval)

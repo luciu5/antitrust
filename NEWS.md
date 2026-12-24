@@ -1,3 +1,11 @@
+# antitrust 1.0.1.9018
+
+- Keep the modeled outside share consistent with the Logit and second-score
+  auction normalization when inside shares are close to one.
+- Retain conditional margin information in second-score Logit auctions
+  without prices. Honor explicit expected-payment comparisons.
+- Normalize level price indices over the comparable products in the basket.
+
 # antitrust 1.0.1.9017
 
 - Calibrate nested Logit input markets from observed shares and buyer markdowns.

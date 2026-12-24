@@ -1160,7 +1160,7 @@
 #' uniformly between 0.1 and 0.5; unconditional product shares are recorded.
 #'
 #' @param demand Demand-system name, with \code{"logit"} as the default.
-#' @param supply Supply/conduct name, with \code{"bertrand"} as the default.
+#' @param supply Use \code{supply} for conduct (default \code{"bertrand"}). Select ALM through the demand name, for example \code{synthetic_market("LogitALM", supply = "bertrand")}. The generator has no separate \code{variant} argument.
 #' @param mode Either \code{"observed"} or \code{"primitives"}.
 #' @param n_firms Number of inside firms; the reference firm is additional.
 #' @param n_products Number of products per inside firm. A scalar is recycled

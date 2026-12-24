@@ -566,7 +566,12 @@ setMethod(
     shares <- shares[subset]
     .require_uniform_auction_retention(object, preMerger, subset)
     firmShares <- drop(owner %*% shares)
-    margins[subset] <- output * log(1 - firmShares) / (alpha * firmShares)
+    # Avoid cancellation for tiny bids. Preserve the arithmetic used by
+    # numerical calibration gradients elsewhere, including linked auctions.
+    logLoss <- log(1 - firmShares)
+    small <- is.finite(firmShares) & firmShares < sqrt(.Machine$double.eps)
+    logLoss[small] <- log1p(-firmShares[small])
+    margins[subset] <- output * logLoss / (alpha * firmShares)
 
     if (exAnte) {
       margins[subset] <- margins[subset] * shares
@@ -653,12 +658,12 @@ setMethod(
 
     nests <- object@nests
     nests <- droplevels(nests[subset])
-    nestMat <- tcrossprod(model.matrix(~ -1 + nests))
+    nestMat <- outer(as.integer(nests), as.integer(nests), "==")
 
     margins <- rep(NA, nprods)
 
 
-    owner <- owner[subset, subset]
+    owner <- owner[subset, subset, drop = FALSE]
 
 
     alpha <- object@slopes$alpha
@@ -676,10 +681,10 @@ setMethod(
     .require_uniform_auction_retention(object, preMerger, subset)
     dupCnt <- rowSums(owner * nestMat) # only include the values in a given nest once
 
-    ownerValue <- 1 - (1 - ((owner * nestMat) %*% sharesIn))^sigma[nests]
-    ownerValue <- drop(1 - owner %*% (ownerValue * sharesAcross / dupCnt))
-
-    margins[subset] <- output * log(ownerValue) / (alpha * firmShares)
+    within <- drop((owner * nestMat) %*% sharesIn)
+    loss <- -expm1(sigma[levels(nests)][nests] * log1p(-pmin(1, within)))
+    lost <- drop(owner %*% (loss * sharesAcross / dupCnt))
+    margins[subset] <- output * log1p(-lost) / (alpha * firmShares)
 
 
     if (exAnte) {

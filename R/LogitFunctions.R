@@ -210,7 +210,7 @@ logit <- function(prices, shares, margins, diversions,
     weights = weights,
     priceOutside = priceOutside,
     priceStart = priceStart,
-    shareInside = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE, tolerance = 1e-3)), 1, sum(shares)),
+    shareInside = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, sum(shares)),
     labels = labels
   )
 
@@ -260,7 +260,7 @@ logit.cournot <- function(prices, shares, margins, diversions,
     weights = weights,
     priceOutside = priceOutside,
     priceStart = priceStart,
-    shareInside = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE, tolerance = 1e-3)), 1, sum(shares)),
+    shareInside = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, sum(shares)),
     labels = labels
   )
 

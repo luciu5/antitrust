@@ -102,6 +102,17 @@ getRetention <- function(object, preMerger = TRUE) {
   pre_r <- getRetention(object, TRUE)
   post_r <- getRetention(object, FALSE)
   state <- attr(object, "antitrust_cost_state", exact = TRUE)
+  if (methods::is(object, "Auction2ndLogit") && all(is.na(object@prices))) {
+    if (any(pre_r != post_r))
+      stop("Changing retention requires observed baseline prices to identify physical costs.")
+    # With a fixed retention rate the unobserved baseline cost cancels.
+    # Only plain Logit rebases the winning score after each step.
+    shift <- object@mcDelta
+    if (identical(class(object)[[1L]], "Auction2ndLogit") &&
+        !is.null(state$preCumulative))
+      shift <- shift - state$preCumulative
+    return(shift / post_r)
+  }
   if (identical(class(object)[[1L]], "Auction2ndLogit") &&
       is.list(state) && !is.null(state$base)) {
     ## Plain Logit auction promotion carries eta to the current pre-cost

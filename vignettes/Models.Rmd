@@ -849,7 +849,7 @@ accounting markdowns.
 specified <- with(pnb, specify("blp", "bertrand", prices = prices,
   shares = deposit_shares, ownerPre = ownerPre, labels = bank,
   output = FALSE, insideSize = attr(pnb, "insideSize"),
-  parameters = list(alpha = 1, sigma = .3, sigmaNest = .9),
+  parameters = list(alphaMean = 1, sigma = .3, sigmaNest = .9),
   integration = "provided", draws = c(-1, 1), integrationWeights = c(.5, .5)))
 rate_change_bp <- function(fit) {
   100 * calcPriceDelta(simulate(fit, merger), levels = TRUE)[parties]
@@ -918,7 +918,7 @@ knitr::kable(data.frame(
 ```
 
 The fitted dissimilarity for the three largest banks is
-`r format(getParms(nested@model)$sigma[["Three largest"]])`, the flat-Logit
+`r format(coef(nested)$sigma[["Three largest"]])`, the flat-Logit
 boundary. The markdowns favor no additional substitution within that group,
 so the two fits give the same welfare prediction for each merger scenario.
 

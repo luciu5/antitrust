@@ -4,7 +4,7 @@
 #' Anheuser-Busch? \insertCite{romeo2012;textual}{antitrust} simulated this merger with mixed Logit
 #' demand. The example fits a simple Logit model to the reported brands
 #' and compares the predicted price changes.
-#' The US settlement required divestiture of Labatt USA.
+#' The DOJ announced the Labatt USA divestiture on November 14, 2008. The \href{https://www.justice.gov/atr/case-document/file/499376/dl}{final judgment} was filed on August 11, 2009.
 #'
 #' @details
 #' Use the six brewers in Table 5, keeping Miller and Coors separate as
@@ -72,7 +72,7 @@
 #'
 #' The model normalizes the common delivered price
 #' to 100 and includes delivery in marginal cost. The example measures
-#' unilateral Cournot effects. The FTC case concerned coordination.
+#' unilateral Cournot effects. The FTC case concerned coordination. The FTC \href{https://www.ftc.gov/sites/default/files/documents/cases/2005/06/050613ltrarchcoal.pdf}{closed its investigation} on June 13, 2005.
 #'
 #' @format A data frame with 11 rows. \code{mine} identifies the mine.
 #' \code{ownerPre} and \code{ownerPost} identify its owners before and after

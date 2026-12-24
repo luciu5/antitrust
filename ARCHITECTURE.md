@@ -1,6 +1,6 @@
 # antitrust and its companion packages
 
-`antitrust` owns demand and conduct models, their calibration, the simulation of counterfactuals, and the design and realization of synthetic markets. The [architecture vignette](https://github.com/oligopod/antitrust/blob/master/vignettes/Architecture.Rmd) explains which fitted objects and methods an extension can use and how to carry a solved market into a subsequent scenario.
+`antitrust` owns demand and conduct models, their calibration, the simulation of counterfactuals, and the design and realization of synthetic markets. The [architecture vignette](https://oligopod.github.io/antitrust/articles/Architecture.html) explains which fitted objects and methods an extension can use and how to carry a solved market into a subsequent scenario.
 
 | Package | Economic or user-facing scope |
 | --- | --- |

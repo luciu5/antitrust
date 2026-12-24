@@ -7,7 +7,11 @@
 #'   offers by score and the payment depends on the best competing offer.
 #'   Logit, nested Logit and CES specifications describe the variation in
 #'   buyers' valuations of the k products.
-#' @param prices A length k vector of product prices.
+#' @param prices A length k vector of product prices. For Logit auctions,
+#'   omit all prices if conditional margins identify demand and no market
+#'   elasticity is supplied. The fit then supports changes in price units
+#'   but cannot recover absolute payments or marginal costs. Supply
+#'   transaction prices to calculate proportional changes.
 #' @param shares A length-k vector of quantity or win shares for Logit
 #'   and expenditure shares for CES. ALM uses inside-only shares.
 #' @param margins For the Logit constructors, length-k expected
@@ -71,6 +75,11 @@
 #'   payment depends on the best offer available from a different supplier
 #'   or the outside option. A merger can remove that competing offer even
 #'   when the same product still wins.
+#'
+#'   Without transaction prices, the Logit objective uses weighted level
+#'   margins in common currency units. With extra parameters, slope
+#'   identification requires independent variation in the margin or diversion
+#'   moments. Check the fitted margins against the original inputs.
 #'
 #'   For Logit, use transaction prices and level margins conditional on winning,
 #'   together with the products' win shares, to calibrate the price
@@ -193,20 +202,13 @@ auction2nd.logit.nests <- function(prices, shares, margins,
   maxNests <- nMargins - 1
 
 
-  if (nNestParm > maxNests) {
+  if ((if (constraint) min(1L, nNestParm) else nNestParm) > maxNests) {
     stop("Additional margins must be supplied in order to calibrate nesting parameters")
   }
 
   if (missing(parmsStart)) {
-    nNests <- nlevels(nests)
-    parmsStart <- runif(nNests + 1) # nesting parameter values are assumed to be between 0 and 1
-    parmsStart[1] <- -1 * parmsStart[1] # price coefficient is assumed to be negative
-
-    if (constraint) {
-      parmsStart <- parmsStart[1:2]
-    }
+    parmsStart <- c(if (output) -1 else 1, rep(.5, if (constraint) 1L else nNestParm))
   }
-
 
   if (constraint && length(parmsStart) != 2) {
     stop("when 'constraint' is TRUE, 'parmsStart' must be a vector of length 2")
