@@ -448,3 +448,25 @@ test_that("observed PCAIDS respects the industry elasticity in inversion and pri
     expect_lt(max(abs(s + (t(E) * market$ownership) %*% (s * margin))), 1e-7)
     expect_error(draw(-5), "mktElast")
 })
+
+test_that("conduct selects Cournot without changing positional arguments or the Bertrand default", {
+    s <- c(.3, .5, .2)
+    costs <- c(60, 70, 80)
+    draw <- function(...) synthetic_market(..., shares = s, costs = costs,
+                                            reference_margin = .2, seed = 7)
+    # The reference markup is 20. For single-product Cournot the markup
+    # ratios are (1 + s_i / s_ref) / 2, unlike Bertrand's inverse residual shares.
+    cournot <- draw(n_firms = 2, conduct = "cournot")
+    prices <- unname(cournot@model@pricePre)
+    expect_equal(prices - costs, 10 * (1 + s / s[3]), tolerance = 1e-8)
+    expect_equal(unname(draw("logit", "cournot", "observed", 2)@model@pricePre),
+                 prices)
+    expect_equal(unname(draw("logit", "Cournot", "observed", 2,
+                             conduct = "cournot")@model@pricePre), prices)
+    expect_equal(unname(draw(n_firms = 2)@model@pricePre) - costs,
+                 20 * (1 - s[3]) / (1 - s), tolerance = 1e-8)
+    expect_error(draw(supply = "bertrand", conduct = "cournot"),
+                 "'supply' and 'conduct' must identify the same conduct")
+    expect_error(draw(conduct = NULL), "single conduct name")
+    expect_error(draw(variant = "alm"), "LogitALM")
+})

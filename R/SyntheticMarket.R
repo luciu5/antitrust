@@ -1160,7 +1160,9 @@
 #' uniformly between 0.1 and 0.5; unconditional product shares are recorded.
 #'
 #' @param demand Demand-system name, with \code{"logit"} as the default.
-#' @param supply Use \code{supply} for conduct (default \code{"bertrand"}). Select ALM through the demand name, for example \code{synthetic_market("LogitALM", supply = "bertrand")}. The generator has no separate \code{variant} argument.
+#' @param supply Conduct model, default \code{"bertrand"}. Select ALM through
+#'   the demand name, for example \code{synthetic_market("LogitALM", supply = "bertrand")}.
+#'   The generator has no separate \code{variant} argument.
 #' @param mode Either \code{"observed"} or \code{"primitives"}.
 #' @param n_firms Number of inside firms; the reference firm is additional.
 #' @param n_products Number of products per inside firm. A scalar is recycled
@@ -1191,6 +1193,13 @@
 #' @param seed Optional explicit integer seed.
 #' @param ... Model-specific arguments forwarded to \code{\link{calibrate}} or
 #'   \code{\link{specify}}, such as \code{nests}, \code{capacities}, or solver controls.
+#' @param conduct Named alias for \code{supply}, as in \code{\link{calibrate}}.
+#'   If both are provided, they must identify the same conduct model.
+#' @examples
+#' fit <- synthetic_market(conduct = "cournot", n_firms = 2,
+#'   shares = c(.3, .5, .2), costs = c(60, 70, 80),
+#'   reference_margin = .2, seed = 7)
+#' calcPrices(fit, preMerger = TRUE)
 #' @return An \code{\linkS4class{AntitrustFit}} directly accepted by \code{\link{simulate}}.
 #' @export
 synthetic_market <- function(
@@ -1204,7 +1213,19 @@ synthetic_market <- function(
     passive_outside_range = c(0.1, 0.5),
     reference_price = 100, prices = NULL, outside_margin = NULL,
     parameters = NULL,
-    seed = NULL, ...) {
+    seed = NULL, ..., conduct) {
+    if (!missing(conduct)) {
+        if (length(conduct) != 1L || is.na(conduct)) {
+            stop("'conduct' must be a single conduct name.")
+        }
+        if (!missing(supply) &&
+            (length(supply) != 1L || is.na(supply) ||
+             !identical(.normalize_conduct_name(supply),
+                        .normalize_conduct_name(conduct)))) {
+            stop("'supply' and 'conduct' must identify the same conduct model.")
+        }
+        supply <- conduct
+    }
     mode <- match.arg(mode)
     if (mode == "observed") {
         if (!missing(reference_price) || !is.null(prices) ||
@@ -1249,9 +1270,12 @@ synthetic_market <- function(
         stop("'prices' must be a finite, strictly positive all-product vector whose reference price equals 'reference_price'")
     }
     dots <- list(...)
+    if ("variant" %in% names(dots)) {
+        stop("synthetic_market() has no 'variant' argument. For ALM, use a demand name such as 'LogitALM'.")
+    }
     duplicate <- intersect(names(dots), c("prices", "shares", "costs", "margins",
                                            "ownerPre", "parameters", "demand",
-                                           "supply", "conduct", "variant",
+                                           "supply",
                                            "priceOutside", "labels"))
     if (length(duplicate)) {
         stop("argument(s) supplied more than once: ",

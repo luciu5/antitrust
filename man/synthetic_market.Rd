@@ -25,13 +25,16 @@ synthetic_market(
   outside_margin = NULL,
   parameters = NULL,
   seed = NULL,
-  ...
+  ...,
+  conduct
 )
 }
 \arguments{
 \item{demand}{Demand-system name, with \code{"logit"} as the default.}
 
-\item{supply}{Use \code{supply} for conduct (default \code{"bertrand"}). Select ALM through the demand name, for example \code{synthetic_market("LogitALM", supply = "bertrand")}. The generator has no separate \code{variant} argument.}
+\item{supply}{Conduct model, default \code{"bertrand"}. Select ALM through
+the demand name, for example \code{synthetic_market("LogitALM", supply = "bertrand")}.
+The generator has no separate \code{variant} argument.}
 
 \item{mode}{Either \code{"observed"} or \code{"primitives"}.}
 
@@ -81,6 +84,9 @@ observed Linear and log-linear Bertrand need a relative all-product
 
 \item{...}{Model-specific arguments forwarded to \code{\link{calibrate}} or
 \code{\link{specify}}, such as \code{nests}, \code{capacities}, or solver controls.}
+
+\item{conduct}{Named alias for \code{supply}, as in \code{\link{calibrate}}.
+If both are provided, they must identify the same conduct model.}
 }
 \value{
 An \code{\linkS4class{AntitrustFit}} directly accepted by \code{\link{simulate}}.
@@ -122,4 +128,10 @@ Nested Logit ALM Bertrand also requires \code{nests} and named
 Product shares are conditional on choosing an active product, including
 the reference product. If \code{passive_outside_share} is omitted, it is drawn
 uniformly between 0.1 and 0.5; unconditional product shares are recorded.
+}
+\examples{
+fit <- synthetic_market(conduct = "cournot", n_firms = 2,
+  shares = c(.3, .5, .2), costs = c(60, 70, 80),
+  reference_margin = .2, seed = 7)
+calcPrices(fit, preMerger = TRUE)
 }
