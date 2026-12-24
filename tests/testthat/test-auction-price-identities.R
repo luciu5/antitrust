@@ -151,3 +151,38 @@ test_that("entry cannot turn missing incumbent costs into a price observation", 
   expect_true(all(is.finite(calcPriceDelta(z)[1:4])))
   expect_true(is.na(calcPriceDelta(z)[5]))
 })
+
+test_that("priced input auctions recover positive markdowns and retain the surviving nest scale", {
+  shares <- c(.1,.18,.25,.27)
+  nest <- c("a","a","b","b")
+  mass <- ave(shares, nest, FUN = sum)
+  sigma <- c(.5,.5,.8,.8)
+  loss <- mass * (1 - (1 - shares / mass)^sigma)
+  margins <- -log1p(-loss) / (2.5 * shares)
+  expect_warning(z <- auction2nd.logit.nests(prices = 2:5, shares = shares, margins = margins,
+    nests = nest, ownerPre = 1:4, ownerPost = 1:4, output = FALSE,
+    constraint = FALSE, parmsStart = c(2,.6,.6), subset = c(FALSE,FALSE,TRUE,TRUE)),
+    "ownerPost.*ownerPre.*same")
+  expect_equal(unname(z@slopes$alpha), 2.5, tolerance = 1e-5)
+  expect_equal(unname(z@slopes$sigma), c(.5,.8), tolerance = 1e-5)
+  expect_equal(calcMargins(z), margins, tolerance = 1e-5)
+  # After nest a exits, only nest b competes with the outside option.
+  q <- shares[3:4] / (1 - sum(shares[1:2]))
+  loss <- sum(q) * (1 - (1 - q / sum(q))^.8)
+  expect_equal(calcMargins(z, FALSE)[3:4], -log1p(-loss) / (2.5 * q), tolerance = 1e-5)
+})
+
+test_that("singleton auction nests reduce to flat Logit and priced moments cannot disappear", {
+  x <- auction_inputs()
+  x$margins[-2] <- NA_real_
+  flat <- do.call(auction2nd.logit, x)
+  for (common in c(TRUE, FALSE)) {
+    expect_warning(z <- do.call(auction2nd.logit.nests,
+      c(x, list(nests = 1:4, constraint = common))), "singleton|one product")
+    expect_equal(z@slopes$alpha, flat@slopes$alpha)
+    expect_equal(calcPriceDelta(z), calcPriceDelta(flat))
+  }
+  expect_error(auction2nd.logit.nests(prices = c(2, NA, 4, 5), shares = x$shares,
+    margins = auction_inputs()$margins, nests = c(1,1,2,2), ownerPre = 1:4,
+    ownerPost = x$ownerPost), "transaction prices")
+})

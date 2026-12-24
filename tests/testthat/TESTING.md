@@ -47,7 +47,6 @@ Use the QA runner above to review the full warning history.
 The antitrust workflow records the resolved `git rev-parse HEAD` and the
 `ANTITRUST_TEST_TIER` value in each job summary and QA artifact. Push and pull
 request jobs run `fast`; scheduled jobs run `nightly`; manual dispatch accepts
-`extended` or `nightly`. The `refactor` branch name is a mutable development
-default, so a recorded commit SHA is required when the source revision itself
+`extended` or `nightly`. The development branch `master` changes over time, so a recorded commit SHA is required when the source revision itself
 must be reproducible. Trade's CI accepts that antitrust SHA through its manual
 `antitrust_ref` input and records the resolved core and trade SHAs together.

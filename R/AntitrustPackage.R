@@ -25,6 +25,7 @@
 #' \code{vignette("Models", package = "antitrust")} explains the
 #' economic assumptions, and \code{vignette("Architecture", package = "antitrust")}
 #' describes the fitted objects and the methods an extension must supply.
+#' Use \code{vignette("MonteCarlo", package = "antitrust")} to simulate synthetic markets.
 #'
 #' If the available evidence does not support a full simulation, the package
 #' can still help assess the incentive to raise prices. See

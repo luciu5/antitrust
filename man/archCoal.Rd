@@ -45,7 +45,7 @@ area and an earlier period than the mine data.
 
 The model normalizes the common delivered price
 to 100 and includes delivery in marginal cost. The example measures
-unilateral Cournot effects. The FTC case concerned coordination.
+unilateral Cournot effects. The FTC case concerned coordination. The FTC \href{https://www.ftc.gov/sites/default/files/documents/cases/2005/06/050613ltrarchcoal.pdf}{closed its investigation} on June 13, 2005.
 }
 \examples{
 # Percentage change in the delivered price under each elasticity.

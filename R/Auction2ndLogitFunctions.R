@@ -202,20 +202,13 @@ auction2nd.logit.nests <- function(prices, shares, margins,
   maxNests <- nMargins - 1
 
 
-  if (nNestParm > maxNests) {
+  if ((if (constraint) min(1L, nNestParm) else nNestParm) > maxNests) {
     stop("Additional margins must be supplied in order to calibrate nesting parameters")
   }
 
   if (missing(parmsStart)) {
-    nNests <- nlevels(nests)
-    parmsStart <- runif(nNests + 1) # nesting parameter values are assumed to be between 0 and 1
-    parmsStart[1] <- -1 * parmsStart[1] # price coefficient is assumed to be negative
-
-    if (constraint) {
-      parmsStart <- parmsStart[1:2]
-    }
+    parmsStart <- c(if (output) -1 else 1, rep(.5, if (constraint) 1L else nNestParm))
   }
-
 
   if (constraint && length(parmsStart) != 2) {
     stop("when 'constraint' is TRUE, 'parmsStart' must be a vector of length 2")

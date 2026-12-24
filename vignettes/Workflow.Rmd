@@ -376,9 +376,8 @@ starting from the previous market state. Named changes identify products
 even as the market grows.
 
 ```{r staged}
-chain <- merger |>
-  add_step(costs = c(Prod2 = -.10), label = "Saving") |>
-  add_step(entry = entrant("E1", meanval = 0, cost = 1), label = "Entry")
+chain <- add_step(merger, costs = c(Prod2 = -.10), label = "Saving")
+chain <- add_step(chain, entry = entrant("E1", meanval = 0, cost = 1), label = "Entry")
 path <- simulate(fit, chain)
 summary(path)
 calcPrices(path)
