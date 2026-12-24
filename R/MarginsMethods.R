@@ -566,7 +566,12 @@ setMethod(
     shares <- shares[subset]
     .require_uniform_auction_retention(object, preMerger, subset)
     firmShares <- drop(owner %*% shares)
-    margins[subset] <- output * log(1 - firmShares) / (alpha * firmShares)
+    # Avoid cancellation for tiny bids. Preserve the arithmetic used by
+    # numerical calibration gradients elsewhere, including linked auctions.
+    logLoss <- log(1 - firmShares)
+    small <- is.finite(firmShares) & firmShares < sqrt(.Machine$double.eps)
+    logLoss[small] <- log1p(-firmShares[small])
+    margins[subset] <- output * logLoss / (alpha * firmShares)
 
     if (exAnte) {
       margins[subset] <- margins[subset] * shares

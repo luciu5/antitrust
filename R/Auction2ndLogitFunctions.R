@@ -7,7 +7,11 @@
 #'   offers by score and the payment depends on the best competing offer.
 #'   Logit, nested Logit and CES specifications describe the variation in
 #'   buyers' valuations of the k products.
-#' @param prices A length k vector of product prices.
+#' @param prices A length k vector of product prices. For Logit auctions,
+#'   omit all prices if conditional margins identify demand and no market
+#'   elasticity is supplied. The fit then supports changes in price units
+#'   but cannot recover absolute payments or marginal costs. Supply
+#'   transaction prices to calculate proportional changes.
 #' @param shares A length-k vector of quantity or win shares for Logit
 #'   and expenditure shares for CES. ALM uses inside-only shares.
 #' @param margins For the Logit constructors, length-k expected
@@ -71,6 +75,11 @@
 #'   payment depends on the best offer available from a different supplier
 #'   or the outside option. A merger can remove that competing offer even
 #'   when the same product still wins.
+#'
+#'   Without transaction prices, the Logit objective uses weighted level
+#'   margins in common currency units. With extra parameters, slope
+#'   identification requires independent variation in the margin or diversion
+#'   moments. Check the fitted margins against the original inputs.
 #'
 #'   For Logit, use transaction prices and level margins conditional on winning,
 #'   together with the products' win shares, to calibrate the price

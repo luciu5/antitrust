@@ -9,6 +9,7 @@
 \alias{calcPriceDelta,AIDS-method}
 \alias{calcPriceDelta,Auction2ndLogit-method}
 \alias{calcPriceDelta,Cournot-method}
+\alias{calcPriceDelta,Auction2ndCES-method}
 \alias{calcPriceDelta,AntitrustFit-method}
 \title{Methods For Calculating Price Delta}
 \usage{
@@ -45,10 +46,21 @@
 
 \S4method{calcPriceDelta}{Auction2ndLogit}(
   object,
-  levels = TRUE,
+  levels = all(is.na(object@prices)),
   market = FALSE,
   party = FALSE,
-  exAnte = ifelse(market, TRUE, FALSE),
+  index = c("paasche", "laspeyres"),
+  exAnte = FALSE,
+  ...
+)
+
+\S4method{calcPriceDelta}{Auction2ndCES}(
+  object,
+  levels = all(is.na(object@prices)),
+  market = FALSE,
+  party = FALSE,
+  index = c("paasche", "laspeyres"),
+  exAnte = FALSE,
   ...
 )
 
@@ -86,9 +98,9 @@ the product indexed by that element should be included in the
 post-merger simulation and FALSE if it should be excluded. Default is a
 length k vector of TRUE.}
 
-\item{exAnte}{If \sQuote{exAnte} equals TRUE then the
-\emph{ex ante} expected result for each firm is produced, while FALSE produces the
-expected result conditional on each firm winning the auction. Default is FALSE, unless \sQuote{market} is TRUE.}
+\item{exAnte}{For second-score Logit and CES auctions, FALSE (default)
+compares conditional payments. TRUE weights payments by each period's
+win probabilities and sums expected transfers for aggregate comparisons.}
 }
 \value{
 For ordinary product price methods, a vector of product
@@ -111,10 +123,15 @@ the Bertrand FOCs.
 \details{
 This comparison requires a solved proposal. With a fitted
   market, first call \code{\link{simulate}} on the fit and the counterfactual.
+For level indices, weights sum to one within the selected basket of
+comparable products. An empty basket has no mean. Expected auction
+transfers count inactive bids as zero in the aggregate.
+Without transaction prices, second-score Logit defaults to conditional
+changes in price units. Proportional changes require baseline prices,
+as do expected payment changes when win probabilities change.
 }
 \seealso{
 See \dQuote{Market calibration and merger simulation} in \code{vignette("Workflow", package = "antitrust")}.
-
 \code{\link{calcPrices}}, \code{\link{calcPriceDeltaHypoMon}},
   \code{\link{summary-methods}}
 }

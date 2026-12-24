@@ -478,7 +478,7 @@ auction2nd.ces <- function(prices, shares, margins,
     weights = weights,
     priceOutside = priceOutside,
     priceStart = priceStart,
-    shareInside = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE, tolerance = 1e-3)), 1, sum(shares)),
+    shareInside = ifelse(isTRUE(all.equal(sum(shares), 1, check.names = FALSE)), 1, sum(shares)),
     labels = labels
   )
 
