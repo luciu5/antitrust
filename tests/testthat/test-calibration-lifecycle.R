@@ -4,9 +4,9 @@ test_that("Bertrand calibration solves the baseline once and keeps mergers indep
     calls <- logical()
     price_solver <- antitrust::calcPrices
     testthat::local_mocked_bindings(
-        calcPrices = function(object, preMerger = TRUE, ...) {
-            calls <<- c(calls, preMerger)
-            price_solver(object, preMerger = preMerger, ...)
+        calcPrices = function(object, pre = TRUE, ...) {
+            calls <<- c(calls, pre)
+            price_solver(object, pre = pre, ...)
         }, .package = "antitrust")
     for (demand in c("logit", "ces")) {
         p <- c(2, 2.2, 2.5)
@@ -43,9 +43,9 @@ test_that("aggregate games dispatch survives calibration and a subsequent merger
     ag_solver <- antitrust::calcPricesAG
     testthat::local_mocked_bindings(
         calcPrices = function(...) stop("unexpected nonlinear solve"),
-        calcPricesAG = function(object, preMerger = TRUE, ...) {
-            calls <<- c(calls, preMerger)
-            ag_solver(object, preMerger = preMerger, ...)
+        calcPricesAG = function(object, pre = TRUE, ...) {
+            calls <<- c(calls, pre)
+            ag_solver(object, pre = pre, ...)
         }, .package = "antitrust")
     fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
                      shares = c(.35, .25, .2), margins = c(.4, .35, .3),

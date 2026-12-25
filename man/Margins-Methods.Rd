@@ -30,51 +30,52 @@
 \alias{calcMargins,AntitrustFit-method}
 \title{Equilibrium margins and markdowns}
 \usage{
-\S4method{calcMargins}{Bertrand}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{Bertrand}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{CES}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{CES}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{LogitCournot}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{LogitCournot}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{CESCournot}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{CESCournot}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{Bargaining2ndLogit}(object, preMerger = TRUE, exAnte = FALSE, level = TRUE)
+\S4method{calcMargins}{Bargaining2ndLogit}(object, pre = TRUE, exAnte = FALSE, level = TRUE)
 
-\S4method{calcMargins}{Bargaining2ndCES}(object, preMerger = TRUE, exAnte = FALSE, level = FALSE)
+\S4method{calcMargins}{Bargaining2ndCES}(object, pre = TRUE, exAnte = FALSE, level = FALSE)
 
-\S4method{calcMargins}{BargainingCES}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{BargainingCES}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{BargainingLogit}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{BargainingLogit}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{Auction2ndCap}(object, preMerger = TRUE, exAnte = TRUE, level = FALSE)
+\S4method{calcMargins}{Auction2ndCap}(object, pre = TRUE, exAnte = TRUE, level = FALSE)
 
-\S4method{calcMargins}{Cournot}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{Cournot}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{AIDS}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{AIDS}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{LogitCap}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{LogitCap}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{Auction2ndLogit}(object, preMerger = TRUE, exAnte = FALSE, level = TRUE)
+\S4method{calcMargins}{Auction2ndLogit}(object, pre = TRUE, exAnte = FALSE, level = TRUE)
 
-\S4method{calcMargins}{Auction2ndCES}(object, preMerger = TRUE, exAnte = FALSE, level = FALSE)
+\S4method{calcMargins}{Auction2ndCES}(object, pre = TRUE, exAnte = FALSE, level = FALSE)
 
-\S4method{calcMargins}{Auction2ndLogitNests}(object, preMerger = TRUE, exAnte = FALSE, level = TRUE)
+\S4method{calcMargins}{Auction2ndLogitNests}(object, pre = TRUE, exAnte = FALSE, level = TRUE)
 
-\S4method{calcMargins}{CournotBLP}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{CournotBLP}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{MonComLogit}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{MonComLogit}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{MonComCES}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{MonComCES}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{MonComBLP}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{MonComBLP}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcMargins}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{An \code{AntitrustFit} for the baseline market, or a
 model result for the selected pre- or post-merger state.}
 
-\item{preMerger}{TRUE (default) for baseline state, FALSE for counterfactual state.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{level}{TRUE returns margins in money per unit; FALSE scales by
 price. Defaults to FALSE in ordinary price/quantity games, capacity

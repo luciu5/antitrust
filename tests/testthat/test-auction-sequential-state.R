@@ -20,14 +20,14 @@
     eta <- value + model@slopes$alpha * cost
     weights <- exp(eta[active])
     expected_share <- weights / (1 + sum(weights))
-    share <- calcShares(model, preMerger = pre)
+    share <- calcShares(model, pre = pre)
     expect_equal(as.numeric(share[active]), as.numeric(expected_share), tolerance = 1e-10)
     expect_true(all(is.na(share[!active])))
     firm <- as.numeric(owner[active, active, drop = FALSE] %*% expected_share)
     markup <- -log1p(-firm) / (abs(model@slopes$alpha) * firm)
     actual_markup <- if (model@output) price[active] - cost[active] else cost[active] - price[active]
     expect_equal(as.numeric(actual_markup), as.numeric(markup), tolerance = 1e-8)
-    expect_equal(as.numeric(calcMargins(model, preMerger = pre, level = TRUE)[active]),
+    expect_equal(as.numeric(calcMargins(model, pre = pre, level = TRUE)[active]),
                  as.numeric(markup), tolerance = 1e-8)
   }
 }

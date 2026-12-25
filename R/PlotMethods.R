@@ -44,27 +44,27 @@ setMethod(
     missPrices <- all(is.na(object@pricePre))
     
     if (missPrices) {
-      outPre  = calcShares(object, preMerger = TRUE)
-      outPost = calcShares(object, preMerger = FALSE)
+      outPre  = calcShares(object, pre = TRUE)
+      outPost = calcShares(object, pre = FALSE)
     } else {
-      outPre  = calcQuantities(object, preMerger = TRUE)
-      outPost = calcQuantities(object, preMerger = FALSE)
+      outPre  = calcQuantities(object, pre = TRUE)
+      outPost = calcQuantities(object, pre = FALSE)
     }
     
     prices <- quantPre <- quantPost <- prod <- NULL
     
-    plotThis <- function(price, idx, preMerger) {
+    plotThis <- function(price, idx, pre) {
       thisObj = object
-      if (preMerger) {
+      if (pre) {
         thisObj@pricePre[idx] = price
       } else {
         thisObj@pricePost[idx] = price
       }
       
       if (!missPrices) {
-        return(calcQuantities(thisObj, preMerger = preMerger)[idx])
+        return(calcQuantities(thisObj, pre = pre)[idx])
       } else {
-        return(calcShares(thisObj, preMerger = preMerger)[idx])
+        return(calcShares(thisObj, pre = pre)[idx])
       }
     }
     
@@ -74,8 +74,8 @@ setMethod(
         (1 + scale) * max(pricePre[i], pricePost[i], na.rm = TRUE),
         length.out = 100
       )
-      quantPre  = c(quantPre, sapply(thesePrices, plotThis, idx = i, preMerger = TRUE))
-      quantPost = c(quantPost, sapply(thesePrices, plotThis, idx = i, preMerger = FALSE))
+      quantPre  = c(quantPre, sapply(thesePrices, plotThis, idx = i, pre = TRUE))
+      quantPost = c(quantPost, sapply(thesePrices, plotThis, idx = i, pre = FALSE))
       prices    = c(prices, thesePrices)
       prod      = c(prod, rep(labels[i], length(thesePrices)))
     }

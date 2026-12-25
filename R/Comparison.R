@@ -35,12 +35,12 @@ comparison_bertrand <- function(object, request) {
         active <- if (pre) attr(x, "antitrust_subset_pre", exact = TRUE) else x@subset
         if (is.null(active)) active <- rep(TRUE, length(p))
         if (!length(p) || any(!is.finite(p[active]))) stop("Supply a solved price equilibrium")
-        q <- calcQuantities(x, preMerger = pre)
-        w <- if (all(is.na(q))) calcShares(x, preMerger = pre, revenue = FALSE) else q
-        ps <- if (!all(is.na(q))) calcProducerSurplus(x, preMerger = pre)
+        q <- calcQuantities(x, pre = pre)
+        w <- if (all(is.na(q))) calcShares(x, pre = pre, revenue = FALSE) else q
+        ps <- if (!all(is.na(q))) calcProducerSurplus(x, pre = pre)
         comparison_state(x@labels, p, q, ps, active = active, weight = w,
                          price_unit = if (x@output) "price" else "input price",
-                         margin = calcMargins(x, preMerger = pre, level = FALSE))
+                         margin = calcMargins(x, pre = pre, level = FALSE))
     }
     # Linear demand is already expressed in quantities, with no market-size slot.
     sized <- if (methods::is(object, "Linear")) TRUE else if (methods::is(object, "AIDS"))

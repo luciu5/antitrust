@@ -9,16 +9,16 @@
 \alias{hhi,Cournot-method}
 \title{Herfindahl-Hirschman index from simulated shares}
 \usage{
-\S4method{hhi}{Bertrand}(object, preMerger = TRUE, revenue = FALSE, insideonly = TRUE)
+\S4method{hhi}{Bertrand}(object, pre = TRUE, revenue = FALSE, insideonly = TRUE)
 
-\S4method{hhi}{Cournot}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{hhi}{Cournot}(object, pre = TRUE, revenue = FALSE)
 }
 \arguments{
 \item{object}{A fitted or simulated \code{Bertrand} or general
 \code{Cournot} model.}
 
-\item{preMerger}{TRUE (default) uses baseline shares. FALSE uses
-counterfactual shares.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{revenue}{TRUE for revenue shares, FALSE (default) for quantity shares.}
 

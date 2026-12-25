@@ -10,8 +10,8 @@
 #' second-score wrappers reuse the corresponding model-specific first-order
 #' conditions after obtaining an AG-compatible starting point.
 #' @param object An instance of one of the classes listed above.
-#' @param preMerger If TRUE, returns pre-merger outcome. If
-#' FALSE, returns post-merger outcome.  Default is TRUE.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param level IF TRUE, return margins in dollars. If FALSE, returns 
 #' margins in proportions. Default for most classes is FALSE.
 #' @param subset A vector whose length equals the number  of products where each element equals TRUE if
@@ -40,8 +40,8 @@ setGeneric (
   def=function(object,...){standardGeneric("calcPricesAG")}
 )
 
-.checkAGMax <- function(object, prices, preMerger, subset) {
-  .eq_warn_max(object, prices[subset], preMerger, subset)
+.checkAGMax <- function(object, prices, pre, subset) {
+  .eq_warn_max(object, prices[subset], pre, subset)
 }
 
 ## compute margins using aggregate games method
@@ -51,26 +51,26 @@ setGeneric (
 setMethod(
   f= "calcMarginsAG",
   signature= "Logit",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     
     output <- ifelse(object@output,-1,1)
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     alpha <- object@slopes$alpha
     idx <- object@normIndex
     
     outPrice <- object@priceOutside
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (.mixed_firm_retention(object, preMerger, subset)) {
-      prices <- calcPrices(object, preMerger = preMerger, subset = subset)
-      if (preMerger) object@pricePre <- prices else object@pricePost <- prices
-      return(calcMargins(object, preMerger = preMerger, level = level))
+    if (.mixed_firm_retention(object, pre, subset)) {
+      prices <- calcPrices(object, pre = pre, subset = subset)
+      if (pre) object@pricePre <- prices else object@pricePost <- prices
+      return(calcMargins(object, pre = pre, level = level))
     }
     
-    if( preMerger) {
+    if( pre) {
       mc <- object@mcPre
       owner  <- object@ownerPre
     }
@@ -150,23 +150,23 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "CES",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     
     output <- ifelse(object@output,1,-1)
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     gamma <- object@slopes$gamma
     idx <- object@normIndex
     
     outPrice <- object@priceOutside
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (.mixed_firm_retention(object, preMerger, subset)) {
-      prices <- calcPrices(object, preMerger = preMerger, subset = subset)
-      if (preMerger) object@pricePre <- prices else object@pricePost <- prices
-      return(calcMargins(object, preMerger = preMerger, level = level))
+    if (.mixed_firm_retention(object, pre, subset)) {
+      prices <- calcPrices(object, pre = pre, subset = subset)
+      if (pre) object@pricePre <- prices else object@pricePost <- prices
+      return(calcMargins(object, pre = pre, level = level))
     }
 
     ## The closed-form CES aggregation is numerically well behaved for output
@@ -175,14 +175,14 @@ setMethod(
     ## This keeps the AG API accurate while avoiding fractional-power branches
     ## that can produce spurious markups when gamma < 1.
     if (!object@output) {
-      margins <- calcMargins(object, preMerger = preMerger, level = level)
+      margins <- calcMargins(object, pre = pre, level = level)
       margins[!subset] <- NA_real_
       return(margins)
     }
     
     H0 <- is.na(idx)*(outPrice^(1-gamma))
     
-    if( preMerger) {
+    if( pre) {
       mc <- object@mcPre
       owner  <- object@ownerPre
     }
@@ -258,23 +258,23 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "Logit",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     
     
     priceStart <- object@priceStart
     output    <-  object@output
     outSign <- ifelse(output,1,-1)
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (.mixed_firm_retention(object, preMerger, subset)) {
-      return(calcPrices(object, preMerger = preMerger,
+    if (.mixed_firm_retention(object, pre, subset)) {
+      return(calcPrices(object, pre = pre,
                         isMax = isMax, subset = subset))
     }
     
-    if(preMerger){
+    if(pre){
       owner <- object@ownerPre
       mc    <- object@mcPre
     }
@@ -284,11 +284,11 @@ setMethod(
     }
     
   
-      margins <- calcMarginsAG(object,preMerger=preMerger,level=TRUE,subset=subset)
+      margins <- calcMarginsAG(object,pre=pre,level=TRUE,subset=subset)
       priceEst <- rep(NA_real_, nprods)
       priceEst[subset] <- outSign*margins[subset] + mc[subset]
       names(priceEst) <- object@labels
-      if (isMax) .checkAGMax(object, priceEst, preMerger, subset)
+      if (isMax) .checkAGMax(object, priceEst, pre, subset)
       return(priceEst)
     }
 )
@@ -299,20 +299,20 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "CES",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (.mixed_firm_retention(object, preMerger, subset)) {
-      return(calcPrices(object, preMerger = preMerger,
+    if (.mixed_firm_retention(object, pre, subset)) {
+      return(calcPrices(object, pre = pre,
                         isMax = isMax, subset = subset))
     }
     ## A homogeneous CES output market without an outside good has constant
     ## total revenue.  A single owner can therefore raise all prices without
     ## bound; fail explicitly instead of returning a stalled AG iterate.
-    owner_check <- if (preMerger) object@ownerPre else object@ownerPost
+    owner_check <- if (pre) object@ownerPre else object@ownerPost
     if (object@output && !is.na(object@normIndex) && nrow(owner_check) > 1 &&
       all(owner_check == 1)) {
       stop("CES demand without an outside good has no finite Bertrand equilibrium when one firm owns every product.")
@@ -321,15 +321,15 @@ setMethod(
     ## formula above is an output-market construction; the standard solver is
     ## the sign-safe implementation for gamma < 1.
     if (!object@output) {
-      return(calcPrices(object, preMerger = preMerger, isMax = isMax, subset = subset))
+      return(calcPrices(object, pre = pre, isMax = isMax, subset = subset))
     }
     output <- ifelse(object@output, 1, -1)
-    mc <- if (preMerger) object@mcPre else object@mcPost
-    margins <- calcMarginsAG(object, preMerger = preMerger, level = TRUE, subset = subset)
+    mc <- if (pre) object@mcPre else object@mcPost
+    margins <- calcMarginsAG(object, pre = pre, level = TRUE, subset = subset)
     prices <- rep(NA_real_, nprods)
     prices[subset] <- mc[subset] + output * margins[subset]
     names(prices) <- object@labels
-    if (isMax) .checkAGMax(object, prices, preMerger, subset)
+    if (isMax) .checkAGMax(object, prices, pre, subset)
     return(prices)
   }
 )
@@ -340,12 +340,12 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "BargainingLogit",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
-    barg <- if (preMerger) object@bargpowerPre else object@bargpowerPost
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
+    barg <- if (pre) object@bargpowerPre else object@bargpowerPost
     margins <- methods::selectMethod("calcMarginsAG", "Logit")(
-      object, preMerger = preMerger, level = level, subset = subset
+      object, pre = pre, level = level, subset = subset
     )
     margins[subset] <- (1 - barg[subset]) * margins[subset]
     names(margins) <- object@labels
@@ -358,9 +358,9 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "BargainingLogit",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
@@ -370,7 +370,7 @@ setMethod(
     ## equation is not itself the bargaining equilibrium condition.
     agStart <- try(suppressWarnings(
       methods::selectMethod("calcPricesAG", "Logit")(
-        object, preMerger = preMerger, isMax = FALSE, subset = subset
+        object, pre = pre, isMax = FALSE, subset = subset
       )
     ), silent = TRUE)
     if (!inherits(agStart, "try-error") && length(agStart) == nprods &&
@@ -378,7 +378,7 @@ setMethod(
       object@priceStart[subset] <- agStart[subset]
     }
     methods::selectMethod("calcPrices", "BargainingLogit")(
-      object, preMerger = preMerger, isMax = isMax, subset = subset
+      object, pre = pre, isMax = isMax, subset = subset
     )
   }
 )
@@ -389,12 +389,12 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "BargainingCES",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
-    barg <- if (preMerger) object@bargpowerPre else object@bargpowerPost
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
+    barg <- if (pre) object@bargpowerPre else object@bargpowerPost
     margins <- methods::selectMethod("calcMarginsAG", "CES")(
-      object, preMerger = preMerger, level = level, subset = subset
+      object, pre = pre, level = level, subset = subset
     )
     margins[subset] <- (1 - barg[subset]) * margins[subset]
     names(margins) <- object@labels
@@ -407,9 +407,9 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "BargainingCES",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
@@ -417,7 +417,7 @@ setMethod(
     ## bargaining-specific objective is not the plain CES AG markup equation.
     agStart <- try(suppressWarnings(
       methods::selectMethod("calcPricesAG", "CES")(
-        object, preMerger = preMerger, isMax = FALSE, subset = subset
+        object, pre = pre, isMax = FALSE, subset = subset
       )
     ), silent = TRUE)
     if (!inherits(agStart, "try-error") && length(agStart) == nprods &&
@@ -425,7 +425,7 @@ setMethod(
       object@priceStart[subset] <- agStart[subset]
     }
     methods::selectMethod("calcPrices", "Logit")(
-      object, preMerger = preMerger, isMax = isMax, subset = subset
+      object, pre = pre, isMax = isMax, subset = subset
     )
   }
 )
@@ -435,13 +435,13 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "Auction2ndLogit",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    margins <- calcMargins(object, preMerger = preMerger, level = level)
+    margins <- calcMargins(object, pre = pre, level = level)
     margins[!subset] <- NA_real_
     margins
   }
@@ -452,14 +452,14 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "Auction2ndLogit",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (!preMerger) object@subset <- subset
-    prices <- calcPrices(object, preMerger = preMerger)
+    if (!pre) object@subset <- subset
+    prices <- calcPrices(object, pre = pre)
     prices[!subset] <- NA_real_
     prices
   }
@@ -470,13 +470,13 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "Auction2ndCES",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    margins <- calcMargins(object, preMerger = preMerger, level = level)
+    margins <- calcMargins(object, pre = pre, level = level)
     margins[!subset] <- NA_real_
     margins
   }
@@ -487,14 +487,14 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "Auction2ndCES",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (!preMerger) object@subset <- subset
-    prices <- calcPrices(object, preMerger = preMerger)
+    if (!pre) object@subset <- subset
+    prices <- calcPrices(object, pre = pre)
     prices[!subset] <- NA_real_
     prices
   }
@@ -505,13 +505,13 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "Bargaining2ndLogit",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    margins <- calcMargins(object, preMerger = preMerger, level = level)
+    margins <- calcMargins(object, pre = pre, level = level)
     margins[!subset] <- NA_real_
     margins
   }
@@ -522,14 +522,14 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "Bargaining2ndLogit",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (!preMerger) object@subset <- subset
-    prices <- calcPrices(object, preMerger = preMerger)
+    if (!pre) object@subset <- subset
+    prices <- calcPrices(object, pre = pre)
     prices[!subset] <- NA_real_
     prices
   }
@@ -540,13 +540,13 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "Bargaining2ndCES",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    margins <- calcMargins(object, preMerger = preMerger, level = level)
+    margins <- calcMargins(object, pre = pre, level = level)
     margins[!subset] <- NA_real_
     margins
   }
@@ -557,14 +557,14 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "Bargaining2ndCES",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    if (!preMerger) object@subset <- subset
-    prices <- calcPrices(object, preMerger = preMerger)
+    if (!pre) object@subset <- subset
+    prices <- calcPrices(object, pre = pre)
     prices[!subset] <- NA_real_
     prices
   }
@@ -576,13 +576,13 @@ setMethod(
 setMethod(
   f= "calcMarginsAG",
   signature= "Cournot",
-  definition=function(object,preMerger=TRUE, level=FALSE, subset){
+  definition=function(object,pre=TRUE, level=FALSE, subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    margins <- calcMargins(object, preMerger = preMerger, level = level)
+    margins <- calcMargins(object, pre = pre, level = level)
     margins[!subset] <- NA_real_
     margins
   }
@@ -593,13 +593,13 @@ setMethod(
 setMethod(
   f= "calcPricesAG",
   signature= "Cournot",
-  definition=function(object,preMerger=TRUE,isMax=FALSE,subset){
+  definition=function(object,pre=TRUE,isMax=FALSE,subset){
     nprods <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, nprods) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, nprods) else object@subset
     if (!is.logical(subset) || length(subset) != nprods || !any(subset)) {
       stop("'subset' must be a logical vector the same length as 'shares' with at least one TRUE value")
     }
-    prices <- calcPrices(object, preMerger = preMerger)
+    prices <- calcPrices(object, pre = pre)
     prices[!subset] <- NA_real_
     prices
   }

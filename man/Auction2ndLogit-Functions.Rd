@@ -228,8 +228,8 @@ shares <- c(.35, .25, .20)
 margins <- log1p(-shares) / (-2.5 * shares)
 result <- auction2nd.logit(prices, shares, margins,
   ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C"))
-calcPrices(result, preMerger = FALSE, exAnte = FALSE)
-calcPrices(result, preMerger = FALSE, exAnte = TRUE)
+calcPrices(result, pre = FALSE, exAnte = FALSE)
+calcPrices(result, pre = FALSE, exAnte = TRUE)
 }
 \references{
 \insertRef{miller2014}{antitrust}

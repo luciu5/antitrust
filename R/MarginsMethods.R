@@ -7,7 +7,8 @@
 #'   model's baseline or counterfactual state.
 #' @param object An \code{AntitrustFit} for the baseline market, or a
 #'   model result for the selected pre- or post-merger state.
-#' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param level TRUE returns margins in money per unit; FALSE scales by
 #'   price. Defaults to FALSE in ordinary price/quantity games, capacity
 #'   auctions, and second-score CES, and TRUE in second-score Logit and
@@ -39,6 +40,7 @@ NULL
 setGeneric(
   name = "calcMargins",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("calcMargins")
   }
 )
@@ -61,12 +63,12 @@ setGeneric(
 setMethod(
   f = "calcMargins",
   signature = "Bertrand",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     output <- ifelse(object@output, -1, 1)
 
     nprods <- length(object@shares)
 
-    if (preMerger) {
+    if (pre) {
       subset <- if (methods::is(object, "LogitNests") || methods::is(object, "CES") ||
                     class(object)[1L] %in% .combination_classes)
         attr(object, "antitrust_subset_pre", exact = TRUE)
@@ -82,7 +84,7 @@ setMethod(
 
     ## The i-th pricing FOC divides physical profit by its own retention.
     ## Retention belongs on product j's revenue term, not in ownership.
-    retention <- getRetention(object, preMerger)[subset]
+    retention <- getRetention(object, pre)[subset]
     owner <- .retention_owner_bertrand(owner, retention)
 
     ## Revenue elasticities are singular at a zero rate or zero aggregate
@@ -91,7 +93,7 @@ setMethod(
     ## CES extends Logit but calls this method for its own (revenue) FOCs.
     if (level && methods::is(object, "Logit") && !methods::is(object, "CES") &&
         !isTRUE(object@output)) {
-      shares <- calcShares(object, preMerger, revenue = FALSE)[subset]
+      shares <- calcShares(object, pre, revenue = FALSE)[subset]
       ## Closed form whenever the shares are plain Logit's (Logit and
       ## subclasses that inherit calcShares,Logit, such as LogitALM).
       logit_shares <- identical(
@@ -100,17 +102,17 @@ setMethod(
         derivative <- object@slopes$alpha *
           (diag(shares, length(shares)) - tcrossprod(shares))
       } else if (methods::is(object, "LogitBLP")) {
-        derivative <- elast(object, preMerger, partial = TRUE)[
+        derivative <- elast(object, pre, partial = TRUE)[
           subset, subset, drop = FALSE]
       } else {
         derivative <- numDeriv::jacobian(function(active_prices) {
           changed <- object
-          if (preMerger) {
+          if (pre) {
             changed@pricePre[subset] <- active_prices
           } else {
             changed@pricePost[subset] <- active_prices
           }
-          as.numeric(calcShares(changed, preMerger,
+          as.numeric(calcShares(changed, pre,
                                 revenue = FALSE)[subset])
         }, as.numeric(prices))
       }
@@ -125,8 +127,8 @@ setMethod(
       return(result)
     }
 
-    revenue <- calcShares(object, preMerger, revenue = TRUE)[subset]
-    elast <- elast(object, preMerger)[subset, subset, drop = FALSE]
+    revenue <- calcShares(object, pre, revenue = TRUE)[subset]
+    elast <- elast(object, pre)[subset, subset, drop = FALSE]
 
     margins <- .bertrand_revenue_margins(elast, owner, revenue, output)
 
@@ -151,8 +153,8 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "CES",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
-    callNextMethod(object, preMerger = preMerger, level = level)
+  definition = function(object, pre = TRUE, level = FALSE) {
+    callNextMethod(object, pre = pre, level = level)
   }
 )
 
@@ -163,13 +165,13 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "LogitCournot",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     output <- ifelse(object@output, -1, 1)
     alpha <- object@slopes$alpha
     idx <- object@normIndex
     nprods <- length(object@shares)
 
-    if (preMerger) {
+    if (pre) {
       subset <- rep(TRUE, nprods)
       prices <- object@pricePre
       owner <- object@ownerPre
@@ -179,7 +181,7 @@ setMethod(
       owner <- object@ownerPost[subset, subset]
     }
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = FALSE)
+    shares <- calcShares(object, pre = pre, revenue = FALSE)
 
     if (is.na(idx)) {
       idxShare <- 1 - sum(shares, na.rm = TRUE)
@@ -189,7 +191,7 @@ setMethod(
 
     shares <- shares[subset]
 
-    retention <- getRetention(object, preMerger)[subset]
+    retention <- getRetention(object, pre)[subset]
     sharesFirm <- as.numeric(.retention_owner_bertrand(owner, retention) %*% shares)
 
 
@@ -220,11 +222,11 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "CESCournot",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     gamma <- object@slopes$gamma
     nprods <- length(object@shares)
 
-    if (preMerger) {
+    if (pre) {
       subset <- rep(TRUE, nprods)
       prices <- object@pricePre
       owner <- object@ownerPre
@@ -234,14 +236,14 @@ setMethod(
       owner <- object@ownerPost[subset, subset]
     }
 
-    shares_r <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+    shares_r <- calcShares(object, pre = pre, revenue = TRUE)
     shares_r <- shares_r[subset]
 
     # The inverse quantity Jacobian depends on current expenditure
     # shares. The outside-to-inside ratio in slopes is a baseline value.
     inside <- sum(shares_r)
 
-    retention <- getRetention(object, preMerger)[subset]
+    retention <- getRetention(object, pre)[subset]
     firmShares <- as.numeric(.retention_owner_bertrand(owner, retention) %*% shares_r)
 
     ## CES Cournot Lerner index (positive for both output and input markets):
@@ -270,8 +272,8 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Bargaining2ndLogit",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE, level = TRUE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, exAnte = FALSE, level = TRUE) {
+    if (pre) {
       barg <- object@bargpowerPre
     } else {
       barg <- object@bargpowerPost
@@ -286,8 +288,8 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Bargaining2ndCES",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE, level = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, exAnte = FALSE, level = FALSE) {
+    if (pre) {
       barg <- object@bargpowerPre
     } else {
       barg <- object@bargpowerPost
@@ -302,14 +304,14 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "BargainingCES",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, level = FALSE) {
+    if (pre) {
       barg <- object@bargpowerPre
     } else {
       barg <- object@bargpowerPost
     }
 
-    (1 - barg) * callNextMethod(object, preMerger = preMerger, level = level)
+    (1 - barg) * callNextMethod(object, pre = pre, level = level)
   }
 )
 
@@ -319,14 +321,14 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "BargainingLogit",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     output <- ifelse(object@output, -1, 1)
 
     alpha <- object@slopes$alpha
 
     nprods <- length(object@shares)
 
-    if (preMerger) {
+    if (pre) {
       subset <- rep(TRUE, nprods)
       prices <- object@pricePre
       owner <- object@ownerPre
@@ -341,7 +343,7 @@ setMethod(
 
     barg <- barg / (1 - barg) # relative bargaining
 
-    shares <- calcShares(object, preMerger, revenue = FALSE)
+    shares <- calcShares(object, pre, revenue = FALSE)
 
     ## An excluded product's degenerate FOC term is not merely irrelevant --
     ## it is undefined (0 * NaN poisons matrix multiplication even against a
@@ -354,7 +356,7 @@ setMethod(
     shares <- shares[subset]
     prices <- prices[subset]
     owner <- .retention_owner_bargaining_logit(
-      owner, getRetention(object, preMerger)[subset])
+      owner, getRetention(object, pre)[subset])
 
     div <- shares / (1 - shares)
 
@@ -386,10 +388,10 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Auction2ndCap",
-  definition = function(object, preMerger = TRUE, exAnte = TRUE, level = FALSE) {
-    result <- calcProducerSurplus(object, preMerger = preMerger, exAnte = exAnte)
+  definition = function(object, pre = TRUE, exAnte = TRUE, level = FALSE) {
+    result <- calcProducerSurplus(object, pre = pre, exAnte = exAnte)
 
-    if (!level) result <- result / calcPrices(object, preMerger = preMerger, exAnte = exAnte)
+    if (!level) result <- result / calcPrices(object, pre = pre, exAnte = exAnte)
 
     return(result)
   }
@@ -401,16 +403,16 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     output <- object@output
 
-    if (preMerger) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
     }
 
-    mc <- calcMC(object, preMerger = preMerger)
+    mc <- calcMC(object, pre = pre)
     prices <- matrix(prices, ncol = length(prices), nrow = length(mc), byrow = TRUE)
 
 
@@ -434,7 +436,7 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "AIDS",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     priceDelta <- object@priceDelta
     ownerPre <- object@ownerPre
     shares <- calcShares(object, TRUE)
@@ -449,7 +451,7 @@ setMethod(
 
     marginPre <- -1 * as.vector(elastInv %*% (shares * diag(ownerPre))) / shares
 
-    if (preMerger) {
+    if (pre) {
       names(marginPre) <- object@labels
 
       if (level) {
@@ -475,10 +477,10 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "LogitCap",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     margins <- object@margins # capacity-constrained margins not identified -- use supplied margins
 
-    if (preMerger) {
+    if (pre) {
       capacities <- object@capacitiesPre
       prices <- object@pricePre
       owner <- object@ownerPre
@@ -489,7 +491,7 @@ setMethod(
     }
 
 
-    quantities <- calcQuantities(object, preMerger = preMerger)
+    quantities <- calcQuantities(object, pre = pre)
     constrained <- abs(capacities - quantities) < 1e-5
     level_override <- NULL
 
@@ -497,10 +499,10 @@ setMethod(
       unconstrained <- !constrained
       owner <- owner[unconstrained, unconstrained]
       owner <- .retention_owner_bertrand(owner,
-          getRetention(object, preMerger)[unconstrained])
+          getRetention(object, pre)[unconstrained])
       if (level && !isTRUE(object@output) &&
           any(prices[unconstrained] == 0)) {
-        share <- calcShares(object, preMerger,
+        share <- calcShares(object, pre,
                             revenue = FALSE)[unconstrained]
         derivative <- object@mktSize * object@slopes$alpha *
           (diag(share, length(share)) - tcrossprod(share))
@@ -512,9 +514,9 @@ setMethod(
                                         quantities[unconstrained])
         }
       } else {
-        revenue <- calcShares(object, preMerger,
+        revenue <- calcShares(object, pre,
                               revenue = TRUE)[unconstrained]
-        elast <- elast(object, preMerger)
+        elast <- elast(object, pre)
         elast <- elast[unconstrained, unconstrained]
         outSign <- ifelse(object@output, -1, 1)
         margins[unconstrained] <- .bertrand_revenue_margins(elast, owner, revenue, outSign)
@@ -541,7 +543,7 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Auction2ndLogit",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE, level = TRUE) {
+  definition = function(object, pre = TRUE, exAnte = FALSE, level = TRUE) {
     output <- ifelse(object@output, 1, -1)
 
     nprods <- length(object@shares)
@@ -549,7 +551,7 @@ setMethod(
 
     margins <- rep(NA, nprods)
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
       if (is.null(subset)) subset <- rep(TRUE, nprods)
@@ -562,9 +564,9 @@ setMethod(
 
     owner <- owner[subset, subset, drop = FALSE]
     alpha <- object@slopes$alpha
-    shares <- calcShares(object, preMerger = preMerger, revenue = FALSE)
+    shares <- calcShares(object, pre = pre, revenue = FALSE)
     shares <- shares[subset]
-    .require_uniform_auction_retention(object, preMerger, subset)
+    .require_uniform_auction_retention(object, pre, subset)
     firmShares <- drop(owner %*% shares)
     # Avoid cancellation for tiny bids. Preserve the arithmetic used by
     # numerical calibration gradients elsewhere, including linked auctions.
@@ -592,14 +594,14 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Auction2ndCES",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE, level = FALSE) {
+  definition = function(object, pre = TRUE, exAnte = FALSE, level = FALSE) {
     gamma <- object@slopes$gamma
     nprods <- length(object@shares)
     output <- ifelse(object@output, 1, -1)
 
     margins <- rep(NA, nprods)
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       subset <- rep(TRUE, nprods)
       prices <- object@pricePre
@@ -610,9 +612,9 @@ setMethod(
     }
 
     owner <- owner[subset, subset]
-    shares_r <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+    shares_r <- calcShares(object, pre = pre, revenue = TRUE)
     shares_r <- shares_r[subset]
-    .require_uniform_auction_retention(object, preMerger, subset)
+    .require_uniform_auction_retention(object, pre, subset)
     firmShares <- drop(owner %*% shares_r)
 
     ## CES 2nd-score auction margin (proportional):
@@ -640,12 +642,12 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "Auction2ndLogitNests",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE, level = TRUE) {
+  definition = function(object, pre = TRUE, exAnte = FALSE, level = TRUE) {
     output <- ifelse(object@output, 1, -1)
     nprods <- length(object@shares)
 
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       subset <- rep(TRUE, nprods)
       prices <- object@pricePre
@@ -669,7 +671,7 @@ setMethod(
     alpha <- object@slopes$alpha
     sigma <- object@slopes$sigma
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = FALSE)
+    shares <- calcShares(object, pre = pre, revenue = FALSE)
 
     shares <- shares[subset]
 
@@ -678,7 +680,7 @@ setMethod(
 
     firmShares <- drop(owner %*% shares)
 
-    .require_uniform_auction_retention(object, preMerger, subset)
+    .require_uniform_auction_retention(object, pre, subset)
     dupCnt <- rowSums(owner * nestMat) # only include the values in a given nest once
 
     within <- drop((owner * nestMat) %*% sharesIn)
@@ -703,10 +705,10 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "CournotBLP",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
+  definition = function(object, pre = TRUE, level = FALSE) {
     output <- ifelse(object@output, -1, 1)
 
-    if (preMerger) {
+    if (pre) {
       nprods <- length(object@shares)
       subset <- rep(TRUE, nprods)
       prices <- object@pricePre
@@ -718,10 +720,10 @@ setMethod(
       owner <- object@ownerPost[subset, subset]
     }
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = FALSE)[subset]
+    shares <- calcShares(object, pre = pre, revenue = FALSE)[subset]
 
 
-    J <- elast(object, preMerger = preMerger, partial = TRUE)[subset, subset]
+    J <- elast(object, pre = pre, partial = TRUE)[subset, subset]
 
     # Invert Jacobian to get dP/dq (scaled by N)
     # dP/dq = (1/N) * J^-1
@@ -737,7 +739,7 @@ setMethod(
 
 
     # Note: owner matrix is 1s and 0s (or shares). Element-wise multiplication applies the mask.
-    retention <- getRetention(object, preMerger)[subset]
+    retention <- getRetention(object, pre)[subset]
     weighted_owner <- .retention_owner_bertrand(owner, retention)
     margins <- output * as.vector((weighted_owner * t(J_inv)) %*% shares)
 

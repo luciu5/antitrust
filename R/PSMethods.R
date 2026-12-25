@@ -7,7 +7,8 @@
 #' with the game depending on the class. The available classes are: Bertrand, Cournot, and Auction2ndCap.
 #'
 #' @param object An instance of one of the classes listed above.
-#' @param preMerger If TRUE, returns pre-merger outcome. If FALSE, returns post-merger outcome. Default is TRUE.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param exAnte If \sQuote{exAnte} equals TRUE then the
 #' \emph{ex ante} expected result for each firm is produced, while FALSE produces the
 #' expected result conditional on each firm winning the auction. Default is TRUE.
@@ -31,7 +32,10 @@ NULL
 
 setGeneric (
   name= "calcProducerSurplus",
-  def=function(object,...){standardGeneric("calcProducerSurplus")}
+  def = function(object, ...) {
+    .check_state_selector(...names())
+    standardGeneric("calcProducerSurplus")
+  }
 )
 
 
@@ -41,20 +45,20 @@ setGeneric (
 setMethod(
   f= "calcProducerSurplus",
   signature= "Bertrand",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
 
-    margins <- calcMargins(object,preMerger,level=TRUE)
+    margins <- calcMargins(object,pre,level=TRUE)
 
 
-    output <- calcQuantities(object,preMerger)
+    output <- calcQuantities(object,pre)
 
     if (all(is.na(output))){
       warning("'insideSize' is missing; using normalized shares instead of quantities. Producer-surplus results are not in market units.")
-      output <- calcShares(object,preMerger,revenue=FALSE)
+      output <- calcShares(object,pre,revenue=FALSE)
     }
 
-    ps <- getRetention(object, preMerger) * margins * output
+    ps <- getRetention(object, pre) * margins * output
     names(ps) <- object@labels
 
     return(ps)
@@ -69,14 +73,14 @@ setMethod(
 setMethod(
   f= "calcProducerSurplus",
   signature= "Auction2ndCap",
-  definition=function(object,preMerger=TRUE,exAnte=TRUE){
+  definition=function(object,pre=TRUE,exAnte=TRUE){
 
     sellerCostBounds <-object@sellerCostBounds
-    if(preMerger){r    <- object@reservePre}
+    if(pre){r    <- object@reservePre}
     else{r    <- object@reservePost}
 
 
-    capacities <- .auction_capacities(object, preMerger)
+    capacities <- .auction_capacities(object, pre)
     totCap <- sum(capacities, na.rm = TRUE)
     espIntegrand = function(c,t){
       sellerCostParms <- c(list(c),as.list(object@sellerCostParms),
@@ -104,7 +108,7 @@ setMethod(
       })
 
     if (!exAnte) {
-      win <- calcShares(object, preMerger = preMerger, exAnte = TRUE)
+      win <- calcShares(object, pre = pre, exAnte = TRUE)
       retval <- ifelse(win > 0, retval / win, NA_real_)
     }
     return(retval)
@@ -117,14 +121,14 @@ setMethod(
 setMethod(
   f= "calcProducerSurplus",
   signature= "Cournot",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
 
-    rev <-  calcRevenues(object, preMerger= preMerger)
-    vc <- calcVC(object, preMerger= preMerger)
+    rev <-  calcRevenues(object, pre= pre)
+    vc <- calcVC(object, pre= pre)
 
-    if (is.matrix(rev) && ncol(rev) == length(getRetention(object, preMerger))) {
-      rev <- sweep(rev, 2L, getRetention(object, preMerger), "*")
+    if (is.matrix(rev) && ncol(rev) == length(getRetention(object, pre))) {
+      rev <- sweep(rev, 2L, getRetention(object, pre), "*")
     }
     ps <- rowSums(rev, na.rm=TRUE) - vc
     names(ps) <- object@labels[[1]]

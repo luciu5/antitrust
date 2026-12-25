@@ -187,7 +187,7 @@ setMethod(
     }
     cost <- function(q) {
       object@quantityPre[plantIndex, prodIndex] <- q
-      variable_cost <- sum(calcVC(object, preMerger = TRUE)[plantIndex])
+      variable_cost <- sum(calcVC(object, pre = TRUE)[plantIndex])
       surplus <- price(q) * sum(q) - variable_cost
       if (object@output) -surplus else surplus
     }
@@ -470,7 +470,7 @@ setMethod(
 
     object@ownerPre <- ownerMon
 
-    pricesHM <- calcPrices(object,preMerger=TRUE)
+    pricesHM <- calcPrices(object,pre=TRUE)
     pricesHM <- pricesHM[prodIndex]
     names(pricesHM) <- object@labels[prodIndex]
 
@@ -488,7 +488,7 @@ setMethod(
 
     object@pricePre[prodIndex] <- calcPricesHypoMon(object,prodIndex,...)
 
-    return(diversion(object,preMerger=TRUE,revenue=TRUE))
+    return(diversion(object,pre=TRUE,revenue=TRUE))
 
 
 

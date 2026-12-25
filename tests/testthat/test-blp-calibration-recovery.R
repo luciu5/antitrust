@@ -127,7 +127,7 @@
                  tolerance = 2e-3, info = conduct)
     expect_equal(fit@parameters$sigma, fixture$sigma,
                  tolerance = 2e-3, info = conduct)
-    expect_equal(unname(calcShares(fit@model, preMerger = TRUE)),
+    expect_equal(unname(calcShares(fit@model, pre = TRUE)),
                  fixture$shares, tolerance = 1e-10, info = conduct)
     expect_equal(fit@diagnostics$maxAbsResidual, 0, tolerance = 2e-6,
                  info = conduct)
@@ -351,7 +351,7 @@ test_that("no-demographics price-random-coefficient calibration works under both
                      info = rule)
         expect_identical(fit@diagnostics$integration$rule, rule)
         expect_length(fit@diagnostics$integration$nodes, 15L)
-        expect_equal(unname(calcShares(fit@model, preMerger = TRUE)),
+        expect_equal(unname(calcShares(fit@model, pre = TRUE)),
                      fixture$shares, tolerance = 2e-10, info = rule)
         expect_lt(fit@diagnostics$maxAbsResidual, 2e-5)
     }

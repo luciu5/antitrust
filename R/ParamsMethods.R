@@ -744,7 +744,7 @@ setMethod(
     object@nDraws <- as.numeric(nDraws)
     object@priceOutside <- idxPrice
     object@pricePre <- object@prices
-    object@mktSize <- object@insideSize / sum(calcShares(object, preMerger = TRUE))
+    object@mktSize <- object@insideSize / sum(calcShares(object, pre = TRUE))
 
     return(object)
   }
@@ -3063,7 +3063,7 @@ setMethod(
       )
     }
 
-    result$mc <- round(calcMC(object, preMerger = TRUE), digits)
+    result$mc <- round(calcMC(object, pre = TRUE), digits)
 
     return(result)
   }

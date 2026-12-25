@@ -27,47 +27,47 @@
 \alias{calcPricesAG,Cournot-method}
 \title{Methods for Calculating Prices and Margins Using Aggregative Games}
 \usage{
-\S4method{calcMarginsAG}{Logit}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{Logit}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcMarginsAG}{CES}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{CES}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{Logit}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{Logit}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcPricesAG}{CES}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{CES}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{BargainingLogit}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{BargainingLogit}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{BargainingLogit}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{BargainingLogit}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{BargainingCES}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{BargainingCES}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{BargainingCES}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{BargainingCES}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{Auction2ndLogit}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{Auction2ndLogit}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{Auction2ndLogit}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{Auction2ndLogit}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{Auction2ndCES}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{Auction2ndCES}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{Auction2ndCES}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{Auction2ndCES}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{Bargaining2ndLogit}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{Bargaining2ndLogit}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{Bargaining2ndLogit}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{Bargaining2ndLogit}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{Bargaining2ndCES}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{Bargaining2ndCES}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{Bargaining2ndCES}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{Bargaining2ndCES}(object, pre = TRUE, isMax = FALSE, subset)
 
-\S4method{calcMarginsAG}{Cournot}(object, preMerger = TRUE, level = FALSE, subset)
+\S4method{calcMarginsAG}{Cournot}(object, pre = TRUE, level = FALSE, subset)
 
-\S4method{calcPricesAG}{Cournot}(object, preMerger = TRUE, isMax = FALSE, subset)
+\S4method{calcPricesAG}{Cournot}(object, pre = TRUE, isMax = FALSE, subset)
 }
 \arguments{
 \item{object}{An instance of one of the classes listed above.}
 
-\item{preMerger}{If TRUE, returns pre-merger outcome. If
-FALSE, returns post-merger outcome.  Default is TRUE.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{level}{IF TRUE, return margins in dollars. If FALSE, returns 
 margins in proportions. Default for most classes is FALSE.}

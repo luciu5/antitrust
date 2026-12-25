@@ -390,7 +390,7 @@ from the baseline quantities and the ratios of new to baseline prices.
 
 ```{r log-linear-deviation}
 stationary <- simulate(fit_loglin, proposal)
-stationary_prices <- calcPrices(stationary, preMerger = FALSE)
+stationary_prices <- calcPrices(stationary, pre = FALSE)
 baseline_prices <- calcPrices(fit_loglin)
 baseline_quantities <- calcQuantities(fit_loglin)
 elasticities <- elast(fit_loglin)
@@ -805,7 +805,7 @@ jobs <- calibrate("logit", "bertrand", output = FALSE,
                   margins = c(.20, NA, NA), ownerPre = owners, insideSize = 80)
 employers <- simulate(jobs, counterfactual(ownership = c(Prod2 = "A")))
 round(cbind(wage = calcPrices(jobs),
-            new_wage = calcPrices(employers, preMerger = FALSE),
+            new_wage = calcPrices(employers, pre = FALSE),
             change_per_hour = calcPriceDelta(employers, levels = TRUE)), 2)
 ```
 
@@ -874,9 +874,9 @@ assumptions about the new offer.
 
 ```{r pnb-one-rate}
 two_offers <- simulate(calibrated, merger)
-separate_rates <- calcPrices(two_offers, preMerger = FALSE)
+separate_rates <- calcPrices(two_offers, pre = FALSE)
 one_bank <- simulate(calibrated, counterfactual(ownership = pnb$ownerPost, combine = TRUE))
-one_rate <- calcPrices(one_bank, preMerger = FALSE)
+one_rate <- calcPrices(one_bank, pre = FALSE)
 replacement <- setdiff(names(one_rate), pnb$bank)
 round(c(separate_rates[parties], one_rate[replacement]), 3)
 # Convert percentage-point returns on dollar deposits to millions of dollars per year.
@@ -970,14 +970,14 @@ model assumptions before relying on the following predictions.
 ```{r auction-outcomes}
 auction_result <- simulate(auction_fit, counterfactual(ownership = procurement$ownerPost))
 data.frame(
-  win_pre = calcShares(auction_result, preMerger = TRUE, revenue = FALSE),
-  win_post = calcShares(auction_result, preMerger = FALSE, revenue = FALSE),
-  payment_pre = calcPrices(auction_result, preMerger = TRUE, exAnte = FALSE),
-  payment_post = calcPrices(auction_result, preMerger = FALSE, exAnte = FALSE)
+  win_pre = calcShares(auction_result, pre = TRUE, revenue = FALSE),
+  win_post = calcShares(auction_result, pre = FALSE, revenue = FALSE),
+  payment_pre = calcPrices(auction_result, pre = TRUE, exAnte = FALSE),
+  payment_post = calcPrices(auction_result, pre = FALSE, exAnte = FALSE)
 )
 c(
-  pre = sum(calcPrices(auction_result, preMerger = TRUE, exAnte = TRUE)),
-  post = sum(calcPrices(auction_result, preMerger = FALSE, exAnte = TRUE))
+  pre = sum(calcPrices(auction_result, pre = TRUE, exAnte = TRUE)),
+  post = sum(calcPrices(auction_result, pre = FALSE, exAnte = TRUE))
 )
 ```
 
@@ -1053,7 +1053,7 @@ negotiated <- specify("logit", "bargaining", parameters = coef(fit_b),
                       bargpowerPre = rep(.25, 3), baseline = "observed")
 price_A <- function(beta, firms) {
   deal <- counterfactual(ownership = firms, bargaining = rep(beta, 3))
-  calcPrices(simulate(negotiated, deal), preMerger = FALSE)[[1]]
+  calcPrices(simulate(negotiated, deal), pre = FALSE)[[1]]
 }
 power <- c(.25, .50, .75)
 separate <- vapply(power, price_A, numeric(1), firms = owners)

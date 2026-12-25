@@ -6,9 +6,8 @@
 #' @examples showMethods(classes="Antitrust") # show all methods defined for the class
 #'
 #' @param object An instance of the Antitrust class.
-#' @param preMerger The \sQuote{preMerger} takes
-#' on a value of TRUE or FALSE, where TRUE invokes the method using the
-#' pre-merger values, while FALSE invokes the method using the post-merger ownership structure.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #'
 #' @description
 #' \code{ownerToMatrix} converts an ownership vector (or factor) to a k x k matrix of
@@ -46,10 +45,10 @@ setGeneric (
         all(dim(owner) == length(ids)) && isTRUE(all(owner == outer(ids, ids, "==")))
 }
 
-.model_owner_ids <- function(model, preMerger = TRUE) {
-    owner <- if (preMerger) model@ownerPre else model@ownerPost
+.model_owner_ids <- function(model, pre = TRUE) {
+    owner <- if (pre) model@ownerPre else model@ownerPost
     if (!is.matrix(owner)) return(as.character(owner))
-    attribute <- if (preMerger) "antitrust_owner_pre" else "antitrust_owner_post"
+    attribute <- if (pre) "antitrust_owner_pre" else "antitrust_owner_post"
     ids <- attr(model, attribute, exact = TRUE)
     if (.ownership_matches_ids(owner, ids)) ids
 }
@@ -61,12 +60,12 @@ setGeneric (
 setMethod(
   f= "ownerToMatrix",
   signature= "Antitrust",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
 
     ## transform ownerPre/ownerPost vector into matrix, when applicable
 
-    if(preMerger) {thisOwner <- object@ownerPre}
+    if(pre) {thisOwner <- object@ownerPre}
     else{         thisOwner <- object@ownerPost}
 
 
@@ -102,12 +101,12 @@ setMethod(
 setMethod(
   f= "ownerToVec",
   signature= "Antitrust",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
 
     ## transform ownerPre/ownerPost matrix into an ownership vector
 
-    if(preMerger) {thisOwner <- object@ownerPre}
+    if(pre) {thisOwner <- object@ownerPre}
     else{         thisOwner <- object@ownerPost}
 
     if(is.matrix(thisOwner)){

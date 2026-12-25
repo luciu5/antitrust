@@ -16,7 +16,7 @@
 
 translation_assertions <- function(source, target, target_demand,
                                     tolerance = 1e-7) {
-    source_quantities <- calcQuantities(source@model, preMerger = TRUE)
+    source_quantities <- calcQuantities(source@model, pre = TRUE)
     target_is_ces <- target_demand %in% c("ces", "ces_nests")
     source_shares <- if (target_demand %in% c("linear", "loglin")) {
         source_quantities / sum(source_quantities)
@@ -28,16 +28,16 @@ translation_assertions <- function(source, target, target_demand,
         inside_revenue <- calcPrices(source) * source_quantities
         inside_revenue / (sum(inside_revenue) + outside_units)
     } else {
-        calcShares(source@model, preMerger = TRUE,
+        calcShares(source@model, pre = TRUE,
                    revenue = target_is_ces)
     }
-    target_shares <- calcShares(target@model, preMerger = TRUE,
+    target_shares <- calcShares(target@model, pre = TRUE,
                                 revenue = target_is_ces)
     expect_equal(unname(target@model@pricePre),
                  unname(source@model@pricePre), tolerance = tolerance)
     expect_equal(unname(target_shares), unname(source_shares),
                  tolerance = tolerance)
-    expect_equal(unname(calcQuantities(target@model, preMerger = TRUE)),
+    expect_equal(unname(calcQuantities(target@model, pre = TRUE)),
                  unname(source_quantities), tolerance = 10 * tolerance)
 
     diagnostics <- target@diagnostics$translation
@@ -216,7 +216,7 @@ test_that("auction2nd to Logit reconstructs price-dependent mean utilities", {
         alpha * (prices - source@model@priceOutside)
 
     expect_equal(
-        unname(calcShares(target@model, preMerger = TRUE)), shares,
+        unname(calcShares(target@model, pre = TRUE)), shares,
         tolerance = 1e-12
     )
     expect_equal(unname(target@model@slopes$meanval),

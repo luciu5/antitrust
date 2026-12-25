@@ -114,22 +114,22 @@
 }
 
 .translation_market_elasticity <- function(model) {
-    value <- try(elast(model, preMerger = TRUE, market = TRUE), silent = TRUE)
+    value <- try(elast(model, pre = TRUE, market = TRUE), silent = TRUE)
     if (inherits(value, "try-error")) NA_real_ else as.numeric(value)
 }
 
 .translation_source_state <- function(fit) {
     model <- fit@model
     prices <- as.numeric(model@pricePre)
-    quantities <- as.numeric(calcQuantities(model, preMerger = TRUE))
+    quantities <- as.numeric(calcQuantities(model, pre = TRUE))
     if (fit@spec$demand %in% c("linear", "loglin") &&
         is.numeric(fit@observed$quantities) &&
         length(fit@observed$quantities) == length(prices)) {
         quantities <- as.numeric(fit@observed$quantities)
     }
-    quantity_shares <- as.numeric(calcShares(model, preMerger = TRUE,
+    quantity_shares <- as.numeric(calcShares(model, pre = TRUE,
                                              revenue = FALSE))
-    revenue_shares <- as.numeric(calcShares(model, preMerger = TRUE,
+    revenue_shares <- as.numeric(calcShares(model, pre = TRUE,
                                             revenue = TRUE))
     if (any(!is.finite(quantities)) && is.numeric(fit@observed$quantities)) {
         quantities <- as.numeric(fit@observed$quantities)
@@ -168,7 +168,7 @@
         owner = owner,
         nests = nests,
         output = isTRUE(.translation_slot(model, "output", TRUE)),
-        elasticity = as.matrix(elast(model, preMerger = TRUE)),
+        elasticity = as.matrix(elast(model, pre = TRUE)),
         market_elasticity = .translation_market_elasticity(model)
     )
 }
@@ -599,12 +599,12 @@
 .translation_diagnostics <- function(state, target_fit, target, transition,
                                     translated) {
     target_model <- target_fit@model
-    target_q <- as.numeric(calcQuantities(target_model, preMerger = TRUE))
-    target_e <- as.matrix(elast(target_model, preMerger = TRUE))
+    target_q <- as.numeric(calcQuantities(target_model, pre = TRUE))
+    target_e <- as.matrix(elast(target_model, pre = TRUE))
     target_market_elasticity <- .translation_market_elasticity(target_model)
     target_share_kind <- target$demand %in% c("ces", "ces_nests")
     target_shares <- as.numeric(calcShares(
-        target_model, preMerger = TRUE, revenue = target_share_kind
+        target_model, pre = TRUE, revenue = target_share_kind
     ))
     share_difference <- target_shares - translated$shares
     quantity_difference <- target_q - state$quantities

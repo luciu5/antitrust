@@ -270,7 +270,7 @@ margins <- 1 / (3 * (1 - shares) + shares)
 result <- ces(prices, shares, margins, ownerPre = c("A", "B", "C"),
   ownerPost = c("A", "A", "C"), insideSize = 300)
 calcPriceDelta(result)
-calcShares(result, preMerger = FALSE, revenue = TRUE)
+calcShares(result, pre = FALSE, revenue = TRUE)
 
 }
 \references{

@@ -58,16 +58,16 @@ setMethod(
     obsElast <- object@mktElast
 
     prePrices <- unname(drop(object@pricePre))
-    preMargins <- drop(calcMargins(object, preMerger=TRUE))
+    preMargins <- drop(calcMargins(object, pre=TRUE))
     preShares <- if (methods::is(object, "CES")) {
       observed <- attr(object, "antitrust_observed_shares", exact = TRUE)
       if (!is.null(observed)) obsShares <- observed / sum(observed, na.rm = TRUE)
       if (isTRUE(attr(object, "antitrust_missing_shares", exact = TRUE)))
         obsShares[] <- NA_real_
-      calcShares(object, preMerger = TRUE, revenue = TRUE)
-    } else calcShares(object, preMerger = TRUE)
+      calcShares(object, pre = TRUE, revenue = TRUE)
+    } else calcShares(object, pre = TRUE)
     preShares <- drop(preShares/sum(preShares))
-    preElast <- if (all(is.na(obsElast))) NA_real_ else elast(object, preMerger=TRUE, market=TRUE)
+    preElast <- if (all(is.na(obsElast))) NA_real_ else elast(object, pre=TRUE, market=TRUE)
 
     res <- data.frame(
       Prices= 1 - obsPrices/prePrices,

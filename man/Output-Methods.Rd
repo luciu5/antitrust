@@ -40,63 +40,64 @@
 \alias{calcRevenues,AntitrustFit-method}
 \title{Product shares, quantities and revenues}
 \usage{
-\S4method{calcQuantities}{Cournot}(object, preMerger = TRUE, market = FALSE, ...)
+\S4method{calcQuantities}{Cournot}(object, pre = TRUE, market = FALSE, ...)
 
-\S4method{calcQuantities}{Stackelberg}(object, preMerger = TRUE, market = FALSE, ...)
+\S4method{calcQuantities}{Stackelberg}(object, pre = TRUE, market = FALSE, ...)
 
-\S4method{calcQuantities}{Linear}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcQuantities}{Linear}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcQuantities}{Logit}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcQuantities}{Logit}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcQuantities}{LogLin}(object, preMerger = TRUE, market = FALSE, ...)
+\S4method{calcQuantities}{LogLin}(object, pre = TRUE, market = FALSE, ...)
 
-\S4method{calcQuantities}{AIDS}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcQuantities}{AIDS}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcQuantities}{CES}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcQuantities}{CES}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcRevenues}{Bertrand}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcRevenues}{Bertrand}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcRevenues}{Cournot}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcRevenues}{Cournot}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcQuantities}{AIDS}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcQuantities}{AIDS}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcRevenues}{CES}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcRevenues}{CES}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcShares}{Auction2ndCap}(object, preMerger = TRUE, exAnte = TRUE, revenue = FALSE)
+\S4method{calcShares}{Auction2ndCap}(object, pre = TRUE, exAnte = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{Cournot}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{Cournot}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{Linear}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{Linear}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{Logit}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{Logit}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{LogitBLP}(object, preMerger = TRUE, revenue = FALSE, aggregate = TRUE)
+\S4method{calcShares}{LogitBLP}(object, pre = TRUE, revenue = FALSE, aggregate = TRUE)
 
-\S4method{calcShares}{AIDS}(object, preMerger = TRUE, revenue = TRUE)
+\S4method{calcShares}{AIDS}(object, pre = TRUE, revenue = TRUE)
 
-\S4method{calcShares}{LogitNests}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{LogitNests}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{Auction2ndLogit}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{Auction2ndLogit}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{Auction2ndLogitNests}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{Auction2ndLogitNests}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{CES}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{CES}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{Auction2ndCES}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{Auction2ndCES}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{CESNests}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{calcShares}{CESNests}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{calcShares}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcShares}{AntitrustFit}(object, pre = TRUE, ...)
 
-\S4method{calcQuantities}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcQuantities}{AntitrustFit}(object, pre = TRUE, ...)
 
-\S4method{calcRevenues}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcRevenues}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{An \code{AntitrustFit} for the baseline market, or a
 model result for the selected pre- or post-merger state.}
 
-\item{preMerger}{TRUE (default) for baseline state, FALSE for counterfactual state.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{market}{TRUE for a market-level result, FALSE (default) for resolution
 by product or plant as appropriate to the method.}

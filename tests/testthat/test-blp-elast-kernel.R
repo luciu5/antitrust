@@ -19,7 +19,7 @@ test_that("flat LogitBLP elasticities match the independent draw loop", {
         model@subset <- active
         model@pricePost <- prices + c(.1, .2, .1, .3)
 
-        draw_shares <- calcShares(model, preMerger = FALSE,
+        draw_shares <- calcShares(model, pre = FALSE,
                                   aggregate = FALSE)
         draw_weights <- model@slopes$drawWeights
         alphas <- model@slopes$alphas
@@ -34,18 +34,18 @@ test_that("flat LogitBLP elasticities match the independent draw loop", {
                 (diag(s) - tcrossprod(s))
         }
 
-        observed_partial <- elast(model, preMerger = FALSE, partial = TRUE)
+        observed_partial <- elast(model, pre = FALSE, partial = TRUE)
         expect_equal(unname(observed_partial), expected_partial,
                      tolerance = 1e-13)
         expect_identical(dimnames(observed_partial),
                          list(model@labels, model@labels))
 
-        aggregate_shares <- calcShares(model, preMerger = FALSE)
+        aggregate_shares <- calcShares(model, pre = FALSE)
         aggregate_shares[is.na(aggregate_shares)] <- 0
         expected_elast <- expected_partial *
             outer(1 / pmax(aggregate_shares, 1e-10), model@pricePost)
         expected_elast <- expected_elast * outer(active, active)
-        observed_elast <- elast(model, preMerger = FALSE)
+        observed_elast <- elast(model, pre = FALSE)
         expect_equal(unname(observed_elast), unname(expected_elast),
                      tolerance = 1e-13)
         expect_identical(dimnames(observed_elast),
@@ -55,7 +55,7 @@ test_that("flat LogitBLP elasticities match the independent draw loop", {
             aggregate_shares[active] / sum(aggregate_shares[active]) *
                 rowSums(expected_elast[active, active, drop = FALSE])
         )
-        expect_equal(unname(elast(model, preMerger = FALSE, market = TRUE)),
+        expect_equal(unname(elast(model, pre = FALSE, market = TRUE)),
                      expected_market, tolerance = 1e-13)
     }
 })
@@ -81,7 +81,7 @@ nested_kernel_model <- function(output, sigma_nest) {
 ## form: d s_j / d p_k = alpha s_j [delta_jk / sigma - (1/sigma - 1) q_k - s_k],
 ## with q the within-nest shares.
 nested_draw_loop <- function(model) {
-    s_draw <- calcShares(model, preMerger = FALSE, aggregate = FALSE)
+    s_draw <- calcShares(model, pre = FALSE, aggregate = FALSE)
     active <- model@subset
     sig <- model@slopes$sigmaNest
     out <- matrix(0, nrow(s_draw), nrow(s_draw))
@@ -103,13 +103,13 @@ test_that("nested LogitBLP elasticities match the independent draw loop", {
     for (output in c(TRUE, FALSE)) {
         model <- nested_kernel_model(output, .6)
         expected <- nested_draw_loop(model)
-        observed <- elast(model, preMerger = FALSE, partial = TRUE)
+        observed <- elast(model, pre = FALSE, partial = TRUE)
         expect_equal(unname(observed), expected, tolerance = 1e-13)
         expect_identical(dimnames(observed), list(model@labels, model@labels))
         jac <- numDeriv::jacobian(function(p) {
             m <- model
             m@pricePost[m@subset] <- p
-            calcShares(m, preMerger = FALSE)[m@subset]
+            calcShares(m, pre = FALSE)[m@subset]
         }, model@pricePost[model@subset])
         expect_equal(unname(observed[model@subset, model@subset]), jac, tolerance = 1e-7)
     }
@@ -119,7 +119,7 @@ test_that("a nested draw whose inside shares underflow contributes zero, not NaN
     ## Guards term3 = 1/s_g - 1 - (1/sigma)/s_g, which is Inf - Inf at s_g = 0.
     model <- nested_kernel_model(TRUE, .6)
     model@slopes$alphas[1] <- -900
-    observed <- elast(model, preMerger = FALSE, partial = TRUE)
+    observed <- elast(model, pre = FALSE, partial = TRUE)
     expect_true(all(is.finite(observed)))
     expect_equal(unname(observed), nested_draw_loop(model), tolerance = 1e-13)
 })

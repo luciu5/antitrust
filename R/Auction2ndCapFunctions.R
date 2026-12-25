@@ -137,7 +137,7 @@
 #' )
 #' # Expected payment conditional on buying from a bidder.
 #' calcExpectedPrice(result)
-#' calcExpectedPrice(result, preMerger = FALSE)
+#' calcExpectedPrice(result, pre = FALSE)
 #'
 #' @seealso \code{\link{calcExpectedPrice}}, \code{\link{calcOptimalReserve}},
 #'   \code{\link{calcPrices}}, \code{\link{calcProducerSurplus}},
@@ -224,17 +224,17 @@ auction2nd.cap <- function(capacities, margins,prices,reserve=NA,shareInside=NA,
   result@buyerValuation       <- calcBuyerValuation(result)
 
   ## Compute pre- and post-merger reserves
-  result@reservePre      <- calcOptimalReserve(result,preMerger=TRUE) #Find Buyer Reserve pre-merger
+  result@reservePre      <- calcOptimalReserve(result,pre=TRUE) #Find Buyer Reserve pre-merger
   if(constrain.reserve){ result@reservePost <- result@reservePre}
-  else{result@reservePost     <- calcOptimalReserve(result,preMerger=FALSE)} #Find Buyer Reserve post-merger
+  else{result@reservePost     <- calcOptimalReserve(result,pre=FALSE)} #Find Buyer Reserve post-merger
 
   ## Compute equilbrium prices
-  result@pricePre         <- calcPrices(result,preMerger=TRUE,exAnte=FALSE)
-  result@pricePost        <- calcPrices(result,preMerger=FALSE,exAnte=FALSE)
+  result@pricePre         <- calcPrices(result,pre=TRUE,exAnte=FALSE)
+  result@pricePost        <- calcPrices(result,pre=FALSE,exAnte=FALSE)
 
   ## Compute equilibrium marginal costs
-  result@mcPre            <- calcMC(result,preMerger=TRUE,exAnte=FALSE)
-  result@mcPost           <- calcMC(result,preMerger=FALSE,exAnte=FALSE)
+  result@mcPre            <- calcMC(result,pre=TRUE,exAnte=FALSE)
+  result@mcPost           <- calcMC(result,pre=FALSE,exAnte=FALSE)
 
   return(result)
 }

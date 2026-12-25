@@ -24,41 +24,42 @@
 \alias{calcPrices,AntitrustFit-method}
 \title{Equilibrium and expected transaction prices}
 \usage{
-\S4method{calcPrices}{Cournot}(object, preMerger = TRUE)
+\S4method{calcPrices}{Cournot}(object, pre = TRUE)
 
-\S4method{calcPrices}{Auction2ndCap}(object, preMerger = TRUE, exAnte = TRUE)
+\S4method{calcPrices}{Auction2ndCap}(object, pre = TRUE, exAnte = TRUE)
 
-\S4method{calcPrices}{Logit}(object, preMerger = TRUE, isMax = FALSE, subset, ...)
+\S4method{calcPrices}{Logit}(object, pre = TRUE, isMax = FALSE, subset, ...)
 
-\S4method{calcPrices}{CESCournot}(object, preMerger = TRUE, isMax = FALSE, subset, ...)
+\S4method{calcPrices}{CESCournot}(object, pre = TRUE, isMax = FALSE, subset, ...)
 
-\S4method{calcPrices}{Auction2ndLogit}(object, preMerger = TRUE, exAnte = FALSE)
+\S4method{calcPrices}{Auction2ndLogit}(object, pre = TRUE, exAnte = FALSE)
 
-\S4method{calcPrices}{Auction2ndCES}(object, preMerger = TRUE, exAnte = FALSE)
+\S4method{calcPrices}{Auction2ndCES}(object, pre = TRUE, exAnte = FALSE)
 
-\S4method{calcPrices}{LogitCap}(object, preMerger = TRUE, isMax = FALSE, subset, ...)
+\S4method{calcPrices}{LogitCap}(object, pre = TRUE, isMax = FALSE, subset, ...)
 
-\S4method{calcPrices}{Linear}(object, preMerger = TRUE, subset, ...)
+\S4method{calcPrices}{Linear}(object, pre = TRUE, subset, ...)
 
-\S4method{calcPrices}{LogLin}(object, preMerger = TRUE, subset, ...)
+\S4method{calcPrices}{LogLin}(object, pre = TRUE, subset, ...)
 
-\S4method{calcPrices}{AIDS}(object, preMerger = TRUE, ...)
+\S4method{calcPrices}{AIDS}(object, pre = TRUE, ...)
 
-\S4method{calcPrices}{BargainingLogit}(object, preMerger = TRUE, isMax = FALSE, subset, ...)
+\S4method{calcPrices}{BargainingLogit}(object, pre = TRUE, isMax = FALSE, subset, ...)
 
-\S4method{calcPrices}{LogitBLP}(object, preMerger = TRUE, isMax = FALSE, ...)
+\S4method{calcPrices}{LogitBLP}(object, pre = TRUE, isMax = FALSE, ...)
 
-\S4method{calcPrices}{MonComLogit}(object, preMerger = TRUE, ...)
+\S4method{calcPrices}{MonComLogit}(object, pre = TRUE, ...)
 
-\S4method{calcPrices}{MonComCES}(object, preMerger = TRUE, ...)
+\S4method{calcPrices}{MonComCES}(object, pre = TRUE, ...)
 
-\S4method{calcPrices}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcPrices}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{An \code{AntitrustFit} for the baseline market, or a
 model result for the selected pre- or post-merger state.}
 
-\item{preMerger}{TRUE (default) for baseline state, FALSE for counterfactual state.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{exAnte}{For auction methods, TRUE weights transaction prices by
 win probabilities. FALSE gives the expected price conditional on the

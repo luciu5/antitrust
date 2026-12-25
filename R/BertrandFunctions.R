@@ -206,8 +206,8 @@ bertrand.alm <- function(
 
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, subset = subset, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, subset = subset, ...)
 
   return(result)
 }
@@ -236,9 +236,9 @@ bertrand.alm <- function(
 
   solve_prices <- function(object, pre) {
     if (.solver == "ag") {
-      calcPricesAG(object, preMerger = pre, isMax = isMax)
+      calcPricesAG(object, pre = pre, isMax = isMax)
     } else {
-      calcPrices(object, preMerger = pre, isMax = isMax, ...)
+      calcPrices(object, pre = pre, isMax = isMax, ...)
     }
   }
   result@pricePre <- solve_prices(result, TRUE)

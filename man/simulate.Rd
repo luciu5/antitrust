@@ -121,7 +121,7 @@ fit <- specify("logit", "bertrand", prices = rates,
   parameters = list(alpha = alpha, meanval = log(shares / .1) -
                       alpha * (rates - 1)), baseline = "observed")
 result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-data.frame(before = calcPrices(fit), after = calcPrices(result, preMerger = FALSE),
+data.frame(before = calcPrices(fit), after = calcPrices(result, pre = FALSE),
            change = calcPriceDelta(result, levels = TRUE))
 }
 \seealso{

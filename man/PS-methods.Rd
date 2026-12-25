@@ -11,18 +11,19 @@
 \alias{calcProducerSurplus,AntitrustFit-method}
 \title{Producer Surplus Methods}
 \usage{
-\S4method{calcProducerSurplus}{Bertrand}(object, preMerger = TRUE)
+\S4method{calcProducerSurplus}{Bertrand}(object, pre = TRUE)
 
-\S4method{calcProducerSurplus}{Auction2ndCap}(object, preMerger = TRUE, exAnte = TRUE)
+\S4method{calcProducerSurplus}{Auction2ndCap}(object, pre = TRUE, exAnte = TRUE)
 
-\S4method{calcProducerSurplus}{Cournot}(object, preMerger = TRUE)
+\S4method{calcProducerSurplus}{Cournot}(object, pre = TRUE)
 
-\S4method{calcProducerSurplus}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcProducerSurplus}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{An instance of one of the classes listed above.}
 
-\item{preMerger}{If TRUE, returns pre-merger outcome. If FALSE, returns post-merger outcome. Default is TRUE.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{exAnte}{If \sQuote{exAnte} equals TRUE then the
 \emph{ex ante} expected result for each firm is produced, while FALSE produces the

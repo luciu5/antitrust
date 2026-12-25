@@ -776,9 +776,9 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         model@quantities <- quantities
         model@shares <- quantities / sum(quantities)
         model@pricePre <- prices
-        model@mcPre <- calcMC(model, preMerger = TRUE)
-        model@mcPost <- calcMC(model, preMerger = FALSE)
-        model@pricePost <- calcPrices(model, preMerger = FALSE,
+        model@mcPre <- calcMC(model, pre = TRUE)
+        model@mcPost <- calcMC(model, pre = FALSE)
+        model@pricePost <- calcPrices(model, pre = FALSE,
                                       subset = rep(TRUE, length(prices)))
     }
     model <- .initialize_cost_state(model)
@@ -1012,7 +1012,7 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         model@ownerPost <- ownerPost
     } else {
         model@ownerPost <- ownerPost
-        model@ownerPost <- ownerToMatrix(model, preMerger = FALSE)
+        model@ownerPost <- ownerToMatrix(model, pre = FALSE)
     }
     attr(model, "antitrust_owner_post") <- owner_ids
     model@mcDelta <- mcDelta
@@ -1084,10 +1084,10 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         if (isTRUE(fit@diagnostics$constrain.reserve)) {
             model@reservePost <- model@reservePre
         } else {
-            model@reservePost <- calcOptimalReserve(model, preMerger = FALSE)
+            model@reservePost <- calcOptimalReserve(model, pre = FALSE)
         }
-        model@mcPost <- calcMC(model, preMerger = FALSE, exAnte = FALSE)
-        model@pricePost <- calcPrices(model, preMerger = FALSE, exAnte = FALSE)
+        model@mcPost <- calcMC(model, pre = FALSE, exAnte = FALSE)
+        model@pricePost <- calcPrices(model, pre = FALSE, exAnte = FALSE)
         return(model)
     }
     if (methods::is(model, "Stackelberg")) {
@@ -1099,22 +1099,22 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         solver_args <- dots[setdiff(names(dots), scenario_fields)]
         model@quantityPost <- do.call(
             calcQuantities,
-            c(list(object = model, preMerger = FALSE), solver_args)
+            c(list(object = model, pre = FALSE), solver_args)
         )
         ## The legacy Stackelberg constructor leaves the marginal-cost slots
         ## empty; downstream calcMC() computes them from equilibrium state.
-        model@pricePost <- calcPrices(model, preMerger = FALSE)
+        model@pricePost <- calcPrices(model, pre = FALSE)
         return(model)
     }
     if (methods::is(model, "Cournot")) {
         if (!is.null(solver)) {
             stop("Cournot uses its existing nonlinear quantity solver; 'solver' cannot be overridden.")
         }
-        model@quantityPost <- do.call(calcQuantities, c(list(model, preMerger = FALSE), dots))
+        model@quantityPost <- do.call(calcQuantities, c(list(model, pre = FALSE), dots))
         ## The legacy Cournot constructor leaves the marginal-cost slots
         ## empty; downstream calcMC() computes them from the equilibrium
         ## quantities.  Preserve that result-object convention.
-        model@pricePost <- calcPrices(model, preMerger = FALSE)
+        model@pricePost <- calcPrices(model, pre = FALSE)
         return(model)
     }
     if (fit@spec$demand %in% c("aids", "pcaids", "pcaids_nests")) {
@@ -1125,7 +1125,7 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
             list(model, isMax = isMax, subset = subset), dots
         ))
     }
-    model@mcPost <- calcMC(model, preMerger = FALSE)
+    model@mcPost <- calcMC(model, pre = FALSE)
 
     if (identical(solver, "zeta")) {
         # A downstream Logit bargaining subclass can supply its own markup.
@@ -1161,33 +1161,33 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
             stop("BLP uses its existing nonlinear price solver; 'solver = \"ag\"' is not supported.")
         }
         if (identical(solver, "ag")) {
-            model@pricePost <- calcPricesAG(model, preMerger = FALSE, isMax = isMax)
+            model@pricePost <- calcPricesAG(model, pre = FALSE, isMax = isMax)
         } else if (fit@spec$demand %in% c("linear", "loglin", "aids",
                                            "pcaids", "pcaids_nests")) {
             ## These legacy price methods do not expose `isMax`; passing it
             ## through `...` would alter their optimizer call signature.
             model@pricePost <- do.call(calcPrices, c(
-                list(model, preMerger = FALSE, subset = subset), dots
+                list(model, pre = FALSE, subset = subset), dots
             ))
         } else {
             model@pricePost <- do.call(calcPrices, c(
-                list(model, preMerger = FALSE, subset = subset, isMax = isMax), dots
+                list(model, pre = FALSE, subset = subset, isMax = isMax), dots
             ))
         }
     } else if (identical(fit@spec$conduct, "cournot")) {
         if (!is.null(solver) && !identical(solver, "nleqslv")) {
             stop("Logit-Cournot uses its existing nonlinear price solver; 'solver' cannot be overridden.")
         }
-        model@pricePost <- calcPrices(model, preMerger = FALSE)
+        model@pricePost <- calcPrices(model, pre = FALSE)
     } else if (identical(fit@spec$conduct, "bargaining")) {
         if (is.null(solver)) solver <- fit@diagnostics$solver
         solver <- match.arg(solver, c("nleqslv", "ag"))
         if (identical(solver, "ag")) {
-            model@pricePost <- calcPricesAG(model, preMerger = FALSE,
+            model@pricePost <- calcPricesAG(model, pre = FALSE,
                                              isMax = isMax, subset = subset)
         } else {
             model@pricePost <- do.call(calcPrices, c(
-                list(model, preMerger = FALSE, subset = subset, isMax = isMax), dots
+                list(model, pre = FALSE, subset = subset, isMax = isMax), dots
             ))
         }
     } else {
@@ -1197,7 +1197,7 @@ specify <- function(demand, conduct = NULL, prices, parameters, ownerPre,
         ## Auction and second-score bargaining models retain their direct or
         ## model-specific equilibrium methods.  The legacy second-score
         ## methods intentionally do not receive a subset argument.
-        model@pricePost <- calcPrices(model, preMerger = FALSE)
+        model@pricePost <- calcPrices(model, pre = FALSE)
     }
 
     model
@@ -1254,7 +1254,7 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
     results <- vector("list", length(steps))
     for (i in seq_along(steps)) {
         step <- resolve_product_combination(state, steps[[i]])
-        baseline <- if (length(step@changes$entry)) state
+        baseline <- if (any(c("entry", "quality", "combine") %in% names(step@changes))) state
         state <- .apply_step_environment(state, step)
         changes <- step@changes
         step_shock <- .resolve_step_costs(state, changes$costs)
@@ -1368,7 +1368,7 @@ setMethod("simulate_steps", "AntitrustFit", function(object, last_result, steps,
 #'   parameters = list(alpha = alpha, meanval = log(shares / .1) -
 #'                       alpha * (rates - 1)), baseline = "observed")
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-#' data.frame(before = calcPrices(fit), after = calcPrices(result, preMerger = FALSE),
+#' data.frame(before = calcPrices(fit), after = calcPrices(result, pre = FALSE),
 #'            change = calcPriceDelta(result, levels = TRUE))
 #' @importFrom stats simulate
 #' @export
@@ -1415,7 +1415,7 @@ setGeneric("simulate", function(object, ...) standardGeneric("simulate"))
                 price_domain = price_domain,
                 minimum_rate = if (length(finite)) min(finite) else NA_real_,
                 minimum_product = as.character(model@labels[[i]]),
-                preMerger = pre),
+                pre = pre),
                 class = c("antitrust_price_domain_error", "error", "condition")))
         }
     }

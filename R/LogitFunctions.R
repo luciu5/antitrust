@@ -283,8 +283,8 @@ logit.cournot <- function(prices, shares, margins, diversions,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, ...)
 
   return(result)
 }
@@ -354,8 +354,8 @@ logit.cournot.alm <- function(prices, shares, margins,
 
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, ...)
 
   return(result)
 }
@@ -571,8 +571,8 @@ logit.cap <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, ...)
 
 
   return(result)
@@ -702,8 +702,8 @@ logit.cap.alm <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, ...)
 
 
   return(result)

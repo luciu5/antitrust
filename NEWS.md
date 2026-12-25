@@ -1,3 +1,9 @@
+# antitrust 1.0.1.9020
+
+- Rename the state argument from `preMerger` to `pre`. For each counterfactual
+  step, `pre = TRUE` reads the state immediately before the step and
+  `pre = FALSE` reads its outcome. The defaults are unchanged.
+
 # antitrust 1.0.1.9019
 
 - Accept `conduct` as a named alias for `supply` in `synthetic_market()`.

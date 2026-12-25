@@ -117,14 +117,14 @@
 #' merged_owners <- c("A", "A", "C")
 #' result <- cournot(price, quantities, margins = margins,
 #'   ownerPre = owners, ownerPost = merged_owners)
-#' calcPrices(result, preMerger = FALSE)
+#' calcPrices(result, pre = FALSE)
 #'
 #' # C leads before the merger. Both firms choose output simultaneously after it.
 #' result_leader <- stackelberg(price, quantities, margins = margins,
 #'   ownerPre = owners, ownerPost = merged_owners,
 #'   isLeaderPre = matrix(c(FALSE, FALSE, TRUE), ncol = 1),
 #'   isLeaderPost = matrix(TRUE, nrow = 3, ncol = 1))
-#' calcPrices(result_leader, preMerger = FALSE)
+#' calcPrices(result_leader, pre = FALSE)
 #'
 #' @include CMCRCournotFunctions.R
 
@@ -195,11 +195,11 @@ cournot <- function(prices,quantities,
   result <- calcSlopes(result)
 
 
-  result@quantityPre  <- calcQuantities(result, preMerger = TRUE,...)
-  result@quantityPost <- calcQuantities(result,preMerger = FALSE,...)
+  result@quantityPre  <- calcQuantities(result, pre = TRUE,...)
+  result@quantityPost <- calcQuantities(result,pre = FALSE,...)
 
-  result@pricePre  <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result,preMerger = FALSE)
+  result@pricePre  <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result,pre = FALSE)
 
   return(result)
 
@@ -274,11 +274,11 @@ stackelberg <- function(prices,quantities,margins,
   result <- calcSlopes(result)
 
 
-  result@quantityPre  <- calcQuantities(result, preMerger = TRUE,...)
-  result@quantityPost <- calcQuantities(result,preMerger = FALSE,...)
+  result@quantityPre  <- calcQuantities(result, pre = TRUE,...)
+  result@quantityPost <- calcQuantities(result,pre = FALSE,...)
 
-  result@pricePre  <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result,preMerger = FALSE)
+  result@pricePre  <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result,pre = FALSE)
 
   return(result)
 

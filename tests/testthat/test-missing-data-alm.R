@@ -52,7 +52,7 @@ test_that("Partial margin calibration (N-1 missing margins) recovers implied mar
   expect_false(is.na(fit_partial@slopes$alpha))
 
   # Pre-merger margins for ALL 5 products must be non-NA and valid (between 0 and 1)
-  pre_margins <- calcMargins(fit_partial, preMerger = TRUE)
+  pre_margins <- calcMargins(fit_partial, pre = TRUE)
   expect_equal(length(pre_margins), 5)
   expect_true(all(!is.na(pre_margins)))
   expect_true(all(pre_margins > 0 & pre_margins < 1))

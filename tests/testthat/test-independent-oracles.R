@@ -11,23 +11,23 @@ test_that("Logit shares, margins, and accounting satisfy hand-coded oracles", {
     meanval <- log(f$shares / outside) - alpha * f$prices
     expected <- exp(meanval + alpha * fit@pricePre)
     expected <- expected / (1 + sum(expected))
-    qa_assert_close(calcShares(fit, preMerger = TRUE), expected, 1e-8,
+    qa_assert_close(calcShares(fit, pre = TRUE), expected, 1e-8,
                     "Logit share oracle")
 
     expected_margins <- -1 / (alpha * f$prices * (1 - f$shares))
-    qa_assert_close(calcMargins(fit, preMerger = TRUE), expected_margins, 1e-7,
+    qa_assert_close(calcMargins(fit, pre = TRUE), expected_margins, 1e-7,
                     "Logit Bertrand margin oracle")
-    qa_assert_close(calcRevenues(fit, preMerger = TRUE) / f$prices,
-                    calcQuantities(fit, preMerger = TRUE), 1e-8,
+    qa_assert_close(calcRevenues(fit, pre = TRUE) / f$prices,
+                    calcQuantities(fit, pre = TRUE), 1e-8,
                     "revenue = price * quantity")
-    qa_assert_close(calcMC(fit, preMerger = TRUE),
+    qa_assert_close(calcMC(fit, pre = TRUE),
                     f$prices * (1 - expected_margins), 1e-7,
                     "margin and marginal-cost accounting")
 
     ## For a multi-product Bertrand firm, the post-merger Logit FOC has a
     ## closed form in terms of the firm's aggregate share.  This checks the
     ## equilibrium residual independently of the package's price solver.
-    post_shares <- calcShares(fit, preMerger = FALSE)
+    post_shares <- calcShares(fit, pre = FALSE)
     firm_share <- as.numeric(fit@ownerPost %*% post_shares)
     expected_post_markup <- -1 / (alpha * (1 - firm_share))
     qa_assert_close(fit@pricePost - fit@mcPost, expected_post_markup,

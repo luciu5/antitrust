@@ -70,9 +70,9 @@ data.frame(bank = pnb$bank[parties], accounting = pnb$margins[parties],
   row.names = NULL)
 # One bank quotes one rate to depositors. Compare with the two retained rates.
 integrated <- simulate(banks, counterfactual(ownership = pnb$ownerPost, combine = TRUE))
-rates <- calcPrices(integrated, preMerger = FALSE)
+rates <- calcPrices(integrated, pre = FALSE)
 replacement <- setdiff(names(rates), pnb$bank)
-c(calcPrices(deal, preMerger = FALSE)[parties], rates[replacement])
+c(calcPrices(deal, pre = FALSE)[parties], rates[replacement])
 # Annual depositor harm in millions of dollars. Rates are in percentage points.
 c(two_offers = CV(deal), one_offer = CV(integrated)) / 100 / 1e6
 }

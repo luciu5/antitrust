@@ -13,7 +13,7 @@ test_that("Logit Bertrand pre-merger margin matches exact analytical formula", {
   expect_equal(unname(fit@slopes$alpha), alpha_true, tolerance = 1e-6)
 
   # Pre-merger FOC residual must be identically zero (< 1e-6)
-  pre_margins <- calcMargins(fit, preMerger = TRUE)
+  pre_margins <- calcMargins(fit, pre = TRUE)
   expect_equal(unname(pre_margins), margins, tolerance = 1e-6)
 
   # Round-trip check: pre-merger MC = price * (1 - margin)
@@ -32,8 +32,8 @@ test_that("CES Bargaining pre-merger margin scales exactly by (1 - barg) from ba
   fit_barg <- bargaining.ces(prices = prices, shares = shares, margins = margins,
                              bargpowerPre = barg, ownerPre = ownerPre, ownerPost = ownerPost)
 
-  pre_margins_barg <- calcMargins(fit_barg, preMerger = TRUE)
-  pre_margins_ces  <- calcMargins(as(fit_barg, "CES"), preMerger = TRUE)
+  pre_margins_barg <- calcMargins(fit_barg, pre = TRUE)
+  pre_margins_ces  <- calcMargins(as(fit_barg, "CES"), pre = TRUE)
 
   # Exact mathematical invariant: m_barg = (1 - b) * m_ces for the same model gamma
   expect_equal(unname(pre_margins_barg), unname((1 - barg) * pre_margins_ces), tolerance = 1e-6)

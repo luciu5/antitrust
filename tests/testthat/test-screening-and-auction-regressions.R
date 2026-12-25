@@ -43,15 +43,15 @@ test_that("Capacity auction probabilities exhaust purchase mass and follow bidde
 
   expected <- c(A = 1.08 / 1.13, B = NA_real_, C = .05 / 1.13)
   expect_equal(calcShares(auction,FALSE,exAnte=FALSE), expected)
-  expect_equal(sum(calcShares(auction,FALSE), na.rm=TRUE), cdfG(auction,preMerger=FALSE))
-  outcomes <- function(x) list(calcShares(x,FALSE), calcPrices(x,FALSE), calcMC(x,preMerger=FALSE),
+  expect_equal(sum(calcShares(auction,FALSE), na.rm=TRUE), cdfG(auction,pre=FALSE))
+  outcomes <- function(x) list(calcShares(x,FALSE), calcPrices(x,FALSE), calcMC(x,pre=FALSE),
                                calcProducerSurplus(x,FALSE), cdfG(x,mean(x@pricePre),FALSE))
   for (i in seq_along(outcomes(auction))) {
       expect_equal(as.numeric(outcomes(permuted)[[i]][order(permutation)]),
                    as.numeric(outcomes(auction)[[i]]))
   }
-  conditional <- calcMC(auction, preMerger = FALSE, exAnte = FALSE)
-  expect_equal(calcMC(auction, t = c(1.08, .05), preMerger = FALSE, exAnte = FALSE), conditional)
+  conditional <- calcMC(auction, pre = FALSE, exAnte = FALSE)
+  expect_equal(calcMC(auction, t = c(1.08, .05), pre = FALSE, exAnte = FALSE), conditional)
   expect_true(is.na(cdfG(auction, -100, FALSE)[2]))
   invisible(capture.output(market <- summary(auction, market = TRUE)))
   gain <- sum(calcProducerSurplus(auction, FALSE), na.rm = TRUE) - sum(calcProducerSurplus(auction, TRUE))

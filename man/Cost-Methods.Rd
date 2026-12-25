@@ -19,31 +19,31 @@
 \alias{calcMC,AntitrustFit-method}
 \title{Methods for Calculating marginal and Variable Costs}
 \usage{
-\S4method{calcMC}{Bertrand}(object, preMerger = TRUE)
+\S4method{calcMC}{Bertrand}(object, pre = TRUE)
 
-\S4method{calcMC}{Auction2ndCap}(object, t, preMerger = TRUE, exAnte = TRUE)
+\S4method{calcMC}{Auction2ndCap}(object, t, pre = TRUE, exAnte = TRUE)
 
-\S4method{calcMC}{Cournot}(object, preMerger = TRUE)
+\S4method{calcMC}{Cournot}(object, pre = TRUE)
 
-\S4method{calcMC}{Auction2ndLogit}(object, preMerger = TRUE, exAnte = FALSE)
+\S4method{calcMC}{Auction2ndLogit}(object, pre = TRUE, exAnte = FALSE)
 
-\S4method{calcMC}{Auction2ndCES}(object, preMerger = TRUE)
+\S4method{calcMC}{Auction2ndCES}(object, pre = TRUE)
 
-\S4method{calcdMC}{Stackelberg}(object, preMerger = TRUE)
+\S4method{calcdMC}{Stackelberg}(object, pre = TRUE)
 
-\S4method{calcVC}{Cournot}(object, preMerger = TRUE)
+\S4method{calcVC}{Cournot}(object, pre = TRUE)
 
-\S4method{calcMC}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{calcMC}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{An instance of the respective class (see description for the classes)}
 
-\item{preMerger}{If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
-Default is TRUE.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{t}{Capacity auction exposure. On an \code{AntitrustFit}, supply
 it by name, as in \code{calcMC(fit, t = 0.2)}. The second positional
-argument on a fit is \code{preMerger}. By default use the selected ownership
+argument on a fit is \code{pre}. By default use the selected ownership
 state's bidder capacities. A scalar gives the cost contribution at that
 exposure. A vector follows original rows or just surviving rows in their
 original order. Conditional costs divide by the corresponding win probability.}

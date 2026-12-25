@@ -62,7 +62,7 @@ test_that("bargaining CES ALM and second-score calibration respect bargaining po
     prices = prices, shares = shares, margins = c(0.45, 0.40, 0.35),
     ownerPre = ownerPre, ownerPost = ownerPost
   ), "CES ALM calibration")
-  bargaining_margins <- calcMargins(fit_ces, preMerger = TRUE, level = FALSE) * 0.5
+  bargaining_margins <- calcMargins(fit_ces, pre = TRUE, level = FALSE) * 0.5
   fit_bargaining_alm <- qa_value(bargaining.ces.alm(
     prices = prices, shares = shares, margins = bargaining_margins,
     bargpowerPre = rep(0.5, 3), ownerPre = ownerPre, ownerPost = ownerPost

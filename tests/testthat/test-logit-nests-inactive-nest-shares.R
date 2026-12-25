@@ -11,8 +11,8 @@ test_that("LogitNests assigns zero shares to an entirely inactive nest", {
     subset = c(FALSE, FALSE, TRUE)
   )
 
-  post_quantity_shares <- calcShares(fit, preMerger = FALSE)
-  post_revenue_shares <- calcShares(fit, preMerger = FALSE, revenue = TRUE)
+  post_quantity_shares <- calcShares(fit, pre = FALSE)
+  post_revenue_shares <- calcShares(fit, pre = FALSE, revenue = TRUE)
 
   expect_equal(unname(post_quantity_shares[1:2]), c(0, 0))
   expect_equal(unname(post_revenue_shares[1:2]), c(0, 0))

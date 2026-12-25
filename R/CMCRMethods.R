@@ -72,12 +72,12 @@ setMethod(
     output <- object@output
     outSign <- ifelse(output,1,-1) 
     ##Compute pre-merger margins
-    marginPre  <- calcMargins(object,preMerger=TRUE)
+    marginPre  <- calcMargins(object,pre=TRUE)
 
 
     ##compute post-merger margins evaluated at pre-merger prices
     object@ownerPre <- object@ownerPost
-    marginPost <- calcMargins(object,preMerger=TRUE)
+    marginPost <- calcMargins(object,pre=TRUE)
 
     cmcr <-  (marginPost - marginPre)
     
@@ -98,8 +98,8 @@ setMethod(
     else{cmcr <- cmcr * 100}
     
     if(market){
-      sharePost <- calcShares(object, preMerger=FALSE, revenue =FALSE)
-      if(all(is.na(sharePost))) sharePost <- calcShares(object, preMerger=FALSE, revenue = TRUE)
+      sharePost <- calcShares(object, pre=FALSE, revenue =FALSE)
+      if(all(is.na(sharePost))) sharePost <- calcShares(object, pre=FALSE, revenue = TRUE)
       sharePost <- sharePost[isParty]
       sharePost <- sharePost/sum(sharePost,na.rm=TRUE)
 
@@ -188,8 +188,8 @@ setMethod(
     cmcr <- cmcr[isParty]
 
     if(market){
-      sharePost <- calcShares(object, preMerger=FALSE, revenue =FALSE)
-      if(all(is.na(sharePost))) sharePost <- calcShares(object, preMerger=FALSE, revenue = TRUE)
+      sharePost <- calcShares(object, pre=FALSE, revenue =FALSE)
+      if(all(is.na(sharePost))) sharePost <- calcShares(object, pre=FALSE, revenue = TRUE)
       sharePost <- sharePost[isParty]
       sharePost <- sharePost/sum(sharePost)
 
@@ -217,7 +217,7 @@ setMethod(
     partyStart <- object@mcDelta[isParty]
     
     sharesPost <- calcShares(object,
-                             preMerger=FALSE,
+                             pre=FALSE,
                              revenue=FALSE)
     
     result <- object@mcDelta <- rep(0, length(isParty))  

@@ -23,23 +23,23 @@
 
 \S4method{calcBuyerValuation}{Auction2ndCap}(object)
 
-\S4method{calcOptimalReserve}{Auction2ndCap}(object, preMerger = TRUE, lower, upper)
+\S4method{calcOptimalReserve}{Auction2ndCap}(object, pre = TRUE, lower, upper)
 
-\S4method{calcBuyerExpectedCost}{Auction2ndCap}(object, preMerger = TRUE)
+\S4method{calcBuyerExpectedCost}{Auction2ndCap}(object, pre = TRUE)
 
-\S4method{cdfG}{Auction2ndCap}(object, c, preMerger = TRUE)
+\S4method{cdfG}{Auction2ndCap}(object, c, pre = TRUE)
 
-\S4method{calcExpectedPrice}{Auction2ndCap}(object, preMerger = TRUE)
+\S4method{calcExpectedPrice}{Auction2ndCap}(object, pre = TRUE)
 
-\S4method{calcExpectedLowestCost}{Auction2ndCap}(object, preMerger = TRUE)
+\S4method{calcExpectedLowestCost}{Auction2ndCap}(object, pre = TRUE)
 }
 \arguments{
 \item{object}{An instance of the respective class (see description for the classes)}
 
 \item{...}{Additional arguments to pass to \code{calcSellerCostParms}}
 
-\item{preMerger}{If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
-Default is TRUE.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{lower}{Lower bound for the buyer's reserve price.}
 

@@ -62,9 +62,9 @@ setMethod("calcDiagnostics", "AntitrustFit", function(object, ...) {
     calcDiagnostics(object@model, ...)
 })
 
-.require_fit_baseline <- function(preMerger) {
-    if (!isTRUE(preMerger)) {
-        stop("An AntitrustFit describes the baseline market (preMerger = TRUE). ",
+.require_fit_baseline <- function(pre) {
+    if (!isTRUE(pre)) {
+        stop("An AntitrustFit describes the baseline market (pre = TRUE). ",
              "For a post-merger result, call simulate(fit, counterfactual(...)) ",
              "and use the solved model.", call. = FALSE)
     }
@@ -72,70 +72,70 @@ setMethod("calcDiagnostics", "AntitrustFit", function(object, ...) {
 
 #' @rdname Prices-Methods
 #' @export
-setMethod("calcPrices", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcPrices(object@model, preMerger = TRUE, ...)
+setMethod("calcPrices", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcPrices(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Margins-Methods
 #' @param ... Arguments passed to the fitted market's model-specific method.
 #' @export
-setMethod("calcMargins", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcMargins(object@model, preMerger = TRUE, ...)
+setMethod("calcMargins", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcMargins(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Cost-Methods
 #' @param ... Arguments passed to the fitted market's model-specific method.
 #' @export
-setMethod("calcMC", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcMC(object@model, preMerger = TRUE, ...)
+setMethod("calcMC", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcMC(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Output-Methods
 #' @export
-setMethod("calcShares", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcShares(object@model, preMerger = TRUE, ...)
+setMethod("calcShares", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcShares(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Output-Methods
 #' @export
-setMethod("calcQuantities", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcQuantities(object@model, preMerger = TRUE, ...)
+setMethod("calcQuantities", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcQuantities(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Output-Methods
 #' @export
-setMethod("calcRevenues", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcRevenues(object@model, preMerger = TRUE, ...)
+setMethod("calcRevenues", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcRevenues(object@model, pre = TRUE, ...)
 })
 
 #' @rdname PS-methods
 #' @param ... Arguments passed to the fitted market's model-specific method.
 #' @export
-setMethod("calcProducerSurplus", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    calcProducerSurplus(object@model, preMerger = TRUE, ...)
+setMethod("calcProducerSurplus", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    calcProducerSurplus(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Elast-Methods
 #' @param ... Arguments passed to the fitted market's model-specific method.
 #' @export
-setMethod("elast", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    elast(object@model, preMerger = TRUE, ...)
+setMethod("elast", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    elast(object@model, pre = TRUE, ...)
 })
 
 #' @rdname Diversion-Methods
 #' @param ... Arguments passed to the fitted market's model-specific method.
 #' @export
-setMethod("diversion", "AntitrustFit", function(object, preMerger = TRUE, ...) {
-    .require_fit_baseline(preMerger)
-    diversion(object@model, preMerger = TRUE, ...)
+setMethod("diversion", "AntitrustFit", function(object, pre = TRUE, ...) {
+    .require_fit_baseline(pre)
+    diversion(object@model, pre = TRUE, ...)
 })
 
 .fit_requires_counterfactual <- function(method) {
