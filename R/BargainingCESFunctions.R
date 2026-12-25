@@ -131,11 +131,11 @@ bargaining.ces <- function(prices, shares, margins,
 
   ## Solve Non-Linear System for Price Changes
   if (solver == "ag") {
-    result@pricePre  <- calcPricesAG(result, preMerger = TRUE)
-    result@pricePost <- calcPricesAG(result, preMerger = FALSE)
+    result@pricePre  <- calcPricesAG(result, pre = TRUE)
+    result@pricePost <- calcPricesAG(result, pre = FALSE)
   } else {
-    result@pricePre  <- calcPrices(result, preMerger = TRUE)
-    result@pricePost <- calcPrices(result, preMerger = FALSE)
+    result@pricePre  <- calcPrices(result, pre = TRUE)
+    result@pricePost <- calcPrices(result, pre = FALSE)
   }
 
   return(result)
@@ -197,8 +197,8 @@ bargaining2nd.ces <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }
@@ -265,8 +265,8 @@ bargaining.ces.alm <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }

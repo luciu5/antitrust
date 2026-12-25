@@ -6,8 +6,8 @@
 #' @description Measure how sales are redistributed when one product changes its price.
 #' @param object A fitted \code{\linkS4class{Bertrand}} or \code{\linkS4class{AIDS}}
 #'   model or a subclass with the required share and elasticity methods.
-#' @param preMerger If TRUE (default), use the baseline state. Otherwise use
-#'   the counterfactual state.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param revenue If FALSE, report quantity diversion. If TRUE, use the
 #'   class-specific revenue convention below. Defaults to FALSE for
 #'   \code{Bertrand} and TRUE for \code{AIDS} and its subclasses.
@@ -51,7 +51,10 @@ NULL
 
 setGeneric (
   name= "diversion",
-  def=function(object,...){standardGeneric("diversion")}
+  def = function(object, ...) {
+    .check_state_selector(...names())
+    standardGeneric("diversion")
+  }
 )
 
 ## Method to compute diversion
@@ -60,15 +63,15 @@ setGeneric (
 setMethod(
   f= "diversion",
   signature= "Bertrand",
-  definition=function(object,preMerger=TRUE,revenue=FALSE){
+  definition=function(object,pre=TRUE,revenue=FALSE){
 
 
 
     labels  <- object@labels
-    output  <-  calcShares(object,preMerger,revenue)
+    output  <-  calcShares(object,pre,revenue)
 
 
-    elasticity <- elast(object,preMerger)
+    elasticity <- elast(object,pre)
 
 
 
@@ -94,7 +97,7 @@ setMethod(
 setMethod(
   f= "diversion",
   signature= "AIDS",
-  definition=function(object,preMerger=TRUE,revenue=TRUE){
+  definition=function(object,pre=TRUE,revenue=TRUE){
 
     if(revenue){
       diversion <- -t(object@slopes)/diag(object@slopes)
@@ -102,7 +105,7 @@ setMethod(
       return(diversion)
     }
 
-    else{callNextMethod(object,preMerger,revenue)}
+    else{callNextMethod(object,pre,revenue)}
 
   }
 

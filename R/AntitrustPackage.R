@@ -46,5 +46,5 @@
 #'   shares = c(.35, .25, .20), margins = c(.40, .35, .30),
 #'   ownerPre = c("A", "B", "C"), insideSize = 100)
 #' result <- simulate(fit, counterfactual(ownership = c("A", "A", "C")))
-#' calcPrices(result, preMerger = FALSE)
+#' calcPrices(result, pre = FALSE)
 "_PACKAGE"

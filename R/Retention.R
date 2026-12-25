@@ -53,16 +53,17 @@ setRetention <- function(object, retentionPre = NULL, retentionPost = NULL) {
 }
 
 #' @rdname setRetention
-#' @param preMerger Return the pre-merger vector if `TRUE`.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @export
-getRetention <- function(object, preMerger = TRUE) {
+getRetention <- function(object, pre = TRUE) {
   if (methods::is(object, "AntitrustFit")) object <- object@model
   if (!methods::is(object, "Antitrust")) {
     stop("'object' must be an Antitrust model or AntitrustFit.")
   }
   value <- attr(object, "antitrust_revenue_retention", exact = TRUE)
   if (is.null(value)) return(rep(1, length(object@prices)))
-  if (preMerger) value$pre else value$post
+  if (pre) value$pre else value$post
 }
 
 .retention_owner_bertrand <- function(owner, retention) {
@@ -83,16 +84,16 @@ getRetention <- function(object, preMerger = TRUE) {
   sweep(sweep(owner, 1L, retention, "*"), 2L, retention, "/")
 }
 
-.require_uniform_auction_retention <- function(object, preMerger, subset) {
-  if (.mixed_firm_retention(object, preMerger, subset)) {
+.require_uniform_auction_retention <- function(object, pre, subset) {
+  if (.mixed_firm_retention(object, pre, subset)) {
     stop("mixed revenue retention within an auction firm's active portfolio requires a product-level bidding game")
   }
   invisible(TRUE)
 }
 
-.mixed_firm_retention <- function(object, preMerger, subset) {
-  retention <- getRetention(object, preMerger)[subset]
-  owner <- ownerToMatrix(object, preMerger = preMerger)
+.mixed_firm_retention <- function(object, pre, subset) {
+  retention <- getRetention(object, pre)[subset]
+  owner <- ownerToMatrix(object, pre = pre)
   owner <- owner[subset, subset, drop = FALSE]
   any((owner > 0) &
       (abs(outer(log(retention), log(retention), "-")) > 1e-10))

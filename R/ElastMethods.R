@@ -6,8 +6,8 @@
 #'
 #' @description Calculate the own and cross-price elasticity between any two products in the market.
 #' @param object An instance of one of the classes listed above.
-#' @param preMerger If TRUE, calculates pre-merger price elasticities. If
-#' FALSE, calculates post-merger price elasticities. Default is TRUE.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param market If TRUE, calculates the market (aggregate) elasticity. If
 #' FALSE, calculates matrix of own- and cross-price elasticities. Default is FALSE.
 #' @param partial For \code{LogitBLP}, TRUE returns the integrated
@@ -20,8 +20,8 @@
 #' the price of good j. When \sQuote{market} is TRUE, this method computes the
 #' market (aggregate) elasticities using share-weighted prices.
 #'
-#' When \sQuote{preMerger} is TRUE, elasticities are
-#' calculated at pre-merger equilibrium prices and shares, and when \sQuote{preMerger} is FALSE, they
+#' When \sQuote{pre} is TRUE, elasticities are
+#' calculated at pre-merger equilibrium prices and shares, and when \sQuote{pre} is FALSE, they
 #' are calculated at post-merger equilibrium prices and shares.
 #'
 #' @return Product-by-product elasticity matrix or a model-specific
@@ -48,6 +48,7 @@ NULL
 setGeneric(
   name = "elast",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("elast")
   }
 )
@@ -57,13 +58,13 @@ setGeneric(
 setMethod(
   f = "elast",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE) {
     isLinearD <- object@demand == "linear"
     slopes <- object@slopes
     intercepts <- object@intercepts
 
 
-    if (preMerger) {
+    if (pre) {
       quantities <- object@quantityPre
       owner <- object@ownerPre
     } else {
@@ -75,7 +76,7 @@ setMethod(
 
     quantOwner <- owner %*% quantities
 
-    prices <- calcPrices(object, preMerger = preMerger)
+    prices <- calcPrices(object, pre = pre)
 
     mktQuant <- colSums(quantities, na.rm = TRUE)
 
@@ -112,8 +113,8 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "Linear",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -122,7 +123,7 @@ setMethod(
     slopes <- object@slopes
 
 
-    quantities <- calcQuantities(object, preMerger)
+    quantities <- calcQuantities(object, pre)
 
     if (market) {
       elast <- sum(slopes) / sum(quantities) * sum(quantities * prices / sum(quantities))
@@ -140,8 +141,8 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "Logit",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -152,7 +153,7 @@ setMethod(
 
     alpha <- object@slopes$alpha
 
-    shares <- calcShares(object, preMerger = preMerger)
+    shares <- calcShares(object, pre = pre)
 
     if (market) {
       elast <- alpha * sum(shares / sum(shares) * prices, na.rm = TRUE) * (1 - sum(shares, na.rm = TRUE))
@@ -177,9 +178,9 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "LogitBLP",
-  definition = function(object, preMerger = TRUE, market = FALSE, partial = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE, partial = FALSE) {
     # Get subsetting info and prices
-    if (preMerger) {
+    if (pre) {
       subset <- rep(TRUE, length(object@labels))
       prices <- object@pricePre
     } else {
@@ -193,12 +194,12 @@ setMethod(
     if (is.null(sigmaNest)) sigmaNest <- 1
 
     # Get individual shares by draw (full size with NAs for excluded products)
-    shares_draw <- calcShares(object, preMerger = preMerger, aggregate = FALSE)
+    shares_draw <- calcShares(object, pre = pre, aggregate = FALSE)
     nDraws <- ncol(shares_draw)
     nprods <- nrow(shares_draw)
 
     # Get aggregate shares
-    shares <- calcShares(object, preMerger = preMerger)
+    shares <- calcShares(object, pre = pre)
     shares[is.na(shares)] <- 0
 
     # Initialize partial derivatives matrix
@@ -285,10 +286,10 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "LogLin",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE) {
     if (market) {
-      quantities <- calcQuantities(object, preMerger)
-      prices <- calcPrices(object, preMerger)
+      quantities <- calcQuantities(object, pre)
+      prices <- calcPrices(object, pre)
       elast <- sum(t(t(object@slopes * quantities) * 1 / prices)) / sum(quantities) * sum(quantities * prices / sum(quantities))
     } else {
       elast <- object@slopes
@@ -304,11 +305,11 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "AIDS",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE) {
     if (market) {
       return(object@mktElast)
     } else {
-      shares <- calcShares(object, preMerger)
+      shares <- calcShares(object, pre)
 
       elast <- t(object@slopes / shares) + shares * (object@mktElast + 1) # Caution: returns TRANSPOSED elasticity matrix
       diag(elast) <- diag(elast) - 1
@@ -324,8 +325,8 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "LogitNests",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -335,12 +336,12 @@ setMethod(
     nests <- object@nests
     alpha <- object@slopes$alpha
     sigma <- object@slopes$sigma
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
 
-    shares <- calcShares(object, preMerger, revenue = FALSE)
+    shares <- calcShares(object, pre, revenue = FALSE)
 
     if (market) {
-      active <- if (preMerger) attr(object, "antitrust_subset_pre", exact = TRUE) else object@subset
+      active <- if (pre) attr(object, "antitrust_subset_pre", exact = TRUE) else object@subset
       if (is.null(active)) active <- rep(TRUE, length(shares))
       inside <- sum(shares[active])
       if (!is.finite(inside) || inside <= 0 || any(!is.finite(prices[active])))
@@ -369,11 +370,11 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "CES",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE) {
     gamma <- object@slopes$gamma
     output <- object@output
 
-    shares_r <- calcShares(object, preMerger, revenue = TRUE)
+    shares_r <- calcShares(object, pre, revenue = TRUE)
 
     if (market) {
       outSign <- ifelse(output, 1, -1)
@@ -395,13 +396,13 @@ setMethod(
 setMethod(
   f = "elast",
   signature = "CESNests",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE) {
     nests <- object@nests
     gamma <- object@slopes$gamma
     sigma <- object@slopes$sigma
     outSign <- ifelse(object@output, 1, -1)
 
-    shares <- calcShares(object, preMerger, revenue = TRUE)
+    shares <- calcShares(object, pre, revenue = TRUE)
     sharesNests <- shares / tapply(shares, nests, sum, na.rm = TRUE)[nests]
 
     if (market) {

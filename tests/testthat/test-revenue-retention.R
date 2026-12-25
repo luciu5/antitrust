@@ -16,7 +16,7 @@ test_that("mixed product retention satisfies physical Bertrand profit FOCs", {
         changed@pricePre[i] <- price_i
         p <- prices
         p[i] <- price_i
-        q <- calcShares(changed, preMerger = TRUE)
+        q <- calcShares(changed, pre = TRUE)
         sum(owner[i, ] * (retention * p - physical_cost) * q)
     }
     for (i in seq_along(prices)) {

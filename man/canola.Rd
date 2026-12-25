@@ -45,7 +45,7 @@ sapply(split(canola, canola$scenario), function(d) {
   marketElasticity <- -price / (intercept - price)
   result <- with(d, cournot(price, matrix(quantities, ncol = 1),
     mktElast = marketElasticity, ownerPre = ownerPre, ownerPost = ownerPost))
-  unname(calcPrices(result, preMerger = FALSE))
+  unname(calcPrices(result, pre = FALSE))
 })
 }
 \references{

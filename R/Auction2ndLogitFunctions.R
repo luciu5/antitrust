@@ -107,8 +107,8 @@
 #' margins <- log1p(-shares) / (-2.5 * shares)
 #' result <- auction2nd.logit(prices, shares, margins,
 #'   ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C"))
-#' calcPrices(result, preMerger = FALSE, exAnte = FALSE)
-#' calcPrices(result, preMerger = FALSE, exAnte = TRUE)
+#' calcPrices(result, pre = FALSE, exAnte = FALSE)
+#' calcPrices(result, pre = FALSE, exAnte = TRUE)
 #' @include Auction2ndCapFunctions.R
 NULL
 
@@ -163,8 +163,8 @@ auction2nd.logit <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }
@@ -256,8 +256,8 @@ auction2nd.logit.nests <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }
@@ -325,8 +325,8 @@ auction2nd.logit.alm <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }

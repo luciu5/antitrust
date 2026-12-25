@@ -69,7 +69,10 @@ setGeneric(
   }
 )
 
-.cv_pre_meanval <- function(object) {
+# Quality changes a shared demand primitive. Keep pre-step demand consistent
+# across quantities, the price equations and welfare, including after entry.
+.state_meanval <- function(object, pre) {
+  if (!pre) return(object@slopes$meanval)
   before <- attr(object, "antitrust_meanval_pre", exact = TRUE)
   if (is.null(before)) object@slopes$meanval else before
 }
@@ -162,7 +165,7 @@ setMethod(
     outVal <- ifelse(is.na(object@normIndex), 1, 0)
     output <- ifelse(object@output, 1, -1)
 
-    baseline <- .cv_pre_meanval(object)
+    baseline <- .state_meanval(object, TRUE)
     VPre <- sum(exp(baseline + (object@pricePre - object@priceOutside) * alpha)[subsetPre]) + outVal
     uPost <- meanval + (object@pricePost - object@priceOutside) * alpha
     uPost[is.na(uPost)] <- -Inf
@@ -228,7 +231,7 @@ setMethod(
       if (is.na(object@normIndex)) .blp_log1pexp(inside) else inside
     }
 
-    VPre <- inclusive(object@pricePre, .cv_pre_subset(object, NULL), .cv_pre_meanval(object))
+    VPre <- inclusive(object@pricePre, .cv_pre_subset(object, NULL), .state_meanval(object, TRUE))
     VPost <- inclusive(object@pricePost, object@subset, meanval)
     output <- ifelse(object@output, 1, -1)
 
@@ -276,7 +279,7 @@ setMethod(
     pricePost <- log(object@pricePost)
     insideSizePre <- object@insideSize
 
-    sharePost <- calcShares(object, preMerger = FALSE, revenue = TRUE)
+    sharePost <- calcShares(object, pre = FALSE, revenue = TRUE)
 
     # source: epstein and rubinfeld Assumption C (appendix)
     insideSizeDelta <- sum(sharePost * object@priceDelta) * (object@mktElast + 1)
@@ -314,7 +317,7 @@ setMethod(
       weight[!active] <- 0
       sum(tapply(weight, nests, sum, na.rm = TRUE)^sigma) + outVal
     }
-    VPre <- mass(object@pricePre, .cv_pre_meanval(object), .cv_pre_subset(object, NULL))
+    VPre <- mass(object@pricePre, .state_meanval(object, TRUE), .cv_pre_subset(object, NULL))
     VPost <- mass(object@pricePost, meanval, object@subset)
 
     result <- (if (object@output) 1 else -1) * log(VPost / VPre) / alpha
@@ -335,7 +338,7 @@ setMethod(
     subsetPre <- .cv_pre_subset(object, subsetPre)
     mktSize <- object@mktSize
     alpha <- object@slopes$alpha
-    meanvalPre <- .cv_pre_meanval(object)
+    meanvalPre <- .state_meanval(object, TRUE)
     idx <- object@normIndex
     subset <- object@subset
     output <- object@output
@@ -362,8 +365,8 @@ setMethod(
       pre_model@ownerPre[, !subsetPre] <- 0
       diag(pre_model@ownerPre)[!subsetPre] <- 1
     }
-    marginPre <- calcMargins(pre_model, preMerger = TRUE, exAnte = TRUE)
-    marginPost <- calcMargins(object, preMerger = FALSE, exAnte = TRUE)
+    marginPre <- calcMargins(pre_model, pre = TRUE, exAnte = TRUE)
+    marginPost <- calcMargins(object, pre = FALSE, exAnte = TRUE)
 
     ## Add the elimination of first best option
     VPre <- sum(exp(meanvalPre[subsetPre]), na.rm = TRUE) + outVal
@@ -401,7 +404,7 @@ setMethod(
     if (is.null(object@slopes$alpha)) stop("CES CV requires an identified outside expenditure share")
     power <- 1 - object@slopes$gamma
     outside <- if (is.na(object@normIndex)) object@priceOutside^power else 0
-    baseline <- .cv_pre_meanval(object)
+    baseline <- .state_meanval(object, TRUE)
     mass <- function(price, active, weights) {
       outside + sum(weights[active] * price[active]^power, na.rm = TRUE)
     }
@@ -438,7 +441,7 @@ setMethod(
       present <- !is.na(group) & group > 0
       outside + sum(group[present]^(power / within_power[present]))
     }
-    pre <- mass(object@pricePre, .cv_pre_subset(object, NULL), .cv_pre_meanval(object))
+    pre <- mass(object@pricePre, .cv_pre_subset(object, NULL), .state_meanval(object, TRUE))
     post <- mass(object@pricePost, object@subset, object@slopes$meanval)
     .ces_cv_amount(log(post / pre) / power, object@mktSize)
   }

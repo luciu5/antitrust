@@ -20,31 +20,31 @@
 \alias{elast,AntitrustFit-method}
 \title{Methods For Calculating Own and Cross-Price Elasticities}
 \usage{
-\S4method{elast}{Cournot}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{Cournot}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{Linear}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{Linear}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{Logit}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{Logit}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{LogitBLP}(object, preMerger = TRUE, market = FALSE, partial = FALSE)
+\S4method{elast}{LogitBLP}(object, pre = TRUE, market = FALSE, partial = FALSE)
 
-\S4method{elast}{LogLin}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{LogLin}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{AIDS}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{AIDS}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{LogitNests}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{LogitNests}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{CES}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{CES}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{CESNests}(object, preMerger = TRUE, market = FALSE)
+\S4method{elast}{CESNests}(object, pre = TRUE, market = FALSE)
 
-\S4method{elast}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{elast}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{An instance of one of the classes listed above.}
 
-\item{preMerger}{If TRUE, calculates pre-merger price elasticities. If
-FALSE, calculates post-merger price elasticities. Default is TRUE.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{market}{If TRUE, calculates the market (aggregate) elasticity. If
 FALSE, calculates matrix of own- and cross-price elasticities. Default is FALSE.}
@@ -73,8 +73,8 @@ the percentage change in the demand for good i from a small change in
 the price of good j. When \sQuote{market} is TRUE, this method computes the
 market (aggregate) elasticities using share-weighted prices.
 
-When \sQuote{preMerger} is TRUE, elasticities are
-calculated at pre-merger equilibrium prices and shares, and when \sQuote{preMerger} is FALSE, they
+When \sQuote{pre} is TRUE, elasticities are
+calculated at pre-merger equilibrium prices and shares, and when \sQuote{pre} is FALSE, they
 are calculated at post-merger equilibrium prices and shares.
 
 Pass an \code{\linkS4class{AntitrustFit}} to evaluate the

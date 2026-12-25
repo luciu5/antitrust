@@ -20,21 +20,21 @@
   rep(-gamma, length(object@prices))
 }
 
-.moncom_foc_residual <- function(object, preMerger = TRUE) {
-  prices <- if (preMerger) object@pricePre else object@pricePost
-  mc <- if (preMerger) object@mcPre else object@mcPost
-  active <- if (preMerger) rep(TRUE, length(prices)) else object@subset
+.moncom_foc_residual <- function(object, pre = TRUE) {
+  prices <- if (pre) object@pricePre else object@pricePost
+  mc <- if (pre) object@mcPre else object@mcPost
+  active <- if (pre) rep(TRUE, length(prices)) else object@subset
   if (!length(prices) || !any(active)) return(NA_real_)
   actual <- if (isTRUE(object@output)) prices - mc else mc - prices
-  implied <- calcMargins(object, preMerger = preMerger, level = TRUE)
+  implied <- calcMargins(object, pre = pre, level = TRUE)
   max(abs(actual[active] - implied[active]), na.rm = TRUE)
 }
 
 .moncom_diagnostics <- function(object) {
   list(
     conduct = "moncom",
-    foc_residual_pre = .moncom_foc_residual(object, preMerger = TRUE),
-    foc_residual_post = .moncom_foc_residual(object, preMerger = FALSE),
+    foc_residual_pre = .moncom_foc_residual(object, pre = TRUE),
+    foc_residual_post = .moncom_foc_residual(object, pre = FALSE),
     ownership_irrelevant = TRUE
   )
 }
@@ -172,9 +172,9 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "MonComLogit",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
-    prices <- if (preMerger) object@pricePre else object@pricePost
-    active <- if (preMerger) rep(TRUE, length(prices)) else object@subset
+  definition = function(object, pre = TRUE, level = FALSE) {
+    prices <- if (pre) object@pricePre else object@pricePost
+    active <- if (pre) rep(TRUE, length(prices)) else object@subset
     alpha <- object@slopes$alpha
     if (!is.numeric(alpha) || length(alpha) != 1L || !is.finite(alpha) || alpha == 0) {
       stop("MonCom Logit requires a finite non-zero alpha")
@@ -192,9 +192,9 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "MonComCES",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
-    prices <- if (preMerger) object@pricePre else object@pricePost
-    active <- if (preMerger) rep(TRUE, length(prices)) else object@subset
+  definition = function(object, pre = TRUE, level = FALSE) {
+    prices <- if (pre) object@pricePre else object@pricePost
+    active <- if (pre) rep(TRUE, length(prices)) else object@subset
     ## Do not use diag(elast(object)): that is the full CES demand elasticity
     ## and contains the endogenous-share term (gamma - 1) * s_j.  Atomistic
     ## MonCom holds the CES aggregate/index fixed and perceives only -gamma.
@@ -215,10 +215,10 @@ setMethod(
 setMethod(
   f = "calcMargins",
   signature = "MonComBLP",
-  definition = function(object, preMerger = TRUE, level = FALSE) {
-    prices <- if (preMerger) object@pricePre else object@pricePost
-    active <- if (preMerger) rep(TRUE, length(prices)) else object@subset
-    shares_draw <- calcShares(object, preMerger = preMerger,
+  definition = function(object, pre = TRUE, level = FALSE) {
+    prices <- if (pre) object@pricePre else object@pricePost
+    active <- if (pre) rep(TRUE, length(prices)) else object@subset
+    shares_draw <- calcShares(object, pre = pre,
                                revenue = FALSE, aggregate = FALSE)
     shares_draw <- shares_draw[active, , drop = FALSE]
     weights <- .blp_draw_weights(object, ncol(shares_draw))
@@ -229,7 +229,7 @@ setMethod(
     direct_derivative <- as.vector(
       shares_draw %*% (weights * alpha)
     )
-    shares <- calcShares(object, preMerger = preMerger,
+    shares <- calcShares(object, pre = pre,
                          revenue = FALSE)[active]
     if (any(!is.finite(direct_derivative) |
             abs(direct_derivative) < 1e-12)) {
@@ -251,8 +251,8 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "MonComLogit",
-  definition = function(object, preMerger = TRUE, ...) {
-    callNextMethod(object, preMerger = preMerger, ...)
+  definition = function(object, pre = TRUE, ...) {
+    callNextMethod(object, pre = pre, ...)
   }
 )
 
@@ -261,8 +261,8 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "MonComCES",
-  definition = function(object, preMerger = TRUE, ...) {
-    callNextMethod(object, preMerger = preMerger, ...)
+  definition = function(object, pre = TRUE, ...) {
+    callNextMethod(object, pre = pre, ...)
   }
 )
 

@@ -144,7 +144,7 @@ evaluate <- function(baseline, saving = 0, wtp = 0) {
     costs = c(Prod1 = -saving, Prod2 = -saving),
     quality = c(Prod2 = expm1(a * wtp)))
   result <- simulate(fit, deal, solver = "zeta")
-  s <- calcShares(result, preMerger = FALSE)
+  s <- calcShares(result, pre = FALSE)
   gain <- log(.20 / (1 - sum(s))) / a
   price <- 100 * mean(calcPriceDelta(result)[1:2])
   gap <- check_result(baseline, result, s, a, wtp, gain)
@@ -166,7 +166,7 @@ must agree with `-CV(result)`.
 check_result <- function(baseline, result, s, a, wtp, gain) {
   dp <- calcPriceDelta(result, levels = TRUE)
   p <- baseline$prices + dp
-  mc <- calcMC(result, preMerger = FALSE)
+  mc <- calcMC(result, pre = FALSE)
   S <- s
   S[1:2] <- sum(s[1:2])
   gap <- max(abs(p - mc - 1 / (a * (1 - S))) / p)

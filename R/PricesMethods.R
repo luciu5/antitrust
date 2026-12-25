@@ -1,3 +1,9 @@
+# Solver methods can accept arbitrary options via dots. Reject the old name
+# before dispatch so an explicit post-step request cannot silently read pre.
+.check_state_selector <- function(args) {
+  if ("preMerger" %in% args) stop("Use 'pre' instead of 'preMerger'.", call. = FALSE)
+}
+
 #' @title Equilibrium and expected transaction prices
 #' @name Prices-Methods
 #' @docType methods
@@ -11,7 +17,8 @@
 #'   on whether it is conditional on winning.
 #' @param object An \code{AntitrustFit} for the baseline market, or a
 #'   model result for the selected pre- or post-merger state.
-#' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param exAnte For auction methods, TRUE weights transaction prices by
 #'   win probabilities. FALSE gives the expected price conditional on the
 #'   seller or product winning. The default is TRUE for \code{Auction2ndCap}
@@ -45,6 +52,7 @@ NULL
 setGeneric(
   name = "calcPrices",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("calcPrices")
   }
 )
@@ -201,8 +209,8 @@ setGeneric(
 setMethod(
   f = "calcPrices",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE) {
+    if (pre) {
       quantities <- object@quantityPre
     } else {
       quantities <- object@quantityPost
@@ -223,8 +231,8 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "Auction2ndCap",
-  definition = function(object, preMerger = TRUE, exAnte = TRUE) {
-    val <- calcProducerSurplus(object, preMerger = preMerger, exAnte = exAnte) + calcMC(object, preMerger = preMerger, exAnte = exAnte)
+  definition = function(object, pre = TRUE, exAnte = TRUE) {
+    val <- calcProducerSurplus(object, pre = pre, exAnte = exAnte) + calcMC(object, pre = pre, exAnte = exAnte)
     names(val) <- object@labels
     return(val)
   }
@@ -245,7 +253,7 @@ setMethod(
     r <- getRetention(object, pre)[active]
     if (any(r != r[group])) return(NULL)
     a <- object@slopes$alpha
-    v <- object@slopes$meanval[active]
+    v <- .state_meanval(object, pre)[active]
     cost <- cost[active]
     z <- v - v[k] + a * (cost - cost[k])
     ref <- sum(exp(z[group == group[k]]))
@@ -273,7 +281,7 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "Logit",
-  definition = function(object, preMerger = TRUE, isMax = FALSE, subset, ...) {
+  definition = function(object, pre = TRUE, isMax = FALSE, subset, ...) {
     output <- object@output
 
 
@@ -281,7 +289,7 @@ setMethod(
     outSign <- ifelse(output, -1, 1)
     nprods <- length(object@shares)
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
     } else {
@@ -290,8 +298,8 @@ setMethod(
     }
 
     if (missing(subset)) {
-      subset <- if (preMerger) rep(TRUE, nprods) else object@subset
-      if (preMerger && (methods::is(object, "LogitNests") || class(object)[1L] %in% .combination_classes)) {
+      subset <- if (pre) rep(TRUE, nprods) else object@subset
+      if (pre && (methods::is(object, "LogitNests") || class(object)[1L] %in% .combination_classes)) {
         active_pre <- attr(object, "antitrust_subset_pre", exact = TRUE)
         if (!is.null(active_pre)) subset <- active_pre
       }
@@ -304,7 +312,7 @@ setMethod(
     ## revenue.  If one firm owns every product, its Bertrand profit is
     ## unbounded above and there is no finite price equilibrium.  Returning a
     ## very large stalled price vector is more dangerous than a clear error.
-    owner_check <- if (preMerger) object@ownerPre else object@ownerPost
+    owner_check <- if (pre) object@ownerPre else object@ownerPost
     plain_ces <- class(object)[1] %in% c("CES", "CESNests")
     if (plain_ces && object@output && !is.na(object@normIndex) &&
       all(owner_check[subset, subset, drop = FALSE] == 1)) {
@@ -320,7 +328,7 @@ setMethod(
     FOC <- function(priceCand) {
       thisPrice <- priceEst
       thisPrice[subset] <- priceCand
-      if (preMerger) {
+      if (pre) {
         object@pricePre <- thisPrice
         mc <- object@mcPre[subset]
       } else {
@@ -334,7 +342,7 @@ setMethod(
         margins <- mc - priceCand
       }
 
-      predMargin <- calcMargins(object, preMerger, level = TRUE)[subset]
+      predMargin <- calcMargins(object, pre, level = TRUE)[subset]
 
       thisFOC <- margins - predMargin
       return(thisFOC)
@@ -343,19 +351,19 @@ setMethod(
 
     reference_cournot <- methods::is(object, "LogitCournot") && !is.na(object@normIndex)
     if (reference_cournot) {
-      candidate <- .cournot_reference_prices(object, preMerger, subset, mc, owner)
+      candidate <- .cournot_reference_prices(object, pre, subset, mc, owner)
       if (!is.null(candidate)) {
         residual <- FOC(candidate)
         if (any(!is.finite(residual)) || max(abs(residual)) > 1e-7)
           stop("Logit Cournot reference-price solution failed its margin equations")
         k <- object@normIndex
-        if (!preMerger && any(owner[k, subset] != object@ownerPre[k, subset])) {
+        if (!pre && any(owner[k, subset] != object@ownerPre[k, subset])) {
           warning("Logit Cournot without an outside good: ownership changes the ",
                   "reference product's portfolio. Prices can be highly sensitive ",
                   "to this normalization. Check the reference choice and fitted margins.",
                   call. = FALSE)
         }
-        if (isMax) .eq_warn_max(object, candidate, preMerger, subset)
+        if (isMax) .eq_warn_max(object, candidate, pre, subset)
         priceEst[subset] <- candidate
         names(priceEst) <- object@labels
         return(priceEst)
@@ -418,7 +426,7 @@ setMethod(
         stop("CES pricing failed to find a positive equilibrium with a small level-FOC residual")
       }
     }
-    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
+    if (isMax) .eq_warn_max(object, priceEst_solution, pre, subset)
     priceEst[subset] <- priceEst_solution
 
     names(priceEst) <- object@labels
@@ -436,13 +444,13 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "CESCournot",
-  definition = function(object, preMerger = TRUE, isMax = FALSE, subset, ...) {
+  definition = function(object, pre = TRUE, isMax = FALSE, subset, ...) {
     n <- length(object@shares)
-    if (missing(subset)) subset <- if (preMerger) rep(TRUE, n) else object@subset
+    if (missing(subset)) subset <- if (pre) rep(TRUE, n) else object@subset
     if (!is.logical(subset) || length(subset) != n || !any(subset)) {
       stop("'subset' must select at least one product.")
     }
-    mc <- if (preMerger) object@mcPre else object@mcPost
+    mc <- if (pre) object@mcPre else object@mcPost
     if (any(!is.finite(mc[subset]))) {
       stop("CES Cournot has non-finite effective costs.")
     }
@@ -452,8 +460,8 @@ setMethod(
       candidate <- rep(NA_real_, n)
       candidate[subset] <- prices
       trial <- object
-      if (preMerger) trial@pricePre <- candidate else trial@pricePost <- candidate
-      margin <- try(calcMargins(trial, preMerger, level = TRUE)[subset],
+      if (pre) trial@pricePre <- candidate else trial@pricePost <- candidate
+      margin <- try(calcMargins(trial, pre, level = TRUE)[subset],
                     silent = TRUE)
       if (inherits(margin, "try-error") || any(!is.finite(margin))) {
         return(rep(1e6, sum(subset)))
@@ -462,8 +470,8 @@ setMethod(
       realized <- if (object@output) prices - mc[subset] else mc[subset] - prices
       (realized - margin) / pmax(prices, 1)
     }
-    if (.mixed_firm_retention(object, preMerger, subset)) {
-      start <- if (!preMerger && all(is.finite(object@pricePre[subset]))) {
+    if (.mixed_firm_retention(object, pre, subset)) {
+      start <- if (!pre && all(is.finite(object@pricePre[subset]))) {
         object@pricePre[subset]
       } else object@priceStart[subset]
       start <- pmax(start, .Machine$double.eps^0.25)
@@ -494,7 +502,7 @@ setMethod(
       prices[subset] <- exp(z)
       if (isMax) .eq_unavailable_max(object)
     } else {
-      prices <- callNextMethod(object, preMerger = preMerger,
+      prices <- callNextMethod(object, pre = pre,
                               isMax = isMax, subset = subset, ...)
     }
     if (any(!is.finite(prices[subset])) || any(prices[subset] <= 0) ||
@@ -511,18 +519,18 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "Auction2ndLogit",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE) {
+  definition = function(object, pre = TRUE, exAnte = FALSE) {
     nprods <- length(object@shares)
     output <- object@output
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
     } else {
       owner <- object@ownerPost
       mc <- object@mcPost
     }
-    margins <- calcMargins(object, preMerger, exAnte = FALSE)
+    margins <- calcMargins(object, pre, exAnte = FALSE)
 
     if (output) {
       prices <- margins + mc
@@ -531,7 +539,7 @@ setMethod(
     }
 
     if (exAnte) {
-      prices <- prices * calcShares(object, preMerger = preMerger, revenue = FALSE)
+      prices <- prices * calcShares(object, pre = pre, revenue = FALSE)
     }
     names(prices) <- object@labels
     return(prices)
@@ -542,11 +550,11 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "Auction2ndCES",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE) {
+  definition = function(object, pre = TRUE, exAnte = FALSE) {
     nprods <- length(object@shares)
     output <- object@output
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
       subset <- rep(TRUE, nprods)
@@ -557,19 +565,19 @@ setMethod(
     }
 
     priceStart <- object@priceStart
-    if (!preMerger) {
+    if (!pre) {
       cand <- object@pricePre
       if (length(cand) == nprods && all(is.finite(cand))) priceStart <- cand
     }
     priceStart <- priceStart[subset]
 
     FOC <- function(priceCand) {
-      if (preMerger) {
+      if (pre) {
         object@pricePre[subset] <- priceCand
       } else {
         object@pricePost[subset] <- priceCand
       }
-      margins_prop <- calcMargins(object, preMerger, exAnte = FALSE, level = FALSE)[subset]
+      margins_prop <- calcMargins(object, pre, exAnte = FALSE, level = FALSE)[subset]
 
       if (output) {
         return(priceCand - mc[subset] / (1 - margins_prop))
@@ -605,7 +613,7 @@ setMethod(
     prices[subset] <- priceEst_solution
 
     if (exAnte) {
-      prices <- prices * calcShares(object, preMerger = preMerger, revenue = FALSE)
+      prices <- prices * calcShares(object, pre = pre, revenue = FALSE)
     }
     names(prices) <- object@labels
     return(prices)
@@ -616,13 +624,13 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "LogitCap",
-  definition = function(object, preMerger = TRUE, isMax = FALSE, subset, ...) {
+  definition = function(object, pre = TRUE, isMax = FALSE, subset, ...) {
     output <- object@output
     # We'll pick a robust starting vector after we know nprods; default to priceStart
     priceStart <- object@priceStart
     # For post-merger, provide a stronger starting point from pre-merger prices
-    priceStart <- if (preMerger) object@priceStart else object@pricePre
-    if (preMerger) {
+    priceStart <- if (pre) object@priceStart else object@pricePre
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
       capacities <- object@capacitiesPre
@@ -633,7 +641,7 @@ setMethod(
     }
     nprods <- length(object@shares)
     # For post-merger, prefer pre-merger prices if available and finite; otherwise fall back
-    if (!preMerger) {
+    if (!pre) {
       cand <- object@pricePre
       if (length(cand) == nprods && all(is.finite(cand))) {
         priceStart <- cand
@@ -652,27 +660,27 @@ setMethod(
       capacities <- capacities[subset]
     }
     owner <- .retention_owner_bertrand(owner,
-                                      getRetention(object, preMerger)[subset])
+                                      getRetention(object, pre)[subset])
     priceEst <- rep(NA, nprods)
     ## Define system of FOC as a function of prices
     FOC <- function(priceCand) {
-      if (preMerger) {
+      if (pre) {
         object@pricePre[subset] <- priceCand
       } else {
         object@pricePost[subset] <- priceCand
       }
 
-      quantities <- calcQuantities(object, preMerger = preMerger)
+      quantities <- calcQuantities(object, pre = pre)
       quantities <- quantities[subset]
       if (output) {
         margins <- 1 - mc / priceCand
-        revenues <- calcShares(object, preMerger = preMerger,
+        revenues <- calcShares(object, pre = pre,
                                revenue = TRUE)[subset]
-        elasticities <- elast(object, preMerger)[subset, subset]
+        elasticities <- elast(object, pre)[subset, subset]
         thisFOC <- revenues * diag(owner) +
           as.vector((t(elasticities) * owner) %*% (margins * revenues))
       } else {
-        shares <- calcShares(object, preMerger = preMerger,
+        shares <- calcShares(object, pre = pre,
                              revenue = FALSE)[subset]
         demand_jacobian <- object@mktSize * object@slopes$alpha *
           (diag(shares, length(shares)) - tcrossprod(shares))
@@ -731,14 +739,14 @@ setMethod(
           call = NULL, category = "positive_domain_violation",
           price_domain = "positive", minimum_rate = priceEst_solution[[i]],
           minimum_product = as.character(object@labels[which(subset)[[i]]]),
-          preMerger = preMerger),
+          pre = pre),
           class = c("antitrust_price_domain_error", "error", "condition")))
       }
       stop("'calcPrices' returned non-positive or non-finite LogitCap prices; no valid equilibrium was found.")
     }
     priceEst[subset] <- priceEst_solution
     names(priceEst) <- object@labels
-    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
+    if (isMax) .eq_warn_max(object, priceEst_solution, pre, subset)
     return(priceEst)
   }
 )
@@ -747,10 +755,10 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "Linear",
-  definition = function(object, preMerger = TRUE, subset, ...) {
+  definition = function(object, pre = TRUE, subset, ...) {
     slopes <- object@slopes
     intercept <- object@intercepts
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
     } else {
@@ -765,7 +773,7 @@ setMethod(
       stop("'subset' must be a logical vector the same length as 'quantities'")
     }
     owner <- .retention_owner_bertrand(owner,
-                                      getRetention(object, preMerger))
+                                      getRetention(object, pre))
 
     ## First try the closed-form Bertrand FOC solution for linear demand.
     analytic <- try(
@@ -785,13 +793,13 @@ setMethod(
     }
 
     FOC <- function(priceCand) {
-      if (preMerger) {
+      if (pre) {
         object@pricePre <- priceCand
       } else {
         object@pricePost <- priceCand
       }
       margins <- priceCand - mc
-      quantities <- calcQuantities(object, preMerger)
+      quantities <- calcQuantities(object, pre)
       thisFOC <- quantities * diag(owner) + (t(slopes) * owner) %*% margins
       thisFOC[!subset] <- quantities[!subset] # set quantity equal to 0 for firms not in subset
       return(as.vector(crossprod(thisFOC)))
@@ -832,10 +840,10 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "LogLin",
-  definition = function(object, preMerger = TRUE, subset, ...) {
+  definition = function(object, pre = TRUE, subset, ...) {
     # Use better starting values for post-merger; fallback to priceStart if missing/invalid
     priceStart <- object@priceStart
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
     } else {
@@ -850,8 +858,8 @@ setMethod(
       stop("'subset' must be a logical vector the same length as 'quantities'")
     }
     owner <- .retention_owner_bertrand(owner,
-                                      getRetention(object, preMerger))
-    if (!preMerger) {
+                                      getRetention(object, pre))
+    if (!pre) {
       cand <- object@pricePre
       if (length(cand) == nprods && all(is.finite(cand))) priceStart <- cand
     }
@@ -862,15 +870,15 @@ setMethod(
       stop("LogLin output demand requires strictly positive finite marginal costs for a finite interior price equilibrium.")
     }
     FOC <- function(priceCand) {
-      if (preMerger) {
+      if (pre) {
         object@pricePre <- priceCand
       } else {
         object@pricePost <- priceCand
       }
       margins <- 1 - mc / priceCand
-      quantities <- calcQuantities(object, preMerger, revenue = TRUE)
+      quantities <- calcQuantities(object, pre, revenue = TRUE)
       revenues <- priceCand * quantities
-      elasticities <- t(elast(object, preMerger))
+      elasticities <- t(elast(object, pre))
       thisFOC <- revenues * diag(owner) + as.vector((elasticities * owner) %*% (margins * revenues))
       thisFOC[!subset] <- revenues[!subset] # set quantity equal to 0 for firms not in subset
       return(thisFOC)
@@ -907,9 +915,9 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "AIDS",
-  definition = function(object, preMerger = TRUE, ...) {
+  definition = function(object, pre = TRUE, ...) {
     ## if(any(is.na(object@prices)){warning("'prices' contains missing values. AIDS can only predict price changes, not price levels")}
-    if (preMerger) {
+    if (pre) {
       prices <- object@prices
     } else {
       prices <- object@prices * (1 + object@priceDelta)
@@ -923,13 +931,13 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "BargainingLogit",
-  definition = function(object, preMerger = TRUE, isMax = FALSE, subset, ...) {
+  definition = function(object, pre = TRUE, isMax = FALSE, subset, ...) {
     # Better starting values improve convergence for post-merger; guard against missing/NA
     priceStart <- object@priceStart
 
     alpha <- object@slopes$alpha
 
-    if (preMerger) {
+    if (pre) {
       owner <- object@ownerPre
       mc <- object@mcPre
       barg <- object@bargpowerPre
@@ -951,7 +959,7 @@ setMethod(
     }
 
     # If solving post-merger, try to initialize from pre-merger prices when valid
-    if (!preMerger) {
+    if (!pre) {
       cand <- object@pricePre
       if (length(cand) == nprods && all(is.finite(cand))) {
         priceStart <- cand
@@ -965,21 +973,21 @@ setMethod(
       barg <- barg[subset]
     }
     owner <- .retention_owner_bargaining_logit(owner,
-        getRetention(object, preMerger)[subset])
+        getRetention(object, pre)[subset])
 
     priceEst <- rep(NA, nprods)
 
 
     ## Define system of FOC as a function of prices
     FOC <- function(priceCand) {
-      if (preMerger) {
+      if (pre) {
         object@pricePre[subset] <- priceCand
       } else {
         object@pricePost[subset] <- priceCand
       }
 
 
-      shares <- calcShares(object, preMerger = preMerger, revenue = FALSE)[subset]
+      shares <- calcShares(object, pre = pre, revenue = FALSE)[subset]
       levelMargin <- if (object@output) {
         priceCand - mc
       } else {
@@ -1031,7 +1039,7 @@ setMethod(
     }
 
 
-    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
+    if (isMax) .eq_warn_max(object, priceEst_solution, pre, subset)
 
 
     priceEst[subset] <- priceEst_solution
@@ -1046,13 +1054,13 @@ setMethod(
 setMethod(
   f = "calcPrices",
   signature = "LogitBLP",
-  definition = function(object, preMerger = TRUE, isMax = FALSE, ...) {
+  definition = function(object, pre = TRUE, isMax = FALSE, ...) {
     # 1 Set prices and ownership
     output <- object@output
     priceStart <- object@priceStart
     nprods <- length(object@shares)
 
-    if (preMerger) {
+    if (pre) {
       subset <- rep(TRUE, nprods)
       owner <- object@ownerPre
       mc <- object@mcPre
@@ -1072,27 +1080,27 @@ setMethod(
       ## zero. Cournot chooses quantities, so its FOC uses inverse demand;
       ## Bertrand chooses rates and uses the direct demand Jacobian.
       active_owner <- .retention_owner_bertrand(
-        owner[subset, subset, drop = FALSE], getRetention(object, preMerger)[subset])
+        owner[subset, subset, drop = FALSE], getRetention(object, pre)[subset])
       active_mc <- mc[subset]
       cournot_input <- methods::is(object, "CournotBLP")
       model_at <- function(active_prices) {
         changed <- object
         candidate <- rep(NA_real_, nprods)
         candidate[subset] <- active_prices
-        if (preMerger) changed@pricePre <- candidate
+        if (pre) changed@pricePre <- candidate
         else changed@pricePost <- candidate
         changed
       }
       share_at <- function(active_prices) {
-        as.numeric(calcShares(model_at(active_prices), preMerger,
+        as.numeric(calcShares(model_at(active_prices), pre,
                               revenue = FALSE)[subset])
       }
       level_foc <- function(active_prices) {
         if (cournot_input) {
           changed <- model_at(active_prices)
-          shares <- as.numeric(calcShares(changed, preMerger,
+          shares <- as.numeric(calcShares(changed, pre,
                                           revenue = FALSE)[subset])
-          derivative <- elast(changed, preMerger, partial = TRUE)[
+          derivative <- elast(changed, pre, partial = TRUE)[
             subset, subset, drop = FALSE]
           condition <- if (any(!is.finite(derivative))) {
             NA_real_
@@ -1107,8 +1115,8 @@ setMethod(
                    as.vector((active_owner * t(inverse)) %*% shares))
         }
         changed <- model_at(active_prices)
-        shares <- as.numeric(calcShares(changed, preMerger, revenue = FALSE)[subset])
-        derivative <- elast(changed, preMerger, partial = TRUE)[
+        shares <- as.numeric(calcShares(changed, pre, revenue = FALSE)[subset])
+        derivative <- elast(changed, pre, partial = TRUE)[
           subset, subset, drop = FALSE]
         # Normalize by own share so tiny-market tail candidates cannot
         # satisfy an absolute residual while violating the pricing condition.
@@ -1131,7 +1139,7 @@ setMethod(
             any(share_at(solved$x) <= 0)) next
         result <- rep(NA_real_, nprods)
         result[subset] <- solved$x
-        if (isMax) .eq_warn_max(object, solved$x, preMerger, subset)
+        if (isMax) .eq_warn_max(object, solved$x, pre, subset)
         names(result) <- object@labels
         return(result)
       }
@@ -1144,14 +1152,14 @@ setMethod(
       thisPrice <- rep(0, nprods)
       thisPrice[subset] <- priceCand
 
-      if (preMerger) {
+      if (pre) {
         thisobj@pricePre <- thisPrice
       } else {
         thisobj@pricePost <- thisPrice
       }
 
       # Predicted Margins (Omega^-1 * S)
-      predMargin <- calcMargins(thisobj, preMerger, level = TRUE)[subset]
+      predMargin <- calcMargins(thisobj, pre, level = TRUE)[subset]
 
       if (as_fp) {
         # Fixed Point Update: P = mc +/- Omega^-1 * S
@@ -1226,7 +1234,7 @@ setMethod(
     }
 
     # 5 Optional Hessian check for maximization
-    if (isMax) .eq_warn_max(object, priceEst_solution, preMerger, subset)
+    if (isMax) .eq_warn_max(object, priceEst_solution, pre, subset)
 
     # 6 Return final prices
     result <- rep(NA, nprods)

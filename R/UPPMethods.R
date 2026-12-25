@@ -60,7 +60,7 @@ setMethod(
     ownerPost <- object@ownerPost
     isParty <- rowSums(abs(ownerPost - ownerPre)) > 0
     p <- object@pricePre
-    shares <- calcShares(object, preMerger = TRUE, revenue = FALSE)
+    shares <- calcShares(object, pre = TRUE, revenue = FALSE)
     # Scale quantities and their derivatives by the same baseline market size.
     if (methods::is(object, "LogitBLP")) {
       derivative <- elast(object, TRUE, partial = TRUE)
@@ -110,13 +110,13 @@ setMethod(
   signature= "Auction2ndLogit",
   definition=function(object){
 
-    shares <- calcShares(object,preMerger=TRUE,revenue=FALSE)
+    shares <- calcShares(object,pre=TRUE,revenue=FALSE)
     diversion <- t(tcrossprod(shares,1/(1-shares)))
     diag(diversion) <- -1
 
     mcDelta <- object@mcDelta
 
-    margins <- calcMargins(object,preMerger=TRUE)
+    margins <- calcMargins(object,pre=TRUE)
 
     isParty <- abs(object@ownerPost - object@ownerPre)
 

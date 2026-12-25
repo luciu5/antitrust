@@ -108,7 +108,7 @@ methods::showMethods("simulate", classes = "AntitrustFit")
 
 An `AntitrustFit` contains its economic model in the `model` slot.
 For example, `calcMargins(fit)` delegates to the model's margin method
-with `preMerger = TRUE`. Other baseline methods follow their own argument
+with `pre = TRUE`. Other baseline methods follow their own argument
 contracts. Extensions can read the slot when they need the model object
 itself. A different `StructuralFit` subclass can have its own state,
 units and methods.

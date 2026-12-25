@@ -267,8 +267,8 @@ setClass(
         args$bargpowerPost <- as.numeric(if (is.null(bargpowerPost)) bargpowerPre else bargpowerPost)
     }
     result <- .baseline_ownership(do.call(methods::new, c(list(Class = class_name), args)))
-    result@ownerPre <- ownerToMatrix(result, preMerger = TRUE)
-    result@ownerPost <- ownerToMatrix(result, preMerger = FALSE)
+    result@ownerPre <- ownerToMatrix(result, pre = TRUE)
+    result@ownerPost <- ownerToMatrix(result, pre = FALSE)
     if (isTRUE(validate)) .baseline_ownership(validObject(result))
     result
 }
@@ -284,10 +284,10 @@ setClass(
 # substitution.
 setMethod(
     f = "calcMargins", signature = "Auction2ndBLP",
-    definition = function(object, preMerger = TRUE, exAnte = FALSE, level = TRUE) {
+    definition = function(object, pre = TRUE, exAnte = FALSE, level = TRUE) {
         output <- ifelse(object@output, 1, -1)
         n <- length(object@shares)
-        if (preMerger) {
+        if (pre) {
             owner <- object@ownerPre
             subset <- rep(TRUE, n)
             prices <- object@pricePre
@@ -297,8 +297,8 @@ setMethod(
             prices <- object@pricePost
         }
         owner <- owner[subset, subset]
-        .require_uniform_auction_retention(object, preMerger, subset)
-        shares_draw <- calcShares(object, preMerger = preMerger,
+        .require_uniform_auction_retention(object, pre, subset)
+        shares_draw <- calcShares(object, pre = pre,
                                   revenue = FALSE, aggregate = FALSE)
         shares_draw <- shares_draw[subset, , drop = FALSE]
         draw_weights <- .blp_draw_weights(object, ncol(shares_draw))
@@ -331,9 +331,9 @@ setMethod(
 
 setMethod(
     f = "calcMargins", signature = "BargainingBLP",
-    definition = function(object, preMerger = TRUE, level = FALSE) {
+    definition = function(object, pre = TRUE, level = FALSE) {
         output <- ifelse(object@output, -1, 1)
-        if (preMerger) {
+        if (pre) {
             prices <- object@pricePre
             owner <- object@ownerPre
             barg <- object@bargpowerPre
@@ -342,13 +342,13 @@ setMethod(
             owner <- object@ownerPost
             barg <- object@bargpowerPost
         }
-        active <- if (preMerger) rep(TRUE, length(object@shares)) else object@subset
+        active <- if (pre) rep(TRUE, length(object@shares)) else object@subset
         prices <- prices[active]
         owner <- owner[active, active, drop = FALSE]
-        retention <- getRetention(object, preMerger)[active]
+        retention <- getRetention(object, pre)[active]
         if (any(barg >= 1)) stop("Bargaining BLP requires bargaining power strictly below one.")
         barg <- barg[active] / (1 - barg[active])
-        shares_draw <- calcShares(object, preMerger, revenue = FALSE,
+        shares_draw <- calcShares(object, pre, revenue = FALSE,
                                   aggregate = FALSE)
         shares_draw <- shares_draw[active, , drop = FALSE]
         draw_weights <- .blp_draw_weights(object, ncol(shares_draw))
@@ -404,20 +404,20 @@ setMethod(
 
 setMethod(
     f = "calcPrices", signature = "BargainingBLP",
-    definition = function(object, preMerger = TRUE, isMax = FALSE, subset, ...) {
+    definition = function(object, pre = TRUE, isMax = FALSE, subset, ...) {
         n <- length(object@shares)
         if (missing(subset)) subset <- rep(TRUE, n)
         if (!is.logical(subset) || length(subset) != n || !any(subset)) {
             stop("'subset' must be a logical vector with at least one TRUE value.")
         }
         start <- object@priceStart
-        if (!preMerger && all(is.finite(object@pricePre))) start <- object@pricePre
+        if (!pre && all(is.finite(object@pricePre))) start <- object@pricePre
         start <- start[subset]
-        mc <- if (preMerger) object@mcPre else object@mcPost
+        mc <- if (pre) object@mcPre else object@mcPost
         output <- object@output
         foc <- function(price) {
-            if (preMerger) object@pricePre[subset] <- price else object@pricePost[subset] <- price
-            predicted <- calcMargins(object, preMerger = preMerger, level = TRUE)[subset]
+            if (pre) object@pricePre[subset] <- price else object@pricePost[subset] <- price
+            predicted <- calcMargins(object, pre = pre, level = TRUE)[subset]
             actual <- if (output) price - mc[subset] else mc[subset] - price
             actual - predicted
         }
@@ -450,12 +450,12 @@ setMethod(
 
 setMethod(
     f = "calcShares", signature = "Auction2ndBLP",
-    definition = function(object, preMerger = TRUE, revenue = FALSE, aggregate = TRUE) {
+    definition = function(object, pre = TRUE, revenue = FALSE, aggregate = TRUE) {
         nprods <- length(object@shares)
-        active <- if (preMerger) rep(TRUE, nprods) else object@subset
-        .require_uniform_auction_retention(object, preMerger, active)
+        active <- if (pre) rep(TRUE, nprods) else object@subset
+        .require_uniform_auction_retention(object, pre, active)
         alpha <- as.numeric(object@slopes$alphas)
-        meanval <- as.numeric(object@slopes$meanval)
+        meanval <- as.numeric(.state_meanval(object, pre))
         if (length(alpha) < 1L || length(meanval) != nprods ||
             any(!is.finite(alpha)) || any(!is.finite(meanval))) {
             stop("BLP auction demand requires finite mean utilities and price coefficients.")
@@ -469,7 +469,7 @@ setMethod(
         baseline <- meanval + tcrossprod(
             object@pricePre - object@priceOutside, alpha
         )
-        if (!preMerger) {
+        if (!pre) {
             effective_delta <- .auction_effective_cost_delta(object)
             mc_delta_out <- if (is.na(object@normIndex)) {
                 object@priceOutside
@@ -497,7 +497,7 @@ setMethod(
         if (aggregate) {
             shares <- as.vector(shares_draw %*% draw_weights)
             if (revenue) {
-                prices <- if (preMerger) object@pricePre else object@pricePost
+                prices <- if (pre) object@pricePre else object@pricePost
                 total_inside <- sum(prices * shares, na.rm = TRUE)
                 total <- if (outside) {
                     total_inside + object@priceOutside *
@@ -512,7 +512,7 @@ setMethod(
             return(shares)
         }
         if (revenue) {
-            prices <- if (preMerger) object@pricePre else object@pricePost
+            prices <- if (pre) object@pricePre else object@pricePost
             total_inside <- colSums(prices * shares_draw, na.rm = TRUE)
             total <- if (outside) {
                 total_inside + object@priceOutside *
@@ -528,25 +528,25 @@ setMethod(
 )
 setMethod(
     f = "calcShares", signature = "BargainingBLP",
-    definition = function(object, preMerger = TRUE, revenue = FALSE, aggregate = TRUE) {
+    definition = function(object, pre = TRUE, revenue = FALSE, aggregate = TRUE) {
         methods::selectMethod("calcShares", "LogitBLP")(
-            object, preMerger = preMerger, revenue = revenue, aggregate = aggregate
+            object, pre = pre, revenue = revenue, aggregate = aggregate
         )
     }
 )
 setMethod(
     f = "elast", signature = "Auction2ndBLP",
-    definition = function(object, preMerger = TRUE, market = FALSE, partial = FALSE) {
+    definition = function(object, pre = TRUE, market = FALSE, partial = FALSE) {
         methods::selectMethod("elast", "LogitBLP")(
-            object, preMerger = preMerger, market = market, partial = partial
+            object, pre = pre, market = market, partial = partial
         )
     }
 )
 setMethod(
     f = "elast", signature = "BargainingBLP",
-    definition = function(object, preMerger = TRUE, market = FALSE, partial = FALSE) {
+    definition = function(object, pre = TRUE, market = FALSE, partial = FALSE) {
         methods::selectMethod("elast", "LogitBLP")(
-            object, preMerger = preMerger, market = market, partial = partial
+            object, pre = pre, market = market, partial = partial
         )
     }
 )
@@ -612,7 +612,7 @@ setMethod(
     if (!is.null(context$revenueRetentionPre)) {
         model <- setRetention(model, context$revenueRetentionPre)
     }
-    predicted <- try(calcMargins(model, preMerger = TRUE, level = FALSE), silent = TRUE)
+    predicted <- try(calcMargins(model, pre = TRUE, level = FALSE), silent = TRUE)
     if (inherits(predicted, "try-error") || any(!is.finite(predicted[context$moment_index]))) return(1e100)
     residuals <- predicted - context$margins
     residuals[is.na(residuals)] <- 0
@@ -1040,8 +1040,8 @@ setMethod(
     ## Candidate models are not validity-checked inside the outer optimizer;
     ## validate the selected fitted model once, after calibration.
     .baseline_ownership(validObject(model))
-    model@mcPre <- calcMC(model, preMerger = TRUE)
-    model@mcPost <- calcMC(model, preMerger = FALSE)
+    model@mcPre <- calcMC(model, pre = TRUE)
+    model@mcPost <- calcMC(model, pre = FALSE)
     model@pricePre <- as.numeric(prices)
     model@pricePost <- as.numeric(prices)
 

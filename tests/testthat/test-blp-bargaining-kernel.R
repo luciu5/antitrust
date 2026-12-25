@@ -1,13 +1,13 @@
 # Independent reference-loop regression for the aggregate BargainingBLP FOC.
 
-blp_bargaining_reference <- function(object, preMerger = TRUE) {
-    active <- if (preMerger) rep(TRUE, length(object@shares)) else object@subset
-    prices <- if (preMerger) object@pricePre else object@pricePost
-    owner <- if (preMerger) object@ownerPre else object@ownerPost
-    barg <- if (preMerger) object@bargpowerPre else object@bargpowerPost
+blp_bargaining_reference <- function(object, pre = TRUE) {
+    active <- if (pre) rep(TRUE, length(object@shares)) else object@subset
+    prices <- if (pre) object@pricePre else object@pricePost
+    owner <- if (pre) object@ownerPre else object@ownerPost
+    barg <- if (pre) object@bargpowerPre else object@bargpowerPost
     prices <- prices[active]
     owner <- owner[active, active, drop = FALSE]
-    S <- calcShares(object, preMerger = preMerger, aggregate = FALSE)
+    S <- calcShares(object, pre = pre, aggregate = FALSE)
     S <- S[active, , drop = FALSE]
     w <- object@slopes$drawWeights
     alpha <- object@slopes$alphas
@@ -32,7 +32,7 @@ blp_bargaining_reference <- function(object, preMerger = TRUE) {
         }
     }
     barg <- barg[active] / (1 - barg[active])
-    retention <- getRetention(object, preMerger)[active]
+    retention <- getRetention(object, pre)[active]
     A <- matrix(0, nrow = nrow(S), ncol = nrow(S))
     for (i in seq_len(nrow(S))) {
         for (j in seq_len(nrow(S))) {
@@ -77,16 +77,16 @@ test_that("BargainingBLP vectorized kernel matches an independent draw loop", {
     object@pricePost <- prices + c(.1, -.05, .08)
     object@subset <- c(TRUE, FALSE, TRUE)
 
-    for (preMerger in c(TRUE, FALSE)) {
-        expected <- blp_bargaining_reference(object, preMerger)
-        observed_level <- calcMargins(object, preMerger = preMerger, level = TRUE)
-        observed_proportional <- calcMargins(object, preMerger = preMerger,
+    for (pre in c(TRUE, FALSE)) {
+        expected <- blp_bargaining_reference(object, pre)
+        observed_level <- calcMargins(object, pre = pre, level = TRUE)
+        observed_proportional <- calcMargins(object, pre = pre,
                                              level = FALSE)
-        active <- if (preMerger) rep(TRUE, 3) else object@subset
+        active <- if (pre) rep(TRUE, 3) else object@subset
         expect_equal(unname(observed_level[active]), expected$level,
-                     tolerance = 1e-12, info = paste("preMerger", preMerger))
+                     tolerance = 1e-12, info = paste("pre", pre))
         expect_equal(unname(observed_proportional[active]), expected$proportional,
-                     tolerance = 1e-12, info = paste("preMerger", preMerger))
+                     tolerance = 1e-12, info = paste("pre", pre))
         expect_true(all(is.na(observed_level[!active])))
     }
 })

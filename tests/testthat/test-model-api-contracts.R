@@ -113,3 +113,12 @@ test_that("respecify retains source baseline metadata", {
                      info = paste("metadata field", name))
     }
 })
+
+test_that("solver options cannot swallow an obsolete request for post-step prices", {
+    fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.5),
+                     shares = c(.35, .25, .2), margins = c(.4, .35, .3),
+                     ownerPre = c("A", "B", "C"), insideSize = 100)
+    result <- simulate(fit, counterfactual(costs = c(Prod1 = -.1)))
+    expect_error(calcPrices(result, preMerger = FALSE), "Use 'pre'")
+    expect_lt(calcPrices(result, pre = FALSE)[1], calcPrices(result, pre = TRUE)[1])
+})

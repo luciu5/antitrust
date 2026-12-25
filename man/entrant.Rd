@@ -45,5 +45,5 @@ equilibrium with the new firm.
 fit <- specify("logit", "bertrand", prices = c(2, 2.2), ownerPre = c("A", "B"),
   parameters = list(alpha = -1, meanval = c(2.3, 2.4)))
 new_product <- entrant("C", meanval = coef(fit)$meanval[2], cost = 1)
-calcShares(simulate(fit, counterfactual(entry = new_product)), preMerger = FALSE)
+calcShares(simulate(fit, counterfactual(entry = new_product)), pre = FALSE)
 }

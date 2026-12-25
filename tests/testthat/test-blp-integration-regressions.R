@@ -69,7 +69,7 @@ test_that("flat BLP draw-level slopes reduce to the Logit derivative", {
     model <- blp_integration_test_model(
         nodes, weights, alphaMean = -1.2, sigma = .3
     )
-    shares_draw <- calcShares(model, preMerger = TRUE, aggregate = FALSE)
+    shares_draw <- calcShares(model, pre = TRUE, aggregate = FALSE)
     alpha <- model@slopes$alphas
     expected <- matrix(0, nrow = nrow(shares_draw), ncol = nrow(shares_draw))
     for (r in seq_along(alpha)) {
@@ -77,7 +77,7 @@ test_that("flat BLP draw-level slopes reduce to the Logit derivative", {
         expected <- expected + weights[r] * alpha[r] *
             (diag(s) - tcrossprod(s))
     }
-    expect_equal(unname(elast(model, preMerger = TRUE, partial = TRUE)),
+    expect_equal(unname(elast(model, pre = TRUE, partial = TRUE)),
                  unname(expected), tolerance = 1e-12)
 })
 
@@ -235,7 +235,7 @@ test_that("BLP aggregate derivatives pass a finite-difference check", {
     nodes <- c(-1.5, -.25, .75, 1.75)
     weights <- c(.05, .15, .30, .50)
     model <- blp_integration_test_model(nodes, weights)
-    analytic <- unname(elast(model, preMerger = TRUE, partial = TRUE))
+    analytic <- unname(elast(model, pre = TRUE, partial = TRUE))
     numerical <- matrix(0, nrow = length(model@pricePre),
                         ncol = length(model@pricePre))
     h <- 1e-6
@@ -279,8 +279,8 @@ test_that("BLP aggregate shares honor supplied integration weights", {
     expected_draws <- t(sweep(exp_utility, 1, denominator, "/"))
     expected <- as.vector(expected_draws %*% weights)
 
-    observed_draws <- calcShares(model, preMerger = TRUE, aggregate = FALSE)
-    observed <- calcShares(model, preMerger = TRUE, aggregate = TRUE)
+    observed_draws <- calcShares(model, pre = TRUE, aggregate = FALSE)
+    observed <- calcShares(model, pre = TRUE, aggregate = TRUE)
 
     expect_equal(unname(observed_draws), expected_draws, tolerance = 1e-14)
     expect_equal(unname(observed), expected, tolerance = 1e-14)
@@ -301,7 +301,7 @@ test_that("BLP aggregate derivatives honor supplied integration weights", {
             (diag(s) - tcrossprod(s))
     }
 
-    observed <- unname(elast(model, preMerger = TRUE, partial = TRUE))
+    observed <- unname(elast(model, pre = TRUE, partial = TRUE))
     expect_equal(observed, expected, tolerance = 1e-13)
 })
 
@@ -363,10 +363,10 @@ test_that("BLP repeated share and derivative evaluations are deterministic", {
     weights <- c(.05, .15, .30, .50)
     model <- blp_integration_test_model(nodes, weights)
 
-    shares_one <- calcShares(model, preMerger = TRUE)
-    shares_two <- calcShares(model, preMerger = TRUE)
-    derivatives_one <- elast(model, preMerger = TRUE, partial = TRUE)
-    derivatives_two <- elast(model, preMerger = TRUE, partial = TRUE)
+    shares_one <- calcShares(model, pre = TRUE)
+    shares_two <- calcShares(model, pre = TRUE)
+    derivatives_one <- elast(model, pre = TRUE, partial = TRUE)
+    derivatives_two <- elast(model, pre = TRUE, partial = TRUE)
 
     expect_identical(shares_one, shares_two)
     expect_identical(derivatives_one, derivatives_two)

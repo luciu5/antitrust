@@ -1199,7 +1199,7 @@
 #' fit <- synthetic_market(conduct = "cournot", n_firms = 2,
 #'   shares = c(.3, .5, .2), costs = c(60, 70, 80),
 #'   reference_margin = .2, seed = 7)
-#' calcPrices(fit, preMerger = TRUE)
+#' calcPrices(fit, pre = TRUE)
 #' @return An \code{\linkS4class{AntitrustFit}} directly accepted by \code{\link{simulate}}.
 #' @export
 synthetic_market <- function(

@@ -125,7 +125,7 @@
 #' result <- ces(prices, shares, margins, ownerPre = c("A", "B", "C"),
 #'   ownerPost = c("A", "A", "C"), insideSize = 300)
 #' calcPriceDelta(result)
-#' calcShares(result, preMerger = FALSE, revenue = TRUE)
+#' calcShares(result, pre = FALSE, revenue = TRUE)
 #'
 #' @include BertrandFunctions.R
 NULL
@@ -365,8 +365,8 @@ ces.cournot <- function(prices, shares, margins, diversions,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, ...)
 
   return(result)
 }
@@ -443,8 +443,8 @@ ces.cournot.alm <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE, isMax = isMax, ...)
-  result@pricePost <- calcPrices(result, preMerger = FALSE, isMax = isMax, ...)
+  result@pricePre <- calcPrices(result, pre = TRUE, isMax = isMax, ...)
+  result@pricePost <- calcPrices(result, pre = FALSE, isMax = isMax, ...)
 
   return(result)
 }
@@ -498,8 +498,8 @@ auction2nd.ces <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }
@@ -571,8 +571,8 @@ auction2nd.ces.alm <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }

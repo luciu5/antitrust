@@ -203,7 +203,7 @@
 #'   demand.param = list(alpha = -2, meanval = c(.6, .4, .2)),
 #'   ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C"),
 #'   insideSize = 100)
-#' calcPrices(result, preMerger = FALSE)
+#' calcPrices(result, pre = FALSE)
 #'
 #' @include LogitFunctions.R
 NULL

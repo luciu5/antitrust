@@ -5,12 +5,13 @@
 \usage{
 setRetention(object, retentionPre = NULL, retentionPost = NULL)
 
-getRetention(object, preMerger = TRUE)
+getRetention(object, pre = TRUE)
 }
 \arguments{
 \item{object}{An antitrust model or \code{AntitrustFit}.}
 \item{retentionPre, retentionPost}{Positive finite product-level revenue retention vectors. Scalars are recycled and named vectors are matched to product labels.}
-\item{preMerger}{Return pre-merger retention when \code{TRUE}.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 }
 \value{\code{setRetention()} returns the updated object. \code{getRetention()} returns one retention factor per product.}
 \description{

@@ -115,32 +115,32 @@ setMethod("show", "CounterfactualPath", function(object) {
     NULL
 }
 
-.path_active <- function(market, preMerger) {
+.path_active <- function(market, pre) {
     if (methods::is(market, "Cournot")) {
-        products <- if (preMerger) market@productsPre else market@productsPost
+        products <- if (pre) market@productsPre else market@productsPost
         return(colSums(products) > 0L)
     }
     if (.hasSlot(market, "subset")) {
-        active <- if (preMerger) attr(market, "antitrust_subset_pre", exact = TRUE)
+        active <- if (pre) attr(market, "antitrust_subset_pre", exact = TRUE)
         if (is.null(active)) active <- market@subset
         if (length(active) == length(market@labels)) return(active)
     }
-    price <- if (preMerger) market@pricePre else market@pricePost
+    price <- if (pre) market@pricePre else market@pricePost
     !is.na(price)
 }
 
-.path_prices <- function(result, preMerger = FALSE) {
+.path_prices <- function(result, pre = FALSE) {
     market <- .path_market(result)
     prices <- if (methods::is(result, "Antitrust")) {
-        if (preMerger) result@pricePre else result@pricePost
-    } else calcPrices(result, preMerger = preMerger)
+        if (pre) result@pricePre else result@pricePost
+    } else calcPrices(result, pre = pre)
     if (!is.numeric(prices) || !is.null(dim(prices))) {
         stop("calcPrices() for this path requires a single vector of prices per step")
     }
     labels <- names(prices)
     if (!is.null(market)) {
         labels <- if (methods::is(market, "Cournot")) market@labels[[2L]] else market@labels
-        active <- .path_active(market, preMerger)
+        active <- .path_active(market, pre)
         if (length(active) == length(prices)) prices[!active] <- NA_real_
     }
     if (length(labels) != length(prices) || anyNA(labels) || any(!nzchar(labels)) ||
@@ -153,7 +153,7 @@ setMethod("show", "CounterfactualPath", function(object) {
 #' @rdname CounterfactualPath-class
 #' @export
 setMethod("calcPrices", "CounterfactualPath", function(object) {
-    prices <- c(list(.path_prices(object@initial, preMerger = TRUE)),
+    prices <- c(list(.path_prices(object@initial, pre = TRUE)),
                 lapply(object@results, .path_prices))
     products <- unique(unlist(lapply(prices, names), use.names = FALSE))
     trajectory <- matrix(NA_real_, length(products), length(prices),
@@ -183,10 +183,10 @@ setMethod("CV", "CounterfactualPath", function(object, ...) {
                     .path_step_names(object))
 })
 
-.path_surplus <- function(result, preMerger) {
+.path_surplus <- function(result, pre) {
     if (is.null(methods::selectMethod("calcProducerSurplus", class(result)[[1L]],
                                      optional = TRUE))) return(NA_real_)
-    surplus <- unlist(calcProducerSurplus(result, preMerger = preMerger), use.names = FALSE)
+    surplus <- unlist(calcProducerSurplus(result, pre = pre), use.names = FALSE)
     if (!is.numeric(surplus) || all(is.na(surplus))) return(NA_real_)
     sum(surplus, na.rm = TRUE)
 }
@@ -198,18 +198,18 @@ setMethod("summary", "CounterfactualPath", function(object) {
     steps <- object@steps
     n_active <- vapply(results, function(result) {
         market <- .path_market(result)
-        if (!is.null(market)) return(sum(.path_active(market, preMerger = FALSE)))
-        price <- calcPrices(result, preMerger = FALSE)
+        if (!is.null(market)) return(sum(.path_active(market, pre = FALSE)))
+        price <- calcPrices(result, pre = FALSE)
         if (is.list(price)) price <- price$down
         if (is.numeric(price)) sum(!is.na(price)) else NA_integer_
     }, integer(1))
-    post <- vapply(results, .path_surplus, numeric(1), preMerger = FALSE)
+    post <- vapply(results, .path_surplus, numeric(1), pre = FALSE)
     fit <- object@diagnostics$fit
     pre <- if (length(results) && methods::is(object@initial, "Antitrust") &&
                (is.null(fit) || methods::is(fit, "AntitrustFit")) &&
                all(vapply(results, methods::is, logical(1), "Antitrust"))) {
-        c(.path_surplus(object@initial, preMerger = TRUE), post[-length(post)])
-    } else vapply(results, .path_surplus, numeric(1), preMerger = TRUE)
+        c(.path_surplus(object@initial, pre = TRUE), post[-length(post)])
+    } else vapply(results, .path_surplus, numeric(1), pre = TRUE)
     data.frame(step = seq_along(steps),
                label = vapply(steps, .step_label, character(1)),
                fields = vapply(steps, function(step) paste(names(step@changes), collapse = ", "),

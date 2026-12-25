@@ -10,7 +10,8 @@
 #'   no purchase.
 #' @param object An \code{AntitrustFit} for the baseline market, or a
 #'   model result for the selected pre- or post-merger state.
-#' @param preMerger TRUE (default) for baseline state, FALSE for counterfactual state.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param revenue TRUE for revenue shares, FALSE for quantity shares.
 #'   Supply it explicitly when comparing models. The usual default is FALSE;
 #'   AIDS and PCAIDS default to TRUE. The capacity auction reports supplier
@@ -56,18 +57,21 @@ NULL
 setGeneric(
   name = "calcQuantities",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("calcQuantities")
   }
 )
 setGeneric(
   name = "calcRevenues",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("calcRevenues")
   }
 )
 setGeneric(
   name = "calcShares",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("calcShares")
   }
 )
@@ -78,8 +82,8 @@ setGeneric(
 setMethod(
   f = "calcQuantities",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE, market = FALSE, ...) {
-    .solve_plants(object, preMerger, market, ...)
+  definition = function(object, pre = TRUE, market = FALSE, ...) {
+    .solve_plants(object, pre, market, ...)
   }
 )
 
@@ -88,8 +92,8 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "Stackelberg",
-  definition = function(object, preMerger = TRUE, market = FALSE, ...) {
-    .solve_plants(object, preMerger, market, ...)
+  definition = function(object, pre = TRUE, market = FALSE, ...) {
+    .solve_plants(object, pre, market, ...)
   }
 )
 
@@ -98,8 +102,8 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "Linear",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -123,10 +127,10 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "Logit",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
+  definition = function(object, pre = TRUE, market = FALSE) {
     mktSize <- object@mktSize
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = FALSE)
+    shares <- calcShares(object, pre = pre, revenue = FALSE)
     if (market) shares <- sum(shares, na.rm = TRUE)
     return(mktSize * shares)
   }
@@ -138,8 +142,8 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "LogLin",
-  definition = function(object, preMerger = TRUE, market = FALSE, ...) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE, ...) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -161,8 +165,8 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "AIDS",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -170,16 +174,16 @@ setMethod(
 
     insideSize <- object@insideSize
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+    shares <- calcShares(object, pre = pre, revenue = TRUE)
 
-    if (!preMerger) {
+    if (!pre) {
       # source: epstein and rubinfeld Assumption C (appendix)
       insideSizeDelta <- sum(shares * object@priceDelta) * (object@mktElast + 1)
 
       insideSize <- insideSize * (1 + insideSizeDelta)
     }
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+    shares <- calcShares(object, pre = pre, revenue = TRUE)
 
     res <- insideSize * shares / prices
     if (market) res <- sum(res)
@@ -192,10 +196,10 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "CES",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    prices <- if (preMerger) object@pricePre else object@pricePost
+  definition = function(object, pre = TRUE, market = FALSE) {
+    prices <- if (pre) object@pricePre else object@pricePost
 
-    quantities <- calcRevenues(object, preMerger = preMerger) / prices
+    quantities <- calcRevenues(object, pre = pre) / prices
     if (market) quantities <- sum(quantities, na.rm = TRUE)
 
     return(quantities)
@@ -208,14 +212,14 @@ setMethod(
 setMethod(
   f = "calcRevenues",
   signature = "Bertrand",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
     }
 
-    quantities <- calcQuantities(object, preMerger)
+    quantities <- calcQuantities(object, pre)
 
     res <- prices * quantities
     if (market) {
@@ -232,14 +236,14 @@ setMethod(
 setMethod(
   f = "calcRevenues",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       quantities <- object@quantityPre
     } else {
       quantities <- object@quantityPost
     }
 
-    prices <- calcPrices(object, preMerger)
+    prices <- calcPrices(object, pre)
 
     res <- t(prices * t(quantities))
 
@@ -260,8 +264,8 @@ setMethod(
 setMethod(
   f = "calcQuantities",
   signature = "AIDS",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, market = FALSE) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -269,16 +273,16 @@ setMethod(
 
     insideSize <- object@insideSize
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+    shares <- calcShares(object, pre = pre, revenue = TRUE)
 
-    if (!preMerger) {
+    if (!pre) {
       # source: epstein and rubinfeld Assumption C (appendix)
       insideSizeDelta <- sum(shares * object@priceDelta) * (object@mktElast + 1)
 
       insideSize <- insideSize * (1 + insideSizeDelta)
     }
 
-    shares <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+    shares <- calcShares(object, pre = pre, revenue = TRUE)
 
     res <- insideSize * shares / prices
     if (market) res <- sum(res)
@@ -292,8 +296,8 @@ setMethod(
 setMethod(
   f = "calcRevenues",
   signature = "CES",
-  definition = function(object, preMerger = TRUE, market = FALSE) {
-    shares <- calcShares(object, preMerger = preMerger, revenue = TRUE)
+  definition = function(object, pre = TRUE, market = FALSE) {
+    shares <- calcShares(object, pre = pre, revenue = TRUE)
 
     mktSize <- object@mktSize
 
@@ -313,10 +317,10 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Auction2ndCap",
-  definition = function(object, preMerger = TRUE, exAnte = TRUE, revenue = FALSE) {
-    capacity <- .auction_capacities(object, preMerger)
+  definition = function(object, pre = TRUE, exAnte = TRUE, revenue = FALSE) {
+    capacity <- .auction_capacities(object, pre)
     shares <- capacity / sum(capacity, na.rm = TRUE)
-    if (exAnte) shares <- shares * cdfG(object, preMerger = preMerger)
+    if (exAnte) shares <- shares * cdfG(object, pre = pre)
     shares
   }
 )
@@ -326,15 +330,15 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
+    if (pre) {
       quantities <- object@quantityPre
     } else {
       quantities <- object@quantityPost
     }
 
     if (revenue) {
-      if (preMerger) {
+      if (pre) {
         prices <- object@pricePre
       } else {
         prices <- object@pricePost
@@ -354,11 +358,11 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Linear",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
-    quantities <- calcQuantities(object, preMerger)
+  definition = function(object, pre = TRUE, revenue = FALSE) {
+    quantities <- calcQuantities(object, pre)
 
     if (revenue) {
-      if (preMerger) {
+      if (pre) {
         prices <- object@pricePre
       } else {
         prices <- object@pricePost
@@ -376,12 +380,12 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Logit",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
     alpha <- object@slopes$alpha
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     nprod <- length(meanval)
 
-    if (preMerger) {
+    if (pre) {
       prices <- object@pricePre
       subset <- if (class(object)[1L] %in% .combination_classes)
         attr(object, "antitrust_subset_pre", exact = TRUE)
@@ -421,16 +425,16 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "LogitBLP",
-  definition = function(object, preMerger = TRUE, revenue = FALSE, aggregate = TRUE) {
+  definition = function(object, pre = TRUE, revenue = FALSE, aggregate = TRUE) {
     # 1 Retrieve mean utilities (delta) and random coefficients (alphas)
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     alphas <- object@slopes$alphas # vector length = number of draws
     nDraws <- length(alphas)
     nprods <- length(meanval)
     nLabels <- length(object@labels)
 
     # 2 Set prices
-    if (preMerger) {
+    if (pre) {
       prices <- object@pricePre
       subset <- rep(TRUE, nprods)
     } else {
@@ -510,18 +514,18 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "AIDS",
-  definition = function(object, preMerger = TRUE, revenue = TRUE) {
+  definition = function(object, pre = TRUE, revenue = TRUE) {
     if (!revenue &&
       any(is.na(object@prices))
     ) {
       warning("'prices' contains missing values. Some results are missing")
     }
 
-    prices <- calcPrices(object, preMerger)
+    prices <- calcPrices(object, pre)
     shares <- object@shares
 
 
-    if (!preMerger) {
+    if (!pre) {
       shares <- shares + as.vector(object@slopes %*% log(object@priceDelta + 1))
     }
 
@@ -539,8 +543,8 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "LogitNests",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
+    if (pre) {
       prices <- object@pricePre
       subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
       if (is.null(subset)) subset <- rep(TRUE, length(object@shares))
@@ -552,7 +556,7 @@ setMethod(
     nests <- object@nests
     alpha <- object@slopes$alpha
     sigma <- object@slopes$sigma
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     isOutside <- as.numeric(object@shareInside < 1)
     outVal <- ifelse(object@shareInside < 1, exp(alpha * object@priceOutside), 0)
 
@@ -586,23 +590,23 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Auction2ndLogit",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
     nprods <- length(object@shares)
-    effectiveDelta <- if (preMerger) object@mcDelta else
+    effectiveDelta <- if (pre) object@mcDelta else
       .auction_effective_cost_delta(object)
 
-    if (preMerger) {
+    if (pre) {
       subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
       if (is.null(subset)) subset <- rep(TRUE, nprods)
     } else {
       subset <- object@subset
     }
-    .require_uniform_auction_retention(object, preMerger, subset)
+    .require_uniform_auction_retention(object, pre, subset)
 
 
     idx <- object@normIndex
     alpha <- object@slopes$alpha
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
 
 
     if (is.na(idx)) {
@@ -614,7 +618,7 @@ setMethod(
     }
 
 
-    if (preMerger) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -645,22 +649,22 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Auction2ndLogitNests",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
     nprods <- length(object@shares)
-    effectiveDelta <- if (preMerger) object@mcDelta else
+    effectiveDelta <- if (pre) object@mcDelta else
       .auction_effective_cost_delta(object)
 
-    if (preMerger) {
+    if (pre) {
       subset <- rep(TRUE, nprods)
     } else {
       subset <- object@subset
     }
-    .require_uniform_auction_retention(object, preMerger, subset)
+    .require_uniform_auction_retention(object, pre, subset)
 
 
     idx <- object@normIndex
     alpha <- object@slopes$alpha
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     sigma <- object@slopes$sigma
 
     nests <- object@nests
@@ -675,7 +679,7 @@ setMethod(
     }
 
 
-    if (preMerger) {
+    if (pre) {
       prices <- object@pricePre
     } else {
       prices <- object@pricePost
@@ -712,8 +716,8 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "CES",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
+    if (pre) {
       prices <- object@pricePre
       subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
       if (is.null(subset)) subset <- rep(TRUE, length(object@shares))
@@ -724,7 +728,7 @@ setMethod(
 
 
     gamma <- object@slopes$gamma
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
     priceOutside <- object@priceOutside
 
     # outVal <- ifelse(object@shareInside<1, object@priceOutside^(1-gamma), 0)
@@ -751,9 +755,9 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "Auction2ndCES",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
-    subset <- if (preMerger) rep(TRUE, length(object@shares)) else object@subset
-    .require_uniform_auction_retention(object, preMerger, subset)
+  definition = function(object, pre = TRUE, revenue = FALSE) {
+    subset <- if (pre) rep(TRUE, length(object@shares)) else object@subset
+    .require_uniform_auction_retention(object, pre, subset)
     callNextMethod()
   }
 )
@@ -763,8 +767,8 @@ setMethod(
 setMethod(
   f = "calcShares",
   signature = "CESNests",
-  definition = function(object, preMerger = TRUE, revenue = FALSE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE, revenue = FALSE) {
+    if (pre) {
       prices <- object@pricePre
       subset <- attr(object, "antitrust_subset_pre", exact = TRUE)
       if (is.null(subset)) subset <- rep(TRUE, length(object@shares))
@@ -777,7 +781,7 @@ setMethod(
     nests <- object@nests
     gamma <- object@slopes$gamma
     sigma <- object@slopes$sigma
-    meanval <- object@slopes$meanval
+    meanval <- .state_meanval(object, pre)
 
     outVal <- if (is.na(object@normIndex)) object@priceOutside^(1 - gamma) else 0
 

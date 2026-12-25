@@ -5,8 +5,8 @@
 #' @aliases calcBuyerExpectedCost calcBuyerValuation calcExpectedLowestCost calcExpectedPrice calcOptimalReserve calcSellerCostParms cdfG calcBuyerExpectedCost,Auction2ndCap-method calcBuyerValuation,Auction2ndCap-method calcExpectedLowestCost,Auction2ndCap-method calcExpectedPrice,Auction2ndCap-method calcOptimalReserve,Auction2ndCap-method calcSellerCostParms,Auction2ndCap-method cdfG,Auction2ndCap-method
 #'
 #' @param object An instance of the respective class (see description for the classes)
-#' @param  preMerger If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
-#' Default is TRUE.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param lower Lower bound for the buyer's reserve price.
 #' @param upper Upper bound for the buyer's reserve price.
 #' @param c \code{cdfG} calculates the probability that a cost draw less than or equal to
@@ -44,9 +44,9 @@ NULL
 
 # Original bidder rows are the reporting index. Absorbed bidders have no
 # post-merger outcome; surviving bidders keep their own row and label.
-.auction_capacities <- function(object, preMerger) {
+.auction_capacities <- function(object, pre) {
   capacity <- object@capacities
-  if (!preMerger) {
+  if (!pre) {
     pre <- as.character(object@ownerPre)
     post <- as.character(object@ownerPost)
     if (anyNA(pre) || anyNA(post) || anyDuplicated(pre) ||
@@ -133,9 +133,9 @@ setMethod(
 
 
       ##calculate each bidder's profit margin, conditional on bidder winning
-      thisInShare <- cdfG(object,preMerger=TRUE)
-      thisMargin  <- calcProducerSurplus(object,preMerger=TRUE,exAnte=FALSE)
-      thisPrice   <- calcPrices(object,preMerger=TRUE,exAnte=FALSE)
+      thisInShare <- cdfG(object,pre=TRUE)
+      thisMargin  <- calcProducerSurplus(object,pre=TRUE,exAnte=FALSE)
+      thisPrice   <- calcPrices(object,pre=TRUE,exAnte=FALSE)
 
 
       measure   <- c(margins - thisMargin/thisPrice,
@@ -217,7 +217,7 @@ setMethod(
 
     gr <- totCap*fr*(1-Fr)^(totCap-1)
 
-    expectedPrice  <- calcExpectedPrice(object,preMerger=TRUE)
+    expectedPrice  <- calcExpectedPrice(object,pre=TRUE)
     partialSupplierProfits <- (1-Fr)^(totCap-capacities) - (1-Fr)^totCap
     partialSupplierProfits <- sum(partialSupplierProfits)/gr
 
@@ -233,15 +233,15 @@ setMethod(
 setMethod(
   f= "calcOptimalReserve",
   signature= "Auction2ndCap",
-  definition=function(object,preMerger=TRUE,lower,upper){
+  definition=function(object,pre=TRUE,lower,upper){
 
     if(missing(lower)){lower <- max(object@sellerCostBounds[1],0)}
     if(missing(upper)){upper <- object@buyerValuation}
 
     minD <- function(r){
-      if(preMerger){object@reservePre <- r}
+      if(pre){object@reservePre <- r}
       else{object@reservePost <- r}
-      calcBuyerExpectedCost(object,preMerger=preMerger)
+      calcBuyerExpectedCost(object,pre=pre)
     }
 
     res <- optimize(
@@ -262,11 +262,11 @@ setMethod(
 setMethod(
   f= "calcBuyerExpectedCost",
   signature= "Auction2ndCap",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
 
-    shareInside <- cdfG(object,preMerger=preMerger)
-    val  <- object@buyerValuation * (1-shareInside) + calcExpectedPrice(object,preMerger=preMerger)*shareInside
+    shareInside <- cdfG(object,pre=pre)
+    val  <- object@buyerValuation * (1-shareInside) + calcExpectedPrice(object,pre=pre)*shareInside
 
     return(val)
   })
@@ -276,11 +276,11 @@ setMethod(
 setMethod(
   f= "cdfG",
   signature= "Auction2ndCap",
-  definition=function(object,c,preMerger=TRUE){
+  definition=function(object,c,pre=TRUE){
 
-    capacities <- .auction_capacities(object, preMerger)
+    capacities <- .auction_capacities(object, pre)
     if (missing(c)) {
-      c <- if (preMerger) object@reservePre else object@reservePost
+      c <- if (pre) object@reservePre else object@reservePost
       capacities <- sum(capacities, na.rm = TRUE)
     }
 
@@ -302,9 +302,9 @@ setMethod(
 setMethod(
   f= "calcExpectedPrice",
   signature= "Auction2ndCap",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
-    val <- calcExpectedLowestCost(object,preMerger=preMerger) + sum(calcProducerSurplus(object,preMerger=preMerger),na.rm=TRUE)/cdfG(object,preMerger=preMerger)
+    val <- calcExpectedLowestCost(object,pre=pre) + sum(calcProducerSurplus(object,pre=pre),na.rm=TRUE)/cdfG(object,pre=pre)
     return(val)
   }
 )
@@ -314,16 +314,16 @@ setMethod(
 setMethod(
   f= "calcExpectedLowestCost",
   signature= "Auction2ndCap",
-  definition=function(object,preMerger=TRUE){
+  definition=function(object,pre=TRUE){
 
 
-    if(preMerger){capacities <- object@capacities}
+    if(pre){capacities <- object@capacities}
     else{capacities <- object@capacities*(1+object@mcDelta)}
 
-    num    <- calcMC(object,t=sum(capacities),preMerger=preMerger,exAnte=TRUE)
+    num    <- calcMC(object,t=sum(capacities),pre=pre,exAnte=TRUE)
 
 
-    retval <- num/cdfG(object, preMerger=preMerger)
+    retval <- num/cdfG(object, pre=pre)
     return(retval)
 
 

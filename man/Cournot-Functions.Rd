@@ -205,14 +205,14 @@ owners <- c("A", "B", "C")
 merged_owners <- c("A", "A", "C")
 result <- cournot(price, quantities, margins = margins,
   ownerPre = owners, ownerPost = merged_owners)
-calcPrices(result, preMerger = FALSE)
+calcPrices(result, pre = FALSE)
 
 # C leads before the merger. Both firms choose output simultaneously after it.
 result_leader <- stackelberg(price, quantities, margins = margins,
   ownerPre = owners, ownerPost = merged_owners,
   isLeaderPre = matrix(c(FALSE, FALSE, TRUE), ncol = 1),
   isLeaderPost = matrix(TRUE, nrow = 3, ncol = 1))
-calcPrices(result_leader, preMerger = FALSE)
+calcPrices(result_leader, pre = FALSE)
 
 }
 \references{

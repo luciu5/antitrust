@@ -48,7 +48,7 @@ setMethod(".promote_post_to_pre", "ANY", function(model, step) {
         attr(model, "antitrust_subset_pre") <- model@subset
     }
     if (methods::is(model, "Antitrust")) {
-        attr(model, "antitrust_owner_pre") <- .model_owner_ids(model, preMerger = FALSE)
+        attr(model, "antitrust_owner_pre") <- .model_owner_ids(model, pre = FALSE)
     }
     post_slots <- grep("Post$", slots, value = TRUE)
     for (post_slot in post_slots) {
@@ -127,10 +127,10 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
         stop("entrant label '", entrant@label, "' duplicates an existing product label")
     }
 
-    owner_pre <- ownerToMatrix(model, preMerger = TRUE)
-    owner_post <- ownerToMatrix(model, preMerger = FALSE)
+    owner_pre <- ownerToMatrix(model, pre = TRUE)
+    owner_post <- ownerToMatrix(model, pre = FALSE)
     pre_ids <- .model_owner_ids(model)
-    post_ids <- .model_owner_ids(model, preMerger = FALSE)
+    post_ids <- .model_owner_ids(model, pre = FALSE)
     if (!is.null(pre_ids) || !is.null(post_ids)) {
         used <- unique(c(pre_ids, post_ids))
         firm <- make.unique(c(used, entrant@label))[length(used) + 1L]
@@ -270,7 +270,7 @@ setMethod(".expand_entrant", "Logit", function(model, entrant) {
     }
     expanded <- model
     attr(expanded, "antitrust_subset_pre") <- model@subset
-    entrant_shares <- calcShares(expanded, preMerger = TRUE, revenue = ces)
+    entrant_shares <- calcShares(expanded, pre = TRUE, revenue = ces)
     ## A prior exit leaves an NA price in the promoted pre-state. Keep its
     ## zero output out of the expanded market's inside-share normalization.
     entrant_shares[!model@subset] <- 0
@@ -301,7 +301,7 @@ setGeneric(".entrant_cost_delta", function(model, entrant) {
 
 setMethod(".entrant_cost_delta", "Logit", function(model, entrant) {
     idx <- match(entrant@label, model@labels)
-    implied_mc_pre <- calcMC(model, preMerger = TRUE)[idx]
+    implied_mc_pre <- calcMC(model, pre = TRUE)[idx]
     if (!is.finite(implied_mc_pre) || implied_mc_pre <= 0) {
         stop("entry could not derive a consistent pre-entry marginal cost for entrant '",
              entrant@label, "'; check 'meanval' and 'priceStart'")
@@ -506,7 +506,7 @@ resolve_product_combination <- function(model, step, costs = model@mcPre) {
         if (is.null(nest)) {
             candidates <- unique(source_nests)
             if (length(candidates) > 1L) {
-                shares <- calcShares(model, preMerger = TRUE, revenue = FALSE)[idx]
+                shares <- calcShares(model, pre = TRUE, revenue = FALSE)[idx]
                 if (any(!is.finite(shares))) stop("Cannot rank source products by quantity share")
                 largest <- max(shares)
                 tied <- abs(shares - largest) <= sqrt(.Machine$double.eps) * largest

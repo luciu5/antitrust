@@ -94,7 +94,7 @@
 #'   ownerPre = c("A", "B", "C"), ownerPost = c("A", "A", "C"),
 #'   bargpowerPre = rep(.35, 3), bargpowerPost = c(.5, .5, .35),
 #'   insideSize = 100)
-#' calcMargins(result, preMerger = FALSE, level = FALSE)
+#' calcMargins(result, pre = FALSE, level = FALSE)
 #' calcPriceDelta(result)
 #'
 #' @rdname BargainingLogit-Functions
@@ -161,11 +161,11 @@ bargaining.logit <- function(prices, shares, margins,
 
   ## Solve Non-Linear System for Price Changes
   if (solver == "ag") {
-    result@pricePre  <- calcPricesAG(result, preMerger = TRUE)
-    result@pricePost <- calcPricesAG(result, preMerger = FALSE)
+    result@pricePre  <- calcPricesAG(result, pre = TRUE)
+    result@pricePost <- calcPricesAG(result, pre = FALSE)
   } else {
-    result@pricePre  <- calcPrices(result, preMerger = TRUE)
-    result@pricePost <- calcPrices(result, preMerger = FALSE)
+    result@pricePre  <- calcPrices(result, pre = TRUE)
+    result@pricePost <- calcPrices(result, pre = FALSE)
   }
 
   return(result)
@@ -228,8 +228,8 @@ bargaining2nd.logit <- function(prices, shares, margins,
   result@mcPost <- calcMC(result, FALSE)
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }
@@ -311,8 +311,8 @@ bargaining.logit.alm <- function(prices, shares, margins,
 
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
+  result@pricePre <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result, pre = FALSE)
 
   return(result)
 }

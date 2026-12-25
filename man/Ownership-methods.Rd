@@ -9,16 +9,15 @@
 \alias{ownerToVec,Antitrust-method}
 \title{Methods for Manipulating Ownership Matrices}
 \usage{
-\S4method{ownerToMatrix}{Antitrust}(object, preMerger = TRUE)
+\S4method{ownerToMatrix}{Antitrust}(object, pre = TRUE)
 
-\S4method{ownerToVec}{Antitrust}(object, preMerger = TRUE)
+\S4method{ownerToVec}{Antitrust}(object, pre = TRUE)
 }
 \arguments{
 \item{object}{An instance of the Antitrust class.}
 
-\item{preMerger}{The \sQuote{preMerger} takes
-on a value of TRUE or FALSE, where TRUE invokes the method using the
-pre-merger values, while FALSE invokes the method using the post-merger ownership structure.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 }
 \value{
 \code{ownerToMatrix()} returns a square matrix. Element

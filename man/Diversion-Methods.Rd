@@ -11,18 +11,18 @@
 \alias{diversion,AntitrustFit-method}
 \title{Quantity and revenue diversion}
 \usage{
-\S4method{diversion}{Bertrand}(object, preMerger = TRUE, revenue = FALSE)
+\S4method{diversion}{Bertrand}(object, pre = TRUE, revenue = FALSE)
 
-\S4method{diversion}{AIDS}(object, preMerger = TRUE, revenue = TRUE)
+\S4method{diversion}{AIDS}(object, pre = TRUE, revenue = TRUE)
 
-\S4method{diversion}{AntitrustFit}(object, preMerger = TRUE, ...)
+\S4method{diversion}{AntitrustFit}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{A fitted \code{\linkS4class{Bertrand}} or \code{\linkS4class{AIDS}}
 model or a subclass with the required share and elasticity methods.}
 
-\item{preMerger}{If TRUE (default), use the baseline state. Otherwise use
-the counterfactual state.}
+\item{pre}{Use the state immediately before the selected step (TRUE, the default)
+or its outcome (FALSE).}
 
 \item{revenue}{If FALSE, report quantity diversion. If TRUE, use the
 class-specific revenue convention below. Defaults to FALSE for

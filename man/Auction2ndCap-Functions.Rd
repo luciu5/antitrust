@@ -174,7 +174,7 @@ result <- auction2nd.cap(
 )
 # Expected payment conditional on buying from a bidder.
 calcExpectedPrice(result)
-calcExpectedPrice(result, preMerger = FALSE)
+calcExpectedPrice(result, pre = FALSE)
 
 }
 \references{

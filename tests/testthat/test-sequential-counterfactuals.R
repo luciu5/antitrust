@@ -12,15 +12,15 @@
     )
 }
 
-.independent_logit_foc <- function(model, preMerger = FALSE) {
-    prices <- if (preMerger) model@pricePre else model@pricePost
-    marginal_cost <- if (preMerger) model@mcPre else model@mcPost
+.independent_logit_foc <- function(model, pre = FALSE) {
+    prices <- if (pre) model@pricePre else model@pricePost
+    marginal_cost <- if (pre) model@mcPre else model@mcPost
     alpha <- as.numeric(model@slopes$alpha)[1]
     meanval <- as.numeric(model@slopes$meanval)
     weights <- exp(meanval + alpha * prices)
     shares <- weights / (1 + sum(weights))
     demand_jacobian <- alpha * (diag(shares) - tcrossprod(shares))
-    ownership <- ownerToMatrix(model, preMerger = preMerger)
+    ownership <- ownerToMatrix(model, pre = pre)
     foc <- vapply(seq_along(shares), function(j) {
         shares[j] + sum(ownership[j, ] *
                             (prices - marginal_cost) * demand_jacobian[, j])
@@ -212,9 +212,9 @@ test_that("preserved cost state still satisfies independent Logit price FOCs", {
     ## Shares and the Jacobian are reconstructed directly from the Logit
     ## primitives.  The expected FOC is independent of calcMC() and
     ## calcMargins(), which are the methods under regression here.
-    expect_lt(max(abs(.independent_logit_foc(fit@model, preMerger = TRUE))),
+    expect_lt(max(abs(.independent_logit_foc(fit@model, pre = TRUE))),
               1e-8)
-    expect_lt(max(abs(.independent_logit_foc(result, preMerger = FALSE))),
+    expect_lt(max(abs(.independent_logit_foc(result, pre = FALSE))),
               1e-7)
 })
 
@@ -440,7 +440,7 @@ test_that("one entrant increases product and firm count by one", {
 
     expect_equal(length(result@labels), 4L)
     expect_true("E1" %in% result@labels)
-    owner_mat <- ownerToMatrix(result, preMerger = TRUE)
+    owner_mat <- ownerToMatrix(result, pre = TRUE)
     expect_equal(nrow(owner_mat), 4L)
     ## The entrant is a single-product firm: its ownership row/column has
     ## exactly one nonzero entry (itself).
@@ -477,7 +477,7 @@ test_that("entrant can receive a later quality shock, cost shock, and merger", {
     cf3 <- add_step(cf3, ownership = c("A", "A", "C", "A"))
     path3 <- simulate(fit, cf3)
     step2c <- result_at(path3, 2)
-    owner_mat <- ownerToMatrix(step2c, preMerger = FALSE)
+    owner_mat <- ownerToMatrix(step2c, pre = FALSE)
     idxProd1 <- match("Prod1", step2c@labels)
     idxE1 <- match("E1", step2c@labels)
     expect_equal(owner_mat[idxProd1, idxE1], 1)
@@ -611,7 +611,7 @@ test_that("a mixed entry, quality, merger, and exit sequence resolves and tracks
     expect_equal(step_quality@slopes$meanval[[idxE1]],
                  step_entry@slopes$meanval[[idxE1]] + log1p(.1), tolerance = 1e-10)
 
-    owner_mat <- ownerToMatrix(step_merger, preMerger = FALSE)
+    owner_mat <- ownerToMatrix(step_merger, pre = FALSE)
     idxProd1 <- match("Prod1", step_merger@labels)
     idxE1m <- match("E1", step_merger@labels)
     expect_equal(owner_mat[idxProd1, idxE1m], 1)
@@ -623,12 +623,12 @@ test_that("a mixed entry, quality, merger, and exit sequence resolves and tracks
 ## ---- Extended families: nested Logit/CES, second-score auction,        --
 ## ---- bargaining, bargaining2nd -- quality, entry, exit, cost sequencing --
 
-.foc_residual <- function(model, preMerger = FALSE) {
-    active <- if (preMerger) rep(TRUE, length(model@pricePre)) else model@subset
-    price <- if (preMerger) model@pricePre else model@pricePost
-    mc <- if (preMerger) model@mcPre else model@mcPost
+.foc_residual <- function(model, pre = FALSE) {
+    active <- if (pre) rep(TRUE, length(model@pricePre)) else model@subset
+    price <- if (pre) model@pricePre else model@pricePost
+    mc <- if (pre) model@mcPre else model@mcPost
     margins_actual <- (price - mc)[active]
-    margins_pred <- calcMargins(model, preMerger = preMerger, level = TRUE)[active]
+    margins_pred <- calcMargins(model, pre = pre, level = TRUE)[active]
     max(abs(margins_actual - margins_pred), na.rm = TRUE)
 }
 
@@ -1040,4 +1040,18 @@ test_that("a Logit ALM quality improvement raises relative odds after removing p
     shift <- log_odds(calcShares(result, FALSE)) - log_odds(calcShares(fit))
     expect_equal(unname(exp(shift - coef(fit)$alpha * (dp[[3]] - dp[[1]]))),
                  1.10, tolerance = 1e-6)
+})
+
+test_that("quality cannot change the preceding equilibrium reported after a cost shock", {
+    fit <- .seq_fit()
+    saving <- counterfactual(costs = c(Prod1 = -.1))
+    path <- simulate(fit, add_step(saving, quality = c(Prod2 = .25)))
+    first <- result_at(path, 1)
+    second <- result_at(path, 2)
+    for (read in list(calcPrices, calcShares, calcMargins, calcProducerSurplus)) {
+        expect_equal(read(second, pre = TRUE), read(first, pre = FALSE), tolerance = 1e-7)
+    }
+    expect_gt(calcShares(second, pre = FALSE)[2], calcShares(second, pre = TRUE)[2])
+    checks <- checkEquilibrium(second)
+    expect_false(any(checks$status %in% c("fail", "error")))
 })

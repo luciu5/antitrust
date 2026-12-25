@@ -917,7 +917,7 @@ test_that("BLP contraction matches its outside-good share equation", {
 
     expect_true(is.na(fit@normIndex))
     expect_equal(predicted, shares, tolerance = 1e-8)
-    expect_equal(unname(calcShares(fit, preMerger = TRUE)), shares,
+    expect_equal(unname(calcShares(fit, pre = TRUE)), shares,
                  tolerance = 1e-8)
 })
 
@@ -952,7 +952,7 @@ test_that("BLP contraction honors a no-outside-good normalization", {
     expect_equal(fit@normIndex, 1L)
     expect_equal(unname(delta[1]), 0, tolerance = 1e-12)
     expect_equal(predicted, shares, tolerance = 1e-8)
-    expect_equal(unname(calcShares(fit, preMerger = TRUE)), shares,
+    expect_equal(unname(calcShares(fit, pre = TRUE)), shares,
                  tolerance = 1e-8)
 })
 
@@ -1118,8 +1118,8 @@ test_that("capacity-constrained auction calibration and simulation preserve pari
                      calcExpectedPrice(old, pre_merger), tolerance = 1e-8)
         expect_equal(calcBuyerExpectedCost(actual, pre_merger),
                      calcBuyerExpectedCost(old, pre_merger), tolerance = 1e-8)
-        expect_equal(cdfG(actual, preMerger = pre_merger),
-                     cdfG(old, preMerger = pre_merger), tolerance = 1e-8)
+        expect_equal(cdfG(actual, pre = pre_merger),
+                     cdfG(old, pre = pre_merger), tolerance = 1e-8)
     }
 
     unconstrained_old <- qa_value(suppressWarnings(auction2nd.cap(

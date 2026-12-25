@@ -93,7 +93,7 @@ setGeneric(
     }
     
     if (market || party) {
-      weights <- calcShares(object, preMerger = index == "laspeyres", revenue = FALSE, ...)
+      weights <- calcShares(object, pre = index == "laspeyres", revenue = FALSE, ...)
       keep <- is.finite(pricePre) & is.finite(pricePost) & is.finite(weights)
       if (party) keep <- keep & .price_parties(object)
       if (levels) return(.basket_mean(priceDelta, weights, keep))
@@ -148,9 +148,9 @@ setMethod(
 
       if (party) {
         if (index == "paasche") {
-          shares <- calcShares(object, preMerger = FALSE)
+          shares <- calcShares(object, pre = FALSE)
         } else {
-          shares <- calcShares(object, preMerger = TRUE)
+          shares <- calcShares(object, pre = TRUE)
         }
 
 

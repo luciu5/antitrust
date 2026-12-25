@@ -7,8 +7,8 @@
 #'   using a fitted model's predicted shares.
 #' @param object A fitted or simulated \code{Bertrand} or general
 #'   \code{Cournot} model.
-#' @param preMerger TRUE (default) uses baseline shares. FALSE uses
-#'   counterfactual shares.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param revenue TRUE for revenue shares, FALSE (default) for quantity shares.
 #' @param insideonly For Bertrand, TRUE (default) renormalizes the inside shares
 #'   to sum to one. FALSE uses the original modeled-product share denominator;
@@ -29,7 +29,10 @@ NULL
 
 setGeneric (
   name= "hhi",
-  def=function(object,...){standardGeneric("hhi")}
+  def = function(object, ...) {
+    .check_state_selector(...names())
+    standardGeneric("hhi")
+  }
 )
 
 
@@ -39,9 +42,9 @@ setGeneric (
 setMethod(
   f= "hhi",
   signature= "Bertrand",
-  definition=function(object,preMerger=TRUE,revenue=FALSE, insideonly=TRUE){
+  definition=function(object,pre=TRUE,revenue=FALSE, insideonly=TRUE){
 
-    if(preMerger){owner <- object@ownerPre}
+    if(pre){owner <- object@ownerPre}
     else{owner <- object@ownerPost}
 
     control <- owner>0              #assumes that a firm can set prices
@@ -50,7 +53,7 @@ setMethod(
     weights <- crossprod(control,owner)
     weights <- t(t(weights)/diag(weights)) # divide each element by its corresponding diagonal
 
-    shares <- calcShares(object,preMerger,revenue)
+    shares <- calcShares(object,pre,revenue)
 
     if(insideonly) shares <- shares/sum(shares, na.rm=TRUE) # hhi is typically defined over inside goods
 
@@ -77,11 +80,11 @@ setMethod(
 setMethod(
   f= "hhi",
   signature= "Cournot",
-  definition=function(object,preMerger=TRUE, revenue = FALSE){
+  definition=function(object,pre=TRUE, revenue = FALSE){
 
-    shares <- calcShares(object,preMerger=preMerger,revenue=revenue)
+    shares <- calcShares(object,pre=pre,revenue=revenue)
     shares[is.na(shares)] <- 0
-    owner <- if (preMerger) object@ownerPre else object@ownerPost
+    owner <- if (pre) object@ownerPre else object@ownerPost
     apply(shares, 2L, HHI, owner = owner)
   })
 

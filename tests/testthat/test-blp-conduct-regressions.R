@@ -92,7 +92,7 @@ blp_conduct_make_legacy_bargaining <- function(alpha = blp_conduct_alpha) {
 
 
 blp_conduct_draw_shares <- function(object) {
-    unname(calcShares(object, preMerger = TRUE, revenue = FALSE,
+    unname(calcShares(object, pre = TRUE, revenue = FALSE,
                       aggregate = FALSE))
 }
 
@@ -158,15 +158,15 @@ test_that("sigma-zero Auction2ndBLP margins match homogeneous Auction2ndLogit", 
     )
     expect_warning(legacy <- blp_conduct_make_legacy_auction(), "ownerPost.*ownerPre.*same")
 
-    expect_equal(unname(calcShares(blp, preMerger = TRUE)),
+    expect_equal(unname(calcShares(blp, pre = TRUE)),
                  blp_conduct_shares, tolerance = 1e-12)
-    expect_equal(unname(calcShares(legacy, preMerger = TRUE)),
+    expect_equal(unname(calcShares(legacy, pre = TRUE)),
                  blp_conduct_shares, tolerance = 1e-12)
-    expect_equal(unname(calcMargins(blp, preMerger = TRUE, level = TRUE)),
-                 unname(calcMargins(legacy, preMerger = TRUE, level = TRUE)),
+    expect_equal(unname(calcMargins(blp, pre = TRUE, level = TRUE)),
+                 unname(calcMargins(legacy, pre = TRUE, level = TRUE)),
                  tolerance = 1e-12)
-    expect_equal(unname(calcMargins(blp, preMerger = TRUE, level = FALSE)),
-                 unname(calcMargins(legacy, preMerger = TRUE, level = FALSE)),
+    expect_equal(unname(calcMargins(blp, pre = TRUE, level = FALSE)),
+                 unname(calcMargins(legacy, pre = TRUE, level = FALSE)),
                  tolerance = 1e-12)
 })
 
@@ -178,15 +178,15 @@ test_that("sigma-zero BargainingBLP margins match homogeneous BargainingLogit", 
     )
     expect_warning(legacy <- blp_conduct_make_legacy_bargaining(), "ownerPost.*ownerPre.*same")
 
-    expect_equal(unname(calcShares(blp, preMerger = TRUE)),
+    expect_equal(unname(calcShares(blp, pre = TRUE)),
                  blp_conduct_shares, tolerance = 1e-12)
-    expect_equal(unname(calcShares(legacy, preMerger = TRUE)),
+    expect_equal(unname(calcShares(legacy, pre = TRUE)),
                  blp_conduct_shares, tolerance = 1e-12)
-    expect_equal(unname(calcMargins(blp, preMerger = TRUE, level = FALSE)),
-                 unname(calcMargins(legacy, preMerger = TRUE, level = FALSE)),
+    expect_equal(unname(calcMargins(blp, pre = TRUE, level = FALSE)),
+                 unname(calcMargins(legacy, pre = TRUE, level = FALSE)),
                  tolerance = 1e-12)
-    expect_equal(unname(calcMargins(blp, preMerger = TRUE, level = TRUE)),
-                 unname(calcMargins(legacy, preMerger = TRUE, level = TRUE)),
+    expect_equal(unname(calcMargins(blp, pre = TRUE, level = TRUE)),
+                 unname(calcMargins(legacy, pre = TRUE, level = TRUE)),
                  tolerance = 1e-12)
 })
 
@@ -199,8 +199,8 @@ test_that("Auction2ndBLP integrates heterogeneous firm winning margins draw by d
         drawWeights = c(.10, .20, .30, .40)
     )
     expected_level <- blp_conduct_expected_auction(blp)
-    observed_level <- unname(calcMargins(blp, preMerger = TRUE, level = TRUE))
-    observed_proportional <- unname(calcMargins(blp, preMerger = TRUE,
+    observed_level <- unname(calcMargins(blp, pre = TRUE, level = TRUE))
+    observed_proportional <- unname(calcMargins(blp, pre = TRUE,
                                                 level = FALSE))
 
     expect_equal(observed_level, expected_level, tolerance = 1e-12)
@@ -218,9 +218,9 @@ test_that("BargainingBLP solves the aggregate heterogeneous bargaining FOC", {
     )
     expected_proportional <- blp_conduct_expected_bargaining(blp) /
         blp_conduct_prices
-    observed_proportional <- unname(calcMargins(blp, preMerger = TRUE,
+    observed_proportional <- unname(calcMargins(blp, pre = TRUE,
                                                 level = FALSE))
-    observed_level <- unname(calcMargins(blp, preMerger = TRUE, level = TRUE))
+    observed_level <- unname(calcMargins(blp, pre = TRUE, level = TRUE))
 
     expect_equal(observed_proportional, expected_proportional,
                  tolerance = 1e-12)
@@ -302,7 +302,7 @@ test_that("sigma-zero BLP auction allocation uses values net of cost", {
         bargpowerPre = rep(.5, 3)
     ))
     simulated <- suppressWarnings(simulate(fit, ownerPost = c(1, 1, 3)))
-    expect_equal(unname(calcShares(simulated, preMerger = FALSE)), shares,
+    expect_equal(unname(calcShares(simulated, pre = FALSE)), shares,
                  tolerance = 1e-12)
     expect_equal(unname(simulated@pricePost),
                  c(2.180384, 2.631585, 3), tolerance = 1e-6)

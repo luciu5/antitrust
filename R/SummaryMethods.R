@@ -69,8 +69,8 @@ setMethod(
     if(!levels) priceDelta <- priceDelta *100
 
     if(!shares && !all(is.na(object@prices))){
-      outPre  <-  calcQuantities(object,preMerger=TRUE)
-      outPost <-  calcQuantities(object,preMerger=FALSE)
+      outPre  <-  calcQuantities(object,pre=TRUE)
+      outPost <-  calcQuantities(object,pre=FALSE)
 
       if(revenue){
         outPre <- pricePre*outPre
@@ -83,8 +83,8 @@ setMethod(
     else{
       if(!shares){warning("'shares' equals FALSE but 'calcQuantities' not defined. Reporting shares instead of quantities")}
 
-      outPre  <-  calcShares(object,preMerger=TRUE,revenue=revenue) * 100
-      outPost <-  calcShares(object,preMerger=FALSE,revenue=revenue) * 100
+      outPre  <-  calcShares(object,pre=TRUE,revenue=revenue) * 100
+      outPost <-  calcShares(object,pre=FALSE,revenue=revenue) * 100
 
       if(insideOnly){
         outPre <- outPre/sum(outPre)* 100
@@ -131,7 +131,7 @@ setMethod(
       try(thiscv <- CV(object),silent = TRUE)
 
       thispsdelta  <- NA_real_
-      try(thispsdelta  <- sum(calcProducerSurplus(object,preMerger=FALSE) - calcProducerSurplus(object,preMerger=TRUE),na.rm=TRUE),silent=TRUE)
+      try(thispsdelta  <- sum(calcProducerSurplus(object,pre=FALSE) - calcProducerSurplus(object,pre=TRUE),na.rm=TRUE),silent=TRUE)
 
       isparty <- isParty == "*"
 
@@ -222,8 +222,8 @@ setMethod(
     curWidth <-  getOption("width")
 
 
-    pricePre   <-  calcPrices(object,preMerger=TRUE,exAnte=exAnte)
-    pricePost  <-  calcPrices(object,preMerger=FALSE,exAnte=exAnte)
+    pricePre   <-  calcPrices(object,pre=TRUE,exAnte=exAnte)
+    pricePost  <-  calcPrices(object,pre=FALSE,exAnte=exAnte)
    
     outPre  <-  calcShares(object,TRUE,exAnte=exAnte) * 100
     outPost <-  calcShares(object,FALSE,exAnte=exAnte) * 100
@@ -357,8 +357,8 @@ definition=function(object,market=FALSE,revenue=FALSE,shares=FALSE,levels=FALSE,
     if(!shares){warning("'shares' equals FALSE but 'calcQuantities' not defined. Reporting shares instead of quantities")}
 
 
-    outPre  <-  calcShares(object,preMerger=TRUE,revenue=revenue) * 100
-    outPost <-  calcShares(object,preMerger=FALSE,revenue=revenue) * 100
+    outPre  <-  calcShares(object,pre=TRUE,revenue=revenue) * 100
+    outPost <-  calcShares(object,pre=FALSE,revenue=revenue) * 100
 
 
     sumlabels=paste("shares",c("Pre","Post"),sep="")

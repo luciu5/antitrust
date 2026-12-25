@@ -206,8 +206,8 @@ test_that("ownership, costs, quality, and product-set changes use MonCom economi
                tolerance = 1e-10)
   
   quality <- simulate(fit, counterfactual(quality = c(Prod1 = .1)))
-  expect_gt(calcShares(quality, preMerger = FALSE)[1],
-            calcShares(fit@model, preMerger = TRUE)[1])
+  expect_gt(calcShares(quality, pre = FALSE)[1],
+            calcShares(fit@model, pre = TRUE)[1])
   ## Flat Logit MonCom has a constant absolute markup, so a quality shock
   ## changes shares without changing the own-product price equation.
   expect_equal(unname(quality@pricePost), x$prices, tolerance = 1e-10)

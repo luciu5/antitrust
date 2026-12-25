@@ -34,15 +34,15 @@
 #' be negative for efficiencies and must use the model's plant indexing.
 #'
 #' @param object An instance of the respective class (see description for the classes)
-#' @param  preMerger If TRUE, the pre-merger ownership structure is used. If FALSE, the post-merger ownership structure is used.
-#' Default is TRUE.
+#' @param pre Use the state immediately before the selected step (TRUE, the default)
+#'   or its outcome (FALSE).
 #' @param exAnte If \sQuote{exAnte} equals TRUE then the
 #' \emph{ex ante} expected result for each firm is produced, while FALSE produces the
 #' expected result conditional on each firm winning the auction. The default is
 #' TRUE for capacity auctions and FALSE for second-score Logit.
 #' @param t Capacity auction exposure. On an \code{AntitrustFit}, supply
 #'   it by name, as in \code{calcMC(fit, t = 0.2)}. The second positional
-#'   argument on a fit is \code{preMerger}. By default use the selected ownership
+#'   argument on a fit is \code{pre}. By default use the selected ownership
 #'   state's bidder capacities. A scalar gives the cost contribution at that
 #'   exposure. A vector follows original rows or just surviving rows in their
 #'   original order. Conditional costs divide by the corresponding win probability.
@@ -68,6 +68,7 @@ NULL
 setGeneric(
   name = "calcMC",
   def = function(object, ...) {
+    .check_state_selector(...names())
     standardGeneric("calcMC")
   }
 )
@@ -172,13 +173,13 @@ compound_cost_shocks <- function(object, current = NULL, change = NULL) {
 ## Return a persistent cost level when the model carries one.  A NULL return
 ## means that the object is a direct legacy S4 object, for which calcMC keeps
 ## its original inference behavior.
-.persistent_mc <- function(object, preMerger) {
+.persistent_mc <- function(object, pre) {
   state <- .cost_state(object)
   if (is.null(state) || is.null(state$base)) return(NULL)
   base <- state$base
   if (!is.numeric(base) || !length(base)) return(NULL)
   {
-    delta <- if (preMerger) state$preCumulative else {
+    delta <- if (pre) state$preCumulative else {
       if ("mcDelta" %in% methods::slotNames(object)) object@mcDelta else NULL
     }
     if (is.null(delta)) delta <- rep(0, length(base))
@@ -190,7 +191,7 @@ compound_cost_shocks <- function(object, current = NULL, change = NULL) {
     }
     ## Constant-cost slots store kappa = c/r. Convert the retained baseline
     ## threshold back to physical cost before applying shocks.
-    target_retention <- getRetention(object, preMerger)
+    target_retention <- getRetention(object, pre)
     if (identical(state$mode, "additive")) {
       base <- (base * initial_retention + delta) /
         target_retention
@@ -211,11 +212,11 @@ compound_cost_shocks <- function(object, current = NULL, change = NULL) {
 setMethod(
   f = "calcMC",
   signature = "Bertrand",
-  definition = function(object, preMerger = TRUE) {
-    persistent <- .persistent_mc(object, preMerger)
+  definition = function(object, pre = TRUE) {
+    persistent <- .persistent_mc(object, pre)
     if (!is.null(persistent)) {
       isNegMC <- persistent < 0
-      if (preMerger && any(isNegMC, na.rm = TRUE)) {
+      if (pre && any(isNegMC, na.rm = TRUE)) {
         warning(paste("Negative marginal costs were calibrated for the following firms:",
                       paste(object@labels[isNegMC], collapse = ",")))
       }
@@ -226,7 +227,7 @@ setMethod(
     object@pricePre <- object@prices
 
 
-    marginPre <- calcMargins(object, preMerger = TRUE, level = FALSE)
+    marginPre <- calcMargins(object, pre = TRUE, level = FALSE)
 
     if (output) {
       mc <- (1 - marginPre) * object@prices
@@ -234,7 +235,7 @@ setMethod(
       mc <- (1 + marginPre) * object@prices
     }
 
-    if (!preMerger) {
+    if (!pre) {
       mc <- mc * (1 + object@mcDelta)
       mc <- mc * getRetention(object, TRUE) / getRetention(object, FALSE)
     }
@@ -246,7 +247,7 @@ setMethod(
 
     isNegMC <- mc < 0
 
-    if (preMerger && any(isNegMC, na.rm = TRUE)) {
+    if (pre && any(isNegMC, na.rm = TRUE)) {
       warning(paste("Negative marginal costs were calibrated for the following firms:", paste(object@labels[isNegMC], collapse = ",")))
     }
 
@@ -259,14 +260,14 @@ setMethod(
 setMethod(
   f = "calcMC",
   signature = "Auction2ndCap",
-  definition = function(object, t, preMerger = TRUE, exAnte = TRUE) {
+  definition = function(object, t, pre = TRUE, exAnte = TRUE) {
     cdfF <- match.fun(object@sellerCostCDF)
     pdfF <- object@sellerCostPDF
     sellerCostBounds <- object@sellerCostBounds
 
 
-    capacities <- .auction_capacities(object, preMerger)
-    r <- if (preMerger) object@reservePre else object@reservePost
+    capacities <- .auction_capacities(object, pre)
+    r <- if (pre) object@reservePre else object@reservePost
     totCap <- sum(capacities, na.rm = TRUE)
     active <- !is.na(capacities)
     if (missing(t)) {
@@ -313,7 +314,7 @@ setMethod(
 
 
     if (!exAnte) {
-      win <- t / totCap * cdfG(object, preMerger = preMerger)
+      win <- t / totCap * cdfG(object, pre = pre)
       result <- ifelse(win > 0, result / win, NA_real_)
     }
     return(result)
@@ -326,8 +327,8 @@ setMethod(
 setMethod(
   f = "calcMC",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE) {
+    if (pre) {
       quantity <- object@quantityPre
       mcfun <- object@mcfunPre
     } else {
@@ -335,7 +336,7 @@ setMethod(
       mcfun <- object@mcfunPost
     }
     mc <- vapply(seq_len(nrow(quantity)), function(i) mcfun[[i]](quantity[i, ]), numeric(1))
-    if (!preMerger) mc <- mc * (1 + object@mcDelta)
+    if (!pre) mc <- mc * (1 + object@mcDelta)
     names(mc) <- object@labels[[1]]
 
     return(mc)
@@ -350,19 +351,19 @@ setMethod(
 setMethod(
   f = "calcMC",
   signature = "Auction2ndLogit",
-  definition = function(object, preMerger = TRUE, exAnte = FALSE) {
-    persistent <- .persistent_mc(object, preMerger)
+  definition = function(object, pre = TRUE, exAnte = FALSE) {
+    persistent <- .persistent_mc(object, pre)
     if (!is.null(persistent)) {
       ## Auction2ndLogit's public legacy method reports the conditional cost
       ## level by default and multiplies by the product share for exAnte.
       mc <- persistent
-      if (exAnte) mc <- mc * calcShares(object, preMerger = preMerger)
+      if (exAnte) mc <- mc * calcShares(object, pre = pre)
       return(as.vector(mc))
     }
     prices <- object@prices
     output <- object@output
 
-    marginPre <- calcMargins(object, preMerger = TRUE, level = TRUE)
+    marginPre <- calcMargins(object, pre = TRUE, level = TRUE)
 
     if (output) {
       mc <- prices - marginPre
@@ -370,13 +371,13 @@ setMethod(
       mc <- marginPre + prices
     }
 
-    if (!preMerger) {
+    if (!pre) {
       mc <- (mc * getRetention(object, TRUE) + object@mcDelta) /
         getRetention(object, FALSE)
     }
 
     if (exAnte) {
-      mc <- mc * calcShares(object, preMerger = preMerger)
+      mc <- mc * calcShares(object, pre = pre)
     }
 
     names(mc) <- object@labels
@@ -385,7 +386,7 @@ setMethod(
 
     isNegMC <- mc < 0
 
-    if (preMerger && any(isNegMC, na.rm = TRUE)) {
+    if (pre && any(isNegMC, na.rm = TRUE)) {
       warning(paste("Negative marginal costs were calibrated for the following firms:", paste(object@labels[isNegMC], collapse = ",")))
     }
 
@@ -398,15 +399,15 @@ setMethod(
 setMethod(
   f = "calcMC",
   signature = "Auction2ndCES",
-  definition = function(object, preMerger = TRUE) {
-    persistent <- .persistent_mc(object, preMerger)
+  definition = function(object, pre = TRUE) {
+    persistent <- .persistent_mc(object, pre)
     if (!is.null(persistent)) return(as.vector(persistent))
     prices <- object@prices
     output <- object@output
 
     object@pricePre <- prices
 
-    marginPre <- calcMargins(object, preMerger = TRUE, level = FALSE)
+    marginPre <- calcMargins(object, pre = TRUE, level = FALSE)
 
     if (output) {
       mc <- prices * (1 - marginPre)
@@ -414,7 +415,7 @@ setMethod(
       mc <- prices * (1 + marginPre)
     }
 
-    if (!preMerger) {
+    if (!pre) {
       mc <- mc * (1 + object@mcDelta)
       mc <- mc * getRetention(object, TRUE) / getRetention(object, FALSE)
     }
@@ -425,7 +426,7 @@ setMethod(
 
     isNegMC <- mc < 0
 
-    if (preMerger && any(isNegMC, na.rm = TRUE)) {
+    if (pre && any(isNegMC, na.rm = TRUE)) {
       warning(paste("Negative marginal costs were calibrated for the following firms:", paste(object@labels[isNegMC], collapse = ",")))
     }
 
@@ -438,8 +439,8 @@ setMethod(
 setMethod(
   f = "calcdMC",
   signature = "Stackelberg",
-  definition = function(object, preMerger = TRUE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE) {
+    if (pre) {
       quantity <- object@quantityPre
       dmcfun <- object@dmcfunPre
     } else {
@@ -456,7 +457,7 @@ setMethod(
       dmc[f] <- dmcfun[[f]](quantity[f, ])
     }
 
-    if (!preMerger) {
+    if (!pre) {
       dmc <- dmc * (1 + object@mcDelta)
     }
 
@@ -472,8 +473,8 @@ setMethod(
 setMethod(
   f = "calcVC",
   signature = "Cournot",
-  definition = function(object, preMerger = TRUE) {
-    if (preMerger) {
+  definition = function(object, pre = TRUE) {
+    if (pre) {
       quantity <- object@quantityPre
       vcfun <- object@vcfunPre
     } else {
@@ -490,7 +491,7 @@ setMethod(
       vc[f] <- vcfun[[f]](quantity[f, ])
     }
 
-    if (!preMerger) {
+    if (!pre) {
       vc <- vc * (1 + object@mcDelta)
     }
 
